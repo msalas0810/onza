@@ -39,12 +39,13 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 
 | Campo | Valor |
 | --- | --- |
-| Rama vigente de trabajo | `feat/unificado`: Fase 1 (`feat/workers`) más `claude/eloquent-hamilton-rw4w0y` hasta `6e027e3`, con PR hacia `main`, **sin integrar** (D-2026-11-27-10). `main` sigue siendo la única versión oficial |
+| Rama vigente de trabajo | `feat/portales` (une `feat/unificado` y `feat/mega-admin`; tres portales, D-2026-11-28-02). Antes `feat/unificado`: Fase 1 (`feat/workers`) más `claude/eloquent-hamilton-rw4w0y` hasta `6e027e3`, con PR hacia `main`, **sin integrar** (D-2026-11-27-10). `main` sigue siendo la única versión oficial |
 | `main` | Versión oficial. **Cada push a `main` despliega a Production** en Vercel. Código de la app vigente: `8fbe29a` |
 | Commit desplegado en Vercel | La punta de `main`. El primer deployment de Production fue `dpl_8DNAyssP9ShpdqoApx4aeE683Vkh`, desde `238aa87` |
 | Demo desplegada | https://onza-demo.vercel.app (Vercel, código de `main`). Además, según D-2026-11-27-06 (CF) a 09, existe el Worker `onza-demo` en https://onza-demo.onza.workers.dev, publicado desde la rama del juego con una configuración que `feat/unificado` reemplaza (no comprobado en esta sesión; ver PEN-026) |
-| Backend | Supabase alojado `onza-dev`. Según D-2026-11-27-09 tiene aplicadas **001–032** (no comprobado en esta sesión), `accounts_required=true`, pagos **mock**. La próxima migración es la **033** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–035** (comprobado el 2026-11-28), `accounts_required=true`, pagos **mock**. La próxima migración es la **036** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
+| Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | **Manu, primero: rotar las credenciales expuestas (PEN-025).** Después revisar el PR de `feat/unificado` y decidir si entra a `main`. La Fase 2 no empieza sin su aviso, y las Fases 3 y 4 del plan hay que replantearlas sobre lo que ya trae la rama del juego (PEN-027) |
 
 ### Pendientes abiertos
@@ -80,7 +81,11 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-027 | El plan `docs/plan-workers-avatars-noche.md` se escribió sin conocer las migraciones 028–032. Las Fases 3 y 4 se solapan con la rama del juego (puntos, monedas, XP, avatares, tienda, ranking, bares, presencia, historias): replantearlas antes de ejecutarlas | 2026-11-27 |
 | PEN-028 | **Acceso global anterior por rol `onza`** sigue activo (`/onza`, `/api/onza`, `/api/platform`, y el rol `onza` de la cuenta demo). El panel nuevo sí es de un solo correo; decidir si se retira o se unifica | 2026-11-28 |
 | PEN-029 | Mega admin: la plataforma ve el menú y el plano en solo lectura; editarlos exigiría extender `private.is_staff` y el proxy. Los locales existentes no tienen empresa asignada (trabajo de datos) | 2026-11-28 |
-| PEN-030 | Aplicar 033–035 en `onza-dev` (con respaldo), activar TOTP en el proyecto de autenticación, tener el correo del operador verificado y probar el segundo factor y la revocación de sesión reales. Falta un límite de intentos en la activación pública de invitaciones | 2026-11-28 |
+| PEN-030 | ~~Aplicar 033–035 en `onza-dev`~~ (hecho en D-2026-11-28-02). Falta activar TOTP en el proyecto de autenticación, tener el correo del operador verificado y probar el segundo factor y la revocación de sesión reales. Falta un límite de intentos en la activación pública de invitaciones | 2026-11-28 |
+| PEN-031 | Subdominios propios para los tres portales (Vercel no se pudo usar; Cloudflare sin zonas). Hoy: `*.workers.dev`. Al tener dominio: rutas por Worker, `APP_ORIGIN` y `NEXT_PUBLIC_URL_*` | 2026-11-28 |
+| PEN-032 | El operador no tiene contraseña conocida: usar «recuperar contraseña» y activar TOTP (la recuperación vive en el portal de clientes; confirmar que la URL de retorno del proveedor de autenticación admite el host admin) | 2026-11-28 |
+| PEN-033 | Recompensas: canje de cashback en el checkout y «enviar un trago» con pago no están implementados (tocan `onza_command`; exigen una etapa aprobada) | 2026-11-28 |
+| PEN-034 | Copias de seguridad automáticas de Supabase y producción: no hay PITR; el respaldo fue lógico. Producción sigue sin los tres portales ni 033–035 | 2026-11-28 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -109,6 +114,20 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-28-02 · Tres portales (Clientes, Negocios, Mega Admin) sobre `onza-dev`, publicados para prueba
+
+- **Fecha:** 2026-11-28 (America/Costa_Rica)
+- **Persona:** Manu (encargo: tres portales web independientes sobre la misma infraestructura, en desarrollo, con respaldo previo y versión de prueba en internet).
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `feat/portales` (une `feat/unificado` y `feat/mega-admin`) · commits en la rama; no se tocó `main` ni producción.
+- **Qué cambió:** `ONZA_PORTAL` hace que cada Worker sirva solo las rutas de su portal (404 para lo ajeno; raíz de negocios → `/panel`, de admin → `/admin`); enlaces entre portales con `portalHref`; `/panel` salió del marco de consumidor; entornos `*-dev` de Wrangler; en la sesión de Claude Code se publicaron con assets en KV (`wrangler.portales.jsonc`). En `onza-dev`: respaldo lógico y migraciones **033–035** aplicadas (historial: 35); cuenta del operador creada (contraseña aleatoria descartada; se define con recuperar contraseña).
+- **Hallazgos corregidos:** `/api/delivery` es del checkout del cliente y del personal (estaba asignada solo a negocios); enlaces cruzados (`¿Sos personal?`, `Acceso para clientes`, `/onza`, sesión activa) apuntaban a rutas de otro portal; `/panel` mostraba la navegación de consumidor.
+- **Verificado:** `vitest run` 69 archivos / 453 pruebas antes del último ajuste (más `tests/platform/portal.test.ts`, 39 pruebas); en `onza-dev`: conteos iguales antes y después (9 locales, 44 pedidos, 32 usuarios), 35 migraciones, RLS en todas las tablas, operador inaccesible para `anon`/`authenticated`; sobre las URL públicas con Chromium: `verify-portales.mjs` 33/33 y `verify-portales-flujo.mjs` (cliente pide con pago simulado en Clientes → personal acepta y marca listo en Negocios → el cliente lo ve) OK.
+- **No verificado:** TOTP real y revocación de sesión contra Supabase (las acciones sensibles del operador no se ejercieron en vivo; el asistente de nueva empresa solo se probó en local); activación de invitaciones con la clave de servicio; subdominios propios (Vercel inalcanzable, sin zona en Cloudflare); Safari de iPhone. Los pedidos de prueba quedaron en Patio Central (pago simulado).
+- **Decisiones:** (a) mismo build con `ONZA_PORTAL` en vez de tres apps (se reutiliza todo). (b) `*.workers.dev` en lugar de subdominios: son URL de desarrollo. (c) Respaldo = exportación lógica (JSON de `public`, fuera del repo): el proyecto no tiene copias automáticas ni PITR. (d) Datos de prueba (empresa QA, cuentas, local listado) se retiraron; la cuenta QA de negocio no se pudo borrar (restricción por referencias) y quedó bloqueada con clave rotada.
+- **Cambios fuera del repo:** hosts de `onza-*-dev.onza.workers.dev` y del proyecto `onza-dev` permitidos en la red del entorno; Workers `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev` y el KV `onza-dev-portales-assets` en la cuenta de Cloudflare.
+- **Pendientes / siguiente paso:** PEN-031 a PEN-034. Manu: abrir el portal admin, usar «recuperar contraseña» para el correo del operador y activar TOTP.
 
 ### D-2026-11-28-01 · Mega admin (superadministrador de un solo correo) y panel de empresa
 

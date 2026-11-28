@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { portalHref } from "@/lib/portal-links";
 import { AuthForm } from "@/features/account/components/auth-form";
 import { safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
@@ -50,7 +51,7 @@ export default async function Page({
             Solo mayores de 18 años.
           </p>
           <p className={styles.staff}>
-            <Link href="/equipo/acceso">
+            <Link href={portalHref("negocios", "/equipo/acceso")}>
               ¿Sos personal?
               <svg
                 width="14"

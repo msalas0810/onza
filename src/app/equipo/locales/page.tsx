@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { portalHref } from "@/lib/portal-links";
 import { redirect } from "next/navigation";
 import { Store } from "lucide-react";
 import { StaffShell } from "@/components/ui/staff-shell";
@@ -123,7 +124,7 @@ export default async function Page() {
         )}
         {platform && (
           <div style={{ marginTop: 24 }}>
-            <Link className={buttonClass({ variant: "quiet" })} href="/onza">
+            <Link className={buttonClass({ variant: "quiet" })} href={portalHref("admin", "/onza")}>
               Configuración global Onza
             </Link>
           </div>

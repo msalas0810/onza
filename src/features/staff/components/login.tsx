@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { portalHref } from "@/lib/portal-links";
 import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { signOutDevice } from "@/lib/supabase/sign-out";
@@ -93,7 +94,7 @@ export function StaffLogin({
       </Button>
       <p className="muted center t-label" style={{ marginTop: 16 }}>
         ¿Querés pedir tragos?{" "}
-        <Link href="/acceso" style={{ color: "inherit" }}>
+        <Link href={portalHref("clientes", "/acceso")} style={{ color: "inherit" }}>
           Acceso para clientes
         </Link>
       </p>

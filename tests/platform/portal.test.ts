@@ -20,7 +20,7 @@ describe("portales", () => {
     ["/equipo/acceso", "negocios"], ["/api/team", "negocios"], ["/api/loyalty", "negocios"],
     ["/", "clientes"], ["/cart", "clientes"], ["/checkout", "clientes"], ["/orders", "clientes"], ["/tienda", "clientes"],
     ["/juego", "clientes"], ["/acceso", "clientes"], ["/v/bar-demo", "clientes"], ["/api/social", "clientes"],
-    ["/api/health", "shared"], ["/_next/static/x.js", "shared"], ["/auth/callback", "shared"], ["/api/commands", "shared"],
+    ["/api/health", "shared"], ["/_next/static/x.js", "shared"], ["/auth/callback", "shared"], ["/api/commands", "shared"], ["/api/delivery", "shared"], ["/api/orders", "shared"], ["/api/catalog", "shared"], ["/api/delivery", "shared"], ["/api/orders", "shared"], ["/api/catalog", "shared"],
   ])("%s -> %s", (path, owner) => {
     expect(portalOf(sample(path))).toBe(owner);
   });
@@ -31,7 +31,7 @@ describe("portales", () => {
       expect(portalServes("clientes", path)).toBe(false);
       expect(portalServes("negocios", path)).toBe(false);
     }
-    for (const path of ["/panel/menu", "/api/panel/data", "/equipo/acceso"]) {
+    for (const path of ["/panel/menu", "/api/panel/data", "/equipo/clave"]) {
       expect(portalServes("negocios", path)).toBe(true);
       expect(portalServes("clientes", path)).toBe(false);
       expect(portalServes("admin", path)).toBe(false);
@@ -42,6 +42,10 @@ describe("portales", () => {
       expect(portalServes("negocios", path)).toBe(false);
     }
     expect(portalServes(null, "/admin/empresas")).toBe(true);
+    // Acceso heredado /onza: su inicio de sesión también existe en admin, pero no el resto del equipo.
+    expect(portalServes("admin", "/equipo/acceso")).toBe(true);
+    expect(portalServes("admin", "/equipo/locales")).toBe(false);
+    expect(portalServes("clientes", "/equipo/acceso")).toBe(false);
   });
 
   it("el panel de plataforma y el de empresa jamás los sirve el portal de clientes", () => {

@@ -1,0 +1,92 @@
+// Despliegue de los tres portales de DESARROLLO desde la sesión de Claude Code (assets en KV, ver cloudflare/portales-worker.js).
+// No sustituye a los entornos *-dev de wrangler.jsonc. Sin secretos: el id del namespace KV no lo es.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "onza-portales-sin-entorno",
+  "main": "cloudflare/portales-worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "env": {
+    "clientes-dev": {
+      "name": "onza-clientes-dev",
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "onza-clientes-dev"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "ASSETS_KV",
+          "id": "4823b09d6a784d3086355b7dd05eb87e"
+        }
+      ],
+      "vars": {
+        "ONZA_ENV": "dev",
+        "ONZA_PORTAL": "clientes",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
+    "negocios-dev": {
+      "name": "onza-negocios-dev",
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "onza-negocios-dev"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "ASSETS_KV",
+          "id": "4823b09d6a784d3086355b7dd05eb87e"
+        }
+      ],
+      "vars": {
+        "ONZA_ENV": "dev",
+        "ONZA_PORTAL": "negocios",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
+    "admin-dev": {
+      "name": "onza-admin-dev",
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "onza-admin-dev"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "ASSETS_KV",
+          "id": "4823b09d6a784d3086355b7dd05eb87e"
+        }
+      ],
+      "vars": {
+        "ONZA_ENV": "dev",
+        "ONZA_PORTAL": "admin",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "false",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    }
+  }
+}
