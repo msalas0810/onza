@@ -5,6 +5,7 @@ export type Db = Awaited<ReturnType<typeof database>>;
 export const OPERATOR_EMAIL = "admin.choliempresas@gmail.com";
 
 export type Claims = {
+  provider?: string;
   /** Si es false, el correo del token no corresponde a una cuenta verificada. */
   confirmed?: boolean;
   aal?: "aal1" | "aal2";
@@ -42,6 +43,8 @@ export async function as(db: Db, id: string, email: string | null, claims: Claim
     is_anonymous: claims.anonymous ?? false,
     aal: claims.aal ?? "aal1",
     amr,
+    // El proveedor lo fija el servidor de autenticación (no el usuario). Por defecto, Google.
+    app_metadata: { provider: claims.provider ?? "google" },
   };
   const tokenEmail = claims.tokenEmail === undefined ? email : claims.tokenEmail;
   if (tokenEmail) token.email = tokenEmail;

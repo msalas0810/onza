@@ -86,6 +86,9 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-032 | El operador no tiene contraseña conocida: usar «recuperar contraseña» y activar TOTP (la recuperación vive en el portal de clientes; confirmar que la URL de retorno del proveedor de autenticación admite el host admin) | 2026-11-28 |
 | PEN-033 | Recompensas: canje de cashback en el checkout y «enviar un trago» con pago no están implementados (tocan `onza_command`; exigen una etapa aprobada) | 2026-11-28 |
 | PEN-034 | Copias de seguridad automáticas de Supabase y producción: no hay PITR; el respaldo fue lógico. Producción sigue sin los tres portales ni 033–035 | 2026-11-28 |
+| PEN-035 | **Activar Google en `onza-dev`**: crear un cliente OAuth en Google Cloud con redirección `https://ukdjuubekpanizcmppod.supabase.co/auth/v1/callback`, activar el proveedor en Supabase y fijar `site_url` y `uri_allow_list` con los tres `/auth/callback` (`https://onza-{clientes,negocios,admin}-dev.onza.workers.dev`). El token de Management API no tiene `project_admin_write`; hay que hacerlo en el panel de Supabase o con un token que lo tenga | 2026-11-28 |
+| PEN-036 | Acceso del personal de local por contraseña (`/equipo/acceso`, membresías heredadas) sigue activo; Negocios debe quedar solo con Google: decidir migración de personal (invitación + Google) antes de cortarlo | 2026-11-28 |
+| PEN-037 | Verificadores antiguos (`scripts/verify-platform-local.mjs`, `verify-accounts-demo.mjs`) usan contraseña de operador y formularios que ya no existen; reescribir con Google o con sesión de prueba | 2026-11-28 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -114,6 +117,20 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-28-03 · Acceso con Google en los tres portales (migración 036) y bloqueo de configuración de autenticación
+
+- **Fecha:** 2026-11-28 (America/Costa_Rica)
+- **Persona:** Manu (encargo: Google como único acceso de Mega Admin y de Negocios; clientes con Google; sin contraseñas de Onza ni recuperación en estos flujos).
+- **IA:** Claude Code · claude-sonnet-5-5 (cambio a claude-haiku-5-5 al final de la sesión)
+- **Rama y commits:** `feat/portales` · commit de esta entrada (ver `git log`).
+- **Auditoría:** el proveedor Google estaba **apagado** en `onza-dev` (sin client ID). `site_url` y `uri_allow_list` apuntaban al demo de Vercel, no a los portales (por eso el correo de recuperación no llevaba a ninguno). El token de Management API **no tiene `project_admin_write`**: no se pudo cambiar la configuración de autenticación ni desde la API ni desde el MCP.
+- **Qué cambió:** migración **036** (+ reversión): `private.auth_is_google()` lee `app_metadata.provider` (lo fija el servidor, no el usuario). El operador (`is_platform_operator`) y las membresías de empresa (`org_role`, `org_venue_access`) exigen Google; una sesión con contraseña o con otro proveedor es denegada aunque el correo esté verificado. Pantallas: Mega Admin y Negocios muestran solo «Continuar con Google» (sin contraseña ni recuperación); clientes activa el botón de Google (Apple sigue «Próximamente»). Helper `src/lib/auth/google.ts`.
+- **Hallazgo de seguridad al escribir la prueba:** `private.org_role` no es ejecutable por `authenticated` (correcto); la prueba mide lo que ve la sesión por RLS.
+- **Verificado:** `vitest run tests/db` → 22 archivos / 201 pruebas (nuevas `tests/db/google-only.test.ts`: operador con contraseña denegado, proveedor `apple` denegado, membresía con `email` no ve su empresa y sí con Google, `user_metadata` no falsea el proveedor); `vitest run tests/platform tests/lib tests/account` → 11 / 92; `tsc` y `eslint` sin errores. En `onza-dev`: respaldo lógico previo (`backup/onza-dev-2026-11-28-pre-036.json`, fuera del repo), migración 036 aplicada y registrada (36 migraciones), `auth_is_google` no ejecutable por `authenticated`. En vivo: los tres portales publicados muestran «Continuar con Google»; Mega Admin sigue 404 sin sesión; `GET /auth/v1/authorize?provider=google` responde **400** (proveedor apagado, esperado).
+- **No verificado:** el flujo real de Google (no se puede completar mientras el proveedor esté apagado); TOTP real; redirecciones reales de vuelta a cada portal; denegación en vivo con cuenta autenticada (las pruebas la cubren en base de datos).
+- **Decisiones:** (a) el proveedor del token es la fuente de verdad, no `user_metadata`. (b) No se borró el correo/contraseña de clientes (flujo existente). (c) El acceso heredado de personal por contraseña (`/equipo/acceso`, membresías de local) **sigue activo**: exige decisión porque hoy opera el local.
+- **Pendientes / siguiente paso:** PEN-035 a PEN-037.
 
 ### D-2026-11-28-02 · Tres portales (Clientes, Negocios, Mega Admin) sobre `onza-dev`, publicados para prueba
 

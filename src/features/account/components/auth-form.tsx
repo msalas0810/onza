@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startGoogleSignIn } from "@/lib/auth/google";
 import { Mail } from "lucide-react";
 import { browserDb } from "@/lib/supabase/browser";
 import { Button, TextField } from "@/components/ui/primitives";
@@ -74,20 +75,26 @@ export function AuthForm({ next, notice }: { next: string; notice?: string }) {
   return (
     <>
       <div className="stack tight">
-        {(["Google", "Apple"] as const).map((provider) => (
-          <Button
-            key={provider}
-            className="auth-provider"
-            variant="secondary"
-            disabled
-          >
-            <span
-              className={`auth-icon auth-icon-${provider.toLowerCase()}`}
-              aria-hidden="true"
-            />
-            Continuar con {provider} <span className="soon">Próximamente</span>
-          </Button>
-        ))}
+        <Button
+          className="auth-provider"
+          variant="secondary"
+          onClick={async () => {
+            setBusy(true);
+            setError("");
+            const failure = await startGoogleSignIn(next);
+            if (failure) {
+              setBusy(false);
+              setError(failure);
+            }
+          }}
+        >
+          <span className="auth-icon auth-icon-google" aria-hidden="true" />
+          Continuar con Google
+        </Button>
+        <Button className="auth-provider" variant="secondary" disabled>
+          <span className="auth-icon auth-icon-apple" aria-hidden="true" />
+          Continuar con Apple <span className="soon">Próximamente</span>
+        </Button>
       </div>
       <details className="email-access" open={notice ? true : undefined}>
         <summary className="btn secondary auth-provider">

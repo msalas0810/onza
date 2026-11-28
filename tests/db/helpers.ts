@@ -33,6 +33,7 @@ export const LATER_MIGRATIONS = [
   "202611280033_platform_operator.sql",
   "202611280034_organizations.sql",
   "202611280035_platform_rpc.sql",
+  "202611280036_google_only_access.sql",
 ];
 export async function database() {
   const db = new PGlite();
