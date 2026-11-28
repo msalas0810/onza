@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isConfigured, supabaseConfig } from "@/lib/supabase/config";
 import { classifyRoute, isRouteInventoried } from "@/lib/platform/route-inventory";
+import { currentPortal, portalServes, PORTAL_HOME } from "@/lib/portal";
 import { platformPageDecision } from "@/lib/platform/proxy-gate";
 import { clientIpOf, requestIdOf } from "@/lib/platform/log";
 import {
@@ -14,6 +15,12 @@ const STAFF_AREA = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/locales$/;
 export async function proxy(request: NextRequest) {
   // Denegar por defecto: una ruta que no está en el inventario (src/lib/platform/route-inventory.ts) no existe para nadie.
   if (!isRouteInventoried(request.nextUrl.pathname))
+    return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+  // Portal del despliegue (ONZA_PORTAL): lo que no es de este portal no existe aquí. La raíz lleva al inicio del portal.
+  const portal = currentPortal();
+  if (portal && request.nextUrl.pathname === "/" && PORTAL_HOME[portal] !== "/")
+    return NextResponse.redirect(new URL(PORTAL_HOME[portal], request.url));
+  if (!portalServes(portal, request.nextUrl.pathname))
     return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
   let response = NextResponse.next({ request });
   if (!isConfigured()) return response;
