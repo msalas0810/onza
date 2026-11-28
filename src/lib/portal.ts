@@ -47,4 +47,4 @@ export function portalServes(portal: Portal | null, path: string): boolean {
 }
 
 /** Página de inicio de cada portal: la raíz de negocios y de admin lleva a su panel. */
-export const PORTAL_HOME: Record<Portal, string> = { clientes: "/", negocios: "/panel", admin: "/admin" };
+export const PORTAL_HOME: Record<Portal, string> = { clientes: "/", negocios: "/panel", admin: "/admin/acceso" };
