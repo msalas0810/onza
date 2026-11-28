@@ -1,5 +1,8 @@
 # Mega admin (superadministrador) y panel de empresa
 
+> **Actualización 2026-11-28 (D-2026-11-28-03):** el acceso por contraseña y la activación de invitaciones con contraseña descritos abajo se retiraron. El operador, las empresas y el personal entran solo con Google (migraciones 036–038, ver `docs/Onza-Portales.md`). El resto del diseño (operador único, segundo factor, auditoría, aislamiento) sigue vigente.
+
+
 Estado: implementado y probado **en local**. Rama `feat/mega-admin`. Las migraciones 033–035 **no están aplicadas en ninguna base remota** (no se autorizó) y nada se desplegó.
 
 ## 1. Qué hay

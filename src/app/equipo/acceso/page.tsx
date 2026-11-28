@@ -5,16 +5,15 @@ import { StaffLogin } from "@/features/staff/components/login";
 import { staffHome } from "@/features/team/server/staff-home";
 import { currentAccount } from "@/lib/account";
 import { safeNext } from "@/lib/access-policy";
-import { DemoLogin } from "@/features/demo/components/demo-login";
-import { demoEnabled } from "@/features/demo/server/demo-accounts";
+import { googleClientId } from "@/lib/auth/google-config";
 
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; vencida?: string; email?: string }>;
+  searchParams: Promise<{ next?: string; vencida?: string }>;
 }) {
-  const { next, vencida, email } = await searchParams;
+  const { next, vencida } = await searchParams;
   const { account } = await currentAccount();
   // Con sesión del equipo nunca se muestra el formulario: se entra directo a su espacio.
   if (account.kind === "staff") redirect(await staffHome(next));
@@ -25,7 +24,7 @@ export default async function Page({
       video
       eyebrow="Equipo"
       title="Acceso del equipo"
-      subtitle="Las cuentas del equipo las crea el administrador de tu local."
+      subtitle="Entrá con el correo de Google que tu local autorizó."
     >
       {vencida && (
         <div style={{ marginBottom: 16 }}>
@@ -34,18 +33,7 @@ export default async function Page({
           </Notice>
         </div>
       )}
-      <StaffLogin next={safeNext(next, "") || undefined} email={email} />
-      {demoEnabled() && (
-        <div style={{ marginTop: 24 }}>
-          <DemoLogin
-            title="O probá una cuenta demo del equipo"
-            options={[
-              { role: "bartender", label: "Entrar como bartender demo", next: "/equipo/acceso" },
-              { role: "admin", label: "Entrar como admin demo", next: "/equipo/acceso" },
-            ]}
-          />
-        </div>
-      )}
+      <StaffLogin next={safeNext(next, "") || undefined} googleClientId={googleClientId()} />
     </AccessFrame>
   );
 }

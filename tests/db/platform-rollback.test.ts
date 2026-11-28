@@ -7,6 +7,9 @@ const ups = [
   "202611280033_platform_operator",
   "202611280034_organizations",
   "202611280035_platform_rpc",
+  "202611280036_google_only_access",
+  "202611280037_google_only_staff",
+  "202611280038_google_only_org_rpc",
 ];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>
   readFileSync(`supabase/${kind}/${name}.${kind === "migrations" ? "sql" : "down.sql"}`, "utf8");
@@ -26,7 +29,7 @@ async function present(db: Awaited<ReturnType<typeof database>>) {
 }
 
 describe("migraciones del panel: reversión probada", () => {
-  it("baja las tres en orden inverso, deja el sistema como estaba (con pedidos funcionando) y vuelve a subir", async () => {
+  it("baja las seis en orden inverso, deja el sistema como estaba (con pedidos funcionando) y vuelve a subir", async () => {
     const db = await database();
     try {
       const up = await present(db);

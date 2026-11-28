@@ -156,7 +156,7 @@ describe("super administrador: segundo factor para acciones sensibles", () => {
       await asOperator(db, { aal: "aal2", mfaMinutesAgo: 16 });
       await expect(call(db, "platform_access", true)).rejects.toThrow(/REAUTH_REQUIRED/);
       // Un aal2 sin marca de segundo factor reciente, un método que no es segundo factor o un aal1 con marca no valen.
-      await asOperator(db, { aal: "aal2", mfaMinutesAgo: 1, mfaMethod: "password" });
+      await asOperator(db, { aal: "aal2", mfaMinutesAgo: 1, mfaMethod: "otp" });
       await expect(call(db, "platform_access", true)).rejects.toThrow(/REAUTH_REQUIRED/);
       await asOperator(db, { aal: "aal1", mfaMinutesAgo: 1 });
       await expect(call(db, "platform_access", true)).rejects.toThrow(/REAUTH_REQUIRED/);

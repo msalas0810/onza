@@ -42,6 +42,9 @@ const MIGRATIONS = [
   "202611280033_platform_operator.sql",
   "202611280034_organizations.sql",
   "202611280035_platform_rpc.sql",
+  "202611280036_google_only_access.sql",
+  "202611280037_google_only_staff.sql",
+  "202611280038_google_only_org_rpc.sql",
 ];
 const TABLES = new Set([
   "venues",
@@ -262,6 +265,9 @@ export async function startShim({ port = 54321, quiet = true } = {}) {
       db.transaction(async (tx) => {
         if (!service) {
           const email = userId ? ((await tx.query("select email from auth.users where id=$1", [userId])).rows[0]?.email ?? "") : "";
+          // Simula el backend de Onza: toda sesión que el simulador emite cuenta como «sesión de Google» registrada
+          // (private.google_sessions, migración 037). Solo existe en el simulador local, nunca en un despliegue.
+          if (userId) await tx.query("insert into private.google_sessions(session_id,user_id) values($1,$2) on conflict do nothing", [`shim-${userId}`, userId]);
           await tx.query("select set_config('request.jwt.claims',$1,true)", [
             userId ? JSON.stringify(claims(userId, email)) : "",
           ]);

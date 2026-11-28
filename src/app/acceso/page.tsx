@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { portalHref } from "@/lib/portal-links";
+import { googleClientId } from "@/lib/auth/google-config";
 import { AuthForm } from "@/features/account/components/auth-form";
 import { safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
@@ -30,6 +31,7 @@ export default async function Page({
         <div className={styles.actions}>
           <AuthForm
             next={destination}
+            googleClientId={googleClientId()}
             notice={
               error
                 ? "El enlace venció o ya se usó. Intentá de nuevo."

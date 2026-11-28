@@ -34,6 +34,8 @@ export const LATER_MIGRATIONS = [
   "202611280034_organizations.sql",
   "202611280035_platform_rpc.sql",
   "202611280036_google_only_access.sql",
+  "202611280037_google_only_staff.sql",
+  "202611280038_google_only_org_rpc.sql",
 ];
 export async function database() {
   const db = new PGlite();
@@ -106,8 +108,12 @@ export async function actor(
   anonymous = true,
 ) {
   await db.exec("reset role");
+  // Sesión de Google registrada (migración 037): el personal solo opera con ella.
+  const registry = (await db.query<{ t: string | null }>("select to_regclass('private.google_sessions')::text as t")).rows[0].t;
+  if (!anonymous && registry)
+    await db.query("insert into private.google_sessions(session_id,user_id) values($1,$2) on conflict(session_id) do update set user_id=excluded.user_id", [session, user]);
   await db.query(`select set_config('request.jwt.claims',$1,false)`, [
-    JSON.stringify({ sub: user, session_id: session, is_anonymous: anonymous }),
+    JSON.stringify({ sub: user, session_id: session, is_anonymous: anonymous, app_metadata: { provider: "google" }, amr: [{ method: "oauth", timestamp: Math.floor(Date.now() / 1000) }] }),
   ]);
   await db.exec("set role authenticated");
 }

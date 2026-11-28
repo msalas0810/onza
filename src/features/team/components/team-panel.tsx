@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { z } from "zod";
 import {
   Button,
@@ -8,7 +8,6 @@ import {
   Notice,
   SegmentedControl,
   StatusBadge,
-  TextField,
 } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { Users } from "lucide-react";
@@ -51,7 +50,7 @@ async function call(input: Record<string, unknown>) {
   return body;
 }
 
-/** Equipo del local: alta con contraseña temporal (se muestra una sola vez), cambio de permiso y retiro de acceso. */
+/** Equipo del local: cambio de permiso y retiro de acceso. El alta es por invitación con Google (/panel/personal); no hay contraseñas. */
 export function TeamPanel({
   venueId,
   venueName,
@@ -63,27 +62,12 @@ export function TeamPanel({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [sheet, setSheet] = useState<
-    | { type: "add" }
     | { type: "role"; member: Member }
     | { type: "revoke"; member: Member }
     | null
   >(null);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    role: "bartender" as Role,
-  });
-  const [formError, setFormError] = useState<{
-    name?: string;
-    email?: string;
-    form?: string;
-  }>({});
+  const [formError, setFormError] = useState<{ form?: string }>({});
   const [newRole, setNewRole] = useState<Role>("bartender");
-  const [created, setCreated] = useState<{
-    password: string | null;
-    name: string;
-  } | null>(null);
-  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -111,49 +95,7 @@ export function TeamPanel({
 
   const admins =
     members?.filter((m) => m.role === "admin" || m.role === "onza").length ?? 0;
-  const close = () => {
-    setSheet(null);
-    setCreated(null);
-    setCopied(false);
-    setFormError({});
-  };
-  async function submitAdd(event: React.FormEvent) {
-    event.preventDefault();
-    const found: typeof formError = {};
-    if (form.name.trim().length < 2)
-      found.name = "Escribí el nombre de la persona.";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim()))
-      found.email = "Escribí un correo válido.";
-    setFormError(found);
-    if (Object.keys(found).length) return;
-    setBusy(true);
-    try {
-      const result = await call({
-        action: "create",
-        venueId,
-        name: form.name,
-        email: form.email,
-        role: form.role,
-      });
-      setCreated({
-        password: (result.password as string | null) ?? null,
-        name: form.name.trim(),
-      });
-      setForm({ name: "", email: "", role: "bartender" });
-      setNotice("");
-      await load();
-    } catch (e) {
-      const message =
-        e instanceof Error ? e.message : "No pudimos crear la cuenta.";
-      setFormError(
-        /correo|cuenta personal/i.test(message)
-          ? { email: message }
-          : { form: message },
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const close = () => setSheet(null);
   async function change(action: "role" | "revoke", member: Member) {
     setBusy(true);
     try {
@@ -187,17 +129,10 @@ export function TeamPanel({
             Empleado opera la barra. Administrador además gestiona el local.
           </p>
         </div>
-        <Button
-          size="sm"
-          onClick={() => {
-            setForm({ name: "", email: "", role: "bartender" });
-            setFormError({});
-            setSheet({ type: "add" });
-          }}
-        >
+        <a className="btn primary sm" href="/panel/personal">
           <Plus size={16} aria-hidden="true" />
-          Agregar persona
-        </Button>
+          Invitar por correo
+        </a>
       </div>
       {notice && (
         <div style={{ marginBottom: 16 }}>
@@ -287,102 +222,6 @@ export function TeamPanel({
           })}
         </div>
       )}
-      <Sheet
-        open={sheet?.type === "add"}
-        onOpenChange={(open) => !open && close()}
-        title={created ? "Cuenta lista" : "Agregar persona"}
-        description={
-          created
-            ? undefined
-            : "Se crea la cuenta y se te muestra una contraseña temporal. No enviamos correo."
-        }
-        actions={
-          created ? (
-            <Button onClick={close}>Listo</Button>
-          ) : (
-            <>
-              <Button variant="secondary" onClick={close}>
-                Cancelar
-              </Button>
-              <Button type="submit" form="add-member" loading={busy}>
-                Crear cuenta
-              </Button>
-            </>
-          )
-        }
-      >
-        {created ? (
-          created.password ? (
-            <div className="stack">
-              <p className="muted">
-                Pasale esta contraseña temporal a {created.name} en mano. Se
-                muestra una sola vez; al entrar va a tener que cambiarla.
-              </p>
-              <div className="secret" data-private="temporary-password">
-                {created.password}
-              </div>
-              <Button
-                variant="secondary"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(created.password ?? "");
-                    setCopied(true);
-                  } catch {
-                    setCopied(false);
-                  }
-                }}
-              >
-                <Copy size={16} aria-hidden="true" />
-                {copied ? "Copiada" : "Copiar contraseña"}
-              </Button>
-            </div>
-          ) : (
-            <p className="muted">
-              {created.name} ya tenía cuenta del equipo. Ahora también accede a
-              este local con su contraseña de siempre.
-            </p>
-          )
-        ) : (
-          <form
-            id="add-member"
-            className="stack"
-            onSubmit={submitAdd}
-            noValidate
-          >
-            <TextField
-              label="Nombre"
-              value={form.name}
-              error={formError.name}
-              autoComplete="off"
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-            <TextField
-              label="Correo del trabajo"
-              type="email"
-              value={form.email}
-              error={formError.email}
-              hint="Distinto de su correo personal."
-              autoComplete="off"
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-            <div className="field">
-              <span>Permiso</span>
-              <SegmentedControl<Role>
-                block
-                label="Permiso"
-                value={form.role}
-                options={roleOptions}
-                onChange={(role) => setForm({ ...form, role })}
-              />
-            </div>
-            {formError.form && (
-              <p role="alert" className="field-error">
-                {formError.form}
-              </p>
-            )}
-          </form>
-        )}
-      </Sheet>
       <Sheet
         open={sheet?.type === "role"}
         onOpenChange={(open) => !open && close()}

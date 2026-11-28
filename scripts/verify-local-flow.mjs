@@ -128,9 +128,10 @@ try {
   );
   await anon.page.goto(`${APP}/equipo/acceso`);
   check(
-    "El acceso del equipo ofrece correo y contraseña, sin registro ni Google",
+    "El acceso del equipo es solo con Google: sin contraseña ni registro",
     (await text(anon.page)).includes("Acceso del equipo") &&
-      !(await text(anon.page)).includes("Google"),
+      (await text(anon.page)).includes("Google") &&
+      (await anon.page.locator("input[type=password]").count()) === 0,
   );
   await anon.context.close();
 
@@ -167,11 +168,12 @@ try {
     /sesion-activa/.test(jp.url()),
   );
   await jp.goto(`${APP}/equipo/acceso`);
-  await jp.waitForURL(/\/staff\//);
+  await jp.waitForURL(/\/equipo\/locales/);
   check(
-    "Con un solo local, el equipo entra directo a la barra",
-    jp.url().endsWith(venue("mil948")),
+    "Con dos locales (Mil948 y Picnic), el equipo elige entre ellos",
+    (await text(jp)).includes("Mil948") && (await text(jp)).includes("Picnic"),
   );
+  await jp.goto(`${APP}/staff/${venue("mil948")}`);
 
   /* 2. El cliente pide */
   await mp.goto(`${APP}/v/mil948`);
@@ -491,78 +493,33 @@ try {
   );
   await shot(ap, "locales-1440");
   await ap.goto(`${APP}/admin/${venue("mil948")}?tab=equipo`);
-  await ap.getByRole("button", { name: "Agregar persona" }).click();
-  const dialog = ap.locator("[role=dialog]");
-  await dialog.getByLabel("Nombre").fill("Pablo Mora");
-  await dialog.getByLabel("Correo del trabajo").fill(people.maria.email);
-  await dialog.getByRole("button", { name: "Crear cuenta" }).click();
-  await dialog.locator("text=cuenta personal").waitFor();
-  check("El correo de un cliente no se convierte en cuenta laboral", true);
-  await dialog.getByLabel("Correo del trabajo").fill("pablo@equipo.demo");
-  await dialog.getByRole("button", { name: "Crear cuenta" }).click();
-  await dialog.locator("[data-private=temporary-password]").waitFor();
-  const temp = await dialog
-    .locator("[data-private=temporary-password]")
-    .innerText();
+  // Ya no hay alta con contraseña temporal: el personal entra con Google y lo autoriza una invitación por correo.
   check(
-    "La contraseña temporal se muestra una sola vez",
-    /^[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/.test(temp),
-    temp.replace(/./g, "•"),
+    "El equipo ya no ofrece alta con contraseña: invita por correo",
+    (await ap.getByRole("button", { name: "Agregar persona" }).count()) === 0 &&
+      (await ap.getByRole("link", { name: "Invitar por correo" }).count()) === 1,
   );
-  await ap.addStyleTag({ content: ".secret{filter:blur(8px)}" });
-  await shot(ap, "equipo-alta-1440");
-  await dialog.getByRole("button", { name: "Listo" }).click();
-  check(
-    "La persona nueva queda con clave temporal pendiente",
-    (await text(ap)).includes("Pablo Mora") &&
-      (await text(ap)).includes("Clave temporal"),
-  );
-  // Pablo entra por el formulario del equipo: debe cambiar la clave antes de operar, en navegación y en la API.
-  const pablo = await open(null, 390, 844);
-  const pg = pablo.page;
-  await pg.goto(`${APP}/equipo/acceso`);
-  await pg.getByLabel("Correo del trabajo").fill("pablo@equipo.demo");
-  await pg.getByLabel("Contraseña", { exact: true }).fill(temp);
-  await pg.getByRole("button", { name: "Ingresar" }).click();
-  await pg.waitForURL(/equipo\/clave/);
-  check(
-    "Con clave temporal, el equipo debe crear la suya antes de operar",
-    true,
-  );
+  // Pablo ya fue autorizado por invitación en dos locales (se simula el resultado de aceptarla).
   const pablosId = (
     await shim.db.query(
-      "select id from auth.users where email='pablo@equipo.demo'",
+      "insert into auth.users(id,email,email_confirmed_at) values(gen_random_uuid(),'pablo@equipo.demo',now()) returning id",
     )
   ).rows[0].id;
-  const blocked = await post(pg, {
-    action: "venue_update",
-    venueId: venue("mil948"),
-    paused: true,
-  });
-  check(
-    "La API rechaza operar con la clave temporal pendiente",
-    blocked.status === 403 &&
-      blocked.body?.error === "PASSWORD_CHANGE_REQUIRED",
-    `HTTP ${blocked.status} ${blocked.body?.error}`,
-  );
-  await pg.goto(`${APP}/staff/${venue("mil948")}`);
-  check("La navegación también lo bloquea", /equipo\/clave/.test(pg.url()));
-  await pg.getByLabel("Contraseña nueva").fill(temp);
-  await pg.getByLabel("Repetir contraseña").fill(temp);
-  await pg.getByRole("button", { name: "Guardar y continuar" }).click();
-  await pg.waitForSelector("text=distinta");
-  check("No se acepta repetir la contraseña temporal", true);
-  await pg.getByLabel("Contraseña nueva").fill("una-clave-propia-1");
-  await pg.getByLabel("Repetir contraseña").fill("una-clave-propia-1");
-  await pg.getByRole("button", { name: "Guardar y continuar" }).click();
-  await pg.waitForURL(/\/staff\//);
-  check("Tras cambiarla, entra a su barra", pg.url().endsWith(venue("mil948")));
-  // Pablo también trabaja en Stiefel Pub; se le quita el acceso solo a Mil948.
   await shim.db.query(
-    "insert into public.memberships(user_id,venue_id,role) values($1,$2,'bartender')",
-    [pablosId, venue("stiefel-pub")],
+    "insert into public.staff_accounts(user_id,display_name,must_change_password) values($1,'Pablo Mora',false)",
+    [pablosId],
   );
+  await shim.db.query(
+    "insert into public.memberships(user_id,venue_id,role) values($1,$2,'bartender'),($1,$3,'bartender')",
+    [pablosId, venue("mil948"), venue("stiefel-pub")],
+  );
+  const pablo = await open("pablo@equipo.demo", 390, 844);
+  const pg = pablo.page;
+  await pg.goto(`${APP}/staff/${venue("mil948")}`);
+  await loaded(pg);
+  check("Con su acceso autorizado, Pablo opera la barra de Mil948", !/Ya no tenés acceso/.test(await text(pg)));
   await ap.goto(`${APP}/admin/${venue("mil948")}?tab=equipo`);
+  check("La persona autorizada aparece en el equipo del local", (await text(ap)).includes("Pablo Mora"));
   await ap
     .locator(".r", { hasText: "Pablo Mora" })
     .getByRole("button", { name: "Quitar acceso" })

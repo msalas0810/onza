@@ -32,9 +32,9 @@ export async function as(db: Db, id: string, email: string | null, claims: Claim
   await db.exec("reset role");
   const amr =
     claims.mfaMinutesAgo === null || claims.mfaMinutesAgo === undefined
-      ? [{ method: "password", timestamp: Math.floor(Date.now() / 1000) - 60 }]
+      ? [{ method: claims.provider === "email" ? "password" : "oauth", timestamp: Math.floor(Date.now() / 1000) - 60 }]
       : [
-          { method: "password", timestamp: Math.floor(Date.now() / 1000) - 3600 },
+          { method: claims.provider === "email" ? "password" : "oauth", timestamp: Math.floor(Date.now() / 1000) - 3600 },
           { method: claims.mfaMethod ?? "totp", timestamp: Math.floor(Date.now() / 1000) - claims.mfaMinutesAgo * 60 },
         ];
   const token: Record<string, unknown> = {
@@ -46,6 +46,13 @@ export async function as(db: Db, id: string, email: string | null, claims: Claim
     // El proveedor lo fija el servidor de autenticación (no el usuario). Por defecto, Google.
     app_metadata: { provider: claims.provider ?? "google" },
   };
+  // Una «sesión de Google» es la que el backend registró tras verificar el ID token (migración 037).
+  if ((claims.provider ?? "google") === "google" && !(claims.anonymous ?? false)) {
+    await db.query(
+      "insert into private.google_sessions(session_id,user_id) values($1,$2) on conflict(session_id) do update set user_id=excluded.user_id",
+      [token.session_id as string, id],
+    );
+  }
   const tokenEmail = claims.tokenEmail === undefined ? email : claims.tokenEmail;
   if (tokenEmail) token.email = tokenEmail;
   await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify(token)]);

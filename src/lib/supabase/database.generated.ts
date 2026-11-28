@@ -1334,6 +1334,12 @@ export type Database = {
       story_admin_reports: { Args: Record<never, never>; Returns: Json };
       platform_access: { Args: { sensitive?: boolean }; Returns: Json };
       platform_is_operator_email: { Args: { p_email: string }; Returns: Json };
+      business_login_allowed: { Args: { p_email: string }; Returns: boolean };
+      register_google_session: {
+        Args: { p_session: string; p_user: string; p_sub: string };
+        Returns: undefined;
+      };
+      auth_user_id_by_email: { Args: { p_email: string }; Returns: string };
       platform_overview: { Args: { input?: Json }; Returns: Json };
       platform_orgs_list: { Args: { input?: Json }; Returns: Json };
       platform_org_get: { Args: { p_id: string }; Returns: Json };

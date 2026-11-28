@@ -1,6 +1,7 @@
 // Recorrido del panel de plataforma y del panel de empresa contra el entorno local (`npm run demo:local`, que usa las migraciones
 // reales sobre una base simulada). Comprueba con un navegador real: acceso solo del operador (404 para todos los demás),
-// inicio de sesión, asistente de 4 pasos, estados, invitación con contraseña elegida por la persona y panel de empresa.
+// asistente de 4 pasos, estados, invitación aceptada con Google y panel de empresa. No hay contraseñas de Onza: el simulador
+// local emite la sesión (y la registra como «sesión de Google», migración 037) igual que lo hace /api/auth/google en producción.
 //
 // Uso: SHIM_MFA_EMAILS=admin.choliempresas@gmail.com PORT=3199 SHIM_PORT=54399 node scripts/demo-local.mjs &
 //      node scripts/verify-platform-local.mjs <carpeta-de-capturas>
@@ -85,14 +86,10 @@ for (const [label, email] of personas) {
 }
 
 // ---------------------------------------------------------------- B. Operador por la interfaz
-const operator = await newContext(null);
+const operator = await newContext(OPERATOR);
 const page = await operator.newPage();
-await page.goto(`${APP}/admin/acceso`, { waitUntil: "networkidle" });
-await page.getByLabel("Correo").fill("admin.choliempresas@gmail.com");
-await page.getByLabel("Contraseña").fill("clave-larga-de-prueba-1");
-await page.getByRole("button", { name: "Ingresar" }).click();
-await page.waitForURL(`${APP}/admin`, { timeout: 30000 });
-check("el operador inicia sesión y ve el resumen global", (await page.getByRole("heading", { name: "Resumen global" }).count()) === 1);
+await page.goto(`${APP}/admin`, { waitUntil: "networkidle" });
+check("el operador (sesión de Google) ve el resumen global", (await page.getByRole("heading", { name: "Resumen global" }).count()) === 1);
 await page.screenshot({ path: `${OUT}/01-resumen.png`, fullPage: true });
 
 await page.goto(`${APP}/admin/nueva-empresa`);
@@ -158,21 +155,24 @@ await page.goto(`${APP}/admin/seguridad`);
 await page.screenshot({ path: `${OUT}/08-seguridad.png`, fullPage: true });
 
 // ---------------------------------------------------------------- C. Invitación y panel de empresa
+const inviteToken = link.split("/").at(-1);
 const guest = await newContext(null);
-const gp = await guest.newPage();
-await gp.goto(link);
-await gp.getByText("Lo invitaron a").waitFor({ timeout: 20000 });
-check("la invitación dice a qué empresa y con qué rol", (await gp.getByText("Bar Central de Prueba").count()) > 0 && (await gp.getByText("Propietario").count()) > 0);
-await gp.getByLabel("Elija su contraseña").fill("corta");
-await gp.getByLabel("Repita la contraseña").fill("corta");
-await gp.getByRole("button", { name: "Activar mi cuenta" }).click();
-check("una contraseña corta se rechaza", (await gp.getByText("Use al menos 10 caracteres").count()) > 0);
-await gp.screenshot({ path: `${OUT}/09-invitacion.png`, fullPage: true });
-await gp.getByLabel("Elija su contraseña").fill("mi-clave-propia-segura");
-await gp.getByLabel("Repita la contraseña").fill("mi-clave-propia-segura");
-await gp.getByRole("button", { name: "Activar mi cuenta" }).click();
-await gp.waitForURL(/\/panel(\?|$)/, { timeout: 30000 });
-check("la persona define su contraseña y entra a su panel", (await gp.getByRole("heading", { name: /Resumen/ }).count()) === 1);
+const gp0 = await guest.newPage();
+await gp0.goto(link);
+await gp0.getByText("Lo invitaron a").waitFor({ timeout: 20000 });
+check("la invitación dice a qué empresa y con qué rol", (await gp0.getByText("Bar Central de Prueba").count()) > 0 && (await gp0.getByText("Propietario").count()) > 0);
+check("la invitación no pide ni crea contraseña", (await gp0.getByLabel(/contraseña/i).count()) === 0 && (await gp0.locator("input[type=password]").count()) === 0);
+await gp0.screenshot({ path: `${OUT}/09-invitacion.png`, fullPage: true });
+const INVITEE = "dueno@barcentral.test";
+await createUser(INVITEE);
+const invitee = await newContext(INVITEE);
+const post = { headers: { origin: APP, "content-type": "application/json" }, data: { token: inviteToken } };
+const wrong = await newContext("impostor@ejemplo.com");
+check("otra cuenta de Google no acepta la invitación", (await status(wrong, "/api/panel/invitations/accept-self", post)) >= 400);
+check("la cuenta invitada acepta la invitación", (await status(invitee, "/api/panel/invitations/accept-self", post)) === 200);
+const gp = await invitee.newPage();
+await gp.goto(`${APP}/panel`);
+check("la persona entra a su panel de empresa", (await gp.getByRole("heading", { name: /Resumen/ }).count()) === 1);
 await gp.screenshot({ path: `${OUT}/10-panel.png`, fullPage: true });
 
 const again = await guest.newPage();
@@ -191,7 +191,7 @@ await gp.goto(`${APP}/panel/clientes`);
 check("clientes se ve con seudónimos (sin correos)", (await gp.getByText(/seudónimo/i).count()) > 0);
 const platformPage = await gp.goto(`${APP}/admin`);
 check("quien pertenece a una empresa recibe 404 real en el panel de plataforma", platformPage?.status() === 404, String(platformPage?.status()));
-const ownerStatus = await status(guest, "/api/platform-admin/data?view=overview");
+const ownerStatus = await status(invitee, "/api/platform-admin/data?view=overview");
 check("y también en su API", ownerStatus === 404, String(ownerStatus));
 
 // ---------------------------------------------------------------- D. Móvil

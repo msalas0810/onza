@@ -34,14 +34,14 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/admin\/acceso$/, cls: "public", gate: "none", note: "Inicio de sesión del operador: no revela nada del panel." },
   { pattern: /^\/panel\/acceso$/, cls: "public", gate: "none" },
   { pattern: /^\/panel\/invitacion\/[A-Za-z0-9_-]{20,100}$/, cls: "public", gate: "token" },
-  { pattern: /^\/api\/panel\/invitations\/(lookup|accept)$/, cls: "public", gate: "token" },
+  { pattern: /^\/api\/panel\/invitations\/lookup$/, cls: "public", gate: "token" },
 
   // --- Empresa ---
   { pattern: /^\/panel(\/(clientes|personal|menu|horarios))?$/, cls: "company", gate: "member" },
   { pattern: /^\/api\/panel\/(data|commands|invitations\/accept-self)$/, cls: "company", gate: "member" },
   { pattern: new RegExp(`^/(admin|staff)/${UUID}(/qr)?$`), cls: "company", gate: "member" },
   { pattern: /^\/equipo(\/(locales|clave))$/, cls: "company", gate: "member" },
-  { pattern: /^\/api\/(team|team\/password|summary|export|waitlist|delivery|loyalty)$/, cls: "company", gate: "member" },
+  { pattern: /^\/api\/(team|summary|export|waitlist|delivery|loyalty)$/, cls: "company", gate: "member" },
 
   // --- Públicas: consumidor, acceso, catálogo y estáticos ---
   { pattern: /^\/$/, cls: "public", gate: "none" },
@@ -52,6 +52,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: new RegExp(`^/orders(/${UUID})?$`), cls: "public", gate: "session" },
   { pattern: /^\/auth\/callback$/, cls: "public", gate: "none" },
   { pattern: /^\/api\/(catalog|commands|orders|social|game|game\/coins|health)$/, cls: "public", gate: "session" },
+  { pattern: /^\/api\/auth\/google(\/nonce)?$/, cls: "public", gate: "none", note: "Inicio de sesión con Google: verifica el ID token, el nonce y la política del portal en el servidor." },
   { pattern: /^\/api\/demo-session$/, cls: "public", gate: "none", note: "Solo con DEMO_MODE=true." },
   { pattern: /^\/(_next|access|brand|fonts|demo-venues|demo-products)\//, cls: "public", gate: "none", note: "Archivos estáticos." },
   { pattern: /^\/(favicon\.ico|manifest\.webmanifest)$/, cls: "public", gate: "none" },
