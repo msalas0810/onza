@@ -52,10 +52,14 @@ Alternativa por consola, si se prefiere no aplicar el esquema por herramientas: 
 
 ## Estado (2026-11-29)
 
-- Esquema en `pedidos`: aplicados los bloques 1 a 3 (migraciones 001–018), verificados byte a byte contra los archivos locales. **Faltan
-  019–047.** El bloque 4 no se aplicó porque Supabase pidió una confirmación por sentencias que considera destructivas
-  (`drop trigger if exists` sobre objetos que aún no existen y un `alter function … rename`) y esa confirmación no se respondió.
-- Sin aplicar todavía: semilla, cuentas y despliegue de `onza-sandbox`. **No hay URL del demo.**
+- Esquema en `pedidos`: aplicadas las migraciones **001–033 completas y la primera parte de la 034** (tablas, funciones y políticas de empresas).
+  Verificado por hash: los bloques 1–7 coinciden byte a byte con los archivos locales (el bloque 4 sin tres `drop trigger if exists`
+  que no hacen nada en una base vacía, y el 5 aplicado en tres partes con el mismo resultado exacto).
+- **Detenido en `drop policy venues_read on public.venues`** (migración 034): Supabase pide confirmación para ciertas sentencias
+  destructivas (`drop trigger`, `drop policy` sin `if exists`) y la confirmación no llega a quien puede responder. Faltan: el resto de la 034
+  (la política nueva `venues_read` y el trigger de pedidos), 035–047, la semilla, las cuentas y el despliegue de `onza-sandbox`.
+  Sentencias que seguirán pidiéndola: ese `drop policy`, un `drop index if exists` y un `alter function … rename` en la 042–043.
+- **No hay URL del demo todavía.**
 
 ## Google en los portales reales
 
