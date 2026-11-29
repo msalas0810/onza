@@ -180,12 +180,17 @@ with plan as (
  insert into public.order_items(order_id,venue_id,product_id,name_snapshot,unit_price_minor_snapshot,quantity,line_total_minor)
  select id, ${q(venue)}, product_id, name, price_minor, qty, price_minor*qty from picked returning order_id
 ), pay as (
- insert into private.payments(id,order_id,merchant_config_ref,status,authorized_minor,captured_minor,expires_at)
- select gen_random_uuid(), id, ${q(`mock:${venue}`)}, 'captured', price_minor*qty, price_minor*qty, at + interval '2 hours' from picked returning id, order_id, captured_minor
+ insert into private.payments(id,order_id,merchant_config_ref,status,authorized_minor,expires_at)
+ select gen_random_uuid(), id, ${q(`mock:${venue}`)}, 'authorized', price_minor*qty, at + interval '2 hours' from picked returning id, order_id, authorized_minor
 )
 insert into private.payment_operations(payment_id,type,idempotency_key,status,provider_state,amount_minor,created_at)
-select pay.id, 'capture', 'demo-capture-'||pay.order_id, 'captured', 'captured', pay.captured_minor, p.at + interval '9 minutes'
-from pay join picked p on p.id=pay.order_id;
+select pay.id, op.type, 'demo-'||op.type||'-'||pay.order_id, op.state, op.state, pay.authorized_minor, p.at + op.after
+from pay join picked p on p.id=pay.order_id
+cross join (values ('authorize','authorized',interval '0 minutes'),('capture','captured',interval '9 minutes')) op(type,state,after);
+-- Un pago nace autorizado (guarda de la 021) y se captura después, como en el flujo real.
+update private.payments set status='captured', captured_minor=authorized_minor
+ where status='authorized' and merchant_config_ref=${q(`mock:${venue}`)}
+   and order_id in (select id from public.orders where venue_id=${q(venue)} and status='delivered');
 commit;`);
 }
 
