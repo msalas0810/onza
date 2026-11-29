@@ -43,7 +43,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. **Cada push a `main` despliega a Production** en Vercel. Código de la app vigente: `8fbe29a` |
 | Commit desplegado en Vercel | La punta de `main`. El primer deployment de Production fue `dpl_8DNAyssP9ShpdqoApx4aeE683Vkh`, desde `238aa87` |
 | Demo desplegada | https://onza-demo.vercel.app (Vercel, código de `main`). Además, según D-2026-11-27-06 (CF) a 09, existe el Worker `onza-demo` en https://onza-demo.onza.workers.dev, publicado desde la rama del juego con una configuración que `feat/unificado` reemplaza (no comprobado en esta sesión; ver PEN-026) |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–038** (comprobado el 2026-11-28), `accounts_required=true`, pagos **mock**. La próxima migración es la **039** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La próxima migración es la **045** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | **Manu, primero: rotar las credenciales expuestas (PEN-025).** Después revisar el PR de `feat/unificado` y decidir si entra a `main`. La Fase 2 no empieza sin su aviso, y las Fases 3 y 4 del plan hay que replantearlas sobre lo que ya trae la rama del juego (PEN-027) |
@@ -93,6 +93,10 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-039 | Sin límite de intentos en `/api/auth/google` ni en `/api/auth/google/nonce` (un cliente abierto permite crear cuentas con Google: acotar por IP) | 2026-11-28 |
 | PEN-040 | Clientes conserva el formulario de correo y contraseña; decidir si se retira cuando Google esté activo (las cuentas sin correo de Google perderían el acceso) | 2026-11-28 |
 | PEN-041 | Probar con una cuenta real: primer inicio del operador con Google, activación y uso del TOTP, y aceptación de una invitación real por un empleado | 2026-11-28 |
+| PEN-042 | Reembolso parcial, cobro automático de suscripciones y facturación electrónica fiscal: dependen del proveedor de pagos real y de Hacienda | 2026-11-29 |
+| PEN-043 | Estaciones separadas cocina/barra y canal de envío de campañas (push/correo) | 2026-11-29 |
+| PEN-044 | Pedido anticipado con el local cerrado (hoy exige local abierto) y regalos entre clientes (deshabilitados) | 2026-11-29 |
+| PEN-045 | Probar en un navegador y en un iPhone real las pantallas 039–044 (inventario, ventas, finanzas, canje, referidos, hora de retiro) | 2026-11-29 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -121,6 +125,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-29-01 · Operación comercial: inventario, comisiones, finanzas, canje, referidos, pedidos anticipados y economía del operador (039–044)
+
+- **Fecha:** 2026-11-29 (America/Costa_Rica)
+- **Persona:** Manu (encargo: auditar y completar solo lo que falta para operar comercialmente, sin tocar producción)
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `feat/portales` · `bfea2d8`, el commit de la 044 y el de esta entrada. No se tocó `main` ni producción.
+- **Qué cambió:** migraciones **039** inventario (anti-sobreventa), **040** comisiones/suscripciones/facturas internas, **041** finanzas y conciliación, **042** canje de puntos y referidos, **043** pedidos anticipados, **044** el operador entra a `/onza`. Pantallas: `/panel/inventario`, `/panel/ventas`, `/admin/finanzas`, canje en el checkout, tarjeta de referidos, hora de retiro y etiqueta «Programado» en la cola. Detalle en `docs/Onza-Operacion-comercial.md`.
+- **Verificado:** `vitest run` 80 archivos, todo en verde; `tsc` y `eslint` sin errores; reversiones probadas dos veces. En `onza-dev` (conteos antes/después iguales: 60 pedidos, 9 locales, 41 productos, 42 usuarios): 039–044 aplicadas con su historial; `scripts/verify-comercial-live.mjs` 11/11 con sesiones reales. Tres Workers republicados y comprobadas las rutas por portal y la puerta de `/onza` y `/admin/finanzas` con sesiones reales.
+- **No verificado:** las pantallas nuevas en un navegador (el Chromium de Playwright de este entorno no coincide con la versión); cobros con proveedor real; el inicio de sesión real con Google (los orígenes siguen sin autorizar, PEN-035); lo escrito por la 042 con datos reales de canje (probado en PGlite, no en vivo).
+- **Decisiones:** triggers y envoltorios en lugar de reescribir `onza_command`; el canje reduce el cobro por triggers BEFORE UPDATE; el pedido anticipado nace autorizado y entra a la cola `anticipación` minutos antes de la hora; los avisos de «security definer ejecutable» del asesor de Supabase siguen el mismo patrón de los RPC anteriores (cada uno comprueba rol adentro).
+- **Cambios fuera del repo:** migraciones 039–044 aplicadas en `onza-dev` por la Management API; Workers `*-dev` republicados (assets en KV); producto temporal de la verificación archivado, cuentas temporales borradas.
+- **Pendientes / siguiente paso:** PEN-035 (Manu) y PEN-042 a PEN-045.
 
 ### D-2026-11-28-04 · Google como único acceso real: verificación del ID token en el servidor, migraciones 037–038 y empleados sin contraseña
 
