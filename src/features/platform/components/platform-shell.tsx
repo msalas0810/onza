@@ -8,6 +8,8 @@ const NAV = [
   { id: "empresas", href: "/admin/empresas", label: "Empresas" },
   { id: "establecimientos", href: "/admin/establecimientos", label: "Establecimientos" },
   { id: "finanzas", href: "/admin/finanzas", label: "Finanzas" },
+  { id: "economia", href: "/onza/economia", label: "Economía y campañas" },
+  { id: "moderacion", href: "/onza/moderacion", label: "Moderación" },
   { id: "usuarios", href: "/admin/usuarios", label: "Usuarios" },
   { id: "auditoria", href: "/admin/auditoria", label: "Auditoría" },
   { id: "seguridad", href: "/admin/seguridad", label: "Seguridad" },

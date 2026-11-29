@@ -67,6 +67,7 @@ for (const file of [
   "202611290041_finance_reports.sql",
   "202611290042_redeem_referrals.sql",
   "202611290043_preorders.sql",
+  "202611290044_operator_onza.sql",
 ])
   await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
 const { rows } = await db.query(

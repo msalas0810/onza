@@ -27,7 +27,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/admin$/, cls: "platform", gate: "operator" },
   { pattern: new RegExp(`^/admin/(${PLATFORM_PAGES.join("|")})(/[A-Za-z0-9-]+)*$`), cls: "platform", gate: "operator" },
   { pattern: /^\/api\/platform-admin\/(data|commands)$/, cls: "platform", gate: "operator" },
-  { pattern: /^\/onza(\/[a-z]+)?$/, cls: "platform", gate: "legacy-onza", note: "Acceso anterior por rol `onza`; pendiente de unificar con el operador único." },
+  { pattern: /^\/onza(\/[a-z]+)?$/, cls: "platform", gate: "legacy-onza", note: "Economía, catálogo y moderación. Desde 044 la puerta acepta al operador único (Google + MFA) y, por compatibilidad, la membresía `onza`." },
   { pattern: /^\/api\/(onza|platform)$/, cls: "platform", gate: "legacy-onza", note: "Idem." },
 
   // --- Públicas por diseño (acceso del operador y de empresas, invitaciones por token) ---

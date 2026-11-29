@@ -27,6 +27,8 @@ const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
  */
 const OWN_GATE = /^\/admin(\/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento)(\/[A-Za-z0-9-]+)*)?$|^\/panel(\/[A-Za-z0-9_-]+)*$/;
 
+const ONZA_PAGES = /^\/onza(\/[a-z]+)?$/;
+
 /** Only same-site relative paths survive as post-login destinations. */
 export function safeNext(value: string | null | undefined, fallback = "/") {
   if (!value || !value.startsWith("/") || value.startsWith("//"))
@@ -59,6 +61,8 @@ export function decideAccess(
     if (!account.onboarded) return `/onboarding?next=${here}`;
     return null;
   }
+  // Economía, catálogo y moderación: la puerta es de la base (operador único o membresía `onza`); cada página la comprueba.
+  if (ONZA_PAGES.test(path) && !account.mustChangePassword) return null;
   if (STAFF.test(path)) {
     if (signedOutCustomer) return `/equipo/acceso?next=${here}`;
     if (account.kind === "customer") return "/sesion-activa?want=equipo";

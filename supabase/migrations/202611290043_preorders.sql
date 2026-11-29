@@ -41,6 +41,8 @@ begin
  return result;
 end $$;
 
+revoke execute on function private.create_order(jsonb) from public,anon,authenticated;
+
 create function private.orders_apply_schedule() returns trigger language plpgsql security definer set search_path='' as $$
 declare at timestamptz; lead integer;
 begin
