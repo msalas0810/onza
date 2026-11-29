@@ -21,6 +21,10 @@ dibujan ni los botones ni el selector. La regla vive en `src/features/demo/roles
 Las contraseñas y los flags que lo hacen posible (`staff_password_login`, `platform_mfa_optional`) viven en la base del sandbox, no en
 la de los portales reales: son flags de **toda la base** (migración 045), por eso el demo no puede compartir base con ellos.
 
+## Quién puede entrar (código de tester)
+
+Las cuentas con un clic dan administrador y Mega Admin de los datos ficticios, así que se abren **solo con el código de tester** (`SANDBOX_ACCESS_CODE`, secreto del Worker de 16 caracteres como mínimo). Sin código configurado no abre ningún rol. La primera vez la pantalla pide el código; después una cookie firmada de 12 horas permite cambiar de rol. Para rotarlo: `wrangler secret put SANDBOX_ACCESS_CODE --env sandbox` (las cookies anteriores dejan de valer).
+
 ## Los cuatro roles
 
 | Botón | Cuenta ficticia | Entra a | Qué prueba |

@@ -33,7 +33,8 @@ beforeAll(async () => {
   db = await database();
   await db.exec("reset role");
   await db.exec(
-    `insert into auth.users(id) values('${u.rival}'),('${u.rivalAdmin}'),('${u.onza}'),('${u.noProfile}');
+    `insert into auth.users(id) values('${u.rival}'),('${u.rivalAdmin}'),('${u.noProfile}');
+     insert into auth.users(id,email,email_confirmed_at) values('${u.onza}','admin.choliempresas@gmail.com',now());
      insert into public.memberships(user_id,venue_id,role) values
        ('${u.rival}','${ids.patio}','bartender'),('${u.rivalAdmin}','${ids.patio}','admin'),('${u.onza}','${ids.venue}','onza');
      insert into public.profiles(user_id,full_name,username,phone_country,phone_e164,birth_date,terms_version,privacy_version,terms_accepted_at)

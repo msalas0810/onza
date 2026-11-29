@@ -13,9 +13,11 @@ update private.configuration set staff_password_login=true, platform_mfa_optiona
 -- 2) El operador del sandbox es una cuenta ficticia: el correo real del operador no existe en esta base.
 do $$ begin
  perform set_config('onza.allow_operator_change','on',true);
+ perform set_config('onza.allow_sandbox_operator','on',true); -- excepción de la migración 048, solo en este proyecto de demo
  delete from private.platform_operators where true;
  insert into private.platform_operators(email,role) values('mega@demo.onza.test','super_admin');
  perform set_config('onza.allow_operator_change','off',true);
+ perform set_config('onza.allow_sandbox_operator','off',true);
 end $$;
 
 -- 3) Cuentas ficticias (correo confirmado, contraseña con bcrypt). Los campos de token en '' evitan que GoTrue falle al leerlas.

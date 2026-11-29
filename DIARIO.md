@@ -43,10 +43,10 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–047** (045–047 versionadas en el repo el 2026-11-29; hashes idénticos al historial), `accounts_required=true`, pagos **mock**. **Flags de contraseña encendidos** en `onza-dev` (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **048** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–048** (hashes idénticos al historial; 048 = operador único), `accounts_required=true`, pagos **mock**. **Flags de contraseña encendidos** en `onza-dev` (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **049** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | Manu: iniciar sesión **una vez con una cuenta real de Google** en cada portal (PEN-046) y, si entra, apagar `staff_password_login`/`platform_mfa_optional` en `onza-dev` y quitar `CUSTOMER_EMAIL_LOGIN`. Después: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
+| Siguiente tarea exacta | Manu: iniciar sesión **una vez con una cuenta real de Google** en cada portal (PEN-046). Si entra, ejecutar el corte a solo-Google de `docs/seguridad-acceso.md` (una sentencia reversible) y quitar `CUSTOMER_EMAIL_LOGIN`; en el panel de Supabase desactivar sesiones anónimas y registro por correo. Después: repo privado, retirar Vercel, rotar la `service_role` (PEN-025) |
 
 ### Pendientes abiertos
 
@@ -127,6 +127,23 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-29-05 · Refuerzo de seguridad: operador único en la base, rol `onza` inerte, puerta de testers y pruebas de aislamiento
+
+- **Fecha:** 2026-11-29 (America/Costa_Rica)
+- **Persona:** Manu (encargo: acceso restringido desde backend y Supabase por rol; Mega Admin solo `admin.choliempresas@gmail.com`; sandbox solo para testers; sin tocar producción).
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/brave-clarke-rqrbip` · commit de esta entrada. No se tocó `main` ni producción.
+- **Auditoría (atacando `onza-dev` en vivo):** con un invitado anónimo se llamaron las 142 funciones públicas ejecutables por `authenticated` y se probaron las 29 tablas: ninguna función privilegiada devolvió datos, todas las tablas tienen RLS, no hay escritura directa y el invitado solo lee el menú público. Verificación del ID token, portal fijado por el despliegue y registro de sesión de Google ya eran correctos. **Brechas reales:** (1) `onza-dev` tenía **dos operadores** (`mega@onza.test` además del dueño): la lista solo tenía candado de escritura, no de cardinalidad; (2) `private.is_onza()` aceptaba la membresía heredada con rol `onza` (ninguna ruta la concede, pero era un camino a funciones de plataforma fuera del operador único); (3) el sandbox abría administrador y Mega Admin a cualquiera con la URL; (4) `/onza` respondía una pantalla de error genérica a un visitante en vez de 404.
+- **Qué cambió:**
+  - Migración **048**: índice único (una sola fila de operador), `OPERATOR_EMAIL_FIXED` (el correo solo puede ser el del dueño; el sandbox declara su excepción local con `onza.allow_sandbox_operator`) y `is_onza()` = operador con sesión de Google. Con su reversión.
+  - Puerta de testers del sandbox: código `SANDBOX_ACCESS_CODE` (secreto del Worker, ≥16 caracteres, falla cerrado), comparación de tiempo constante y cookie httpOnly firmada de 12 h (`src/features/demo/server/tester-pass.ts`).
+  - `/onza/*` se resuelve en el proxy como las páginas de plataforma (404 real). Documentado en `docs/seguridad-acceso.md`.
+- **Fuera del repo:** en `onza-dev` se borró la fila `mega@onza.test` de la lista de operadores y se aplicó/registró la 048 (hash idéntico al archivo); la 048 está también en `pedidos` (hashes de funciones idénticos a `onza-dev`); secreto `SANDBOX_ACCESS_CODE` en `onza-sandbox`; sandbox y los tres `*-dev` republicados.
+- **Verificado:** suite completa **84 archivos / 580 pruebas en verde** (nuevas: `tests/db/access-model.test.ts` con empleado, administrador de local, dueño de empresa A contra empresa B, membresía `onza` y cliente; `tests/demo/tester-gate.test.ts`; operador único en `platform-operator.test.ts`); `tsc` y `eslint` limpios. En vivo: segundo operador rechazado aun con el interruptor (`OPERATOR_EMAIL_FIXED` y clave duplicada); sin sesión, `/admin`, `/onza`, `/api/platform-admin/*` dan 404 y `/api/onza` 401; Google con credencial falsa 401, con alcance ajeno u origen ajeno 403; `/api/demo-session` 404 en los tres portales reales; sandbox: sin código o con uno falso no abre ningún rol, y con código solo Mega Admin llega a `/admin` y `/onza` (los demás roles 404).
+- **No verificado:** inicio de sesión real con Google (necesita una cuenta de Google); MFA/TOTP de punta a punta; los permisos de empleado y administrador con identidades reales de Google (solo con sesiones simuladas en las pruebas de base de datos); Safari de iPhone.
+- **Decisiones y riesgos residuales:** (a) **Los flags de contraseña de `onza-dev` siguen encendidos** hasta comprobar un inicio de sesión real con Google (la condición que pediste); el corte es una sentencia reversible, en `docs/seguridad-acceso.md`. (b) Auth de `onza-dev` permite sesiones anónimas y registro por correo: la API de gestión no tiene permiso para cambiarlo (`project_admin_write`); son inertes (RLS y `accounts_required`), se cierran en el panel de Supabase. (c) Las escrituras de economía (`/api/onza`) exigen al operador con Google pero **no** TOTP reciente: solo las operaciones de `platform_*` lo piden; extenderlo es una decisión de producto. (d) `rls_auto_enable()` (ayudante de plataforma de `onza-dev`) es ejecutable por `authenticated`; no hace nada útil al llamarlo.
+- **Pendientes / siguiente paso:** PEN-046 (primer inicio de sesión real con Google; luego el corte de contraseñas).
 
 ### D-2026-11-29-04 · Sandbox completo y desplegado, causa real del error de Google y arreglo de `/panel` para el empleado
 

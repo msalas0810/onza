@@ -42,9 +42,10 @@ export async function proxy(request: NextRequest) {
   // Un fallo transitorio de Auth no es «sin sesión»: no se redirige al acceso ni se adivina la cuenta. Se pide reintentar.
   if (authError && transientFailure(authError) && !PASS_THROUGH.test(pathname))
     return retryResponse(request);
-  // Páginas del panel de plataforma: la decisión se toma ACÁ para que quien no es el operador reciba un 404 real.
+  // Páginas del panel de plataforma y de economía (/onza): desde 048 ambas son solo del operador único. La decisión se toma ACÁ
+  // para que quien no es el operador reciba un 404 real.
   const rule = classifyRoute(pathname);
-  if (rule?.gate === "operator" && !pathname.startsWith("/api/")) {
+  if ((rule?.gate === "operator" || rule?.gate === "legacy-onza") && !pathname.startsWith("/api/")) {
     const decision = await platformPageDecision(db, data.user, authError, {
       requestId: requestIdOf(request),
       ip: clientIpOf(request),

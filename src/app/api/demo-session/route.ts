@@ -8,10 +8,11 @@ import {
   type DemoRole,
 } from "@/features/demo/server/demo-accounts";
 import { DEMO_ROLE_COOKIE } from "@/features/demo/roles";
+import { TESTER_COOKIE, TESTER_TTL_SECONDS, codeMatches, cookieFrom, issuePass, passIsValid, testerCode } from "@/features/demo/server/tester-pass";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
-const Body = z.object({ role: z.enum(["customer", "bartender", "admin", "mega"]) });
+const Body = z.object({ role: z.enum(["customer", "bartender", "admin", "mega"]), code: z.string().max(200).optional() });
 
 /** A dónde va cada rol al entrar. Lo decide el servidor con la sesión recién creada; el navegador no elige. */
 async function destination(
@@ -45,7 +46,17 @@ export async function POST(request: Request) {
       { error: "INVALID_INPUT" },
       { status: 422, headers },
     );
-  const { role } = parsed.data;
+  const { role, code } = parsed.data;
+  // Puerta de testers: sin código configurado el sandbox no abre; con él, solo entra quien tiene la cookie firmada o el código.
+  const secret = testerCode();
+  if (!secret)
+    return NextResponse.json({ error: "TESTER_ACCESS_NOT_CONFIGURED" }, { status: 503, headers });
+  const hasPass = await passIsValid(cookieFrom(request, TESTER_COOKIE), secret);
+  if (!hasPass && !(await codeMatches(code, secret)))
+    return NextResponse.json(
+      { error: code ? "TESTER_CODE_INVALID" : "TESTER_CODE_REQUIRED" },
+      { status: 401, headers },
+    );
   const credentials = demoCredentials(role);
   if (!credentials)
     return NextResponse.json(
@@ -61,6 +72,8 @@ export async function POST(request: Request) {
     );
   const response = NextResponse.json({ ok: true, role, next: await destination(db, role) }, { headers });
   // Solo para rotular el selector de roles: no concede nada y el servidor nunca la lee.
+  if (!hasPass)
+    response.cookies.set(TESTER_COOKIE, await issuePass(secret), { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: TESTER_TTL_SECONDS });
   response.cookies.set(DEMO_ROLE_COOKIE, role, { path: "/", sameSite: "lax", secure: true, maxAge: 60 * 60 * 12 });
   return response;
 }
