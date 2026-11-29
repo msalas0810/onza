@@ -39,14 +39,14 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 
 | Campo | Valor |
 | --- | --- |
-| Rama vigente de trabajo | `feat/portales` (une `feat/unificado` y `feat/mega-admin`; tres portales, D-2026-11-28-02). Antes `feat/unificado`: Fase 1 (`feat/workers`) más `claude/eloquent-hamilton-rw4w0y` hasta `6e027e3`, con PR hacia `main`, **sin integrar** (D-2026-11-27-10). `main` sigue siendo la única versión oficial |
-| `main` | Versión oficial. **Cada push a `main` despliega a Production** en Vercel. Código de la app vigente: `8fbe29a` |
-| Commit desplegado en Vercel | La punta de `main`. El primer deployment de Production fue `dpl_8DNAyssP9ShpdqoApx4aeE683Vkh`, desde `238aa87` |
-| Demo desplegada | https://onza-demo.vercel.app (Vercel, código de `main`). Además, según D-2026-11-27-06 (CF) a 09, existe el Worker `onza-demo` en https://onza-demo.onza.workers.dev, publicado desde la rama del juego con una configuración que `feat/unificado` reemplaza (no comprobado en esta sesión; ver PEN-026) |
+| Rama vigente de trabajo | `main` es la **única** versión (unificada el 2026-11-29 desde `feat/portales`, D-2026-11-29-02). Plan en curso: `docs/plan-maestro.md`. Las ramas viejas se archivan como tags `archive/*` y se borran |
+| `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
+| Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
+| Demo desplegada | Destino nuevo: un solo Worker de Cloudflare `onza-demo` (etapa 10 del plan). Mientras tanto siguen los tres Workers `onza-*-dev` de D-2026-11-28-02 |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La próxima migración es la **045** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | **Manu, primero: rotar las credenciales expuestas (PEN-025).** Después revisar el PR de `feat/unificado` y decidir si entra a `main`. La Fase 2 no empieza sin su aviso, y las Fases 3 y 4 del plan hay que replantearlas sobre lo que ya trae la rama del juego (PEN-027) |
+| Siguiente tarea exacta | Seguir `docs/plan-maestro.md` desde la etapa 2 (limpieza). Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
 
 ### Pendientes abiertos
 
@@ -125,6 +125,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-29-02 · Unificar todo en `main` y respaldar antes del plan maestro
+
+- **Fecha:** 2026-11-29 (America/Costa_Rica)
+- **Persona:** Manu (encargo: examinar Onza, una sola versión sin ramas, limpiar, cuentas demo fáciles, mejorar UX, mega admin y plan para dejarla lista para inversionistas).
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/keen-ptolemy-mvwr23` creada desde `feat/portales` (`4c3536b`) · `9ccc9d2` (Vercel apagado) y el commit de esta entrada; entra a `main` por PR.
+- **Hallazgo:** `main` (`20c8cac`) estaba detrás de la base: `onza-dev` tiene 001–044 y `feat/portales` contiene todo `main` más Workers, juego, mega admin, portales, Google y 039–044 (0 commits atrás). Decisión de Manu: `feat/portales` pasa a ser `main`. No entran las ramas de invitado, `claude/kind-cannon-4gv720` ni `feat/mapa-interactivo` (chocan con el blueprint §0 y con 025/026); quedan en tags `archive/*`.
+- **Respaldo:** exportación lógica de 108 tablas (`public`, `private`, `auth`, `storage`) de `onza-dev` por la Management API, fuera del repo (contiene cuentas de Auth; no versionar). Conteos: 44 usuarios, 63 pedidos, 9 locales, 0 empresas.
+- **Plan:** `docs/plan-maestro.md` (etapas 0–11; decisiones de Manu: una URL en Cloudflare, contraseña con flag para la demo, juego simplificado en Perfil, reset de datos con respaldo).
+- **Verificado:** `npm run typecheck`, `npm run lint` (0 errores, 2 avisos) y `vitest run` 79 archivos / 544 pruebas sobre `4c3536b`.
+- **No verificado:** build de Next y CI de esta punta (corre en el PR).
+- **Bloqueos del entorno:** el proxy de git solo permite subir a la rama de sesión: los tags `archive/*` y el borrado de ramas remotas quedan como comandos para Manu. El repo sigue **público**: no se escriben contraseñas en el repo hasta que sea privado.
 
 ### D-2026-11-29-01 · Operación comercial: inventario, comisiones, finanzas, canje, referidos, pedidos anticipados y economía del operador (039–044)
 
