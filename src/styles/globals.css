@@ -3951,3 +3951,20 @@ button.link-button {
   padding-top: var(--onza-space-16);
   border-top: 1px solid var(--onza-border);
 }
+
+/* Íconos animados (src/components/ui/animated-icon.tsx). Una clase por gesto; con movimiento reducido, quietos. */
+.ico-spin { animation: spin 800ms linear infinite; }
+.ico-pop { animation: ico-pop var(--onza-motion-confirm) var(--onza-motion-ease); }
+.ico-wiggle { animation: ico-wiggle 480ms var(--onza-motion-ease); transform-origin: 50% 20%; }
+.ico-bounce { animation: ico-bounce 520ms var(--onza-motion-ease); }
+.ico-pulse { animation: ico-pulse 1600ms var(--onza-motion-ease) infinite; }
+.ico-draw path, .ico-draw line, .ico-draw polyline, .ico-draw circle, .ico-draw rect { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ico-draw 520ms var(--onza-motion-ease) forwards; }
+@keyframes ico-pop { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes ico-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-6deg); } }
+@keyframes ico-bounce { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-5px); } 65% { transform: translateY(1px); } }
+@keyframes ico-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: 0.75; } }
+@keyframes ico-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ico-spin, .ico-pop, .ico-wiggle, .ico-bounce, .ico-pulse { animation: none; }
+  .ico-draw path, .ico-draw line, .ico-draw polyline, .ico-draw circle, .ico-draw rect { animation: none; stroke-dashoffset: 0; }
+}

@@ -31,7 +31,7 @@ describe("portales", () => {
       expect(portalServes("clientes", path)).toBe(false);
       expect(portalServes("negocios", path)).toBe(false);
     }
-    for (const path of ["/panel/menu", "/api/panel/data", "/equipo/clave"]) {
+    for (const path of ["/panel/menu", "/api/panel/data", "/equipo/locales"]) {
       expect(portalServes("negocios", path)).toBe(true);
       expect(portalServes("clientes", path)).toBe(false);
       expect(portalServes("admin", path)).toBe(false);

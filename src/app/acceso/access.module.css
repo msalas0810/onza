@@ -143,14 +143,6 @@
   color: var(--onza-text-muted);
 }
 
-.actions :global(.soon) {
-  font-size: var(--onza-type-caption-size);
-  font-weight: 400;
-  background: transparent;
-  padding: 0;
-  margin-left: auto;
-}
-
 .actions :global(.auth-provider) {
   position: relative;
   justify-content: flex-start;
@@ -162,34 +154,8 @@
   flex-shrink: 0;
 }
 
-.actions :global(.email-access) {
-  margin-top: var(--onza-space-12);
-}
-
-.actions :global(summary) {
-  list-style: none;
-  cursor: pointer;
-}
-
-.actions :global(summary::-webkit-details-marker) {
-  display: none;
-}
-
-.actions :global(summary):focus-visible {
-  outline: 3px solid var(--onza-focus);
-  outline-offset: 4px;
-}
-
 .actions :global(.btn):active:not(:disabled) {
   transform: none;
-}
-
-.actions :global(.email-fields) {
-  padding-top: var(--onza-space-24);
-}
-
-.actions :global(.email-fields .segmented) {
-  margin-bottom: var(--onza-space-20);
 }
 
 .actions :global(.notice.error) {
@@ -197,6 +163,65 @@
   color: var(--onza-access-text);
   background: var(--onza-surface-raised);
   border-color: var(--onza-control-border);
+}
+
+.actions :global(.switch-mode) {
+  margin: 0;
+  text-align: center;
+  color: var(--onza-text-muted);
+}
+
+.actions :global(.demo-login) {
+  margin-top: var(--onza-space-32);
+  display: grid;
+  gap: var(--onza-space-12);
+}
+
+.actions :global(.demo-login-title) {
+  margin: 0;
+  text-align: center;
+  font-size: var(--onza-type-caption-size);
+  color: var(--onza-text-muted);
+}
+
+.actions :global(.demo-login-row) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--onza-space-8);
+}
+
+.actions :global(.demo-chip) {
+  display: grid;
+  justify-items: center;
+  gap: var(--onza-space-4);
+  min-height: 64px;
+  padding: var(--onza-space-8) var(--onza-space-4);
+  border: 1px solid var(--onza-access-glass-border);
+  border-radius: var(--onza-radius-control);
+  background: var(--onza-access-glass);
+  color: var(--onza-access-text);
+  font: inherit;
+  font-size: var(--onza-type-caption-size);
+  cursor: pointer;
+  transition: transform var(--onza-motion-press) var(--onza-motion-ease), border-color var(--onza-motion-state) var(--onza-motion-ease);
+}
+
+.actions :global(.demo-chip):hover:not(:disabled) {
+  border-color: var(--onza-access-text);
+}
+
+.actions :global(.demo-chip):active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.actions :global(.demo-chip):focus-visible {
+  outline: 3px solid var(--onza-access-glass-focus);
+  outline-offset: 2px;
+}
+
+.actions :global(.demo-chip):disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .actions :global(.link-button) {

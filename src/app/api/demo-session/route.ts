@@ -3,13 +3,14 @@ import { z } from "zod";
 import { isAllowedRequestOrigin } from "@/lib/request-origin";
 import { serverDb } from "@/lib/supabase/server";
 import {
+  DEMO_ROLES,
   demoCredentials,
   demoEnabled,
 } from "@/features/demo/server/demo-accounts";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
-const Body = z.object({ role: z.enum(["customer", "bartender", "admin"]) });
+const Body = z.object({ role: z.enum(DEMO_ROLES) });
 
 /** Inicia sesión con una cuenta demo leyendo sus credenciales del servidor. */
 export async function POST(request: Request) {

@@ -109,8 +109,8 @@ export function GoogleSignIn({
     attempt.current();
   }, [prepare]);
 
-  if (!clientId)
-    return <Notice tone="warning" title="Acceso con Google no disponible">Este entorno todavía no tiene configurado el acceso con Google.</Notice>;
+  // Sin cliente OAuth configurado el botón no se muestra: el acceso con correo sigue disponible.
+  if (!clientId) return null;
 
   return (
     <div>

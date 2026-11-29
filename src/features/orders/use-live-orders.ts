@@ -14,7 +14,7 @@ export function useLiveOrders({
   const [connection, setConnection] = useState("Conectando");
   const [revision, setRevision] = useState(0);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [access, setAccess] = useState<"ok" | "lost" | "password">("ok");
+  const [access, setAccess] = useState<"ok" | "lost">("ok");
   // Diferencia entre el reloj del servidor y el del dispositivo: los plazos se cuentan con la hora del servidor.
   const [clockOffset, setClockOffset] = useState(0);
   const refresh = useCallback(() => setRevision((n) => n + 1), []);
@@ -58,15 +58,7 @@ export function useLiveOrders({
           revoked = true;
         }
         if (response.status === 401) setSessionExpired(true);
-        if (response.status === 403)
-          setAccess(
-            typeof json === "object" &&
-              json &&
-              "error" in json &&
-              json.error === "PASSWORD_CHANGE_REQUIRED"
-              ? "password"
-              : "lost",
-          );
+        if (response.status === 403) setAccess("lost");
         else if (response.ok) setAccess("ok");
         if (!response.ok)
           throw new Error(

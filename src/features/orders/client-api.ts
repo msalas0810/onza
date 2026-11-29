@@ -13,9 +13,6 @@ export class CommandError extends Error {
 export const isSessionError = (error: unknown) =>
   error instanceof CommandError &&
   ["SESSION_REQUIRED", "ACCOUNT_REQUIRED"].includes(error.code);
-/** La cuenta del equipo tiene una contraseña temporal pendiente de cambio. */
-export const isPasswordChangeError = (error: unknown) =>
-  error instanceof CommandError && error.code === "PASSWORD_CHANGE_REQUIRED";
 export async function sendCommand(input: Record<string, unknown>) {
   if (!navigator.onLine)
     throw new CommandError(

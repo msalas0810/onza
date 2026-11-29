@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoutButton } from "@/features/account/components/account-actions";
 import type { PanelOrg } from "../types";
 import styles from "./platform.module.css";
 
@@ -39,6 +40,7 @@ export function PanelShell({ active, orgs, org, venueId, children }: { active: P
         <nav aria-label="Panel de empresa" className={styles.nav}>
           {NAV.filter((n) => can(n.id)).map((n) => <Link key={n.id} href={`${n.path}?${qs()}`} aria-current={n.id === active ? "page" : undefined}>{n.label}</Link>)}
         </nav>
+        <LogoutButton to="/equipo/acceso" compact />
       </aside>
       <main className={styles.main}>{children}</main>
     </div>

@@ -6,6 +6,7 @@ import { staffHome } from "@/features/team/server/staff-home";
 import { currentAccount } from "@/lib/account";
 import { safeNext } from "@/lib/access-policy";
 import { googleClientId } from "@/lib/auth/google-config";
+import { staffPasswordLogin } from "@/lib/auth/password-login";
 
 export const dynamic = "force-dynamic";
 export default async function Page({
@@ -23,8 +24,7 @@ export default async function Page({
     <AccessFrame
       video
       eyebrow="Equipo"
-      title="Acceso del equipo"
-      subtitle="Entrá con el correo de Google que tu local autorizó."
+      title="Equipo"
     >
       {vencida && (
         <div style={{ marginBottom: 16 }}>
@@ -33,7 +33,7 @@ export default async function Page({
           </Notice>
         </div>
       )}
-      <StaffLogin next={safeNext(next, "") || undefined} googleClientId={googleClientId()} />
+      <StaffLogin next={safeNext(next, "") || undefined} googleClientId={googleClientId()} passwordEnabled={staffPasswordLogin()} />
     </AccessFrame>
   );
 }

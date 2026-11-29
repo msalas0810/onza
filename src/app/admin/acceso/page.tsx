@@ -1,5 +1,6 @@
 import { safeNext } from "@/lib/access-policy";
 import { googleClientId } from "@/lib/auth/google-config";
+import { staffPasswordLogin } from "@/lib/auth/password-login";
 import { PortalLogin } from "@/features/platform/components/portal-login";
 
 export const dynamic = "force-dynamic";
@@ -18,5 +19,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
 }
 
 function PortalLoginGate({ notice, next }: { notice?: string; next: string }) {
-  return <PortalLogin mode="operator" next={next} notice={notice} googleClientId={googleClientId()} />;
+  return <PortalLogin mode="operator" next={next} notice={notice} googleClientId={googleClientId()} passwordEnabled={staffPasswordLogin()} />;
 }

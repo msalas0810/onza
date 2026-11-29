@@ -3,7 +3,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GoogleSignIn } from "@/components/ui/google-sign-in";
-import { Mail } from "lucide-react";
 import { browserDb } from "@/lib/supabase/browser";
 import { Button, TextField } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
@@ -73,93 +72,75 @@ export function AuthForm({ next, notice, googleClientId }: { next: string; notic
     }
   }
   return (
-    <>
-      <div className="stack tight">
-        <GoogleSignIn
-          clientId={googleClientId}
-          scope="customer"
-          next={next}
-          onSuccess={(to) => {
-            router.replace(to);
-            router.refresh();
-          }}
+    <div className="stack tight">
+      <form className="stack tight" onSubmit={submit} noValidate aria-label={up ? "Crear cuenta" : "Ingresar"}>
+        <TextField
+          label="Correo"
+          type="email"
+          autoComplete={up ? "email" : "username"}
+          inputMode="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
-        <Button className="auth-provider" variant="secondary" disabled>
-          <span className="auth-icon auth-icon-apple" aria-hidden="true" />
-          Continuar con Apple <span className="soon">Próximamente</span>
+        <TextField
+          label="Contraseña"
+          type="password"
+          autoComplete={up ? "new-password" : "current-password"}
+          required
+          hint={up ? "Al menos 8 caracteres." : undefined}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {up && (
+          <TextField
+            label="Confirmá la contraseña"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
+        )}
+        {error && (
+          <p className="notice error" role="alert">
+            {error}
+          </p>
+        )}
+        <Button type="submit" loading={busy}>
+          {up ? "Crear cuenta" : "Entrar"}
         </Button>
-      </div>
-      <details className="email-access" open={notice ? true : undefined}>
-        <summary className="btn secondary auth-provider">
-          <Mail size={20} aria-hidden="true" />
-          Continuar con correo
-        </summary>
-        <div className="email-fields">
-          <form className="stack tight" onSubmit={submit} noValidate>
-            <h2 className="email-title">
-              {up ? "Creá tu cuenta" : "Ingresá con tu correo"}
-            </h2>
-            <TextField
-              label="Correo"
-              type="email"
-              autoComplete={up ? "email" : "username"}
-              inputMode="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <TextField
-              label="Contraseña"
-              type="password"
-              autoComplete={up ? "new-password" : "current-password"}
-              required
-              hint={up ? "Al menos 8 caracteres." : undefined}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            {up && (
-              <TextField
-                label="Confirmá la contraseña"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-              />
-            )}
-            {error && (
-              <p className="notice error" role="alert">
-                {error}
-              </p>
-            )}
-            <Button type="submit" loading={busy}>
-              {up ? "Crear cuenta" : "Ingresar"}
-            </Button>
-            {!up && (
-              <Link
-                className="link-button"
-                href="/recuperar"
-              >
-                ¿Olvidaste tu contraseña?
-              </Link>
-            )}
-            <p className="switch-mode">
-              {up ? "¿Ya tenés cuenta?" : "¿No tenés cuenta?"}{" "}
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => {
-                  setMode(up ? "in" : "up");
-                  setError("");
-                }}
-              >
-                {up ? "Ingresá" : "Creá una"}
-              </button>
-            </p>
-          </form>
-        </div>
-      </details>
-    </>
+      </form>
+      <GoogleSignIn
+        clientId={googleClientId}
+        scope="customer"
+        next={next}
+        onSuccess={(to) => {
+          router.replace(to);
+          router.refresh();
+        }}
+      />
+      <p className="switch-mode">
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => {
+            setMode(up ? "in" : "up");
+            setError("");
+          }}
+        >
+          {up ? "Ya tengo cuenta" : "Crear cuenta"}
+        </button>
+        {!up && (
+          <>
+            {" · "}
+            <Link className="link-button" href="/recuperar">
+              Olvidé mi contraseña
+            </Link>
+          </>
+        )}
+      </p>
+    </div>
   );
 }
 export { safeNext };

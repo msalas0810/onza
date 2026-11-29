@@ -18,19 +18,7 @@ export async function requireVenue(venueId: string, adminOnly = false) {
     admin_only: adminOnly,
   });
   if (permissionError) throw new Error("CONNECTION_ERROR");
-  if (!data) {
-    if (await passwordChangePending(db))
-      throw new Error("PASSWORD_CHANGE_REQUIRED");
-    throw new Error("NOT_AUTHORIZED");
-  }
+  if (!data) throw new Error("NOT_AUTHORIZED");
   return { db, user };
 }
 
-/** ¿La cuenta del equipo debe cambiar su contraseña temporal antes de operar? */
-export async function passwordChangePending(
-  db: Awaited<ReturnType<typeof serverDb>>,
-) {
-  const { data } = await db.rpc("current_account");
-  const value = data as { mustChangePassword?: boolean } | null;
-  return value?.mustChangePassword === true;
-}

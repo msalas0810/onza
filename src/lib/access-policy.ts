@@ -8,8 +8,6 @@ export type AccountKind = "none" | "guest" | "customer" | "staff";
 export type Account = {
   kind: AccountKind;
   onboarded: boolean;
-  /** Cuenta del equipo con contraseña temporal pendiente: no opera hasta cambiarla. */
-  mustChangePassword?: boolean;
 };
 
 export const accountsRequired = (
@@ -17,7 +15,7 @@ export const accountsRequired = (
 ) => env.ACCOUNTS_REQUIRED === "true";
 
 const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|amigos|actividad|juego|tienda|avatar|ranking|bares|historias)(\/|$)|^\/$/;
-const STAFF = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/(locales|clave)$/;
+const STAFF = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/locales$/;
 const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
 /**
  * Panel del superadministrador (`/admin`, `/admin/empresas`, …) y panel de empresa (`/panel`): cada página decide su acceso en el
@@ -50,6 +48,7 @@ export function decideAccess(
   const signedOutCustomer = account.kind === "none" || account.kind === "guest";
   if (path === "/login") return "/equipo/acceso";
   if (OWN_GATE.test(path)) return null;
+  if (path === "/inicio") return signedOutCustomer ? "/acceso" : null;
   if (path === "/onboarding") {
     if (signedOutCustomer) return "/acceso";
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
@@ -62,13 +61,10 @@ export function decideAccess(
     return null;
   }
   // Economía, catálogo y moderación: la puerta es de la base (operador único o membresía `onza`); cada página la comprueba.
-  if (ONZA_PAGES.test(path) && !account.mustChangePassword) return null;
+  if (ONZA_PAGES.test(path)) return null;
   if (STAFF.test(path)) {
     if (signedOutCustomer) return `/equipo/acceso?next=${here}`;
     if (account.kind === "customer") return "/sesion-activa?want=equipo";
-    // Contraseña temporal pendiente: lo único permitido es cambiarla, en la navegación y en la API.
-    if (account.mustChangePassword && path !== "/equipo/clave")
-      return "/equipo/clave";
     return null;
   }
   if (CUSTOMER_ENTRY.test(path)) {

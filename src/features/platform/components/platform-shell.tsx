@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoutButton } from "@/features/account/components/account-actions";
 import { PlatformApiProvider } from "./platform-api";
 import styles from "./platform.module.css";
 
@@ -32,6 +33,7 @@ export function PlatformShell({ active, email, children }: { active: PlatformSec
             ))}
           </nav>
           <Link className="btn" href="/admin/nueva-empresa">Nueva empresa</Link>
+          <LogoutButton to="/admin/acceso" compact />
         </aside>
         <main className={styles.main}>{children}</main>
       </div>

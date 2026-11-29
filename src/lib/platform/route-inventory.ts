@@ -40,12 +40,13 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/panel(\/(clientes|personal|menu|horarios|inventario|ventas))?$/, cls: "company", gate: "member" },
   { pattern: /^\/api\/panel\/(data|commands|invitations\/accept-self)$/, cls: "company", gate: "member" },
   { pattern: new RegExp(`^/(admin|staff)/${UUID}(/qr)?$`), cls: "company", gate: "member" },
-  { pattern: /^\/equipo(\/(locales|clave))$/, cls: "company", gate: "member" },
+  { pattern: /^\/equipo\/locales$/, cls: "company", gate: "member" },
   { pattern: /^\/api\/(team|summary|export|waitlist|delivery|loyalty)$/, cls: "company", gate: "member" },
 
   // --- Públicas: consumidor, acceso, catálogo y estáticos ---
   { pattern: /^\/$/, cls: "public", gate: "none" },
   { pattern: /^\/equipo\/acceso$/, cls: "public", gate: "none" },
+  { pattern: /^\/inicio$/, cls: "public", gate: "session", note: "Elige el espacio de cada cuenta después de entrar; sin sesión vuelve a /acceso." },
   { pattern: /^\/(acceso|confirmar|recuperar|restablecer|login|onboarding|sesion-activa|policies|design-system)$/, cls: "public", gate: "none" },
   { pattern: /^\/v\/[A-Za-z0-9-]+(\/p\/[0-9a-f-]{36})?$/, cls: "public", gate: "none" },
   { pattern: /^\/(cart|checkout|cuenta|settings|amigos|actividad|avatar|bares|historias|juego|ranking|tienda)$/, cls: "public", gate: "session" },

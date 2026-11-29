@@ -286,23 +286,17 @@ export function StaffQueue({
   if (access !== "ok")
     return (
       <EmptyState
-        title={
-          access === "password"
-            ? "Cambiá tu contraseña temporal"
-            : "Ya no tenés acceso a este local"
-        }
+        title="Ya no tenés acceso a este local"
         action={
           <Link
             className={buttonClass({ variant: "secondary" })}
-            href={access === "password" ? "/equipo/clave" : "/equipo/locales"}
+            href="/equipo/locales"
           >
-            {access === "password" ? "Cambiar contraseña" : "Ver mis locales"}
+            Ver mis locales
           </Link>
         }
       >
-        {access === "password"
-          ? "Hasta cambiarla no podés operar."
-          : "Si es un error, pedile al administrador del local que te dé acceso."}
+        Si es un error, pedile al administrador del local que te dé acceso.
       </EmptyState>
     );
 

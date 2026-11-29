@@ -22,7 +22,7 @@ export type StaffContext =
     }
   | {
       ok: false;
-      reason: "login" | "password" | "denied" | "error";
+      reason: "login" | "denied" | "error";
       error?: unknown;
     };
 
@@ -74,8 +74,6 @@ export async function loadStaffContext(
   } catch (error) {
     const code = errorCode(error);
     if (code === "SESSION_REQUIRED") return { ok: false, reason: "login" };
-    if (code === "PASSWORD_CHANGE_REQUIRED")
-      return { ok: false, reason: "password" };
     if (code === "NOT_AUTHORIZED" || code === "RESOURCE_NOT_FOUND")
       return { ok: false, reason: "denied" };
     return { ok: false, reason: "error", error };

@@ -3,15 +3,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { GoogleSignIn } from "@/components/ui/google-sign-in";
+import { PasswordSignIn } from "@/features/account/components/password-sign-in";
 import { Button, Notice, TextField } from "@/components/ui/primitives";
 import styles from "./platform.module.css";
 
 /**
- * Inicio de sesión de los portales de plataforma y de empresa. SOLO con Google: no hay contraseñas de Onza.
+ * Inicio de sesión de los portales de plataforma y de empresa. Con Google, y con contraseña solo si la demo lo permite
+ * (`STAFF_PASSWORD_LOGIN`, reflejo del flag 045 de la base, que es quien decide de verdad).
  * La autorización la decide el servidor (operador único o correo autorizado por un establecimiento); esta pantalla no concede nada.
  * El operador con segundo factor activo escribe además el código de 6 dígitos justo después de entrar con Google.
  */
-export function PortalLogin({ mode, next, notice, googleClientId }: { mode: "operator" | "company"; next: string; notice?: string; googleClientId: string | null }) {
+export function PortalLogin({ mode, next, notice, googleClientId, passwordEnabled = false }: { mode: "operator" | "company"; next: string; notice?: string; googleClientId: string | null; passwordEnabled?: boolean }) {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"google" | "code">("google");
@@ -67,16 +69,15 @@ export function PortalLogin({ mode, next, notice, googleClientId }: { mode: "ope
   return (
     <div className={styles.auth}>
       <div className={styles.authBox}>
-        <h1>{mode === "operator" ? "Acceso de plataforma" : "Acceso de empresa"}</h1>
-        <p className={styles.muted}>
-          {mode === "operator"
-            ? "Entre con la cuenta de Google autorizada para administrar la plataforma."
-            : "Entre con el correo de Google que su empresa autorizó."}
-        </p>
+        <h1>{mode === "operator" ? "Mega admin" : "Tu negocio"}</h1>
         {error && (
           <div aria-live="polite">
             <Notice tone="danger" title="Aviso">{error}</Notice>
           </div>
+        )}
+        {passwordEnabled && <PasswordSignIn onSuccess={afterGoogle} />}
+        {!passwordEnabled && !googleClientId && (
+          <Notice tone="warning" title="Acceso no disponible">Este entorno no tiene un método de acceso configurado.</Notice>
         )}
         <GoogleSignIn clientId={googleClientId} scope={mode === "operator" ? "operator" : "company"} next={next} onSuccess={afterGoogle} />
       </div>

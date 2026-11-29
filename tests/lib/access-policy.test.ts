@@ -95,25 +95,20 @@ describe("política de acceso", () => {
     expect(accountsRequired({})).toBe(false);
     expect(accountsRequired({ ACCOUNTS_REQUIRED: "true" })).toBe(true);
   });
-  it("una cuenta del equipo con contraseña temporal pendiente solo puede cambiarla", () => {
-    const pending = {
-      kind: "staff",
-      onboarded: false,
-      mustChangePassword: true,
-    } as const;
-    for (const p of ["/staff/x", "/admin/x", "/onza", "/equipo/locales"])
-      expect(decideAccess(p, pending)).toBe("/equipo/clave");
-    expect(decideAccess("/equipo/clave", pending)).toBeNull();
-    expect(decideAccess("/staff/x", staff)).toBeNull();
-    expect(decideAccess("/equipo/locales", staff)).toBeNull();
-  });
-  it("el cambio de clave y los locales del equipo no están abiertos a clientes ni a quien no inició sesión", () => {
-    expect(decideAccess("/equipo/clave", customer)).toBe(
+  it("el equipo entra a su área; los locales del equipo no están abiertos a clientes ni a quien no inició sesión", () => {
+    for (const p of ["/staff/x", "/admin/x", "/equipo/locales"])
+      expect(decideAccess(p, staff)).toBeNull();
+    expect(decideAccess("/equipo/locales", customer)).toBe(
       "/sesion-activa?want=equipo",
     );
     expect(decideAccess("/equipo/locales", none)).toBe(
       `/equipo/acceso?next=${encodeURIComponent("/equipo/locales")}`,
     );
+  });
+  it("/inicio elige el espacio con sesión y vuelve al acceso sin ella", () => {
+    expect(decideAccess("/inicio", none)).toBe("/acceso");
+    expect(decideAccess("/inicio", staff)).toBeNull();
+    expect(decideAccess("/inicio", customer)).toBeNull();
   });
   it("el panel de plataforma y el de empresa deciden su acceso en el servidor; /admin/<uuid> sigue siendo del equipo del local", () => {
     for (const p of ["/admin", "/admin/acceso", "/admin/empresas", "/admin/empresas/30000000-0000-4000-8000-000000000001", "/admin/nueva-empresa", "/panel", "/panel/acceso", "/panel/personal", "/panel/invitacion/abc_DEF-123"])

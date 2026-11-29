@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import {
-  isPasswordChangeError,
   isSessionError,
   sendCommand,
 } from "@/features/orders/client-api";
@@ -83,7 +82,6 @@ export function DeliveryAdmin({ venue, spots, map, availableProducts }: Props) {
       return result;
     } catch (e) {
       if (isSessionError(e)) setExpired(true);
-      else if (isPasswordChangeError(e)) router.push("/equipo/clave");
       else setError(e instanceof Error ? e.message : "No se guardó el cambio.");
       return null;
     } finally {

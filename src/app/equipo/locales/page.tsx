@@ -28,12 +28,8 @@ export default async function Page() {
   if (!user || user.is_anonymous)
     redirect("/equipo/acceso?next=%2Fequipo%2Flocales");
   const { data: account } = await db.rpc("current_account");
-  const state = account as {
-    kind?: string;
-    mustChangePassword?: boolean;
-  } | null;
+  const state = account as { kind?: string } | null;
   if (state?.kind === "customer") redirect("/sesion-activa?want=equipo");
-  if (state?.mustChangePassword) redirect("/equipo/clave");
   const { person } = await personFor(db, user);
   const { data: memberships, error } = await db
     .from("memberships")

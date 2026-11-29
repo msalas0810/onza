@@ -37,7 +37,6 @@ import { productImageSrc } from "@/features/catalog/product-image-src";
 import {
   sendCommand,
   isSessionError,
-  isPasswordChangeError,
 } from "@/features/orders/client-api";
 import { useLiveOrders } from "@/features/orders/use-live-orders";
 import { statusLabels, paymentLabels } from "@/features/orders/types";
@@ -166,7 +165,6 @@ export function AdminPanel({
       return true;
     } catch (e) {
       if (isSessionError(e)) setExpired(true);
-      else if (isPasswordChangeError(e)) router.push("/equipo/clave");
       else setError(e instanceof Error ? e.message : "No se guardó el cambio.");
       return false;
     } finally {
@@ -204,7 +202,6 @@ export function AdminPanel({
       router.refresh();
     } catch (e) {
       if (isSessionError(e)) setExpired(true);
-      else if (isPasswordChangeError(e)) router.push("/equipo/clave");
       else
         setRowErrors((current) => ({
           ...current,

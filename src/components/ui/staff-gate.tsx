@@ -5,14 +5,13 @@ import { EmptyState, buttonClass } from "./primitives";
 import type { StaffContext } from "@/features/team/server/staff-context";
 
 /**
- * Traduce un acceso fallido a la pantalla correcta: sin sesión → volver a entrar con el destino; clave temporal → cambiarla;
+ * Traduce un acceso fallido a la pantalla correcta: sin sesión → volver a entrar con el destino;
  * sin permiso → estado claro con salida al selector de locales. Devuelve null cuando el acceso es válido.
  */
 export function staffGate(context: StaffContext, next: string) {
   if (context.ok) return null;
   if (context.reason === "login")
     redirect(`/equipo/acceso?next=${encodeURIComponent(next)}`);
-  if (context.reason === "password") redirect("/equipo/clave");
   if (context.reason === "error")
     return (
       <div className="page operations">

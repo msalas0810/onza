@@ -12,7 +12,6 @@ import { assertMockPayments } from "@/features/payments/server/provider";
 import { orderSchema } from "../types";
 import QRCode from "qrcode";
 import { accountsRequired } from "@/lib/access-policy";
-import { passwordChangePending } from "@/lib/supabase/guards";
 import { scenariosEnabled } from "@/features/payments/server/provider";
 import { CommandFailure, errorCode, failureDetail } from "@/lib/errors";
 import { isOwnStorageUrl } from "@/lib/storage-url";
@@ -61,18 +60,18 @@ export async function executeCommand(raw: unknown) {
   }
   if (command.action === "venue_auto_accept") {
     const { data, error } = await db.rpc("venue_auto_accept", { input });
-    if (error) throw new Error(await explainDenied(db, error.message));
+    if (error) throw new Error(error.message);
     return data;
   }
   if (command.action in deliveryRpc) {
     const name = deliveryRpc[command.action as keyof typeof deliveryRpc];
     const { data, error } = await db.rpc(name, { input });
-    if (error) throw new Error(await explainDenied(db, error.message));
+    if (error) throw new Error(error.message);
     return data;
   }
   if (command.action === "order_change_spot") {
     const { data, error } = await db.rpc("order_change_spot", { input });
-    if (error) throw new Error(await explainDenied(db, error.message));
+    if (error) throw new Error(error.message);
     if (data && typeof data === "object" && !Array.isArray(data) && "error" in data)
       throw new CommandFailure(String(data.error), failureDetail(data));
     return enrichOrder(data);
@@ -87,7 +86,7 @@ export async function executeCommand(raw: unknown) {
   const { error: sweepError } = await db.rpc("sweep_orders");
   if (sweepError) throw new Error(sweepError.message);
   const { data, error } = await db.rpc("onza_command", { input });
-  if (error) throw new Error(await explainDenied(db, error.message));
+  if (error) throw new Error(error.message);
   if (
     data &&
     typeof data === "object" &&
@@ -95,7 +94,7 @@ export async function executeCommand(raw: unknown) {
     "error" in data
   )
     throw new CommandFailure(
-      await explainDenied(db, String(data.error)),
+      String(data.error),
       failureDetail(data),
     );
   if (
@@ -124,18 +123,6 @@ async function applyPoints(db: Awaited<ReturnType<typeof serverDb>>, created: un
   const { data: fresh } = await db.rpc("onza_command", { input: { action: "get", orderId: id } });
   const order = await enrichOrder(fresh ?? created);
   return redeemError ? { ...order, redeem_error: redeemError } : order;
-}
-/**
- * Un "no autorizado" de una cuenta del equipo con contraseña temporal pendiente se informa como tal, para que la pantalla
- * lleve a cambiarla en lugar de mostrar un permiso perdido. Se consulta solo en el camino de fallo.
- */
-async function explainDenied(
-  db: Awaited<ReturnType<typeof serverDb>>,
-  message: string,
-) {
-  if (message.includes("NOT_AUTHORIZED") && (await passwordChangePending(db)))
-    return "PASSWORD_CHANGE_REQUIRED";
-  return message;
 }
 /** Work accounts never buy; with accounts required a customer needs a session and a completed profile. */
 async function assertCanOrder(
@@ -235,7 +222,7 @@ export async function listOrders(
     order_filter: orderId,
     before_time: before,
   });
-  if (error) throw new Error(await explainDenied(db, error.message));
+  if (error) throw new Error(error.message);
   if (!Array.isArray(data)) throw new Error("INVALID_RESPONSE");
   return Promise.all(data.map(enrichOrder));
 }
