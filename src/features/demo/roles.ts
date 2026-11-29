@@ -14,16 +14,17 @@ export const DEMO_ROLES: readonly { role: DemoRole; label: string; hint: string 
 export const DEMO_ROLE_COOKIE = "onza-demo-role";
 
 /**
- * Entornos donde el acceso demo puede existir: la máquina local y el sandbox. NUNCA los portales reales (`dev`), `preview` ni
- * `production`: aunque alguien active por error `DEMO_LOGIN_ENABLED` allí, el acceso demo sigue apagado.
+ * El acceso demo existe SOLO con `ONZA_ENV=sandbox`, escrito exacto. Una variable vacía, ausente o distinta (`dev`, `preview`,
+ * `production`, `local`, `Sandbox`…) lo deja apagado, aunque alguien active `DEMO_LOGIN_ENABLED` por error. Para probarlo en una
+ * máquina local hay que declarar `ONZA_ENV=sandbox` expresamente, junto con un proyecto de Supabase de demo.
  */
-const DEMO_ENVS = new Set(["", "local", "sandbox"]);
+export const DEMO_ENV = "sandbox";
 
 export function demoLoginAllowed(env: Record<string, string | undefined> = process.env) {
   return (
     env.DEMO_MODE === "true" &&
     env.DEMO_LOGIN_ENABLED === "true" &&
-    DEMO_ENVS.has((env.ONZA_ENV ?? "").trim())
+    env.ONZA_ENV === DEMO_ENV
   );
 }
 

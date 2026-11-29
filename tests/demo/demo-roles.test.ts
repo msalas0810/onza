@@ -9,14 +9,15 @@ import {
 const on = { DEMO_MODE: "true", DEMO_LOGIN_ENABLED: "true" };
 
 describe("acceso demo: solo donde puede existir", () => {
-  it("se permite en local y en el sandbox", () => {
-    expect(demoLoginAllowed({ ...on })).toBe(true);
-    expect(demoLoginAllowed({ ...on, ONZA_ENV: "local" })).toBe(true);
+  it("se permite únicamente con ONZA_ENV=sandbox", () => {
     expect(demoLoginAllowed({ ...on, ONZA_ENV: "sandbox" })).toBe(true);
   });
 
-  it("nunca en los portales reales, aunque se active el indicador por error", () => {
-    for (const env of ["dev", "preview", "production", "staging", "Sandbox", "otro"])
+  it("nunca con la variable vacía o ausente, ni en los portales reales, aunque se active el indicador por error", () => {
+    expect(demoLoginAllowed({ ...on })).toBe(false);
+    expect(demoLoginAllowed({ ...on, ONZA_ENV: "" })).toBe(false);
+    expect(demoLoginAllowed({ ...on, ONZA_ENV: " sandbox " })).toBe(false);
+    for (const env of ["dev", "preview", "production", "staging", "local", "Sandbox", "otro"])
       expect(demoLoginAllowed({ ...on, ONZA_ENV: env }), env).toBe(false);
   });
 
