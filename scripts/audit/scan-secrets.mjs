@@ -66,8 +66,10 @@ for (const f of tracked.filter((x) => /^(src|scripts|next\.config)/.test(x))) {
   try { for (const m of readFileSync(f, "utf8").matchAll(/NEXT_PUBLIC_[A-Z0-9_]+/g)) publicVars.add(m[0]); } catch { /* binario */ }
 }
 const allowed = new Set(["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]);
-const unexpected = [...publicVars].filter((v) => !allowed.has(v));
-report("Solo URL y clave publicable de Supabase son NEXT_PUBLIC_*", unexpected.length === 0, unexpected.join(", "));
+// URL públicas de los portales (enlaces entre Clientes, Negocios y Admin): no son secretos.
+const portalUrl = /^NEXT_PUBLIC_URL_(CLIENTES|NEGOCIOS|ADMIN)?$/;
+const unexpected = [...publicVars].filter((v) => !allowed.has(v) && !portalUrl.test(v));
+report("Solo URL y clave publicable de Supabase y URL de portales son NEXT_PUBLIC_*", unexpected.length === 0, unexpected.join(", "));
 const leaked = tracked.filter((f) => /^src\//.test(f)).filter((f) => { try { return /NEXT_PUBLIC_[A-Z_]*(SERVICE|SECRET|PASSWORD|PRIVATE)/.test(readFileSync(f, "utf8")); } catch { return false; } });
 report("Ninguna variable NEXT_PUBLIC_ nombra service/secret/password", leaked.length === 0, leaked.join(", "));
 const ignored = run("git", ["check-ignore", ".env.local"]).trim();
