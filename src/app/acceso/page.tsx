@@ -6,6 +6,7 @@ import { safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
 import { DemoLogin } from "@/features/demo/components/demo-login";
 import { demoEnabled } from "@/features/demo/server/demo-accounts";
+import { customerEmailLoginAllowed } from "@/features/demo/roles";
 import { OnzaLogo } from "@/components/ui/brand";
 import styles from "./access.module.css";
 export const dynamic = "force-dynamic";
@@ -32,20 +33,14 @@ export default async function Page({
           <AuthForm
             next={destination}
             googleClientId={googleClientId()}
+            emailLogin={customerEmailLoginAllowed()}
             notice={
               error
                 ? "El enlace venció o ya se usó. Intentá de nuevo."
                 : undefined
             }
           />
-          {showDemo && (
-            <DemoLogin
-              title="O probá una cuenta demo"
-              options={[
-                { role: "customer", label: "Entrar como cliente demo", next: destination },
-              ]}
-            />
-          )}
+          {showDemo && <DemoLogin title="Probar con un clic (datos ficticios)" />}
           <p className={styles.legal}>
             Al continuar aceptás las <Link href="/policies">condiciones</Link> y
             la <Link href="/policies">política de privacidad</Link>.

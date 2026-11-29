@@ -12,7 +12,11 @@ import { authErrorMessage } from "../auth-errors";
 type Mode = "in" | "up";
 const callback = (next: string) =>
   `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-export function AuthForm({ next, notice, googleClientId }: { next: string; notice?: string; googleClientId: string | null }) {
+/**
+ * Acceso del cliente: Google abierto a cualquier cuenta. El correo con contraseña solo se muestra donde `emailLogin` lo permite
+ * (sandbox, local o `CUSTOMER_EMAIL_LOGIN=true` mientras Google no esté configurado).
+ */
+export function AuthForm({ next, notice, googleClientId, emailLogin = true }: { next: string; notice?: string; googleClientId: string | null; emailLogin?: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("in");
   const [email, setEmail] = useState("");
@@ -84,11 +88,8 @@ export function AuthForm({ next, notice, googleClientId }: { next: string; notic
             router.refresh();
           }}
         />
-        <Button className="auth-provider" variant="secondary" disabled>
-          <span className="auth-icon auth-icon-apple" aria-hidden="true" />
-          Continuar con Apple <span className="soon">Próximamente</span>
-        </Button>
       </div>
+      {emailLogin && (
       <details className="email-access" open={notice ? true : undefined}>
         <summary className="btn secondary auth-provider">
           <Mail size={20} aria-hidden="true" />
@@ -159,6 +160,7 @@ export function AuthForm({ next, notice, googleClientId }: { next: string; notic
           </form>
         </div>
       </details>
+      )}
     </>
   );
 }

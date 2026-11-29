@@ -39,6 +39,22 @@
         "ENABLE_DESIGN_SYSTEM": "false"
       }
     },
+    // Entorno demo AISLADO: su propia base de Supabase (datos ficticios, contraseña y MFA opcionales), un solo Worker que sirve los
+    // tres portales y acceso con un clic a los cuatro roles. Es el ÚNICO entorno con DEMO_LOGIN_ENABLED (ver src/features/demo/roles.ts).
+    "sandbox": {
+      "name": "onza-sandbox",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-sandbox" }],
+      "vars": {
+        "ONZA_ENV": "sandbox",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "DEMO_LOGIN_ENABLED": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
     "clientes-dev": {
       "name": "onza-clientes-dev",
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-clientes-dev" }],

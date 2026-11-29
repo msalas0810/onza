@@ -1,6 +1,8 @@
 import { safeNext } from "@/lib/access-policy";
 import { googleClientId } from "@/lib/auth/google-config";
 import { PortalLogin } from "@/features/platform/components/portal-login";
+import { DemoLogin } from "@/features/demo/components/demo-login";
+import { demoEnabled } from "@/features/demo/server/demo-accounts";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Acceso de plataforma" };
@@ -10,13 +12,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
   const { motivo, next } = await searchParams;
   const target = safeNext(next, "/admin");
   return (
-    <PortalLoginGate
+    <PortalLogin
+      mode="operator"
       notice={motivo === "sesion" ? "Su sesión terminó. Inicie sesión de nuevo." : undefined}
       next={target.startsWith("/admin") ? target : "/admin"}
+      googleClientId={googleClientId()}
+      extra={demoEnabled() ? <DemoLogin /> : undefined}
     />
   );
-}
-
-function PortalLoginGate({ notice, next }: { notice?: string; next: string }) {
-  return <PortalLogin mode="operator" next={next} notice={notice} googleClientId={googleClientId()} />;
 }

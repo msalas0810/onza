@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { AppHeader, CustomerNavigation } from "@/components/ui/navigation";
 import { AuthSync } from "@/components/ui/auth-sync";
 import { CartScope } from "@/features/orders/components/cart-scope";
+import { DemoSwitcher } from "@/features/demo/components/demo-switcher";
+import { demoEnabled } from "@/features/demo/server/demo-accounts";
 import { currentUserId } from "@/lib/session-user";
 import "@/styles/globals.css";
 export const metadata: Metadata = {
@@ -37,6 +39,7 @@ export default async function RootLayout({
         <AppHeader />
         <main id="main">{children}</main>
         <CustomerNavigation />
+        {demoEnabled() && <DemoSwitcher />}
       </body>
     </html>
   );
