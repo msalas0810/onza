@@ -13,6 +13,8 @@ const STATUS_LABELS: Record<string, string> = { queued: "En cola", preparing: "P
 export default async function Page({ searchParams }: { searchParams: Promise<{ empresa?: string; local?: string; dias?: string }> }) {
   const sp = await searchParams;
   const { db, orgs, org, venue } = await loadPanel("/panel", sp);
+  // Los roles operativos (empleado, cocina) no ven el resumen de la empresa: `org_summary` no los admite y daría error.
+  if (org && ["staff", "kitchen"].includes(org.role)) redirect(await staffHome());
   if (!org) {
     // Empleados y administradores de un local sin empresa entran por la misma puerta: van a su barra o a su administración.
     const { account } = await currentAccount();

@@ -52,26 +52,15 @@ Alternativa por consola, si se prefiere no aplicar el esquema por herramientas: 
 
 ## Estado (2026-11-29)
 
-- Esquema en `pedidos`: aplicadas las migraciones **001–033 completas y la primera parte de la 034** (tablas, funciones y políticas de empresas).
-  Verificado por hash: los bloques 1–7 coinciden byte a byte con los archivos locales (el bloque 4 sin tres `drop trigger if exists`
-  que no hacen nada en una base vacía, y el 5 aplicado en tres partes con el mismo resultado exacto).
-- **Detenido en `drop policy venues_read on public.venues`** (migración 034): Supabase pide confirmación para ciertas sentencias
-  destructivas (`drop trigger`, `drop policy` sin `if exists`) y la confirmación no llega a quien puede responder. Faltan: el resto de la 034
-  (la política nueva `venues_read` y el trigger de pedidos), 035–047, la semilla, las cuentas y el despliegue de `onza-sandbox`.
-  Sentencias que seguirán pidiéndola: ese `drop policy`, un `drop index if exists` y un `alter function … rename` en la 042–043.
-- **No hay URL del demo todavía.**
+- **Operativo:** https://onza-sandbox.onza.workers.dev. Esquema 001–047 en `pedidos` (catálogo idéntico al de `onza-dev`), semilla y cuatro cuentas ficticias.
+- Cambios de SQL frente a los archivos, solo en `pedidos` y con equivalencia comprobada: tres `drop trigger if exists` omitidos (base vacía) y `alter policy venues_read` en lugar de `drop policy` + `create policy`.
+- Límite conocido: el plan Free de Cloudflare rechaza ≈0,5 % de las peticiones por límite de recursos; recargar lo resuelve.
+- La ruta heredada `/admin/<local>` no admite a la cuenta Mega Admin (usa `/admin/establecimientos`).
 
 ## Google en los portales reales
 
-El Client ID `567552018047-rcvtro67grppachvf0o87bfm9uiklk6v.apps.googleusercontent.com` está cargado en los tres Workers y el servidor lo usa
-(un token falso recibe `401 INVALID_TOKEN`). Pero **Google rechaza los orígenes**: en el navegador la consola dice «The given origin is
-not allowed for the given client ID» en los tres portales, así que el inicio de sesión real no funciona todavía. Hay que añadir, en
-Google Cloud → APIs y servicios → Credenciales → ese cliente → «Orígenes autorizados de JavaScript», exactamente:
-
-- `https://onza-clientes-dev.onza.workers.dev`
-- `https://onza-negocios-dev.onza.workers.dev`
-- `https://onza-admin-dev.onza.workers.dev`
-
-(sin barra final, sin URI de redirección y sin client secret). Hasta entonces los flags de contraseña de `onza-dev` **se mantienen**:
-apagarlos sin Google funcionando dejaría a todos sin acceso a Negocios y a Mega Admin. Cuando el primer inicio de sesión real funcione:
+El Client ID `567552018047-rcvtro67grppachvf0o87bfm9uiklk6v.apps.googleusercontent.com` está en los tres Workers y sus orígenes están bien registrados
+(Google responde 302 a los tres y 403 a uno no registrado). El error «The given origin is not allowed for the given client ID» lo causaba la cabecera
+`Referrer-Policy: no-referrer` de la app, no Google Cloud ni la propagación: el botón de Google deduce el origen del referer. Corregido a
+`strict-origin-when-cross-origin`; el botón ya se dibuja en los tres portales. **Falta un inicio de sesión real con una cuenta de Google.** Cuando funcione:
 apagar `staff_password_login` y `platform_mfa_optional` en `onza-dev` y retirar `CUSTOMER_EMAIL_LOGIN` de `onza-clientes-dev`.

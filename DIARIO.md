@@ -42,11 +42,11 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Rama vigente de trabajo | `main` es la **única** versión (unificada el 2026-11-29 desde `feat/portales`, D-2026-11-29-02). Plan en curso: `docs/plan-maestro.md`. Las ramas viejas se archivan como tags `archive/*` y se borran |
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
-| Demo desplegada | **Demo aislado `onza-sandbox` sin desplegar**: su base (`pedidos`) lleva solo las migraciones 001–018 (PEN-047). Siguen los tres Workers `onza-*-dev` con código anterior a D-2026-11-29-03 y el Worker `onza-demo` antiguo |
+| Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–047** (045–047 versionadas en el repo el 2026-11-29; hashes idénticos al historial), `accounts_required=true`, pagos **mock**. **Flags de contraseña encendidos** en `onza-dev` (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **048** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | Terminar el sandbox (PEN-047, `docs/demo.md`) y, cuando Manu autorice los orígenes de Google (PEN-046), apagar los flags de `onza-dev`. Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
+| Siguiente tarea exacta | Manu: iniciar sesión **una vez con una cuenta real de Google** en cada portal (PEN-046) y, si entra, apagar `staff_password_login`/`platform_mfa_optional` en `onza-dev` y quitar `CUSTOMER_EMAIL_LOGIN`. Después: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
 
 ### Pendientes abiertos
 
@@ -97,8 +97,8 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-043 | Estaciones separadas cocina/barra y canal de envío de campañas (push/correo) | 2026-11-29 |
 | PEN-044 | Pedido anticipado con el local cerrado (hoy exige local abierto) y regalos entre clientes (deshabilitados) | 2026-11-29 |
 | PEN-045 | Probar en un navegador y en un iPhone real las pantallas 039–044 (inventario, ventas, finanzas, canje, referidos, hora de retiro) | 2026-11-29 |
-| PEN-046 | **Google no funciona en los portales reales.** El Client ID `567552018047-…` está cargado en los tres Workers y el servidor lo usa (token falso → `401 INVALID_TOKEN`), pero Google responde «The given origin is not allowed for the given client ID»: faltan los tres orígenes `*.workers.dev` en «Orígenes autorizados de JavaScript» (Google Cloud → Credenciales). Mientras tanto Negocios y Mega Admin no tienen entrada utilizable en `onza-dev`. Al funcionar: apagar `staff_password_login` y `platform_mfa_optional`, y quitar `CUSTOMER_EMAIL_LOGIN` de `clientes-dev` | 2026-11-29 |
-| PEN-047 | Sandbox sin terminar: `pedidos` lleva 001–033 y la primera parte de la 034 (bloques 1–8 y 9a, verificados por hash). Detenido en `drop policy venues_read` (034): el conector de Supabase pide confirmar sentencias destructivas (`drop trigger`, `drop policy` sin `if exists`) y la confirmación no llega. Faltan el resto de 034, 035–047, semilla, cuentas y despliegue de `onza-sandbox`. Pendiente además: `drop index if exists` y `alter function … rename` (042–043) | 2026-11-29 |
+| PEN-046 | **Google: causa corregida, falta un inicio de sesión real.** El error «The given origin is not allowed…» no era propagación ni Google Cloud: la app enviaba `Referrer-Policy: no-referrer` y el botón de Google no recibe el origen de la página. Se cambió a `strict-origin-when-cross-origin` y se republicaron los tres Workers `*-dev`; el botón ya se dibuja sin error en los tres. **No se probó un inicio de sesión completo** (requiere una cuenta real de Google). Hasta entonces siguen encendidos `staff_password_login`, `platform_mfa_optional` y `CUSTOMER_EMAIL_LOGIN` | 2026-11-29 |
+| PEN-047 | Sandbox: **resuelto** (D-2026-11-29-04). Quedan riesgos conocidos: el Worker de Cloudflare rechaza ≈0,5 % de las peticiones por límite de recursos (plan Free; reintentar lo resuelve) y la ruta heredada `/admin/<local>` rechaza a la cuenta Mega Admin (comportamiento previo, no se tocó) | 2026-11-29 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -127,6 +127,24 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-29-04 · Sandbox completo y desplegado, causa real del error de Google y arreglo de `/panel` para el empleado
+
+- **Fecha:** 2026-11-29 (America/Costa_Rica)
+- **Persona:** Manu (autorizó cambiar sentencias SQL bloqueadas solo en `pedidos` si se demostraba equivalencia; pidió completar el entorno, desplegar y revisar Google).
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/brave-clarke-rqrbip` · commit de esta entrada. No se tocó `main` ni producción.
+- **Qué cambió:**
+  - `pedidos` completo: migraciones **001–047**, `supabase/seed.sql` (4 locales, 17 productos, 13 puntos de entrega) y `supabase/sandbox/accounts.sql` con contraseñas aleatorias (no están en el repo; viven como secretos del Worker).
+  - `onza-sandbox` desplegado en https://onza-sandbox.onza.workers.dev con `ONZA_ENV=sandbox`; entorno `sandbox` añadido a `wrangler.portales.jsonc` (KV `onza-sandbox-assets`).
+  - **Causa real del error de Google:** `Referrer-Policy: no-referrer` en `next.config.ts`. Ahora `strict-origin-when-cross-origin` (prueba de regresión en `tests/security/referrer-policy.test.ts`). Se republicaron los tres Workers `*-dev`.
+  - `/panel`: los roles `staff` y `kitchen` de una empresa iban a una pantalla de error (`org_summary` no los admite); ahora van a su barra.
+- **Sustituciones de SQL en `pedidos` (todas con equivalencia comprobada):** (1) tres `drop trigger if exists` de la 034 omitidos (base vacía: no hacían nada); (2) `drop policy venues_read` + `create policy` → `alter policy` (el catálogo resultante es idéntico por hash a `onza-dev`); (3) `drop index if exists` de la 042 se ejecutó tal cual (no pidió confirmación). Ninguna restricción se eliminó ni se debilitó.
+- **Verificado:** huellas del catálogo `pedidos` frente a `onza-dev`: tablas, columnas, políticas (14), disparadores (43), índices (159) **idénticos por hash**; funciones: 274 de 275 idénticas ignorando comentarios del cuerpo (diez difieren solo por líneas de comentario que mi preparación quitó) y `rls_auto_enable()` existe solo en `onza-dev` (ayudante de plataforma, no está en ninguna migración). Cuatro `POST /api/demo-session` → 200 con su destino; un rol inventado → 422. Navegador real: 18 pantallas del cliente, 5 del empleado, 10 del administrador y 15 de Mega Admin cargan (el selector «Demo · rol» aparece en los cuatro). Ciclo de pedido en el sandbox: pedir → el empleado acepta → preparando → listo → el cliente ve QR y código privado → el empleado valida el código → cobro en el local; el cobro quedó registrado y el sistema ofrece «Retomar entrega» sin cobrar dos veces. Google: los tres orígenes devuelven 302 y un origen no registrado 403; con la cabecera corregida `/gsi/button` responde 200 y se dibuja «Continuar con Google». **Suite completa: 82 archivos / 561 pruebas en verde**; `tsc` y `eslint` limpios.
+- **No verificado:** inicio de sesión completo con una cuenta real de Google; la confirmación final de entrega de un pedido (la sesión de empleado que validó el código quedó bloqueada por diseño y mis sesiones nuevas no pueden entregarlo); el recorrido de Picnic (exige elegir mesa o retiro); TOTP; Safari de iPhone; nada de lo anterior contra producción.
+- **Decisiones:** (a) no se apagaron los flags ni el correo de clientes en `onza-dev`: Google solo está probado hasta el botón. (b) El Worker usa el plan Free: ≈0,5 % de peticiones devuelven 503 por límite de recursos (15 de 3 065); no se cambió el plan. (c) `/admin/<local>` rechaza a Mega Admin («cuenta personal»): es la ruta heredada, comportamiento previo, no se tocó.
+- **Cambios fuera del repo:** KV `onza-sandbox-assets` y Worker `onza-sandbox` (con 11 secretos) en Cloudflare; `*-dev` republicados; hosts `onza-sandbox.onza.workers.dev` y `rkovcljfefppaqfyfyux.supabase.co` permitidos en la red del entorno de Claude Code.
+- **Pendientes / siguiente paso:** PEN-046 (iniciar sesión una vez con Google en cada portal; luego apagar los flags de `onza-dev`).
 
 ### D-2026-11-29-03 · Sincronizar 045–047, acceso demo de cuatro roles y verificación de Google (sandbox sin terminar)
 

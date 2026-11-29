@@ -41,7 +41,9 @@ const config: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "no-referrer" },
+          // Con `no-referrer` el botón de Google (GSI) no recibe el origen de la página y responde «The given origin is not allowed for
+          // the given client ID» aunque el origen esté registrado. Entre sitios solo se envía el origen (nunca ruta ni parámetros).
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
             value: "camera=(self), microphone=(), geolocation=()",

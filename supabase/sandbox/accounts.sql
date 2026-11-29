@@ -1,5 +1,5 @@
 -- Entorno demo AISLADO (sandbox): flags, cuentas ficticias y empresa de ejemplo.
--- SOLO para un proyecto de Supabase dedicado al demo (nunca `onza-dev` ni producción). Orden: migraciones 001–046, luego
+-- SOLO para un proyecto de Supabase dedicado al demo (nunca `onza-dev` ni producción). Orden: migraciones 001–047, luego
 -- `supabase/seed.sql` (locales y menús ficticios) y por último este archivo.
 --
 -- Las contraseñas NO están en el repo: los marcadores __DEMO_*_PASSWORD__ se sustituyen al aplicar (ver docs/demo.md) y las mismas
