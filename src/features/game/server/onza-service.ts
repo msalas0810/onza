@@ -27,6 +27,11 @@ export const onzaCommandSchema = z.discriminatedUnion("command", [
     entity: z.enum(["settings", "event_rule", "package", "campaign", "level", "achievement"]),
     values: z.record(z.string(), jsonSchema),
   }),
+  z.object({
+    command: z.literal("referral_settings"),
+    referrerCoins: z.number().int().min(0).max(100000), referredCoins: z.number().int().min(0).max(100000),
+    minOrderMinor: z.number().int().min(0).max(1_000_000_000), monthlyCap: z.number().int().min(0).max(1000),
+  }),
   z.object({ command: z.literal("item_save"), values: z.record(z.string(), jsonSchema) }),
   z.object({ command: z.literal("item_grant"), userId: z.string().uuid(), itemId: z.string().uuid() }),
   z.object({ command: z.literal("achievement_item"), code: z.string().max(40), itemId: z.string().uuid().nullable() }),
@@ -82,6 +87,8 @@ export async function runOnzaCommand(raw: unknown) {
   switch (command.command) {
     case "economy":
       return unwrap(await client.rpc("economy_admin_command", { input: { entity: command.entity, values: command.values } }));
+    case "referral_settings":
+      return unwrap(await client.rpc("economy_referral_settings_save", { input: { referrerCoins: command.referrerCoins, referredCoins: command.referredCoins, minOrderMinor: command.minOrderMinor, monthlyCap: command.monthlyCap } }));
     case "item_save":
       return unwrap(await client.rpc("avatar_item_save", { input: command.values }));
     case "item_grant":

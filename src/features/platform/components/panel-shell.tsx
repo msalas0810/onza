@@ -7,6 +7,8 @@ const NAV = [
   { id: "resumen", path: "/panel", label: "Resumen" },
   { id: "clientes", path: "/panel/clientes", label: "Clientes" },
   { id: "menu", path: "/panel/menu", label: "Menú" },
+  { id: "ventas", path: "/panel/ventas", label: "Ventas y finanzas" },
+  { id: "inventario", path: "/panel/inventario", label: "Inventario" },
   { id: "horarios", path: "/panel/horarios", label: "Horarios y servicio" },
   { id: "personal", path: "/panel/personal", label: "Personal" },
 ] as const;
@@ -14,7 +16,7 @@ export type PanelSection = (typeof NAV)[number]["id"];
 
 /** Marco del panel de empresa: selector de empresa y de local, y navegación. El rol decide qué opciones se ven. */
 export function PanelShell({ active, orgs, org, venueId, children }: { active: PanelSection; orgs: PanelOrg[]; org: PanelOrg; venueId?: string; children: ReactNode }) {
-  const can = (id: PanelSection) => (id === "personal" ? ["owner", "admin"].includes(org.role) : id === "horarios" ? ["owner", "admin", "venue_manager", "ops_manager"].includes(org.role) : id === "clientes" ? ["owner", "admin", "ops_manager", "analyst", "venue_manager"].includes(org.role) : true);
+  const can = (id: PanelSection) => (id === "personal" ? ["owner", "admin"].includes(org.role) : id === "horarios" ? ["owner", "admin", "venue_manager", "ops_manager"].includes(org.role) : id === "clientes" || id === "ventas" ? ["owner", "admin", "ops_manager", "analyst", "venue_manager"].includes(org.role) : true);
   const qs = (extra: Record<string, string | undefined> = {}) => {
     const p = new URLSearchParams({ empresa: org.organization_id, ...(venueId ? { local: venueId } : {}), ...extra } as Record<string, string>);
     for (const [k, v] of Object.entries(extra)) if (v === undefined) p.delete(k);

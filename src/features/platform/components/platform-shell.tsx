@@ -7,6 +7,7 @@ const NAV = [
   { id: "resumen", href: "/admin", label: "Resumen" },
   { id: "empresas", href: "/admin/empresas", label: "Empresas" },
   { id: "establecimientos", href: "/admin/establecimientos", label: "Establecimientos" },
+  { id: "finanzas", href: "/admin/finanzas", label: "Finanzas" },
   { id: "usuarios", href: "/admin/usuarios", label: "Usuarios" },
   { id: "auditoria", href: "/admin/auditoria", label: "Auditoría" },
   { id: "seguridad", href: "/admin/seguridad", label: "Seguridad" },

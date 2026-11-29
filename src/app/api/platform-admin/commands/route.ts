@@ -42,6 +42,17 @@ export async function POST(request: Request) {
         // El enlace con el token se muestra UNA vez en esta respuesta; la base solo guarda su hash.
         return NextResponse.json({ ok: true, result: { ...created, menuUrl, qr, inviteUrl: inviteUrl(token, origin) } }, { headers: noStore });
       }
+      case "plan_save":
+        return ok(unwrap(await db.rpc("platform_plan_save", { input: { code: cmd.code, name: cmd.name, monthlyMinor: cmd.monthlyMinor, commissionBps: cmd.commissionBps, active: cmd.active, meta } })));
+      case "org_billing": {
+        const { command: _command, ...values } = cmd;
+        void _command;
+        return ok(unwrap(await db.rpc("platform_org_billing_set", { input: { ...values, meta } })));
+      }
+      case "invoices_generate":
+        return ok(unwrap(await db.rpc("platform_invoices_generate", { input: { period: cmd.period, meta } })));
+      case "invoice_status":
+        return ok(unwrap(await db.rpc("platform_invoice_set_status", { input: { id: cmd.id, action: cmd.action, meta } })));
       case "org_update":
         return ok(unwrap(await db.rpc("platform_org_update", { input: { id: cmd.id, values: cmd.values, meta } })));
       case "org_status":

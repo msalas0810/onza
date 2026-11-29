@@ -321,6 +321,10 @@ export type Database = {
           updated_at: string;
           updated_by: string | null;
           social_gifts_available: boolean;
+          referral_referrer_coins: number;
+          referral_referred_coins: number;
+          referral_min_order_minor: number;
+          referral_monthly_cap: number;
         };
         Insert: {
           id?: boolean;
@@ -335,6 +339,10 @@ export type Database = {
           updated_at?: string;
           updated_by?: string | null;
           social_gifts_available?: boolean;
+          referral_referrer_coins?: number;
+          referral_referred_coins?: number;
+          referral_min_order_minor?: number;
+          referral_monthly_cap?: number;
         };
         Update: {
           id?: boolean;
@@ -349,6 +357,10 @@ export type Database = {
           updated_at?: string;
           updated_by?: string | null;
           social_gifts_available?: boolean;
+          referral_referrer_coins?: number;
+          referral_referred_coins?: number;
+          referral_min_order_minor?: number;
+          referral_monthly_cap?: number;
         };
         Relationships: [];
       };
@@ -432,6 +444,8 @@ export type Database = {
           points_valid_days: number;
           version: number;
           updated_at: string;
+          redeem_enabled: boolean;
+          redeem_max_percent: number;
         };
         Insert: {
           venue_id: string;
@@ -440,6 +454,8 @@ export type Database = {
           points_valid_days?: number;
           version?: number;
           updated_at?: string;
+          redeem_enabled?: boolean;
+          redeem_max_percent?: number;
         };
         Update: {
           venue_id?: string;
@@ -448,6 +464,8 @@ export type Database = {
           points_valid_days?: number;
           version?: number;
           updated_at?: string;
+          redeem_enabled?: boolean;
+          redeem_max_percent?: number;
         };
         Relationships: [];
       };
@@ -608,6 +626,8 @@ export type Database = {
           map_id: string | null;
           map_x: string | null;
           map_y: string | null;
+          redeemed_minor: number;
+          scheduled_for: string | null;
         };
         Insert: {
           id?: string;
@@ -633,6 +653,8 @@ export type Database = {
           map_id?: string | null;
           map_x?: string | null;
           map_y?: string | null;
+          redeemed_minor?: number;
+          scheduled_for?: string | null;
         };
         Update: {
           id?: string;
@@ -658,6 +680,8 @@ export type Database = {
           map_id?: string | null;
           map_x?: string | null;
           map_y?: string | null;
+          redeemed_minor?: number;
+          scheduled_for?: string | null;
         };
         Relationships: [];
       };
@@ -1106,6 +1130,9 @@ export type Database = {
           suspended_by: string | null;
           service_modes: Json;
           brand_color: string | null;
+          preorder_enabled: boolean;
+          preorder_lead_minutes: number;
+          preorder_max_hours: number;
         };
         Insert: {
           id?: string;
@@ -1140,6 +1167,9 @@ export type Database = {
           suspended_by?: string | null;
           service_modes?: Json;
           brand_color?: string | null;
+          preorder_enabled?: boolean;
+          preorder_lead_minutes?: number;
+          preorder_max_hours?: number;
         };
         Update: {
           id?: string;
@@ -1174,6 +1204,9 @@ export type Database = {
           suspended_by?: string | null;
           service_modes?: Json;
           brand_color?: string | null;
+          preorder_enabled?: boolean;
+          preorder_lead_minutes?: number;
+          preorder_max_hours?: number;
         };
         Relationships: [];
       };
@@ -1340,6 +1373,36 @@ export type Database = {
         Returns: undefined;
       };
       auth_user_id_by_email: { Args: { p_email: string }; Returns: string };
+      stock_set: { Args: { input: Json }; Returns: Json };
+      stock_adjust: { Args: { input: Json }; Returns: Json };
+      stock_overview: { Args: { p_venue: string }; Returns: Json };
+      platform_plans_list: { Args: Record<never, never>; Returns: Json };
+      platform_billing_overview: { Args: { input?: Json }; Returns: Json };
+      platform_org_billing_get: { Args: { p_org: string }; Returns: Json };
+      venue_finance_report: {
+        Args: { p_venue: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
+      org_finance_report: { Args: { input: Json }; Returns: Json };
+      loyalty_redeem_preview: {
+        Args: { p_venue: string; p_total_minor: number };
+        Returns: Json;
+      };
+      loyalty_redeem_order: {
+        Args: { p_order: string; p_points: number };
+        Returns: Json;
+      };
+      loyalty_redeem_settings_save: { Args: { input: Json }; Returns: Json };
+      referral_my: { Args: Record<never, never>; Returns: Json };
+      referral_apply: { Args: { p_code: string }; Returns: Json };
+      economy_referral_settings_save: { Args: { input: Json }; Returns: Json };
+      platform_invoices_list: { Args: { input?: Json }; Returns: Json };
+      platform_transactions_list: { Args: { input?: Json }; Returns: Json };
+      platform_plan_save: { Args: { input: Json }; Returns: Json };
+      platform_org_billing_set: { Args: { input: Json }; Returns: Json };
+      platform_invoices_generate: { Args: { input: Json }; Returns: Json };
+      platform_invoice_set_status: { Args: { input: Json }; Returns: Json };
+      org_billing_get: { Args: { p_org: string }; Returns: Json };
       platform_overview: { Args: { input?: Json }; Returns: Json };
       platform_orgs_list: { Args: { input?: Json }; Returns: Json };
       platform_org_get: { Args: { p_id: string }; Returns: Json };
@@ -1366,6 +1429,7 @@ export type Database = {
       org_customers: { Args: { input: Json }; Returns: Json };
       org_menu: { Args: { p_venue: string }; Returns: Json };
       org_venue_settings_save: { Args: { input: Json }; Returns: Json };
+      org_venue_preorder_save: { Args: { input: Json }; Returns: Json };
       org_staff_list: { Args: { p_org: string }; Returns: Json };
       org_invitation_create: { Args: { input: Json }; Returns: Json };
       org_invitation_revoke: { Args: { input: Json }; Returns: Json };

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { OrgActions, OrgEditor, InvitePanel, InventoryExport } from "@/features/platform/components/org-panels";
+import { OrgBillingEditor } from "@/features/platform/components/finance-panels";
+import type { OrgBilling } from "@/features/platform/billing-types";
 import { ORG_STATUS, VENUE_STATUS, formatCrc, formatDate, type OrgDetail } from "@/features/platform/types";
 import { ROLE_LABELS, type OrgRole } from "@/features/platform/schemas";
 import styles from "@/features/platform/components/platform.module.css";
@@ -21,6 +23,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   }
   const d = data as unknown as OrgDetail;
   const o = d.organization;
+  const billing = await db.rpc("platform_org_billing_get", { p_org: id });
+  if (billing.error) throw new Error(billing.error.message);
   return (
     <PlatformShell active="empresas" email={email}>
       <div className={styles.head}>
@@ -37,6 +41,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </dl>
       <h2>Editar datos y plan</h2>
       <OrgEditor org={o} />
+      <h2>Facturación</h2>
+      <OrgBillingEditor billing={billing.data as unknown as OrgBilling} />
       <h2>Establecimientos ({d.venues.length})</h2>
       <div className={styles.scroll}>
         <table className={styles.table}>

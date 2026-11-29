@@ -5,6 +5,7 @@ import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
 import { SLUG_PATTERN, slugify } from "../validation";
 import { usePlatformApi } from "./platform-api";
 import { ConfirmAction } from "./common";
+import { PreorderSettings } from "./preorder-settings";
 import type { ServiceModes, VenueDetail } from "../types";
 import styles from "./platform.module.css";
 
@@ -93,6 +94,7 @@ export function VenueEditor({ venue, mode = "platform" }: { venue: VenueDetail["
           </div>
         )}
       </fieldset>
+      {mode === "company" && <PreorderSettings venueId={venue.id} />}
       {mode === "platform" && <Toggle label="Visible en el directorio" checked={v.directory} onChange={(directory) => setV({ ...v, directory })} />}
       {msg && <Notice tone={msg.tone === "success" ? "success" : "danger"} title={msg.tone === "success" ? "Listo" : "No se pudo guardar"}>{msg.text}</Notice>}
       <div><Button loading={busy} disabled={!v.dine_in && !v.pickup && !v.delivery} onClick={save}>Guardar cambios</Button></div>

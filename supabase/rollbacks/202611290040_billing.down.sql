@@ -1,0 +1,20 @@
+-- Reversión de 040: quita planes, comisiones, facturas y sus funciones. Los pagos no se tocan.
+drop function if exists public.org_billing_get(uuid);
+drop function if exists public.platform_invoice_set_status(jsonb);
+drop function if exists public.platform_invoices_generate(jsonb);
+drop function if exists public.platform_org_billing_set(jsonb);
+drop function if exists public.platform_plan_save(jsonb);
+drop function if exists public.platform_transactions_list(jsonb);
+drop function if exists public.platform_invoices_list(jsonb);
+drop function if exists public.platform_org_billing_get(uuid);
+drop function if exists public.platform_billing_overview(jsonb);
+drop function if exists public.platform_plans_list();
+drop trigger if exists payments_commission on private.payments;
+drop function if exists private.payment_commission_sync();
+drop table if exists private.invoices;
+drop table if exists private.payment_commissions;
+drop trigger if exists organizations_billing_init on public.organizations;
+drop function if exists private.org_billing_init();
+drop function if exists private.org_rates(uuid);
+drop table if exists private.org_billing;
+drop table if exists private.plans;

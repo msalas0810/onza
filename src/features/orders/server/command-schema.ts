@@ -26,6 +26,10 @@ export const createSchema = z.object({
     .min(1)
     .max(20),
   idempotencyKey: key,
+  // Puntos de fidelización del local que se aplican a este pedido (el servidor valida saldo, tope del local y vigencia).
+  // Hora de retiro de un pedido anticipado (ISO). El servidor valida que el local lo ofrezca y que esté dentro de su ventana.
+  scheduledFor: z.string().datetime({ offset: true }).optional(),
+  redeemPoints: z.number().int().min(1).max(100000).optional(),
   // Dónde se entrega. Sin este campo el pedido es de retiro en barra, como siempre. El servidor valida el lugar.
   delivery: z
     .union([

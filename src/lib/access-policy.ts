@@ -25,7 +25,7 @@ const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
  * necesariamente «cuenta del equipo» del modelo anterior, así que esta decisión por tipo de cuenta no se les aplica.
  * `/admin/<uuid>` (administrador de un local) NO entra acá: sigue siendo del equipo del local.
  */
-const OWN_GATE = /^\/admin(\/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|nueva-empresa|nuevo-establecimiento)(\/[A-Za-z0-9-]+)*)?$|^\/panel(\/[A-Za-z0-9_-]+)*$/;
+const OWN_GATE = /^\/admin(\/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento)(\/[A-Za-z0-9-]+)*)?$|^\/panel(\/[A-Za-z0-9_-]+)*$/;
 
 /** Only same-site relative paths survive as post-login destinations. */
 export function safeNext(value: string | null | undefined, fallback = "/") {

@@ -20,7 +20,7 @@ export type RouteRule = { pattern: RegExp; cls: RouteClass; gate: RouteGate; not
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 /** Páginas estáticas del panel de plataforma (conviven con /admin/[venueId], que es un uuid). */
-export const PLATFORM_PAGES = ["seguridad", "empresas", "establecimientos", "usuarios", "auditoria", "nueva-empresa", "nuevo-establecimiento"] as const;
+export const PLATFORM_PAGES = ["seguridad", "empresas", "establecimientos", "usuarios", "auditoria", "finanzas", "nueva-empresa", "nuevo-establecimiento"] as const;
 
 export const ROUTE_RULES: readonly RouteRule[] = [
   // --- Plataforma (superadministrador) ---
@@ -37,7 +37,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/api\/panel\/invitations\/lookup$/, cls: "public", gate: "token" },
 
   // --- Empresa ---
-  { pattern: /^\/panel(\/(clientes|personal|menu|horarios))?$/, cls: "company", gate: "member" },
+  { pattern: /^\/panel(\/(clientes|personal|menu|horarios|inventario|ventas))?$/, cls: "company", gate: "member" },
   { pattern: /^\/api\/panel\/(data|commands|invitations\/accept-self)$/, cls: "company", gate: "member" },
   { pattern: new RegExp(`^/(admin|staff)/${UUID}(/qr)?$`), cls: "company", gate: "member" },
   { pattern: /^\/equipo(\/(locales|clave))$/, cls: "company", gate: "member" },
@@ -51,7 +51,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/(cart|checkout|cuenta|settings|amigos|actividad|avatar|bares|historias|juego|ranking|tienda)$/, cls: "public", gate: "session" },
   { pattern: new RegExp(`^/orders(/${UUID})?$`), cls: "public", gate: "session" },
   { pattern: /^\/auth\/callback$/, cls: "public", gate: "none" },
-  { pattern: /^\/api\/(catalog|commands|orders|social|game|game\/coins|health)$/, cls: "public", gate: "session" },
+  { pattern: /^\/api\/(catalog|commands|orders|social|game|game\/coins|rewards|health)$/, cls: "public", gate: "session" },
   { pattern: /^\/api\/auth\/google(\/nonce)?$/, cls: "public", gate: "none", note: "Inicio de sesión con Google: verifica el ID token, el nonce y la política del portal en el servidor." },
   { pattern: /^\/api\/demo-session$/, cls: "public", gate: "none", note: "Solo con DEMO_MODE=true." },
   { pattern: /^\/(_next|access|brand|fonts|demo-venues|demo-products)\//, cls: "public", gate: "none", note: "Archivos estáticos." },

@@ -3,6 +3,7 @@ import { errorMessage } from "@/lib/errors";
 import { getVenues } from "@/features/catalog/server/queries";
 import { getSocialOverview } from "@/features/social/server/social-service";
 import { FriendsPanel } from "@/features/social/components/friends-panel";
+import { ReferralCard } from "@/features/social/components/referral-card";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function FriendsPage({
           preselectVenue={data.open.find((v) => v.slug === local)?.id}
         />
       )}
+      {!("error" in data) && <ReferralCard />}
     </div>
   );
 }

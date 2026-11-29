@@ -59,6 +59,17 @@ export const messages: Record<string, string> = {
   PRICE_CHANGED:
     "El menú cambió. Volvé al carrito, revisá los precios y confirmá otra vez.",
   OUT_OF_STOCK: "Un producto ya no está disponible. Revisá el carrito.",
+  PREORDER_UNAVAILABLE: "Este local no recibe pedidos anticipados.",
+  SCHEDULE_INVALID: "Esa hora está fuera de lo que el local acepta. Elegí otra dentro de la ventana indicada.",
+  NOT_TRACKED: "Ese producto no tiene control de stock. Primero indicá cuántas unidades hay.",
+  REDEEM_LIMIT: "Ese local limita cuántos puntos se pueden usar en un pedido. Probá con menos puntos.",
+  INSUFFICIENT_POINTS: "No tenés puntos suficientes (o ya vencieron) en este local.",
+  REDEEM_DISABLED: "Este local no permite canjear puntos por ahora.",
+  ALREADY_REDEEMED: "Este pedido ya tiene puntos aplicados.",
+  INVALID_CODE: "Ese código de invitación no existe. Revisalo e intentá de nuevo.",
+  REFERRAL_SELF: "Ese es tu propio código. Compartilo con tus amigos.",
+  ALREADY_REFERRED: "Ya aplicaste un código de invitación.",
+  NOT_NEW_CUSTOMER: "El código de invitación es solo para quien todavía no recibió un pedido.",
   INVALID_TOKEN: "No pudimos preparar el ticket. Intentá de nuevo.",
   VERSION_CONFLICT:
     "El pedido cambió en otra sesión. Actualizá para ver su estado.",

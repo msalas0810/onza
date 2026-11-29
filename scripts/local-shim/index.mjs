@@ -45,6 +45,11 @@ const MIGRATIONS = [
   "202611280036_google_only_access.sql",
   "202611280037_google_only_staff.sql",
   "202611280038_google_only_org_rpc.sql",
+  "202611290039_inventory.sql",
+  "202611290040_billing.sql",
+  "202611290041_finance_reports.sql",
+  "202611290042_redeem_referrals.sql",
+  "202611290043_preorders.sql",
 ];
 const TABLES = new Set([
   "venues",

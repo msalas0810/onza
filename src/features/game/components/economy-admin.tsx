@@ -48,6 +48,10 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
     daily_xp_cap: String(s.daily_xp_cap),
     coin_purchases_enabled: Boolean(s.coin_purchases_enabled),
   });
+  const [referral, setReferral] = useState({
+    referrer: String(s.referral_referrer_coins ?? 100), referred: String(s.referral_referred_coins ?? 50),
+    minOrder: String(Math.round(Number(s.referral_min_order_minor ?? 300000) / 100)), cap: String(s.referral_monthly_cap ?? 10),
+  });
   const [pkg, setPkg] = useState({ code: "", name: "", coins: "", bonus_coins: "0", price: "", sort: "0", enabled: false });
   const [camp, setCamp] = useState({ name: "", coin_multiplier: "2", xp_multiplier: "2", starts_at: "", ends_at: "" });
   const [ach, setAch] = useState({ code: "", name: "", description: "", metric: "orders", threshold: "1", reward_coins: "0", reward_xp: "0" });
@@ -106,6 +110,23 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
           }
         >
           Guardar ajustes
+        </Button>
+      </section>
+
+      <section aria-labelledby="referral-title" className="stack tight">
+        <h2 id="referral-title">Referidos</h2>
+        <p className="muted">Una persona nueva usa el código de otra y, con su primer pedido entregado de al menos el monto mínimo, ambas ganan monedas. Un reembolso revierte el premio.</p>
+        <div className={styles.form}>
+          <TextField label="Monedas para quien invita" type="number" min={0} value={referral.referrer} onChange={(e) => setReferral({ ...referral, referrer: e.target.value })} />
+          <TextField label="Monedas para quien llega" type="number" min={0} value={referral.referred} onChange={(e) => setReferral({ ...referral, referred: e.target.value })} />
+          <TextField label="Pedido mínimo que califica (₡)" type="number" min={0} value={referral.minOrder} onChange={(e) => setReferral({ ...referral, minOrder: e.target.value })} />
+          <TextField label="Premios por persona que invita cada 30 días" type="number" min={0} value={referral.cap} onChange={(e) => setReferral({ ...referral, cap: e.target.value })} />
+        </div>
+        <Button
+          loading={busy === "referral"}
+          onClick={() => run("referral", { command: "referral_settings", referrerCoins: Number(referral.referrer), referredCoins: Number(referral.referred), minOrderMinor: Math.round(Number(referral.minOrder) * 100), monthlyCap: Number(referral.cap) }, "Referidos guardados.")}
+        >
+          Guardar referidos
         </Button>
       </section>
 

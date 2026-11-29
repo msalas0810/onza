@@ -88,6 +88,14 @@ export const commandSchema = z.discriminatedUnion("command", [
   }),
   z.object({ command: z.literal("invitation_revoke"), id: uuid }),
   z.object({ command: z.literal("user"), action: z.enum(["suspend", "unsuspend", "delete"]), userId: uuid }),
+  z.object({ command: z.literal("plan_save"), code: z.enum(["free", "standard", "premium"]), name: z.string().min(2).max(60).optional(), monthlyMinor: z.number().int().min(0).max(100_000_000), commissionBps: z.number().int().min(0).max(3000), active: z.boolean().optional() }),
+  z.object({
+    command: z.literal("org_billing"), organizationId: uuid, plan: z.enum(["free", "standard", "premium"]).optional(),
+    commissionBps: z.number().int().min(0).max(3000).nullable().optional(), subscriptionMinor: z.number().int().min(0).max(100_000_000).nullable().optional(),
+    status: z.enum(["trial", "active", "past_due", "canceled"]).optional(), trialEndsAt: z.string().max(40).nullable().optional(), notes: z.string().max(500).nullable().optional(),
+  }),
+  z.object({ command: z.literal("invoices_generate"), period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) }),
+  z.object({ command: z.literal("invoice_status"), id: uuid, action: z.enum(["issue", "pay", "void"]) }),
 ]);
 export type PlatformCommand = z.infer<typeof commandSchema>;
 

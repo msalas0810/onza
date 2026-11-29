@@ -20,6 +20,8 @@ export async function POST(request: Request) {
     const cmd = panelCommandSchema.parse(await readJson(request, 20_000));
     const origin = process.env.APP_ORIGIN ?? new URL(request.url).origin;
     switch (cmd.command) {
+      case "venue_preorder":
+        return ok(unwrap(await db.rpc("org_venue_preorder_save", { input: { venueId: cmd.venueId, enabled: cmd.enabled, leadMinutes: cmd.leadMinutes, maxHours: cmd.maxHours, meta } })));
       case "venue_settings":
         return ok(unwrap(await db.rpc("org_venue_settings_save", { input: { venueId: cmd.venueId, values: cmd.values, meta } })));
       case "invitation_create": {
@@ -38,6 +40,10 @@ export async function POST(request: Request) {
         return ok(unwrap(await db.rpc("org_invitation_revoke", { input: { id: cmd.id, meta } })));
       case "member_set":
         return ok(unwrap(await db.rpc("org_member_set", { input: { organizationId: cmd.organizationId, userId: cmd.userId, role: cmd.role, venueIds: cmd.venueIds ?? null, meta } })));
+      case "stock_set":
+        return ok(unwrap(await db.rpc("stock_set", { input: { productId: cmd.productId, stockQty: cmd.stockQty, ...(cmd.alertAt !== undefined ? { alertAt: cmd.alertAt } : {}), reason: cmd.reason } })));
+      case "stock_adjust":
+        return ok(unwrap(await db.rpc("stock_adjust", { input: { productId: cmd.productId, delta: cmd.delta, reason: cmd.reason } })));
       case "member_remove":
         return ok(unwrap(await db.rpc("org_member_remove", { input: { organizationId: cmd.organizationId, userId: cmd.userId, meta } })));
     }

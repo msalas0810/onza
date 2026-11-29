@@ -30,8 +30,12 @@ export const orderSchema = z.object({
   // Entrada a la cola de barra (inicio del plazo de aceptación) y hora del servidor al responder. Opcionales: una base sin la
   // migración 013 no los envía.
   queued_at: z.string().nullable().optional(),
+  scheduled_for: z.string().nullable().optional(),
   server_now: z.string().optional(),
   business_date: z.string(),
+  /** Valor en dinero de los puntos canjeados en este pedido (migración 042) y, solo al crearlo, el motivo si el canje no se pudo aplicar. */
+  redeemed_minor: z.number().optional(),
+  redeem_error: z.string().optional(),
   // Entrega en el lugar (migración 025). Opcionales: una base sin esa migración no los envía y todo es retiro en barra.
   fulfillment: z.enum(["bar", "location"]).optional(),
   spot_id: z.string().nullable().optional(),

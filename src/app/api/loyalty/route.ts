@@ -19,6 +19,10 @@ const command = z.discriminatedUnion("action", [
   z.object({ action: z.literal("rule"), input: ruleInputSchema }),
   z.object({ action: z.literal("campaign"), input: campaignInputSchema }),
   z.object({
+    action: z.literal("redeem"),
+    input: z.object({ venueId: uuid, redeemEnabled: z.boolean(), redeemMaxPercent: z.number().int().min(0).max(100) }),
+  }),
+  z.object({
     action: z.literal("social"),
     input: z.object({ venueId: uuid, gifts_enabled: z.boolean(), stories_enabled: z.boolean() }),
   }),
@@ -53,6 +57,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: true, result: await saveLoyaltyRule(body.input) }, { headers: noStore });
       case "campaign":
         return NextResponse.json({ ok: true, result: await saveLoyaltyCampaign(body.input) }, { headers: noStore });
+      case "redeem": {
+        const db = await serverDb();
+        const { data, error } = await db.rpc("loyalty_redeem_settings_save", { input: body.input });
+        if (error) throw new Error(error.message);
+        return NextResponse.json({ ok: true, result: data }, { headers: noStore });
+      }
       case "social": {
         const db = await serverDb();
         const { data, error } = await db.rpc("venue_social_settings_save", { input: body.input });

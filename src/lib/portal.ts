@@ -20,7 +20,7 @@ export function currentPortal(env: Record<string, string | undefined> = process.
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const ADMIN = new RegExp(
-  "^/(admin(/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|nueva-empresa|nuevo-establecimiento)(/[A-Za-z0-9-]+)*)?|onza(/[a-z]+)?|api/(platform-admin/(data|commands)|onza|platform))$",
+  "^/(admin(/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento)(/[A-Za-z0-9-]+)*)?|onza(/[a-z]+)?|api/(platform-admin/(data|commands)|onza|platform))$",
 );
 const BUSINESS = new RegExp(
   `^/(panel(/.*)?|api/panel/.*|(admin|staff)/${UUID}(/qr)?|equipo(/.*)?|login|api/(team|summary|export|waitlist|loyalty))$`,

@@ -4,7 +4,7 @@ import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
 import { loyaltyApi } from "@/features/game/client-api";
 import styles from "@/features/game/components/game.module.css";
 
-type Program = { enabled: boolean; base_percent: number; points_valid_days: number };
+type Program = { enabled: boolean; base_percent: number; points_valid_days: number; redeem_enabled?: boolean; redeem_max_percent?: number };
 type Rule = {
   id: string;
   name: string;
@@ -43,6 +43,7 @@ export function LoyaltyAdmin({ venueId, categories }: { venueId: string; categor
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
   const [program, setProgram] = useState({ enabled: false, basePercent: "0", pointsValidDays: "180" });
+  const [redeem, setRedeem] = useState({ enabled: true, percent: "50" });
   const [rule, setRule] = useState({
     name: "",
     kind: "all",
@@ -63,6 +64,7 @@ export function LoyaltyAdmin({ venueId, categories }: { venueId: string; categor
       basePercent: String(body.config.program.base_percent),
       pointsValidDays: String(body.config.program.points_valid_days),
     });
+    setRedeem({ enabled: body.config.program.redeem_enabled ?? true, percent: String(body.config.program.redeem_max_percent ?? 50) });
   }, []);
   const load = useCallback(async () => {
     const response = await fetch(`/api/loyalty?venueId=${venueId}`, { cache: "no-store" });
@@ -133,8 +135,7 @@ export function LoyaltyAdmin({ venueId, categories }: { venueId: string; categor
           ))}
         </div>
         <p className={styles.muted}>
-          Los puntos los financia el local (1 punto = ₡1). ONZA no cobra comisión por acumular ni canjear. El canje en el checkout todavía
-          no está disponible.
+          Los puntos los financia el local (1 punto = ₡1). ONZA no cobra comisión por acumular ni canjear. Los clientes usan sus puntos al pedir, hasta el tope que usted fije abajo.
         </p>
       </section>
 
@@ -172,6 +173,30 @@ export function LoyaltyAdmin({ venueId, categories }: { venueId: string; categor
           }
         >
           Guardar programa
+        </Button>
+      </section>
+
+      <section aria-labelledby="loy-redeem" className="stack tight">
+        <h2 id="loy-redeem">Canje de puntos al pedir</h2>
+        <p className={styles.muted}>El cliente baja el total de su pedido con sus puntos de este local (1 punto = ₡1). Si el pedido se anula o se reembolsa, los puntos vuelven.</p>
+        <Toggle label="Permitir canjear puntos" checked={redeem.enabled} onChange={(enabled) => setRedeem({ ...redeem, enabled })} />
+        <div className={styles.form}>
+          <TextField
+            label="Máximo del pedido que se puede pagar con puntos (%)"
+            type="number"
+            min={0}
+            max={100}
+            step={5}
+            value={redeem.percent}
+            onChange={(e) => setRedeem({ ...redeem, percent: e.target.value })}
+            hint="50 % = como máximo la mitad del total."
+          />
+        </div>
+        <Button
+          loading={busy === "redeem"}
+          onClick={() => save("redeem", { action: "redeem", input: { venueId, redeemEnabled: redeem.enabled, redeemMaxPercent: Math.round(Number(redeem.percent)) } }, "Canje guardado.")}
+        >
+          Guardar canje
         </Button>
       </section>
 
