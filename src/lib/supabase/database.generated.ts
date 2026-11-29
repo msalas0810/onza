@@ -9,6 +9,111 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          id: string;
+          code: string;
+          name: string;
+          description: string;
+          metric: string;
+          threshold: number;
+          reward_coins: number;
+          reward_xp: number;
+          enabled: boolean;
+          created_at: string;
+          reward_item_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          name: string;
+          description?: string;
+          metric: string;
+          threshold: number;
+          reward_coins?: number;
+          reward_xp?: number;
+          enabled?: boolean;
+          created_at?: string;
+          reward_item_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          name?: string;
+          description?: string;
+          metric?: string;
+          threshold?: number;
+          reward_coins?: number;
+          reward_xp?: number;
+          enabled?: boolean;
+          created_at?: string;
+          reward_item_id?: string | null;
+        };
+        Relationships: [];
+      };
+      avatar_items: {
+        Row: {
+          id: string;
+          sku: string;
+          name: string;
+          category: string;
+          price_coins: number;
+          rarity: string;
+          status: string;
+          season: string | null;
+          exclusive: boolean;
+          min_level: number;
+          available_from: string | null;
+          available_until: string | null;
+          compat: Json;
+          asset_ref: string | null;
+          preview_ref: string | null;
+          sort: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          sku: string;
+          name: string;
+          category: string;
+          price_coins?: number;
+          rarity?: string;
+          status?: string;
+          season?: string | null;
+          exclusive?: boolean;
+          min_level?: number;
+          available_from?: string | null;
+          available_until?: string | null;
+          compat?: Json;
+          asset_ref?: string | null;
+          preview_ref?: string | null;
+          sort?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          sku?: string;
+          name?: string;
+          category?: string;
+          price_coins?: number;
+          rarity?: string;
+          status?: string;
+          season?: string | null;
+          exclusive?: boolean;
+          min_level?: number;
+          available_from?: string | null;
+          available_until?: string | null;
+          compat?: Json;
+          asset_ref?: string | null;
+          preview_ref?: string | null;
+          sort?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       categories: {
         Row: { id: string; venue_id: string; label: string; position: number };
         Insert: {
@@ -22,6 +127,45 @@ export type Database = {
           venue_id?: string;
           label?: string;
           position?: number;
+        };
+        Relationships: [];
+      };
+      coin_packages: {
+        Row: {
+          id: string;
+          code: string;
+          name: string;
+          coins: number;
+          bonus_coins: number;
+          price_minor: number;
+          currency: string;
+          enabled: boolean;
+          sort: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          name: string;
+          coins: number;
+          bonus_coins?: number;
+          price_minor: number;
+          currency?: string;
+          enabled?: boolean;
+          sort?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          name?: string;
+          coins?: number;
+          bonus_coins?: number;
+          price_minor?: number;
+          currency?: string;
+          enabled?: boolean;
+          sort?: number;
+          created_at?: string;
         };
         Relationships: [];
       };
@@ -58,6 +202,168 @@ export type Database = {
         };
         Relationships: [];
       };
+      drink_stories: {
+        Row: {
+          id: string;
+          user_id: string;
+          venue_id: string;
+          product_id: string | null;
+          media_path: string;
+          media_type: string;
+          caption: string;
+          visibility: string;
+          hidden_at: string | null;
+          hidden_reason: string | null;
+          created_at: string;
+          expires_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          venue_id: string;
+          product_id?: string | null;
+          media_path: string;
+          media_type: string;
+          caption?: string;
+          visibility?: string;
+          hidden_at?: string | null;
+          hidden_reason?: string | null;
+          created_at?: string;
+          expires_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          venue_id?: string;
+          product_id?: string | null;
+          media_path?: string;
+          media_type?: string;
+          caption?: string;
+          visibility?: string;
+          hidden_at?: string | null;
+          hidden_reason?: string | null;
+          created_at?: string;
+          expires_at?: string;
+        };
+        Relationships: [];
+      };
+      economy_campaigns: {
+        Row: {
+          id: string;
+          name: string;
+          venue_id: string | null;
+          coin_multiplier: string;
+          xp_multiplier: string;
+          starts_at: string;
+          ends_at: string;
+          enabled: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          venue_id?: string | null;
+          coin_multiplier?: string;
+          xp_multiplier?: string;
+          starts_at: string;
+          ends_at: string;
+          enabled?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          venue_id?: string | null;
+          coin_multiplier?: string;
+          xp_multiplier?: string;
+          starts_at?: string;
+          ends_at?: string;
+          enabled?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      economy_event_rules: {
+        Row: {
+          kind: string;
+          coins: number;
+          xp: number;
+          daily_cap: number;
+          enabled: boolean;
+        };
+        Insert: {
+          kind: string;
+          coins?: number;
+          xp?: number;
+          daily_cap?: number;
+          enabled?: boolean;
+        };
+        Update: {
+          kind?: string;
+          coins?: number;
+          xp?: number;
+          daily_cap?: number;
+          enabled?: boolean;
+        };
+        Relationships: [];
+      };
+      economy_settings: {
+        Row: {
+          id: boolean;
+          crc_per_coin: number;
+          max_order_reward_minor: number;
+          max_rewarded_orders_per_day: number;
+          min_minutes_between_rewarded: number;
+          xp_per_order: number;
+          daily_coin_cap: number;
+          daily_xp_cap: number;
+          coin_purchases_enabled: boolean;
+          updated_at: string;
+          updated_by: string | null;
+          social_gifts_available: boolean;
+          referral_referrer_coins: number;
+          referral_referred_coins: number;
+          referral_min_order_minor: number;
+          referral_monthly_cap: number;
+        };
+        Insert: {
+          id?: boolean;
+          crc_per_coin?: number;
+          max_order_reward_minor?: number;
+          max_rewarded_orders_per_day?: number;
+          min_minutes_between_rewarded?: number;
+          xp_per_order?: number;
+          daily_coin_cap?: number;
+          daily_xp_cap?: number;
+          coin_purchases_enabled?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+          social_gifts_available?: boolean;
+          referral_referrer_coins?: number;
+          referral_referred_coins?: number;
+          referral_min_order_minor?: number;
+          referral_monthly_cap?: number;
+        };
+        Update: {
+          id?: boolean;
+          crc_per_coin?: number;
+          max_order_reward_minor?: number;
+          max_rewarded_orders_per_day?: number;
+          min_minutes_between_rewarded?: number;
+          xp_per_order?: number;
+          daily_coin_cap?: number;
+          daily_xp_cap?: number;
+          coin_purchases_enabled?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+          social_gifts_available?: boolean;
+          referral_referrer_coins?: number;
+          referral_referred_coins?: number;
+          referral_min_order_minor?: number;
+          referral_monthly_cap?: number;
+        };
+        Relationships: [];
+      };
       friendships: {
         Row: {
           id: string;
@@ -82,6 +388,141 @@ export type Database = {
           status?: string;
           created_at?: string;
           responded_at?: string | null;
+        };
+        Relationships: [];
+      };
+      levels: {
+        Row: { level: number; xp_required: number; title: string };
+        Insert: { level: number; xp_required: number; title: string };
+        Update: { level?: number; xp_required?: number; title?: string };
+        Relationships: [];
+      };
+      loyalty_campaigns: {
+        Row: {
+          id: string;
+          venue_id: string;
+          name: string;
+          funder: string;
+          sponsor_name: string | null;
+          budget_points: number;
+          active: boolean;
+          starts_at: string;
+          ends_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          venue_id: string;
+          name: string;
+          funder: string;
+          sponsor_name?: string | null;
+          budget_points: number;
+          active?: boolean;
+          starts_at?: string;
+          ends_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          venue_id?: string;
+          name?: string;
+          funder?: string;
+          sponsor_name?: string | null;
+          budget_points?: number;
+          active?: boolean;
+          starts_at?: string;
+          ends_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      loyalty_programs: {
+        Row: {
+          venue_id: string;
+          enabled: boolean;
+          base_percent: string;
+          points_valid_days: number;
+          version: number;
+          updated_at: string;
+          redeem_enabled: boolean;
+          redeem_max_percent: number;
+        };
+        Insert: {
+          venue_id: string;
+          enabled?: boolean;
+          base_percent?: string;
+          points_valid_days?: number;
+          version?: number;
+          updated_at?: string;
+          redeem_enabled?: boolean;
+          redeem_max_percent?: number;
+        };
+        Update: {
+          venue_id?: string;
+          enabled?: boolean;
+          base_percent?: string;
+          points_valid_days?: number;
+          version?: number;
+          updated_at?: string;
+          redeem_enabled?: boolean;
+          redeem_max_percent?: number;
+        };
+        Relationships: [];
+      };
+      loyalty_rules: {
+        Row: {
+          id: string;
+          venue_id: string;
+          name: string;
+          kind: string;
+          scope_id: string | null;
+          percent: string;
+          weekdays: string | null;
+          hour_from: number | null;
+          hour_to: number | null;
+          min_amount_minor: number;
+          max_points_per_order: number | null;
+          campaign_id: string | null;
+          valid_from: string | null;
+          valid_until: string | null;
+          active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          venue_id: string;
+          name: string;
+          kind: string;
+          scope_id?: string | null;
+          percent: string;
+          weekdays?: string | null;
+          hour_from?: number | null;
+          hour_to?: number | null;
+          min_amount_minor?: number;
+          max_points_per_order?: number | null;
+          campaign_id?: string | null;
+          valid_from?: string | null;
+          valid_until?: string | null;
+          active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          venue_id?: string;
+          name?: string;
+          kind?: string;
+          scope_id?: string | null;
+          percent?: string;
+          weekdays?: string | null;
+          hour_from?: number | null;
+          hour_to?: number | null;
+          min_amount_minor?: number;
+          max_points_per_order?: number | null;
+          campaign_id?: string | null;
+          valid_from?: string | null;
+          valid_until?: string | null;
+          active?: boolean;
+          created_at?: string;
         };
         Relationships: [];
       };
@@ -185,6 +626,8 @@ export type Database = {
           map_id: string | null;
           map_x: string | null;
           map_y: string | null;
+          redeemed_minor: number;
+          scheduled_for: string | null;
         };
         Insert: {
           id?: string;
@@ -210,6 +653,8 @@ export type Database = {
           map_id?: string | null;
           map_x?: string | null;
           map_y?: string | null;
+          redeemed_minor?: number;
+          scheduled_for?: string | null;
         };
         Update: {
           id?: string;
@@ -235,6 +680,197 @@ export type Database = {
           map_id?: string | null;
           map_x?: string | null;
           map_y?: string | null;
+          redeemed_minor?: number;
+          scheduled_for?: string | null;
+        };
+        Relationships: [];
+      };
+      org_invitations: {
+        Row: {
+          id: string;
+          organization_id: string;
+          email: string;
+          role: string;
+          venue_ids: string | null;
+          token_hash: string;
+          expires_at: string;
+          accepted_at: string | null;
+          accepted_by: string | null;
+          revoked_at: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          email: string;
+          role: string;
+          venue_ids?: string | null;
+          token_hash: string;
+          expires_at?: string;
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          revoked_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          email?: string;
+          role?: string;
+          venue_ids?: string | null;
+          token_hash?: string;
+          expires_at?: string;
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          revoked_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      org_memberships: {
+        Row: {
+          id: string;
+          organization_id: string;
+          user_id: string;
+          role: string;
+          venue_ids: string | null;
+          status: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          user_id: string;
+          role: string;
+          venue_ids?: string | null;
+          status?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          user_id?: string;
+          role?: string;
+          venue_ids?: string | null;
+          status?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      organizations: {
+        Row: {
+          id: string;
+          name: string;
+          slug: string;
+          legal_name: string;
+          tax_id: string;
+          country: string;
+          currency: string;
+          contact_name: string | null;
+          contact_email: string | null;
+          contact_phone: string | null;
+          notes: string;
+          plan: string;
+          features: Json;
+          is_demo: boolean;
+          status: string;
+          status_reason: string | null;
+          status_changed_at: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          slug: string;
+          legal_name?: string;
+          tax_id?: string;
+          country?: string;
+          currency?: string;
+          contact_name?: string | null;
+          contact_email?: string | null;
+          contact_phone?: string | null;
+          notes?: string;
+          plan?: string;
+          features?: Json;
+          is_demo?: boolean;
+          status?: string;
+          status_reason?: string | null;
+          status_changed_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          slug?: string;
+          legal_name?: string;
+          tax_id?: string;
+          country?: string;
+          currency?: string;
+          contact_name?: string | null;
+          contact_email?: string | null;
+          contact_phone?: string | null;
+          notes?: string;
+          plan?: string;
+          features?: Json;
+          is_demo?: boolean;
+          status?: string;
+          status_reason?: string | null;
+          status_changed_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      platform_audit: {
+        Row: {
+          id: string;
+          at: string;
+          actor_id: string | null;
+          actor_email: string | null;
+          organization_id: string | null;
+          venue_id: string | null;
+          action: string;
+          entity: string;
+          entity_id: string | null;
+          details: Json;
+          request_id: string | null;
+          ip: string | null;
+        };
+        Insert: {
+          id?: string;
+          at?: string;
+          actor_id?: string | null;
+          actor_email?: string | null;
+          organization_id?: string | null;
+          venue_id?: string | null;
+          action: string;
+          entity: string;
+          entity_id?: string | null;
+          details?: Json;
+          request_id?: string | null;
+          ip?: string | null;
+        };
+        Update: {
+          id?: string;
+          at?: string;
+          actor_id?: string | null;
+          actor_email?: string | null;
+          organization_id?: string | null;
+          venue_id?: string | null;
+          action?: string;
+          entity?: string;
+          entity_id?: string | null;
+          details?: Json;
+          request_id?: string | null;
+          ip?: string | null;
         };
         Relationships: [];
       };
@@ -436,6 +1072,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      venue_social_settings: {
+        Row: {
+          venue_id: string;
+          gifts_enabled: boolean;
+          stories_enabled: boolean;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          venue_id: string;
+          gifts_enabled?: boolean;
+          stories_enabled?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          venue_id?: string;
+          gifts_enabled?: boolean;
+          stories_enabled?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
       venues: {
         Row: {
           id: string;
@@ -463,6 +1123,16 @@ export type Database = {
           auto_accept_max_preparing: number;
           delivery_mode: string;
           spot_noun: string;
+          organization_id: string | null;
+          publication_status: string;
+          suspended_at: string | null;
+          suspended_reason: string | null;
+          suspended_by: string | null;
+          service_modes: Json;
+          brand_color: string | null;
+          preorder_enabled: boolean;
+          preorder_lead_minutes: number;
+          preorder_max_hours: number;
         };
         Insert: {
           id?: string;
@@ -490,6 +1160,16 @@ export type Database = {
           auto_accept_max_preparing?: number;
           delivery_mode?: string;
           spot_noun?: string;
+          organization_id?: string | null;
+          publication_status?: string;
+          suspended_at?: string | null;
+          suspended_reason?: string | null;
+          suspended_by?: string | null;
+          service_modes?: Json;
+          brand_color?: string | null;
+          preorder_enabled?: boolean;
+          preorder_lead_minutes?: number;
+          preorder_max_hours?: number;
         };
         Update: {
           id?: string;
@@ -517,6 +1197,16 @@ export type Database = {
           auto_accept_max_preparing?: number;
           delivery_mode?: string;
           spot_noun?: string;
+          organization_id?: string | null;
+          publication_status?: string;
+          suspended_at?: string | null;
+          suspended_reason?: string | null;
+          suspended_by?: string | null;
+          service_modes?: Json;
+          brand_color?: string | null;
+          preorder_enabled?: boolean;
+          preorder_lead_minutes?: number;
+          preorder_max_hours?: number;
         };
         Relationships: [];
       };
@@ -618,6 +1308,140 @@ export type Database = {
       social_friend_remove: { Args: { friend: string }; Returns: Json };
       social_overview: { Args: Record<never, never>; Returns: Json };
       venue_activity: { Args: Record<never, never>; Returns: Json };
+      loyalty_config: { Args: { venue: string }; Returns: Json };
+      loyalty_program_save: { Args: { input: Json }; Returns: Json };
+      loyalty_rule_save: { Args: { input: Json }; Returns: Json };
+      loyalty_campaign_save: { Args: { input: Json }; Returns: Json };
+      loyalty_summary: { Args: { venue: string }; Returns: Json };
+      loyalty_account: { Args: Record<never, never>; Returns: Json };
+      coin_packages_list: { Args: Record<never, never>; Returns: Json };
+      coins_purchase_create: {
+        Args: { package: string; idempotency: string };
+        Returns: Json;
+      };
+      coins_purchase_settle: {
+        Args: { purchase: string; provider: string; provider_ref: string };
+        Returns: Json;
+      };
+      coins_purchase_refund: { Args: { purchase: string }; Returns: Json };
+      economy_wallet: { Args: Record<never, never>; Returns: Json };
+      economy_admin_overview: { Args: Record<never, never>; Returns: Json };
+      economy_admin_command: { Args: { input: Json }; Returns: Json };
+      avatar_me: { Args: Record<never, never>; Returns: Json };
+      avatar_base_save: { Args: { input: Json }; Returns: Json };
+      avatar_privacy_save: { Args: { input: Json }; Returns: Json };
+      avatar_equip: { Args: { input: Json }; Returns: Json };
+      avatar_store: { Args: { category?: string | null }; Returns: Json };
+      avatar_item_buy: { Args: { item: string }; Returns: Json };
+      avatar_admin_catalog: { Args: Record<never, never>; Returns: Json };
+      avatar_item_save: { Args: { input: Json }; Returns: Json };
+      avatar_item_grant: { Args: { input: Json }; Returns: Json };
+      achievement_reward_item_set: { Args: { input: Json }; Returns: Json };
+      catalog_import_stage: { Args: { input: Json }; Returns: Json };
+      catalog_import_apply: { Args: { import: string }; Returns: Json };
+      catalog_import_discard: { Args: { import: string }; Returns: Json };
+      catalog_import_list: { Args: Record<never, never>; Returns: Json };
+      catalog_import_get: { Args: { import: string }; Returns: Json };
+      social_leaderboard_friends: { Args: { metric?: string }; Returns: Json };
+      venue_leaderboard: { Args: { venue: string }; Returns: Json };
+      social_bar_map: { Args: Record<never, never>; Returns: Json };
+      venue_presence: { Args: { venue: string }; Returns: Json };
+      venue_social_settings_get: { Args: { venue: string }; Returns: Json };
+      venue_social_settings_save: { Args: { input: Json }; Returns: Json };
+      gift_propose: { Args: { input: Json }; Returns: Json };
+      gift_mark_paid: {
+        Args: { gift: string; order_id: string };
+        Returns: Json;
+      };
+      gift_respond: { Args: { gift: string; accept: boolean }; Returns: Json };
+      gift_cancel: { Args: { gift: string }; Returns: Json };
+      gift_overview: { Args: Record<never, never>; Returns: Json };
+      story_create: { Args: { input: Json }; Returns: Json };
+      story_feed: { Args: { input?: Json }; Returns: Json };
+      story_delete: { Args: { story: string }; Returns: Json };
+      story_report: { Args: { story: string; reason: string }; Returns: Json };
+      story_moderate: {
+        Args: { story: string; hide: boolean; reason?: string | null };
+        Returns: Json;
+      };
+      story_admin_reports: { Args: Record<never, never>; Returns: Json };
+      platform_access: { Args: { sensitive?: boolean }; Returns: Json };
+      platform_is_operator_email: { Args: { p_email: string }; Returns: Json };
+      business_login_allowed: { Args: { p_email: string }; Returns: boolean };
+      register_google_session: {
+        Args: { p_session: string; p_user: string; p_sub: string };
+        Returns: undefined;
+      };
+      auth_user_id_by_email: { Args: { p_email: string }; Returns: string };
+      stock_set: { Args: { input: Json }; Returns: Json };
+      stock_adjust: { Args: { input: Json }; Returns: Json };
+      stock_overview: { Args: { p_venue: string }; Returns: Json };
+      platform_plans_list: { Args: Record<never, never>; Returns: Json };
+      platform_billing_overview: { Args: { input?: Json }; Returns: Json };
+      platform_org_billing_get: { Args: { p_org: string }; Returns: Json };
+      venue_finance_report: {
+        Args: { p_venue: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
+      org_finance_report: { Args: { input: Json }; Returns: Json };
+      loyalty_redeem_preview: {
+        Args: { p_venue: string; p_total_minor: number };
+        Returns: Json;
+      };
+      loyalty_redeem_order: {
+        Args: { p_order: string; p_points: number };
+        Returns: Json;
+      };
+      loyalty_redeem_settings_save: { Args: { input: Json }; Returns: Json };
+      referral_my: { Args: Record<never, never>; Returns: Json };
+      referral_apply: { Args: { p_code: string }; Returns: Json };
+      economy_referral_settings_save: { Args: { input: Json }; Returns: Json };
+      platform_invoices_list: { Args: { input?: Json }; Returns: Json };
+      platform_transactions_list: { Args: { input?: Json }; Returns: Json };
+      platform_plan_save: { Args: { input: Json }; Returns: Json };
+      platform_org_billing_set: { Args: { input: Json }; Returns: Json };
+      platform_invoices_generate: { Args: { input: Json }; Returns: Json };
+      platform_invoice_set_status: { Args: { input: Json }; Returns: Json };
+      org_billing_get: { Args: { p_org: string }; Returns: Json };
+      platform_overview: { Args: { input?: Json }; Returns: Json };
+      platform_orgs_list: { Args: { input?: Json }; Returns: Json };
+      platform_org_get: { Args: { p_id: string }; Returns: Json };
+      platform_org_inventory: { Args: { p_id: string }; Returns: Json };
+      platform_venues_list: { Args: { input?: Json }; Returns: Json };
+      platform_venue_get: { Args: { p_id: string }; Returns: Json };
+      platform_venue_menu: { Args: { p_id: string }; Returns: Json };
+      platform_users_list: { Args: { input?: Json }; Returns: Json };
+      platform_audit_list: { Args: { input?: Json }; Returns: Json };
+      platform_onboard: { Args: { input: Json }; Returns: Json };
+      platform_org_update: { Args: { input: Json }; Returns: Json };
+      platform_org_set_status: { Args: { input: Json }; Returns: Json };
+      platform_org_delete: { Args: { input: Json }; Returns: Json };
+      platform_venue_create: { Args: { input: Json }; Returns: Json };
+      platform_venue_update: { Args: { input: Json }; Returns: Json };
+      platform_venue_set_status: { Args: { input: Json }; Returns: Json };
+      platform_venue_delete: { Args: { input: Json }; Returns: Json };
+      platform_invitation_create: { Args: { input: Json }; Returns: Json };
+      platform_invitation_revoke: { Args: { input: Json }; Returns: Json };
+      platform_user_target: { Args: { p_user: string }; Returns: Json };
+      platform_user_record: { Args: { input: Json }; Returns: Json };
+      org_my: { Args: Record<never, never>; Returns: Json };
+      org_summary: { Args: { input: Json }; Returns: Json };
+      org_customers: { Args: { input: Json }; Returns: Json };
+      org_menu: { Args: { p_venue: string }; Returns: Json };
+      org_venue_settings_save: { Args: { input: Json }; Returns: Json };
+      org_venue_preorder_save: { Args: { input: Json }; Returns: Json };
+      org_staff_list: { Args: { p_org: string }; Returns: Json };
+      org_invitation_create: { Args: { input: Json }; Returns: Json };
+      org_invitation_revoke: { Args: { input: Json }; Returns: Json };
+      org_invitation_resend: { Args: { input: Json }; Returns: Json };
+      org_member_set: { Args: { input: Json }; Returns: Json };
+      org_member_remove: { Args: { input: Json }; Returns: Json };
+      invitation_lookup: { Args: { p_hash: string }; Returns: Json };
+      invitation_accept: {
+        Args: { p_hash: string; p_user: string };
+        Returns: Json;
+      };
+      invitation_accept_self: { Args: { p_hash: string }; Returns: Json };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

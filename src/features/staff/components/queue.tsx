@@ -545,6 +545,13 @@ export function StaffQueue({
                           {lapsed && " · ya no se puede aceptar"}
                         </p>
                       )}
+                      {o.scheduled_for && (
+                        <p className="entered t-label">
+                          <strong>Programado para las </strong>
+                          <time dateTime={o.scheduled_for}>{clockTime(o.scheduled_for)}</time>
+                          {Date.parse(o.scheduled_for) > now && " · retiro anticipado"}
+                        </p>
+                      )}
                       <ul className="items">
                         {o.items.map((i) => (
                           <li key={i.id}>

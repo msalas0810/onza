@@ -35,6 +35,22 @@ const MIGRATIONS = [
   "202611260025_location_delivery.sql",
   "202611270026_delivery_map.sql",
   "202611270027_social_activity.sql",
+  "202611270028_loyalty_foundation.sql",
+  "202611270029_economy_core.sql",
+  "202611270030_avatar_store.sql",
+  "202611270031_social_game.sql",
+  "202611280033_platform_operator.sql",
+  "202611280034_organizations.sql",
+  "202611280035_platform_rpc.sql",
+  "202611280036_google_only_access.sql",
+  "202611280037_google_only_staff.sql",
+  "202611280038_google_only_org_rpc.sql",
+  "202611290039_inventory.sql",
+  "202611290040_billing.sql",
+  "202611290041_finance_reports.sql",
+  "202611290042_redeem_referrals.sql",
+  "202611290043_preorders.sql",
+  "202611290044_operator_onza.sql",
 ];
 const TABLES = new Set([
   "venues",
@@ -113,7 +129,7 @@ export const people = {
 export async function createDatabase() {
   const db = new PGlite();
   await db.exec(
-    `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text);
+    `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
      create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;
      create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$;
      grant usage on schema auth to authenticated,anon;grant execute on all functions in schema auth to authenticated,anon;`,
@@ -149,7 +165,7 @@ export async function createDatabase() {
   );
   for (const p of Object.values(people))
     await db.exec(
-      `insert into auth.users(id,email) values(${q(p.id)},${q(p.email)})`,
+      `insert into auth.users(id,email,email_confirmed_at) values(${q(p.id)},${q(p.email)},now())`,
     );
   for (const p of [people.maria, people.sofia, people.tomas, people.valeria, people.diego])
     await db.exec(
@@ -170,12 +186,21 @@ export async function createDatabase() {
   return db;
 }
 
-const claims = (userId) => ({
-  sub: userId,
-  role: "authenticated",
-  is_anonymous: false,
-  session_id: `shim-${userId}`,
-});
+// SHIM_MFA_EMAILS (solo desarrollo local): correos cuya sesión simula un segundo factor reciente (aal2 + amr totp).
+const MFA_EMAILS = (process.env.SHIM_MFA_EMAILS ?? "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
+const claims = (userId, email = "") => {
+  const mfa = email && MFA_EMAILS.includes(email.toLowerCase());
+  const now = Math.floor(Date.now() / 1000);
+  return {
+    sub: userId,
+    role: "authenticated",
+    is_anonymous: false,
+    session_id: `shim-${userId}`,
+    ...(email ? { email } : {}),
+    aal: mfa ? "aal2" : "aal1",
+    amr: mfa ? [{ method: "password", timestamp: now - 60 }, { method: "totp", timestamp: now - 30 }] : [{ method: "password", timestamp: now - 60 }],
+  };
+};
 const tokenOf = (id) => `t.${id}`;
 const userOf = (token) => (token?.startsWith("t.") ? token.slice(2) : null);
 const sessionFor = (person) => ({
@@ -245,8 +270,12 @@ export async function startShim({ port = 54321, quiet = true } = {}) {
     return serial(() =>
       db.transaction(async (tx) => {
         if (!service) {
+          const email = userId ? ((await tx.query("select email from auth.users where id=$1", [userId])).rows[0]?.email ?? "") : "";
+          // Simula el backend de Onza: toda sesión que el simulador emite cuenta como «sesión de Google» registrada
+          // (private.google_sessions, migración 037). Solo existe en el simulador local, nunca en un despliegue.
+          if (userId) await tx.query("insert into private.google_sessions(session_id,user_id) values($1,$2) on conflict do nothing", [`shim-${userId}`, userId]);
           await tx.query("select set_config('request.jwt.claims',$1,true)", [
-            userId ? JSON.stringify(claims(userId)) : "",
+            userId ? JSON.stringify(claims(userId, email)) : "",
           ]);
           await tx.exec(`set local role ${userId ? "authenticated" : "anon"}`);
         }
@@ -364,7 +393,7 @@ export async function startShim({ port = 54321, quiet = true } = {}) {
           });
         const id = crypto.randomUUID();
         await serial(() =>
-          db.query("insert into auth.users(id,email) values($1,$2)", [
+          db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [
             id,
             json.email,
           ]),

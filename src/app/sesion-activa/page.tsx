@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { portalHref } from "@/lib/portal-links";
 import { SwitchAccountButton } from "@/features/account/components/account-actions";
 import { buttonClass } from "@/components/ui/primitives";
 import { currentAccount } from "@/lib/account";
@@ -45,11 +46,11 @@ export default async function Page({
       <div className="stack tight">
         <Link
           className={buttonClass({ block: true })}
-          href={staff ? "/equipo/acceso" : "/"}
+          href={staff ? portalHref("negocios", "/equipo/acceso") : portalHref("clientes", "/")}
         >
           {staff ? "Continuar al espacio del equipo" : "Continuar a Explorar"}
         </Link>
-        <SwitchAccountButton to={wantsStaff ? "/equipo/acceso" : "/acceso"} />
+        <SwitchAccountButton to={wantsStaff ? portalHref("negocios", "/equipo/acceso") : portalHref("clientes", "/acceso")} />
       </div>
       <p className="hint" style={{ marginTop: 16 }}>
         Nada se cierra solo: la sesión actual sigue hasta que elijas otra

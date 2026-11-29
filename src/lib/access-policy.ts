@@ -1,6 +1,6 @@
 /**
  * Access policy for the customer area and the team portal (pure, testable).
- * Source of truth for decisions: Onza-Product-Blueprint-v3.md, section 0.
+ * Source of truth for decisions: docs/producto/blueprint.md, section 0.
  * Customer area (/acceso) and team portal (/equipo/acceso) are separate; a valid session of
  * the wrong kind is never closed automatically: the person chooses (/sesion-activa).
  */
@@ -16,9 +16,18 @@ export const accountsRequired = (
   env: Record<string, string | undefined> = process.env,
 ) => env.ACCOUNTS_REQUIRED === "true";
 
-const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|settings|amigos|actividad)(\/|$)|^\/$/;
+const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|amigos|actividad|juego|tienda|avatar|ranking|bares|historias)(\/|$)|^\/$/;
 const STAFF = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/(locales|clave)$/;
 const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
+/**
+ * Panel del superadministrador (`/admin`, `/admin/empresas`, …) y panel de empresa (`/panel`): cada página decide su acceso en el
+ * servidor (operador único o membresía de empresa). El operador y las personas de una empresa no son «cuenta de cliente» ni
+ * necesariamente «cuenta del equipo» del modelo anterior, así que esta decisión por tipo de cuenta no se les aplica.
+ * `/admin/<uuid>` (administrador de un local) NO entra acá: sigue siendo del equipo del local.
+ */
+const OWN_GATE = /^\/admin(\/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento)(\/[A-Za-z0-9-]+)*)?$|^\/panel(\/[A-Za-z0-9_-]+)*$/;
+
+const ONZA_PAGES = /^\/onza(\/[a-z]+)?$/;
 
 /** Only same-site relative paths survive as post-login destinations. */
 export function safeNext(value: string | null | undefined, fallback = "/") {
@@ -40,6 +49,7 @@ export function decideAccess(
   const here = encodeURIComponent(path + search);
   const signedOutCustomer = account.kind === "none" || account.kind === "guest";
   if (path === "/login") return "/equipo/acceso";
+  if (OWN_GATE.test(path)) return null;
   if (path === "/onboarding") {
     if (signedOutCustomer) return "/acceso";
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
@@ -51,6 +61,8 @@ export function decideAccess(
     if (!account.onboarded) return `/onboarding?next=${here}`;
     return null;
   }
+  // Economía, catálogo y moderación: la puerta es de la base (operador único o membresía `onza`); cada página la comprueba.
+  if (ONZA_PAGES.test(path) && !account.mustChangePassword) return null;
   if (STAFF.test(path)) {
     if (signedOutCustomer) return `/equipo/acceso?next=${here}`;
     if (account.kind === "customer") return "/sesion-activa?want=equipo";

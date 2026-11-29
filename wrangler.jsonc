@@ -1,0 +1,85 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Nombre de nivel superior distinto a propósito: un deploy sin --env no puede pisar Production.
+  "name": "onza-sin-entorno",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Antes de cada dev o deploy: frena un bundle con secretos adentro (ver scripts/deploy/cf-guard.mjs).
+  "build": { "command": "node scripts/deploy/cf-guard.mjs" },
+  // `vars` y `services` no se heredan entre entornos: van repetidos en cada uno.
+  // Los tres portales (clientes, negocios, admin) son el mismo código con ONZA_PORTAL distinto: ver docs/Onza-Portales.md.
+  // Acá solo van valores públicos. Los secretos y APP_ORIGIN se cargan con scripts/deploy/configure-workers-secrets.mjs.
+  "env": {
+    "preview": {
+      "name": "onza-preview",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-preview" }],
+      "vars": {
+        "ONZA_ENV": "preview",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
+    "production": {
+      "name": "onza",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza" }],
+      "vars": {
+        "ONZA_ENV": "production",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
+    "clientes-dev": {
+      "name": "onza-clientes-dev",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-clientes-dev" }],
+      "vars": {
+        "ONZA_ENV": "dev",
+        "ONZA_PORTAL": "clientes",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
+    "negocios-dev": {
+      "name": "onza-negocios-dev",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-negocios-dev" }],
+      "vars": {
+        "ONZA_ENV": "dev",
+        "ONZA_PORTAL": "negocios",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
+    "admin-dev": {
+      "name": "onza-admin-dev",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-admin-dev" }],
+      "vars": {
+        "ONZA_ENV": "dev",
+        "ONZA_PORTAL": "admin",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "false",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    }
+  }
+}

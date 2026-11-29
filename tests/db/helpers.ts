@@ -26,6 +26,22 @@ export const LATER_MIGRATIONS = [
   "202611260025_location_delivery.sql",
   "202611270026_delivery_map.sql",
   "202611270027_social_activity.sql",
+  "202611270028_loyalty_foundation.sql",
+  "202611270029_economy_core.sql",
+  "202611270030_avatar_store.sql",
+  "202611270031_social_game.sql",
+  "202611280033_platform_operator.sql",
+  "202611280034_organizations.sql",
+  "202611280035_platform_rpc.sql",
+  "202611280036_google_only_access.sql",
+  "202611280037_google_only_staff.sql",
+  "202611280038_google_only_org_rpc.sql",
+  "202611290039_inventory.sql",
+  "202611290040_billing.sql",
+  "202611290041_finance_reports.sql",
+  "202611290042_redeem_referrals.sql",
+  "202611290043_preorders.sql",
+  "202611290044_operator_onza.sql",
 ];
 export async function database() {
   const db = new PGlite();
@@ -34,7 +50,7 @@ export async function database() {
      -- Como en un proyecto Supabase: cada objeto nuevo de public nace con todos los privilegios para anon/authenticated.
      alter default privileges in schema public grant all on tables to anon,authenticated;
      alter default privileges in schema public grant all on functions to anon,authenticated;
-     create schema auth;create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;`,
+     create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;`,
   );
   await db.exec(
     `create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$; grant usage on schema auth to authenticated,anon;grant execute on all functions in schema auth to authenticated,anon;`,
@@ -98,8 +114,12 @@ export async function actor(
   anonymous = true,
 ) {
   await db.exec("reset role");
+  // Sesión de Google registrada (migración 037): el personal solo opera con ella.
+  const registry = (await db.query<{ t: string | null }>("select to_regclass('private.google_sessions')::text as t")).rows[0].t;
+  if (!anonymous && registry)
+    await db.query("insert into private.google_sessions(session_id,user_id) values($1,$2) on conflict(session_id) do update set user_id=excluded.user_id", [session, user]);
   await db.query(`select set_config('request.jwt.claims',$1,false)`, [
-    JSON.stringify({ sub: user, session_id: session, is_anonymous: anonymous }),
+    JSON.stringify({ sub: user, session_id: session, is_anonymous: anonymous, app_metadata: { provider: "google" }, amr: [{ method: "oauth", timestamp: Math.floor(Date.now() / 1000) }] }),
   ]);
   await db.exec("set role authenticated");
 }

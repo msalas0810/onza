@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { GoogleSignIn } from "@/components/ui/google-sign-in";
 import { Mail } from "lucide-react";
 import { browserDb } from "@/lib/supabase/browser";
 import { Button, TextField } from "@/components/ui/primitives";
@@ -11,7 +12,7 @@ import { authErrorMessage } from "../auth-errors";
 type Mode = "in" | "up";
 const callback = (next: string) =>
   `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-export function AuthForm({ next, notice }: { next: string; notice?: string }) {
+export function AuthForm({ next, notice, googleClientId }: { next: string; notice?: string; googleClientId: string | null }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("in");
   const [email, setEmail] = useState("");
@@ -74,20 +75,19 @@ export function AuthForm({ next, notice }: { next: string; notice?: string }) {
   return (
     <>
       <div className="stack tight">
-        {(["Google", "Apple"] as const).map((provider) => (
-          <Button
-            key={provider}
-            className="auth-provider"
-            variant="secondary"
-            disabled
-          >
-            <span
-              className={`auth-icon auth-icon-${provider.toLowerCase()}`}
-              aria-hidden="true"
-            />
-            Continuar con {provider} <span className="soon">Próximamente</span>
-          </Button>
-        ))}
+        <GoogleSignIn
+          clientId={googleClientId}
+          scope="customer"
+          next={next}
+          onSuccess={(to) => {
+            router.replace(to);
+            router.refresh();
+          }}
+        />
+        <Button className="auth-provider" variant="secondary" disabled>
+          <span className="auth-icon auth-icon-apple" aria-hidden="true" />
+          Continuar con Apple <span className="soon">Próximamente</span>
+        </Button>
       </div>
       <details className="email-access" open={notice ? true : undefined}>
         <summary className="btn secondary auth-provider">

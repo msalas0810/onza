@@ -14,7 +14,7 @@ import QRCode from "qrcode";
 import { accountsRequired } from "@/lib/access-policy";
 import { passwordChangePending } from "@/lib/supabase/guards";
 import { scenariosEnabled } from "@/features/payments/server/provider";
-import { CommandFailure, failureDetail } from "@/lib/errors";
+import { CommandFailure, errorCode, failureDetail } from "@/lib/errors";
 import { isOwnStorageUrl } from "@/lib/storage-url";
 /** Administración de la entrega en el lugar: cada acción es una función de la base que comprueba el permiso del local. */
 const deliveryRpc = {
@@ -106,7 +106,24 @@ export async function executeCommand(raw: unknown) {
   )
     return data;
   if (command.action === "attempt_status") return attemptStatus(data);
+  if (command.action === "create" && command.redeemPoints) return applyPoints(db, data, command.redeemPoints);
   return enrichOrder(data);
+}
+/**
+ * Canje de puntos justo después de crear el pedido (la base valida saldo, tope del local y que el cobro siga autorizado).
+ * Si el canje no se puede aplicar el pedido sigue igual, a precio completo, y se avisa el motivo; un reintento con la misma clave
+ * que ya canjeó no es un error.
+ */
+async function applyPoints(db: Awaited<ReturnType<typeof serverDb>>, created: unknown, points: number) {
+  const id = created && typeof created === "object" && "id" in created ? String((created as { id: unknown }).id) : null;
+  if (!id) return enrichOrder(created);
+  const { error } = await db.rpc("loyalty_redeem_order", { p_order: id, p_points: points });
+  let redeemError: string | undefined;
+  if (error && !error.message.includes("ALREADY_REDEEMED")) redeemError = errorCode(new Error(error.message));
+  // Se vuelve a leer el pedido para que traiga el canje y el cobro ya ajustados.
+  const { data: fresh } = await db.rpc("onza_command", { input: { action: "get", orderId: id } });
+  const order = await enrichOrder(fresh ?? created);
+  return redeemError ? { ...order, redeem_error: redeemError } : order;
 }
 /**
  * Un "no autorizado" de una cuenta del equipo con contraseña temporal pendiente se informa como tal, para que la pantalla

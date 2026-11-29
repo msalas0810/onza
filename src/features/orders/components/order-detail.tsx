@@ -406,9 +406,15 @@ export function OrderDetail({ id }: { id: string }) {
             </div>
           ))}
         </div>
+        {(order.redeemed_minor ?? 0) > 0 && (
+          <div className="total-row">
+            <span>Puntos usados</span>
+            <span>−<Price amount={order.redeemed_minor ?? 0} /></span>
+          </div>
+        )}
         <div className="total-row">
-          <span>Total</span>
-          <Price amount={order.total_minor} />
+          <span>{(order.redeemed_minor ?? 0) > 0 ? "Pagás" : "Total"}</span>
+          <Price amount={Math.max(order.total_minor - (order.redeemed_minor ?? 0), 0)} />
         </div>
         <p className="hint">
           {financial}

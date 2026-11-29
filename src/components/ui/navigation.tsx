@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Receipt, ShoppingBag, User, Users } from "lucide-react";
+import { Compass, Gamepad2, Receipt, ShoppingBag, User, Users } from "lucide-react";
 import { useCart } from "@/features/orders/cart-store";
 import { BrandMark } from "./primitives";
 import { ConnectionBanner } from "./connection-banner";
 
 /** Rutas con su propio marco completo: acceso (pantalla oscura) y portal del equipo. */
 const OWN_FRAME =
-  /^\/(acceso|confirmar|recuperar|restablecer)(\/|$)|^\/equipo(\/|$)|^\/(staff|admin|onza)(\/|$)/;
+  /^\/(acceso|confirmar|recuperar|restablecer)(\/|$)|^\/equipo(\/|$)|^\/(staff|admin|onza|panel)(\/|$)/;
 /** Rutas con el dock del local o dentro del carrito: el acceso al carrito ya está en pantalla, sin icono duplicado. */
 const DOCKED = /^\/v\/|^\/cart|^\/checkout/;
 /** Rutas de una sola tarea: marca y nada más (sin navegación). */
@@ -23,6 +23,12 @@ const items = [
   },
   { href: "/orders", match: /^\/orders/, label: "Pedidos", Icon: Receipt },
   { href: "/amigos", match: /^\/amigos/, label: "Amigos", Icon: Users },
+  {
+    href: "/juego",
+    match: /^\/(juego|tienda|avatar|ranking|bares|historias)/,
+    label: "Juego",
+    Icon: Gamepad2,
+  },
   {
     href: "/cuenta",
     match: /^\/(cuenta|settings|policies)/,

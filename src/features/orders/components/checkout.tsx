@@ -125,6 +125,49 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
       closed = true;
     };
   }, [accounts, venueId]);
+  // Canje de puntos del local (solo cuentas personales): saldo, tope del local y cuántos usar en este pedido.
+  const subtotal = cart ? cartTotal(cart) : 0;
+  const [rewards, setRewards] = useState<{ enabled: boolean; balance: number; max_points: number; max_percent: number } | null>(null);
+  const [points, setPoints] = useState(0);
+  useEffect(() => {
+    if (!accounts || !venueId || subtotal <= 0) return;
+    const controller = new AbortController();
+    void fetch(`/api/rewards?venue=${venueId}&total=${subtotal}`, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => (response.ok ? ((await response.json()) as { result?: typeof rewards }).result ?? null : null))
+      .then((next) => {
+        setRewards(next && next.enabled ? next : null);
+        setPoints((current) => Math.min(current, next?.max_points ?? 0));
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [accounts, venueId, subtotal]);
+  // Pedido anticipado: el local fija la anticipación mínima y la ventana máxima; el servidor valida la hora.
+  const [preorder, setPreorder] = useState<{ lead: number; hours: number } | null>(null);
+  const [later, setLater] = useState(false);
+  const [when, setWhen] = useState("");
+  useEffect(() => {
+    if (!venueId) return;
+    let closed = false;
+    void browserDb()
+      .from("venues")
+      .select("preorder_enabled,preorder_lead_minutes,preorder_max_hours")
+      .eq("id", venueId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (closed) return;
+        setPreorder(data?.preorder_enabled ? { lead: data.preorder_lead_minutes, hours: data.preorder_max_hours } : null);
+      });
+    return () => {
+      closed = true;
+    };
+  }, [venueId]);
+  const [mountedAt] = useState(() => Date.now());
+  const localInput = (offsetMinutes: number) => {
+    const d = new Date(mountedAt + offsetMinutes * 60_000);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  };
+  const scheduledFor = preorder && later && when ? new Date(when).toISOString() : null;
   const joinWaitlist = async () => {
     if (!venueId) return;
     setJoining(true);
@@ -216,6 +259,8 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
             ? `Te lo llevamos a ${spotText(placed)}. Te avisamos cuando esté listo.`
             : "Te avisamos cuando esté listo."}
         </p>
+        {(placed.redeemed_minor ?? 0) > 0 && <p className="muted">Usaste puntos por <Price amount={placed.redeemed_minor ?? 0} />. Pagás <Price amount={Math.max(placed.total_minor - (placed.redeemed_minor ?? 0), 0)} />.</p>}
+        {placed.redeem_error && <p className="muted">No pudimos aplicar tus puntos: {errorMessage(new Error(placed.redeem_error))} Tu pedido quedó a precio completo.</p>}
         <Link
           className={buttonClass({ variant: "secondary" })}
           href={`/orders/${placed.id}`}
@@ -288,6 +333,8 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
         termsVersion: "demo-v1",
         privacyVersion: "demo-v1",
         adult,
+        ...(points > 0 ? { redeemPoints: points } : {}),
+        ...(scheduledFor ? { scheduledFor } : {}),
         // Un local solo de barra no envía nada nuevo: el pedido es idéntico al de siempre.
         ...(options && offersLocation(options.mode)
           ? {
@@ -503,9 +550,52 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
             </div>
           ))}
         </div>
+        {preorder && (
+          <div className="stack tight">
+            <label className="checkbox">
+              <input type="checkbox" checked={later} onChange={(e) => setLater(e.target.checked)} />
+              <span>Programar para más tarde</span>
+            </label>
+            {later && (
+              <label className="field">
+                <span>Hora de retiro (con al menos {preorder.lead} min de anticipación y hasta {preorder.hours} h)</span>
+                <input
+                  type="datetime-local"
+                  value={when}
+                  min={localInput(preorder.lead)}
+                  max={localInput(preorder.hours * 60)}
+                  onChange={(e) => setWhen(e.target.value)}
+                  required
+                />
+              </label>
+            )}
+          </div>
+        )}
+        {rewards && rewards.max_points > 0 && (
+          <div className="stack tight" aria-label="Usar mis puntos">
+            <label className="field">
+              <span>Usar mis puntos: tenés {rewards.balance.toLocaleString("es-CR")}, hasta {rewards.max_points.toLocaleString("es-CR")} en este pedido (cada punto vale ₡1)</span>
+              <input
+                type="range"
+                min={0}
+                max={rewards.max_points}
+                step={1}
+                value={points}
+                onChange={(e) => setPoints(Number(e.target.value))}
+                aria-valuetext={`${points} puntos`}
+              />
+            </label>
+            {points > 0 && (
+              <div className="total-row">
+                <span>Puntos usados ({points.toLocaleString("es-CR")})</span>
+                <span>−<Price amount={points * 100} /></span>
+              </div>
+            )}
+          </div>
+        )}
         <div className="total-row">
-          <span>Total</span>
-          <Price amount={total} />
+          <span>{points > 0 ? "Pagás" : "Total"}</span>
+          <Price amount={Math.max(total - points * 100, 0)} />
         </div>
         {/* Onza no cobra en línea: una sola indicación compacta, acá en la confirmación. */}
         <p className="no-charge">
@@ -667,7 +757,7 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
               }
               loading={busy}
             >
-              Pedir · <Price amount={total} />
+              Pedir · <Price amount={Math.max(total - points * 100, 0)} />
             </Button>
             {options && offersLocation(options.mode) && way === "location" && (
               <p className="btn-note" aria-live="polite">

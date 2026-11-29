@@ -19,6 +19,22 @@ export default function Policies() {
         políticas que aceptaste. El equipo del local ve sus pedidos y el punto de entrega que marques en su plano. Marcar
         «Estoy acá» y compartirlo con amigos es voluntario y vence solo. El QR de retiro es privado: no lo compartás.
       </p>
+      <h2>Inicio de sesión con Google</h2>
+      <p>
+        Si entrás con Google, recibimos de tu cuenta únicamente tu correo (verificado), tu nombre y tu foto de perfil. Los usamos
+        solo para crear y reconocer tu cuenta de Onza; no recibimos tu contraseña de Google ni acceso a tu correo, contactos,
+        calendario o archivos. No vendemos esos datos, no los compartimos con terceros para publicidad y no los usamos para
+        entrenar modelos. El uso que Onza hace de la información recibida de las API de Google respeta la Política de datos de
+        usuario de los servicios de las API de Google, incluidos sus requisitos de uso limitado.
+      </p>
+      <p>
+        Las cuentas del equipo de un local (administración, barra) y de la administración de la plataforma solo entran con una
+        cuenta de Google que el establecimiento o la plataforma haya autorizado antes; Onza no tiene contraseñas propias para ellas.
+      </p>
+      <p>
+        Para borrar tu cuenta y los datos que recibimos de Google, o para consultar cualquier duda sobre ellos, escribile al equipo
+        del local donde pediste o a la administración de Onza; la eliminación se atiende a pedido de la persona titular.
+      </p>
       <h2>Ayuda</h2>
       <p>Para un problema con un pedido, hablá con el equipo del local.</p>
     </div>
