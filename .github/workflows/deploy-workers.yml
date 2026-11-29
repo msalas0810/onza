@@ -1,4 +1,4 @@
-# Despliegue en Cloudflare Workers. Vercel sigue desplegando por su integración con Git hasta el cambio de dominio.
+# Despliegue en Cloudflare Workers (la demo vive acá; Vercel está apagado con vercel.json).
 # No corre hasta que el dueño cree la variable de repositorio CLOUDFLARE_DEPLOY_ENABLED=true (ver README «Despliegue»).
 name: Deploy Workers
 on:

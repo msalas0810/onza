@@ -7,11 +7,11 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  // Antes de cada dev o deploy: frena un bundle con secretos adentro (ver scripts/cf-guard.mjs).
-  "build": { "command": "node scripts/cf-guard.mjs" },
+  // Antes de cada dev o deploy: frena un bundle con secretos adentro (ver scripts/deploy/cf-guard.mjs).
+  "build": { "command": "node scripts/deploy/cf-guard.mjs" },
   // `vars` y `services` no se heredan entre entornos: van repetidos en cada uno.
   // Los tres portales (clientes, negocios, admin) son el mismo código con ONZA_PORTAL distinto: ver docs/Onza-Portales.md.
-  // Acá solo van valores públicos. Los secretos y APP_ORIGIN se cargan con scripts/configure-workers-secrets.mjs.
+  // Acá solo van valores públicos. Los secretos y APP_ORIGIN se cargan con scripts/deploy/configure-workers-secrets.mjs.
   "env": {
     "preview": {
       "name": "onza-preview",

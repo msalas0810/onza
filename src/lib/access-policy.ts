@@ -1,6 +1,6 @@
 /**
  * Access policy for the customer area and the team portal (pure, testable).
- * Source of truth for decisions: Onza-Product-Blueprint-v3.md, section 0.
+ * Source of truth for decisions: docs/producto/blueprint.md, section 0.
  * Customer area (/acceso) and team portal (/equipo/acceso) are separate; a valid session of
  * the wrong kind is never closed automatically: the person chooses (/sesion-activa).
  */
@@ -16,7 +16,7 @@ export const accountsRequired = (
   env: Record<string, string | undefined> = process.env,
 ) => env.ACCOUNTS_REQUIRED === "true";
 
-const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|settings|amigos|actividad|juego|tienda|avatar|ranking|bares|historias)(\/|$)|^\/$/;
+const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|amigos|actividad|juego|tienda|avatar|ranking|bares|historias)(\/|$)|^\/$/;
 const STAFF = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/(locales|clave)$/;
 const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
 /**

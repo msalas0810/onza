@@ -11,6 +11,5 @@ export default defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
-    "design/maquetas-v1/**",
   ]),
 ]);

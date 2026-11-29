@@ -4,7 +4,7 @@ import type {
   OperationContext,
   Money,
   ProviderResult,
-} from "../../../../contracts/payment-provider";
+} from "../contracts/payment-provider";
 export function assertMockPayments() {
   if (
     process.env.PAYMENT_PROVIDER !== "mock" ||

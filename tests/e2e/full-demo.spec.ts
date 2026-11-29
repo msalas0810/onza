@@ -113,17 +113,17 @@ test("Supabase real: cliente → barra → retiro concurrente → administrador"
     ).toBeVisible({ timeout: 25000 });
     await expect(a.getByAltText("QR de autorización de retiro")).toBeVisible();
     await a.unroute(`**/api/orders?order=${orderId}`);
-    mkdirSync("docs/evidence/hosted-ux", { recursive: true });
+    mkdirSync("test-results/evidence", { recursive: true });
     await a.emulateMedia({ colorScheme: "dark" });
     await a.addStyleTag({ content: "nextjs-portal{display:none}" });
     await a.screenshot({
-      path: "docs/evidence/hosted-ux/ticket-390-dark-redacted.png",
+      path: "test-results/evidence/ticket-390-dark-redacted.png",
       mask: [a.locator(".ticket img,.ticket .code")],
       maskColor: "#66666D",
     });
     await b.evaluate(() => window.scrollTo(0, 0));
     await b.addStyleTag({ content: "nextjs-portal{display:none}" });
-    await b.screenshot({ path: "docs/evidence/hosted-ux/staff-1440-dark.png" });
+    await b.screenshot({ path: "test-results/evidence/staff-1440-dark.png" });
     const ticketResponse = await a.request.get(`/api/orders?order=${orderId}`);
     const ticket = (await ticketResponse.json())[0];
     expect(Boolean(ticket.pickup_code)).toBe(true);
