@@ -149,12 +149,23 @@ export function AuthForm({
           <span className="auth-icon auth-icon-apple" aria-hidden="true" />
           Continuar con Apple
         </Button>
-        <GoogleSignIn
-          clientId={googleClientId}
-          scope="customer"
-          next={next}
-          onSuccess={(to) => done(to)}
-        />
+        {googleClientId ? (
+          <GoogleSignIn
+            clientId={googleClientId}
+            scope="customer"
+            next={next}
+            onSuccess={(to) => done(to)}
+          />
+        ) : (
+          <Button
+            className="auth-provider"
+            variant="secondary"
+            onClick={() => setError("No pudimos abrir Google. Probá con otra opción.")}
+          >
+            <span className="auth-icon auth-icon-google" aria-hidden="true" />
+            Continuar con Google
+          </Button>
+        )}
         <details className="email-access" open={showEmail || undefined}>
           <summary
             className="btn secondary auth-provider"

@@ -126,6 +126,21 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-11-30-02 · Prueba del acceso en el navegador y opción Google sin configurar
+
+- **Fecha:** 2026-11-30 (America/Costa_Rica)
+- **Persona:** Manu (encargo: probar el flujo de acceso en el navegador).
+- **IA:** Claude Code · modelo no registrado en el repositorio
+- **Rama y commits:** `claude/fervent-dijkstra-kp6nod` · commit de esta entrada (sin commit de código nuevo fuera de él)
+- **Qué cambió:** «Continuar con Google» sigue visible cuando el entorno no tiene Client ID; antes desaparecía y mostraba un aviso técnico. Ahora muestra «No pudimos abrir Google. Probá con otra opción.»
+- **Verificado:** Playwright (Chromium del entorno) a 390 px contra `onza-dev` con la app local. Pasa: las cuatro opciones en orden, sin textos de SMS/demo/técnicos, sin scroll horizontal, mensaje de error de contraseña incorrecta, enlace «¿Olvidaste tu contraseña?» abre `/recuperar`, sin errores de página. Con la app local sin `ACCOUNTS_REQUIRED`: «Entrar como invitado» crea sesión, sobrevive a una recarga y llega a `/cart`.
+- **No verificado / bloqueado:**
+  - Registro por correo: Supabase responde `over_email_send_rate_limit` (PEN-015). La pantalla muestra el mensaje de límite; no se pudo completar un alta ni la conversión de invitado a cuenta.
+  - Con `ACCOUNTS_REQUIRED=true` (configuración de `onza-dev`), el invitado vuelve a `/acceso`: `decideAccess` lo trata como «sin sesión». Hoy el botón de invitado no lleva a ningún lado en ese entorno. Requiere decisión de producto (ver D-2026-11-30-01).
+  - Apple y Google: no configurados en Auth.
+- **Archivos clave:** `src/features/account/components/auth-form.tsx`, `src/lib/access-policy.ts`.
+- **Pendientes / siguiente paso:** (1) decidir cómo entran los invitados con `ACCOUNTS_REQUIRED=true` (cambia `decideAccess`, el proxy y la regla de pedidos); (2) quitar el límite de correo (SMTP propio o desactivar confirmación, PEN-015) para probar altas; (3) Google/Apple (PEN-035).
+
 ### D-2026-11-30-01 · Acceso de cliente: cuatro opciones y cuenta única por correo
 
 - **Fecha:** 2026-11-30 (America/Costa_Rica)
