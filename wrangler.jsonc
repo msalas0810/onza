@@ -26,6 +26,21 @@
         "ENABLE_DESIGN_SYSTEM": "false"
       }
     },
+    // Vista previa de la rama de desarrollo (workflow deploy-dev-preview.yml). Worker propio: no pisa preview (main), production
+    // ni los portales *-dev, que hoy corren código compilado fuera de este repo.
+    "branch-preview": {
+      "name": "onza-branch-preview",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-branch-preview" }],
+      "vars": {
+        "ONZA_ENV": "preview",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
     "production": {
       "name": "onza",
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza" }],

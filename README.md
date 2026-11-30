@@ -108,3 +108,16 @@ En este orden, una sola vez.
 
 - **Probar el demo de Vercel:** `node scripts/verify-dominio-picnic.mjs` (sin `ONZA_APP`). Pasos a mano en `DIARIO.md`, D-2026-11-27-05.
 - **Picnic:** es el bloque «Picnic (demo ficticio)» de `supabase/seed.sql`, con su plano ilustrativo. No son datos reales del local.
+
+### Vista previa de la rama de desarrollo
+
+Para ver los cambios de la rama de desarrollo en el navegador sin tocar `main` ni production: `.github/workflows/deploy-dev-preview.yml`.
+
+- **Qué hace:** cada push a `claude/serene-bohr-guegup` corre `npm run check` (typecheck, lint, pruebas, build). Solo si pasa, y solo con la variable `DEV_PREVIEW_DEPLOY_ENABLED=true`, despliega con `npm run cf:deploy:branch-preview`.
+- **Dónde:** Worker propio `onza-branch-preview` (entorno `branch-preview` de `wrangler.jsonc`), en `https://onza-branch-preview.<subdominio>.workers.dev`. No toca `onza` (production), `onza-preview` (el que despliega `main`) ni los portales `onza-*-dev`.
+- **Con qué base:** siempre `onza-dev`. `scripts/deploy/assert-dev-preview.mjs` frena el despliegue si `NEXT_PUBLIC_SUPABASE_URL` no es la de `onza-dev` o si la rama no es la de desarrollo. Pagos `mock`, `REAL_PAYMENTS_ENABLED=false`.
+- **Activarlo (una vez):**
+  1. GitHub, secrets `CLOUDFLARE_API_TOKEN` (permiso *Workers Scripts: Edit*) y `CLOUDFLARE_ACCOUNT_ID`; variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `DEV_PREVIEW_DEPLOY_ENABLED=true`.
+  2. Tras el primer despliegue, cargar los secretos del Worker: `node scripts/deploy/configure-workers-secrets.mjs --env branch-preview --origin https://onza-branch-preview.<subdominio>.workers.dev`. Sin `APP_ORIGIN` los POST responden 403.
+  3. Supabase → Authentication → URL Configuration: sumar el origen del Worker a *Redirect URLs*.
+- **Otra rama de desarrollo:** hay que cambiarla en el workflow (`on.push.branches`) y en `DEV_PREVIEW_BRANCHES` de `scripts/lib/dev-preview.mjs`; una prueba (`tests/scripts/dev-preview.test.ts`) falla si no coinciden.

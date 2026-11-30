@@ -43,7 +43,8 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | Destino nuevo: un solo Worker de Cloudflare `onza-demo` (etapa 10 del plan). Mientras tanto siguen los tres Workers `onza-*-dev` de D-2026-11-28-02 |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La próxima migración es la **045** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–051** (comprobado el 2026-11-30; 045–051 ya están versionadas en el repo, D-2026-11-30-02), pagos **mock**. `accounts_required` estaba en `false` y los flags de demo `staff_password_login` y `platform_mfa_optional` en `true` al leerlos el 2026-11-30 (PEN-048). La próxima migración es la **052** |
+| Vista previa de la rama de desarrollo | Preparada, **sin desplegar**: `.github/workflows/deploy-dev-preview.yml` → Worker `onza-branch-preview` contra `onza-dev`. Apagada hasta crear `DEV_PREVIEW_DEPLOY_ENABLED` en GitHub (PEN-049) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | Seguir `docs/plan-maestro.md` desde la etapa 2 (limpieza). Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
@@ -97,6 +98,11 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-043 | Estaciones separadas cocina/barra y canal de envío de campañas (push/correo) | 2026-11-29 |
 | PEN-044 | Pedido anticipado con el local cerrado (hoy exige local abierto) y regalos entre clientes (deshabilitados) | 2026-11-29 |
 | PEN-045 | Probar en un navegador y en un iPhone real las pantallas 039–044 (inventario, ventas, finanzas, canje, referidos, hora de retiro) | 2026-11-29 |
+| PEN-046 | Las migraciones 045–051 no tienen bajada en `supabase/rollbacks/` (las hay solo hasta 044). Escribir y probar las bajadas, o dejar constancia de que no se revierten | 2026-11-30 |
+| PEN-047 | El código que usa 045–051 (contraseña del equipo, OTP por teléfono, reclamo de pedidos de invitado, actividad demo, asignar local a empresa) **no está en ninguna rama de GitHub**. Los Workers `onza-*-dev` y `onza-sandbox` corren código compilado fuera del repo (`onza-sandbox` y las variables `GUEST_ORDERS`, `DEMO_LOGIN_ENABLED`, `SANDBOX_ACCESS_CODE` no tienen contraparte en el repo). La 051 la aplicó otra cuenta distinta de la del dueño (campo `created_by`). Esa rama hay que subirla antes de desplegar nada sobre los `*-dev` | 2026-11-30 |
+| PEN-048 | `onza-dev` tiene encendidos `staff_password_login` y `platform_mfa_optional` (equipo con contraseña y operador sin segundo factor) y `accounts_required=false`. Es solo para demo. Un proyecto que no sea de demo no puede encenderlos (guarda de 045), pero hay que comprobar que queden apagados antes de cualquier lanzamiento | 2026-11-30 |
+| PEN-049 | Vista previa de la rama de desarrollo: falta crear en GitHub la variable `DEV_PREVIEW_DEPLOY_ENABLED=true`, los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` y las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la API de Actions está bloqueada desde las sesiones de IA); cargar los secretos del Worker `onza-branch-preview`; sumar su origen a las Redirect URLs de Supabase (hoy no hay ninguna `workers.dev` en la lista) | 2026-11-30 |
+| PEN-050 | Dos cuentas de Cloudflare: el conector MCP de Cloudflare ve una cuenta con un `onza-clientes-dev` creado el 2026-11-30 y la cuenta del token de la API contiene los Workers reales (`onza-admin-dev`, `onza-clientes-dev`, `onza-demo`, `onza-negocios-dev`, `onza-sandbox`; no existen `onza-preview` ni `onza`). Confirmar cuál usan los secrets de GitHub | 2026-11-30 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -125,6 +131,39 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-30-02 · Versionar 045–051 y preparar la vista previa de la rama de desarrollo en Cloudflare
+
+- **Fecha y hora:** 2026-11-30 (hora no registrada)
+- **Persona:** msalas0810 (pedido directo en la sesión)
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/serene-bohr-guegup` · `cf08a5c` (migraciones y pruebas), más el commit de esta entrada (workflow, guarda, documentación)
+- **Qué cambió:**
+  - Las migraciones **045–051** existían en `onza-dev` y en ninguna rama de GitHub. Se recuperó su SQL de `supabase_migrations.schema_migrations` (columna `statements`, el texto que se ejecutó, no una reconstrucción desde el esquema) y se versionó en `supabase/migrations/`.
+  - Nuevo workflow `deploy-dev-preview.yml`: en la rama de desarrollo corre `npm run check` y, solo si pasa y con `DEV_PREVIEW_DEPLOY_ENABLED=true`, despliega con `npm run cf:deploy:branch-preview` al Worker nuevo `onza-branch-preview` (entorno `branch-preview` de `wrangler.jsonc`). No toca `onza`, `onza-preview` ni los portales `onza-*-dev`.
+  - `scripts/deploy/assert-dev-preview.mjs` frena el despliegue si la rama no es la de desarrollo o si `NEXT_PUBLIC_SUPABASE_URL` no es la de `onza-dev`.
+  - Las pruebas de base de datos se alinearon con 045–051 (ver Decisiones). Sección nueva en el README.
+- **Archivos clave:** `supabase/migrations/20261130004*–51*`, `.github/workflows/deploy-dev-preview.yml`, `scripts/lib/dev-preview.mjs`, `scripts/deploy/assert-dev-preview.mjs`, `wrangler.jsonc`, `package.json`, `tests/db/helpers.ts`, `tests/db/demo-and-guest-migrations.test.ts`, `tests/scripts/dev-preview.test.ts`.
+- **Verificado:**
+  - El `statements` de cada migración tiene un solo elemento y su largo coincide con el registrado (3570, 6964, 545, 848, 1193, 2547 y 13457 caracteres). Sin secretos ni credenciales en el SQL.
+  - La cadena 001–051 se aplica sobre una base vacía (PGlite, `scripts/audit/chain.mjs`) sin errores ni versiones duplicadas. Ninguno de los objetos nuevos existía en 001–044.
+  - Las funciones que 045–051 redefinen difieren de su última definición del repo solo en lo que cada migración declara (diff revisado una por una). Las 19 funciones que tocan tienen el mismo hash de cuerpo en la cadena del repo y en `onza-dev` (consulta de solo lectura).
+  - Catálogo completo `public`/`private` (funciones, columnas, índices, triggers): idéntico entre el repo y `onza-dev`, salvo `public.rls_auto_enable()`, que solo existe en remoto y no viene de una migración (función de la plataforma Supabase).
+  - `npm run typecheck` sin errores; `npm run lint` 0 errores (2 advertencias preexistentes); `npm test`: 81 archivos, 557 pruebas, todas pasan. Antes de alinear las pruebas, sumar 045–051 a la cadena de pruebas hacía fallar 33 pruebas en 8 archivos.
+  - `npm run cf:build` con la URL de `onza-dev`: bundle sin secretos, Worker de 2634.56 KiB de 3072 KiB.
+  - `wrangler deploy --env branch-preview --dry-run`: lee la configuración, usa el nombre `onza-branch-preview` y las variables esperadas (pagos `mock`, `REAL_PAYMENTS_ENABLED=false`). No desplegó nada.
+  - Cuentas y Workers por la API de Cloudflare (solo lectura): una cuenta con cinco Workers; los tres `onza-*-dev` tienen los secretos `APP_ORIGIN`, `GOOGLE_CLIENT_ID`, `PICKUP_TOKEN_*` y `SUPABASE_SERVICE_ROLE_KEY`. `onza-preview` y `onza` no existen. Subdominio `workers.dev`: `onza`.
+- **No verificado:**
+  - Configuración de GitHub Actions (variables, secrets, environments): la API de Actions responde 403 desde esta sesión y el conector de GitHub no conectó. El workflow no se ejecutó nunca.
+  - El permiso real del token de Cloudflare para desplegar (no se pudo leer ni probar sin desplegar). Un despliegue real.
+  - Que un Worker `onza-branch-preview` funcione contra `onza-dev`: no existe todavía.
+  - Compatibilidad de la aplicación con 045–051 en un navegador: el código que las usa no está en el repo (PEN-047).
+- **Decisiones:**
+  - Worker propio en vez de reusar `onza-preview` (lo despliega `main`: dos flujos se pisarían) o los portales `onza-*-dev` (corren código que no está en el repo y llevan variables como `GUEST_ORDERS` que un `wrangler deploy` quitaría).
+  - Interruptor propio `DEV_PREVIEW_DEPLOY_ENABLED`, distinto de `CLOUDFLARE_DEPLOY_ENABLED`, para no encender a la vez el despliegue de `main`.
+  - Pruebas alineadas con el comportamiento real y no al revés: 048 deja un único operador (correo fijo) y el rol `onza` de una membresía ya no basta; 051 hace que una cuenta registrada acumule sin perfil y que el invitado nunca; `staff_password_login_enabled` es pública a propósito (solo un booleano); la prueba de bajada del panel parte de una base en 044 porque 045–051 no tienen bajada (PEN-046).
+  - No se tocó la configuración remota (Auth, secrets, base). El SQL de 045–051 no se reaplicó: ya estaba aplicado.
+- **Pendientes / siguiente paso:** PEN-046 a PEN-050. Para ver los cambios en el navegador: crear las variables y secrets de GitHub (PEN-049), cargar los secretos del Worker con `node scripts/deploy/configure-workers-secrets.mjs --env branch-preview --origin https://onza-branch-preview.onza.workers.dev` (necesita el `.env.local` del dueño), sumar ese origen a las Redirect URLs de Supabase y hacer un push a la rama.
 
 ### D-2026-11-30-01 · Integrar Lenis (scroll suave) y GSAP con ScrollTrigger
 

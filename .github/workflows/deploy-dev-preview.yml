@@ -1,0 +1,48 @@
+# Vista previa de la rama de desarrollo en Cloudflare Workers. Independiente de main y de production.
+# - Worker propio `onza-branch-preview` (wrangler.jsonc, entorno `branch-preview`). No toca `onza` (production), `onza-preview`
+#   (el que despliega main) ni los portales `onza-*-dev`.
+# - Siempre contra onza-dev: scripts/deploy/assert-dev-preview.mjs frena el despliegue si la base o la rama no son las esperadas.
+# - Primero typecheck, lint, pruebas y build (`npm run check`); solo si pasan se despliega.
+# - Las pruebas corren siempre en la rama. El despliegue queda apagado hasta que el dueño cree la variable de repositorio
+#   DEV_PREVIEW_DEPLOY_ENABLED=true (ver README «Vista previa de la rama de desarrollo»).
+name: Deploy dev preview
+on:
+  push:
+    branches: [claude/serene-bohr-guegup]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-dev-preview
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+  deploy:
+    needs: verify
+    if: vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: preview
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node scripts/deploy/assert-dev-preview.mjs
+      - run: npm run cf:deploy:branch-preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
