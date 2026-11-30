@@ -25,8 +25,8 @@ export async function setup() {
   const db = await database();
   await db.exec("reset role");
   await db.exec(
-    `insert into auth.users(id) values('${users.onza}'),('${users.friend}'),('${users.stranger}'),('${users.minor}');
-     insert into public.memberships(user_id,venue_id,role) values('${users.onza}','${ids.venue}','onza');
+    `insert into auth.users(id,email,email_confirmed_at) values('${users.onza}','admin.choliempresas@gmail.com',now());
+     insert into auth.users(id) values('${users.friend}'),('${users.stranger}'),('${users.minor}');
      insert into public.profiles(user_id,full_name,username,phone_country,phone_e164,birth_date,terms_version,privacy_version,terms_accepted_at) values
       ('${ids.customer}','Sofía Vargas','sofiav','+506','+50688887771','1990-01-01','demo-v1','demo-v1',now()),
       ('${users.friend}','Mario Rojas','marior','+506','+50688887772','1991-02-02','demo-v1','demo-v1',now()),

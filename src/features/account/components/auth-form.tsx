@@ -1,232 +1,202 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GoogleSignIn } from "@/components/ui/google-sign-in";
-import { Mail, UserRound } from "lucide-react";
+import { Mail } from "lucide-react";
 import { browserDb } from "@/lib/supabase/browser";
 import { Button, TextField } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
 import { safeNext } from "@/lib/access-policy";
 import { authErrorMessage } from "../auth-errors";
-
-type Db = ReturnType<typeof browserDb>;
-
+import { adoptCart } from "@/features/orders/cart-store";
+import { PhoneLogin } from "./phone-login";
+type Mode = "in" | "up";
 const callback = (next: string) =>
   `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-
-const confirmPath = (email: string, next: string) =>
-  `/confirmar?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`;
-
-/** Errores de ingreso que no revelan si el correo existe: se muestran tal cual. */
-function isWrongCredentials(message: string) {
-  return /invalid login credentials/i.test(message);
-}
-
 /**
- * Entrada única de cuenta de cliente. Un correo nuevo crea la cuenta; uno existente ingresa. Si el usuario actual es invitado,
- * la misma cuenta se convierte (mismo id): el carrito y los pedidos del invitado siguen siendo suyos.
+ * Acceso del cliente: Google abierto a cualquier cuenta. El correo con contraseña solo se muestra donde `emailLogin` lo permite
+ * (sandbox, local o `CUSTOMER_EMAIL_LOGIN=true` mientras Google no esté configurado).
  */
-export function AuthForm({
-  next: rawNext,
-  notice,
-  googleClientId,
-}: {
-  next: string;
-  notice?: string;
-  googleClientId: string | null;
-}) {
+export function AuthForm({ next, notice, googleClientId, emailLogin = true, phoneLogin = false, hideGoogleWhenUnavailable = false }: { next: string; notice?: string; googleClientId: string | null; emailLogin?: boolean; phoneLogin?: boolean; hideGoogleWhenUnavailable?: boolean }) {
   const router = useRouter();
-  const next = safeNext(rawNext);
-  const [showEmail, setShowEmail] = useState(Boolean(notice));
+  const [mode, setMode] = useState<Mode>("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState(notice ?? "");
-  const [busy, setBusy] = useState<null | "email" | "guest" | "apple">(null);
-
-  const done = (to: string) => {
-    router.replace(to);
-    router.refresh();
-  };
-
-  async function guestSession(db: Db) {
-    const { data } = await db.auth.getUser();
-    if (data.user) return; // Ya hay sesión (invitada o de cliente): se conserva.
-    const { error: e } = await db.auth.signInAnonymously();
-    if (e) throw e;
+  const [busy, setBusy] = useState(false);
+  const up = mode === "up";
+  // Si quien entra venía como invitado, su carrito pasa a su cuenta (los pedidos los traslada el servidor).
+  const guestId = useRef<string | null>(null);
+  useEffect(() => {
+    browserDb().auth.getUser().then(({ data }) => {
+      guestId.current = data.user?.is_anonymous ? data.user.id : null;
+      // El servidor firma el id del invitado: sirve aunque la cuenta se confirme después por correo.
+      if (guestId.current) void fetch("/api/auth/guest-ticket", { method: "POST" }).catch(() => undefined);
+    }).catch(() => undefined);
+  }, []);
+  /** Después de entrar: pedidos (servidor, con el comprobante) y carrito (este dispositivo) del invitado pasan a la cuenta. */
+  async function afterSignIn() {
+    if (!guestId.current) return;
+    await fetch("/api/auth/guest-ticket/claim", { method: "POST" }).catch(() => undefined);
+    const { data } = await browserDb().auth.getUser();
+    adoptCart(guestId.current, data.user?.id ?? null);
   }
-
-  async function enterAsGuest() {
-    setError("");
-    setBusy("guest");
-    try {
-      await guestSession(browserDb());
-      done(next);
-    } catch (e) {
-      setError(authErrorMessage(e));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function continueWithApple() {
-    setError("");
-    setBusy("apple");
-    try {
-      const { error: e } = await browserDb().auth.signInWithOAuth({
-        provider: "apple",
-        options: { redirectTo: callback(next) },
-      });
-      if (e) throw e;
-    } catch {
-      setError("No pudimos abrir Apple. Probá con otra opción.");
-      setBusy(null);
-    }
-  }
-
-  /** Invitado con correo nuevo: convierte la cuenta invitada en cuenta de correo (mismo usuario, mismo carrito). */
-  async function upgradeGuest(db: Db) {
-    const { data, error: e } = await db.auth.updateUser(
-      { email, password },
-      { emailRedirectTo: callback(next) },
-    );
-    if (e) throw e;
-    if (data.user && !data.user.email_confirmed_at) return router.replace(confirmPath(email, next));
-    return done(next);
-  }
-
-  /** Correo existente: ingresa. Correo nuevo: crea la cuenta. Ambos casos son el mismo formulario. */
-  async function signInOrCreate(db: Db) {
-    const { error: signInError } = await db.auth.signInWithPassword({ email, password });
-    if (!signInError) return done(next);
-    if (/not confirmed/i.test(signInError.message))
-      return router.replace(confirmPath(email, next));
-    if (!isWrongCredentials(signInError.message)) throw signInError;
-
-    const { data, error: e } = await db.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: callback(next) },
-    });
-    if (e) throw e;
-    // Con el correo ya registrado, Supabase responde sin identidades: no se revela la existencia, pero no se crea nada.
-    if (data.user && data.user.identities?.length === 0)
-      return setError("Ese correo ya tiene cuenta y la contraseña no coincide. Revisala o recuperala.");
-    if (data.session) return done(next);
-    return router.replace(confirmPath(email, next));
-  }
-
-  async function submitEmail(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
-    if (password.length < 8) return setError("Usá al menos 8 caracteres.");
-    setBusy("email");
+    if (up && password.length < 8)
+      return setError("Usá al menos 8 caracteres.");
+    if (up && password !== confirm)
+      return setError("Las contraseñas no coinciden.");
+    setBusy(true);
     try {
       const db = browserDb();
-      const { data } = await db.auth.getUser();
-      if (data.user?.is_anonymous) await upgradeGuest(db);
-      else await signInOrCreate(db);
+      if (up) {
+        const { data, error: e } = await db.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: callback(next) },
+        });
+        if (e) throw e;
+        if (data.session) {
+          await afterSignIn();
+          router.replace(next);
+        } else
+          router.replace(
+            `/confirmar?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`,
+          );
+      } else {
+        const { error: e } = await db.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (e)
+          throw new Error(
+            /not confirmed/i.test(e.message)
+              ? "Confirmá tu correo antes de ingresar."
+              : e.status && e.status >= 500
+                ? "CONNECTION_ERROR"
+                : "Correo o contraseña incorrectos.",
+          );
+        await afterSignIn();
+        router.replace(next);
+      }
+      router.refresh();
     } catch (e) {
+      // Los errores del ingreso ya vienen redactados; los del registro se traducen por el código de Supabase.
       setError(
         e instanceof Error && /SUPABASE_NOT_CONFIGURED|CONNECTION_ERROR/.test(e.message)
           ? errorMessage(e)
-          : authErrorMessage(e),
+          : e instanceof Error && /^(Correo|Confirmá)/.test(e.message)
+            ? e.message
+            : authErrorMessage(e),
       );
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
-
   return (
     <>
       <div className="stack tight">
-        <Button
-          className="auth-provider"
-          variant="secondary"
-          loading={busy === "apple"}
-          onClick={continueWithApple}
-        >
-          <span className="auth-icon auth-icon-apple" aria-hidden="true" />
-          Continuar con Apple
-        </Button>
-        {googleClientId ? (
-          <GoogleSignIn
-            clientId={googleClientId}
-            scope="customer"
-            next={next}
-            onSuccess={(to) => done(to)}
-          />
-        ) : (
-          <Button
-            className="auth-provider"
-            variant="secondary"
-            onClick={() => setError("No pudimos abrir Google. Probá con otra opción.")}
-          >
-            <span className="auth-icon auth-icon-google" aria-hidden="true" />
-            Continuar con Google
-          </Button>
-        )}
-        <details className="email-access" open={showEmail || undefined}>
-          <summary
-            className="btn secondary auth-provider"
-            onClick={(event) => {
-              event.preventDefault();
-              setShowEmail((open) => !open);
-            }}
-          >
-            <Mail size={20} aria-hidden="true" />
-            Continuar con correo
-          </summary>
-          <div className="email-fields">
-            <form className="stack tight" onSubmit={submitEmail} noValidate>
-              <h2 className="email-title">Ingresá o creá tu cuenta</h2>
+        <GoogleSignIn
+          clientId={googleClientId}
+          scope="customer"
+          hideWhenUnavailable={hideGoogleWhenUnavailable}
+          next={next}
+          onSuccess={async (to) => {
+            const { data } = await browserDb().auth.getUser();
+            adoptCart(guestId.current, data.user?.id ?? null);
+            router.replace(to);
+            router.refresh();
+          }}
+        />
+      </div>
+      {phoneLogin && (
+        <PhoneLogin
+          next={next}
+          onSignedIn={async (to) => {
+            const { data } = await browserDb().auth.getUser();
+            adoptCart(guestId.current, data.user?.id ?? null);
+            router.replace(to);
+            router.refresh();
+          }}
+        />
+      )}
+      {emailLogin && (
+      <details className="email-access" open={notice ? true : undefined}>
+        <summary className="btn secondary auth-provider">
+          <Mail size={20} aria-hidden="true" />
+          Continuar con correo
+        </summary>
+        <div className="email-fields">
+          <form className="stack tight" onSubmit={submit} noValidate>
+            <h2 className="email-title">
+              {up ? "Creá tu cuenta" : "Ingresá con tu correo"}
+            </h2>
+            <TextField
+              label="Correo"
+              type="email"
+              autoComplete={up ? "email" : "username"}
+              inputMode="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <TextField
+              label="Contraseña"
+              type="password"
+              autoComplete={up ? "new-password" : "current-password"}
+              required
+              hint={up ? "Al menos 8 caracteres." : undefined}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {up && (
               <TextField
-                label="Correo"
-                type="email"
-                autoComplete="username"
-                inputMode="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <TextField
-                label="Contraseña"
+                label="Confirmá la contraseña"
                 type="password"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 required
-                hint="Al menos 8 caracteres."
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
               />
-              {error && (
-                <p className="notice error" role="alert">
-                  {error}
-                </p>
-              )}
-              <Button type="submit" loading={busy === "email"}>
-                Continuar
-              </Button>
-              <Link className="link-button" href="/recuperar">
+            )}
+            {error && (
+              <p className="notice error" role="alert">
+                {error}
+              </p>
+            )}
+            <Button type="submit" loading={busy}>
+              {up ? "Crear cuenta" : "Ingresar"}
+            </Button>
+            {!up && (
+              <Link
+                className="link-button"
+                href="/recuperar"
+              >
                 ¿Olvidaste tu contraseña?
               </Link>
-            </form>
-          </div>
-        </details>
-        <Button
-          className="auth-provider"
-          variant="secondary"
-          loading={busy === "guest"}
-          onClick={enterAsGuest}
-        >
-          <UserRound size={20} aria-hidden="true" />
-          Entrar como invitado
-        </Button>
-      </div>
-      {!showEmail && error && (
-        <p className="notice error" role="alert">
-          {error}
-        </p>
+            )}
+            <p className="switch-mode">
+              {up ? "¿Ya tenés cuenta?" : "¿No tenés cuenta?"}{" "}
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  setMode(up ? "in" : "up");
+                  setError("");
+                }}
+              >
+                {up ? "Ingresá" : "Creá una"}
+              </button>
+            </p>
+          </form>
+        </div>
+      </details>
       )}
     </>
   );
 }
+export { safeNext };

@@ -1,5 +1,5 @@
 import "server-only";
-import { serverDb } from "@/lib/supabase/server";
+import { requestUser } from "@/lib/supabase/request-user";
 import {
   activitySchema,
   socialActionSchema,
@@ -8,11 +8,7 @@ import {
 
 /** Todo lo social pasa por funciones de la base que validan cuenta, alcance y vencimiento (202611270027). */
 async function db() {
-  const client = await serverDb();
-  const {
-    data: { user },
-    error,
-  } = await client.auth.getUser();
+  const { db: client, user, error } = await requestUser();
   if (error && ((error.status ?? 0) >= 500 || error.name === "AuthRetryableFetchError"))
     throw new Error("CONNECTION_ERROR");
   if (error || !user) throw new Error("SESSION_REQUIRED");

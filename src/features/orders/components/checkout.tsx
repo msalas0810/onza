@@ -314,11 +314,8 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
           throw new Error(
             "No pudimos iniciar tu sesión invitada. Volvé a intentarlo en unos minutos.",
           );
-      } else if (!user.is_anonymous) {
-        throw new Error(
-          "Estás usando una sesión de personal. Abrí una ventana o perfil separado para pedir como invitado.",
-        );
       }
+      // Una cuenta del equipo no compra: lo decide el servidor (STAFF_CANNOT_ORDER) y la pantalla explica por qué.
       const current = await db.auth.getUser();
       attemptKey = checkoutAttemptKey(current.data.user?.id ?? null);
       const input = {

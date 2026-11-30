@@ -124,3 +124,41 @@ describe("política de acceso", () => {
     expect(decideAccess(local, fresh)).toBe("/sesion-activa?want=equipo");
   });
 });
+
+describe("política de acceso con invitados (GUEST_ORDERS=true)", () => {
+  const commerce = ["/", "/v/sala-norte", "/v/sala-norte/p/30000000-0000-4000-8000-000000000001", "/cart", "/checkout", "/orders", "/orders/30000000-0000-4000-8000-000000000001"];
+  const identified = ["/cuenta", "/amigos", "/actividad", "/juego", "/tienda", "/avatar", "/ranking", "/bares", "/historias"];
+
+  it("sin ninguna sesión sigue pasando por la pantalla de acceso, que ofrece Google o invitado", () => {
+    for (const p of [...commerce, ...identified]) expect(decideAccess(p, none, "", true), p).toBe(`/acceso?next=${encodeURIComponent(p)}`);
+  });
+
+  it("el invitado explora, arma el carrito, pide y sigue sus pedidos", () => {
+    for (const p of commerce) expect(decideAccess(p, guest, "", true), p).toBeNull();
+    expect(decideAccess("/acceso", guest, "", true)).toBeNull();
+  });
+
+  it("el invitado nunca entra a premios, juego, amigos, tienda ni cuenta: se le pide Google", () => {
+    for (const p of identified) expect(decideAccess(p, guest, "", true), p).toBe(`/acceso?next=${encodeURIComponent(p)}&cuenta=1`);
+  });
+
+  it("el invitado jamás pasa a las áreas del equipo, del negocio o de plataforma por esta política", () => {
+    for (const p of ["/staff/20000000-0000-4000-8000-000000000001", "/equipo/locales"]) expect(decideAccess(p, guest, "", true), p).toContain("/equipo/acceso");
+    expect(decideAccess("/onboarding", guest, "", true)).toBe("/acceso");
+  });
+
+  it("una cuenta de Google sin perfil compra de inmediato y completa su perfil solo al entrar a premios y juego", () => {
+    for (const p of commerce) expect(decideAccess(p, fresh, "", true), p).toBeNull();
+    for (const p of identified) expect(decideAccess(p, fresh, "", true), p).toBe(`/onboarding?next=${encodeURIComponent(p)}`);
+    expect(decideAccess("/acceso", fresh, "", true)).toBe("/");
+  });
+
+  it("una cuenta con perfil usa todo y el personal sigue sin entrar al área de consumo", () => {
+    for (const p of [...commerce, ...identified]) expect(decideAccess(p, customer, "", true), p).toBeNull();
+    for (const p of [...commerce, ...identified]) expect(decideAccess(p, staff, "", true), p).toBe("/sesion-activa?want=cliente");
+  });
+
+  it("sin el indicador la política estricta no cambia: el invitado no pasa", () => {
+    for (const p of commerce) expect(decideAccess(p, guest), p).toBe(`/acceso?next=${encodeURIComponent(p)}`);
+  });
+});

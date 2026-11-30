@@ -33,7 +33,8 @@ beforeAll(async () => {
   db = await database();
   await db.exec("reset role");
   await db.exec(
-    `insert into auth.users(id) values('${u.rival}'),('${u.rivalAdmin}'),('${u.onza}'),('${u.noProfile}');
+    `insert into auth.users(id) values('${u.rival}'),('${u.rivalAdmin}'),('${u.noProfile}');
+     insert into auth.users(id,email,email_confirmed_at) values('${u.onza}','admin.choliempresas@gmail.com',now());
      insert into public.memberships(user_id,venue_id,role) values
        ('${u.rival}','${ids.patio}','bartender'),('${u.rivalAdmin}','${ids.patio}','admin'),('${u.onza}','${ids.venue}','onza');
      insert into public.profiles(user_id,full_name,username,phone_country,phone_e164,birth_date,terms_version,privacy_version,terms_accepted_at)
@@ -371,13 +372,14 @@ describe("catálogo de permisos (bajo los permisos por defecto de Supabase)", ()
       ].sort(),
     );
   });
-  it("funciones públicas ejecutables por anon: solo la utilidad de fecha; las privadas, solo los predicados de RLS del catálogo", async () => {
+  it("funciones públicas ejecutables por anon: la utilidad de fecha y el booleano del flag de contraseña; las privadas, solo los predicados de RLS del catálogo", async () => {
     await db.exec("reset role");
     const anon = await db.query<{ f: string }>(
       `select n.nspname||'.'||p.proname f from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname in ('public','private') and has_function_privilege('anon',p.oid,'execute') order by 1`,
     );
-    expect(anon.rows.map((r) => r.f)).toEqual(["private.can_read_order", "private.is_staff", "private.venue_visible", "public.business_date_at"]);
+    // `staff_password_login_enabled` es pública a propósito (045): solo devuelve un booleano para decidir si se muestra el formulario.
+    expect(anon.rows.map((r) => r.f)).toEqual(["private.can_read_order", "private.is_staff", "private.venue_visible", "public.business_date_at", "public.staff_password_login_enabled"]);
     const serverOnly = await db.query<{ f: string }>(
       `select p.proname f from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname='public' and has_function_privilege('authenticated',p.oid,'execute') and p.proname in ('team_lookup_email','team_attach','complete_password_change','auto_accept_tick','platform_is_operator_email','invitation_lookup','invitation_accept','coins_purchase_settle','coins_purchase_refund','gift_mark_paid')`,

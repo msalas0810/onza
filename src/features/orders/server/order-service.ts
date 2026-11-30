@@ -11,7 +11,7 @@ import {
 import { assertMockPayments } from "@/features/payments/server/provider";
 import { orderSchema } from "../types";
 import QRCode from "qrcode";
-import { accountsRequired } from "@/lib/access-policy";
+import { accountsRequired, guestOrdersAllowed } from "@/lib/access-policy";
 import { passwordChangePending } from "@/lib/supabase/guards";
 import { scenariosEnabled } from "@/features/payments/server/provider";
 import { CommandFailure, errorCode, failureDetail } from "@/lib/errors";
@@ -147,7 +147,8 @@ async function assertCanOrder(
     .select("venue_id")
     .limit(1);
   if (membership?.length) throw new Error("STAFF_CANNOT_ORDER");
-  if (!accountsRequired()) return;
+  // Con invitados (GUEST_ORDERS) comprar no exige cuenta ni perfil: la base lo refleja con accounts_required=false.
+  if (!accountsRequired() || guestOrdersAllowed()) return;
   if (anonymous) throw new Error("ACCOUNT_REQUIRED");
   const { data: profile } = await db
     .from("profiles")
