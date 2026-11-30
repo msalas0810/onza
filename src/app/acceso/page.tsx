@@ -11,6 +11,22 @@ import { OnzaLogo } from "@/components/ui/brand";
 import { Notice } from "@/components/ui/primitives";
 import styles from "./access.module.css";
 export const dynamic = "force-dynamic";
+
+const SECTIONS: Record<string, string> = {
+  juego: "el juego",
+  amigos: "Amigos",
+  actividad: "Actividad",
+  tienda: "la tienda",
+  avatar: "tu avatar",
+  ranking: "el ranking",
+  historias: "las historias",
+  cuenta: "tu cuenta",
+};
+/** Nombre de la sección que pidió el invitado, a partir del destino («/juego» → «el juego»). */
+function accountSection(destination: string) {
+  const first = destination.split(/[/?#]/)[1] ?? "";
+  return SECTIONS[first] ?? "esta sección";
+}
 export default async function Page({
   searchParams,
 }: {
@@ -19,10 +35,14 @@ export default async function Page({
   const { next, error, cuenta } = await searchParams;
   const destination = safeNext(next);
   const guests = guestOrdersAllowed();
+  // Invitado que tocó una sección de cuenta: se le dice cuál y puede volver a explorar (no a esa misma pantalla).
+  const section = accountSection(destination);
+  // Un invitado que entra desde una sección de cuenta vuelve a explorar, no a esa sección (que lo devolvería acá).
+  const guestNext = section === "esta sección" ? destination : "/";
   const message = error
     ? "El enlace venció o ya se usó. Intentá de nuevo."
     : cuenta
-      ? "Esta sección es para cuentas registradas. Tu carrito y tus pedidos te acompañan."
+      ? `Para usar ${section} necesitás una cuenta. Tu carrito y tus pedidos te acompañan.`
       : undefined;
   return (
     <AccessScreen>
@@ -45,7 +65,7 @@ export default async function Page({
             phoneLogin={phoneLoginEnabled()}
             hideGoogleWhenUnavailable={guests}
           />
-          {guests && <GuestEntry next={destination} />}
+          {guests && <GuestEntry next={guestNext} />}
           <p className={styles.legal}>
             Al continuar aceptás las <Link href="/policies">condiciones</Link> y
             la <Link href="/policies">política de privacidad</Link>.
