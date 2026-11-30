@@ -43,10 +43,10 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–049** (hashes idénticos al historial; 048 = operador único, 049 = pedidos de invitado), `accounts_required=true`, pagos **mock**. **Flags de contraseña encendidos** en `onza-dev` (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **050** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–051** (051 = puntos solo con cuenta, registrada como `202611300051`; comprobado el 2026-11-30). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. **Flags de contraseña del equipo encendidos** (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **052** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | Manu: iniciar sesión **una vez con una cuenta real de Google** en cada portal (PEN-046). Si entra, ejecutar el corte a solo-Google de `docs/seguridad-acceso.md` (una sentencia reversible) y quitar `CUSTOMER_EMAIL_LOGIN`; en el panel de Supabase desactivar sesiones anónimas y registro por correo. Después: repo privado, retirar Vercel, rotar la `service_role` (PEN-025) |
+| Siguiente tarea exacta | Desplegar la rama `claude/fervent-dijkstra-kp6nod` en `onza-clientes-dev` y probar allí el traslado de pedidos del invitado con la clave de servicio del Worker (D-2026-11-30-05). Manu: un inicio de sesión real con Google (PEN-046); configurar SMTP propio para altas por correo (PEN-015); credenciales de Apple y luego `APPLE_LOGIN=true`. **No** desactivar sesiones anónimas ni el registro por correo: ahora son parte del producto |
 
 ### Pendientes abiertos
 
@@ -127,6 +127,31 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-30-05 · Dos modalidades de cliente: invitado que compra y cuenta que acumula puntos (051)
+
+- **Fecha:** 2026-11-30 (America/Costa_Rica)
+- **Persona:** Manu (encargo: invitado sin registro que compra y sigue pedidos, sin puntos; registro opcional con Apple, Google o correo para acumular y canjear; no interrumpir el pedido; vincular carrito e historial; probar en `onza-dev`).
+- **IA:** Claude Code (modelo: ver la sesión; no se escribe en el repositorio)
+- **Rama y commits:** `claude/fervent-dijkstra-kp6nod` · merge `bfe4642` de `claude/brave-clarke-rqrbip`, `f58aae1` y el commit de esta entrada. No se tocó `main` ni producción.
+- **Hallazgo:** `onza-dev` ya tenía 045–050 de otra sesión (`claude/brave-clarke-rqrbip`: invitado con `GUEST_ORDERS`, comprobante firmado y `claim_guest_orders`). Se integró esa rama y se construyó encima en lugar de aplicar una 045 paralela. **Corrige D-2026-11-30-03/04:** el formulario de cuatro opciones de esas entradas fue reemplazado por este.
+- **Qué cambió:**
+  - Migración **051** (+ reversión): `orders.guest` lo fija el servidor según el JWT; una compra de invitado no acumula puntos ni monedas, tampoco después del traslado; toda cuenta registrada acumula y canjea **sin perfil** (`private.loyalty_user`). Antes de aplicarla se comprobó que los cuerpos en vivo de las cinco funciones reemplazadas eran idénticos a los del repo.
+  - `/acceso`: «Crea tu cuenta y acumula puntos con tus compras», Apple (solo con `APPLE_LOGIN=true`), Google (si hay Client ID), correo unificado (ingresa o crea) y «Continuar como invitado». Se retiró `CUSTOMER_EMAIL_LOGIN`.
+  - Checkout y detalle del pedido: invitación discreta y opcional; el invitado no ve ni puede usar el canje (servidor y base). `/cuenta`: saldo de puntos y «Cambiar contraseña», sin exigir perfil. Amigos y juego piden perfil solo al entrar.
+  - Al entrar se vuelve a la sección exacta (`?next=`). El carrito del invitado se adopta también al volver desde Apple o desde la confirmación del correo.
+- **Verificado:**
+  - `vitest run` 93 archivos / 626 pruebas; `tsc` y `eslint` limpios. Pruebas nuevas en `tests/db/guest-no-points.test.ts` y casos de política.
+  - En navegador (Playwright, app local contra `onza-dev`, `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`):
+    - Invitado 15/15: acceso con destino, invitado vuelve al local, carrito, checkout sin registro, pedido `52C539` con `guest=true`, invitación, Pedidos, juego pide cuenta.
+    - Conversión: invitado con pedido y carrito entra con correo y vuelve a `/orders` con su carrito. Cuenta sin perfil: sesión viva en un contexto nuevo, compra (`449BCF`), sin invitación; Amigos pide perfil.
+    - Puntos: `449BCF` cobrado da **250 puntos**. Un segundo invitado (`C0B79C`) cobrado da 0 y, trasladado y entregado, sigue con 0 y sin premios de juego. La cuenta ve los tres pedidos, «250 puntos» en Cuenta y «Usar mis puntos: tenés 250» en el checkout.
+- **No verificado / cómo se hizo:**
+  - El traslado por la ruta del servidor: en local no hay `SUPABASE_SERVICE_ROLE_KEY`, así que se ejecutó `claim_guest_orders` directamente en la base (el mismo paso del servidor).
+  - El cobro se simuló actualizando `private.payments` por SQL (no por la barra).
+  - Alta real por correo (límite de envío de Supabase, PEN-015), Apple (sin credenciales), Google real (PEN-046) e iPhone.
+- **Cambios fuera del repo:** 051 aplicada y registrada en `onza-dev` (conteos antes y después: 710 pedidos, 4 locales, 67 usuarios). Cuenta de prueba `qa.puntos@onza.test` creada (borrar al terminar las pruebas) y pedidos de prueba `52C539`, `C0B79C`, `449BCF` en Patio Central. El programa de puntos de Patio Central se activó para la prueba y se devolvió a apagado.
+- **Pendientes / siguiente paso:** desplegar en `onza-clientes-dev` con `GUEST_ORDERS=true` y probar allí el traslado real; SMTP propio (PEN-015); credenciales de Apple; perfil más corto (hoy pide teléfono y fecha de nacimiento para Amigos).
 
 ### D-2026-11-30-04 · Prueba del acceso en el navegador y opción Google sin configurar
 

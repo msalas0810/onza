@@ -474,6 +474,10 @@
     linear-gradient(var(--access-divider-line), var(--access-divider-line))
       right center / calc(50% - 18px) 1px no-repeat;
 }
+/* Sin Apple ni Google en este entorno, el separador «o» no separa nada: se oculta. */
+.videoAccess .actions :global(.stack:empty + .email-access)::before {
+  display: none;
+}
 .videoAccess .actions :global(summary.auth-provider) {
   background: var(--access-email);
   border-color: #ffffff3b;
