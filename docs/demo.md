@@ -34,8 +34,7 @@ Las cuentas con un clic dan administrador y Mega Admin de los datos ficticios, a
 | Administrador de negocio | `admin@demo.onza.test` | `/panel` | Panel de la empresa «Grupo Demo Onza» y sus cuatro locales |
 | Mega Admin | `mega@demo.onza.test` | `/admin` | Plataforma: empresas, locales, usuarios, auditoría, finanzas |
 
-Los botones están en `/acceso`, `/panel/acceso` y `/admin/acceso`. Una vez dentro, el selector **Demo · <rol>** (arriba a la
-derecha) cambia de rol sin cerrar sesión a mano. Las contraseñas son aleatorias, solo las conoce el servidor del demo
+Los botones están solo en la página interna **`/interno`** (`https://onza-sandbox.onza.workers.dev/interno`, no enlazada y 404 fuera del sandbox); las pantallas públicas de acceso no los muestran. Una vez dentro (y solo con la cookie de tester), el selector **Demo · <rol>** cambia de rol sin cerrar sesión a mano. Las contraseñas son aleatorias, solo las conoce el servidor del demo
 (`DEMO_*_EMAIL` y `DEMO_*_PASSWORD` como secretos del Worker) y nadie las teclea.
 
 Límites del demo: sin `SUPABASE_SERVICE_ROLE_KEY` no funcionan suspender o borrar usuarios desde Mega Admin, las invitaciones por

@@ -16,6 +16,15 @@ export const accountsRequired = (
   env: Record<string, string | undefined> = process.env,
 ) => env.ACCOUNTS_REQUIRED === "true";
 
+/**
+ * Invitados (`GUEST_ORDERS=true`): pueden explorar, armar el carrito, pedir y seguir sus pedidos sin cuenta. Todo lo demás del
+ * consumidor (juego, amigos, tienda, premios, cuenta…) guarda datos o recompensas de una persona identificada y exige Google.
+ */
+export const guestOrdersAllowed = (
+  env: Record<string, string | undefined> = process.env,
+) => env.GUEST_ORDERS === "true";
+
+const COMMERCE = /^\/(v|cart|checkout|orders)(\/|$)|^\/$/;
 const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|amigos|actividad|juego|tienda|avatar|ranking|bares|historias)(\/|$)|^\/$/;
 const STAFF = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/(locales|clave)$/;
 const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
@@ -45,6 +54,7 @@ export function decideAccess(
   path: string,
   account: Account,
   search = "",
+  guests = false,
 ): string | null {
   const here = encodeURIComponent(path + search);
   const signedOutCustomer = account.kind === "none" || account.kind === "guest";
@@ -56,6 +66,11 @@ export function decideAccess(
     return account.onboarded ? "/" : null;
   }
   if (CUSTOMER.test(path)) {
+    if (guests && account.kind === "guest")
+      return COMMERCE.test(path) ? null : `/acceso?next=${here}&cuenta=1`;
+    // Con invitados, una cuenta sin perfil compra igual; el perfil solo se pide al entrar a premios y juego.
+    if (guests && account.kind === "customer" && !account.onboarded)
+      return COMMERCE.test(path) ? null : `/onboarding?next=${here}`;
     if (signedOutCustomer) return `/acceso?next=${here}`;
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
     if (!account.onboarded) return `/onboarding?next=${here}`;
@@ -74,7 +89,7 @@ export function decideAccess(
   if (CUSTOMER_ENTRY.test(path)) {
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
     if (account.kind === "customer")
-      return account.onboarded ? "/" : "/onboarding";
+      return account.onboarded || guests ? "/" : "/onboarding";
     return null;
   }
   if (path === "/equipo/acceso" && account.kind === "customer")

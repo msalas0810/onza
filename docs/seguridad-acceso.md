@@ -12,12 +12,22 @@ Ocultar un botón no protege nada: cada permiso se decide en el servidor y se vu
 
 | Persona | Cómo entra | Qué obtiene |
 | --- | --- | --- |
-| Cliente | Cualquier cuenta de Google con correo verificado | Pedir, retirar, juego. Ninguna función de equipo, empresa ni plataforma (sin membresía no hay permiso) |
+| Invitado | «Entrar como invitado» (sesión anónima de Supabase, sin datos personales) | Explorar el menú, armar el carrito, pedir y seguir sus pedidos. Confirma mayoría de edad y condiciones al pedir. Sin premios, juego, amigos, tienda ni cuenta |
+| Cliente | Cualquier cuenta de Google con correo verificado | Todo lo del invitado más premios, juego y amigos (con perfil completo). Ninguna función de equipo, empresa ni plataforma (sin membresía no hay permiso) |
 | Empleado | Google, con correo ya autorizado (membresía de local o invitación pendiente) | Su local y solo funciones de empleado; no administración ni otros locales |
 | Administrador de negocio | Google, con correo vinculado a la empresa | Solo los locales de su empresa; nunca otra empresa |
 | Mega Admin | Google `admin.choliempresas@gmail.com`, nada más | Plataforma. Las operaciones sensibles piden TOTP verificado en los últimos 15 minutos |
 
 El operador es **una sola fila** y su correo está fijado en la base (migración 048: índice único + `OPERATOR_EMAIL_FIXED`). `private.is_onza()` ya no acepta la membresía heredada con rol `onza`.
+
+## Invitados (`GUEST_ORDERS=true`)
+
+Modo definitivo de la pantalla del cliente: dos entradas, «Continuar con Google» y «Entrar como invitado». Se activa en tres lugares que deben coincidir: `GUEST_ORDERS=true` en el Worker de clientes, `ACCOUNTS_REQUIRED=true` (las demás áreas siguen exigiendo cuenta) y `private.configuration.accounts_required=false` en la base, que es la que decide de verdad (`guard_order_customer`). Sin `GUEST_ORDERS` rige el modo estricto: todos con cuenta.
+
+- **Qué se les pide:** nada más que la declaración de mayoría de edad y de condiciones al pedir; la base la exige en cada pedido (`create_order`), no solo la pantalla.
+- **Qué nunca pueden:** funciones de empleado, negocio o plataforma (el invitado es `authenticated` pero `is_anonymous`: todas las políticas y funciones lo excluyen), premios (exigen perfil) y las áreas de juego, amigos, tienda y cuenta (el proxy los lleva a Google).
+- **Si se registran después:** al entrar con Google desde el portal de clientes, el servidor traslada los pedidos de la sesión anónima vigente a la cuenta nueva (`claim_guest_orders`, migración 049, solo rol de servicio; se niega a mover hacia personal, empresas o entre cuentas identificadas) y el navegador traslada el carrito. Un pedido trasladado antes de entregarse premia a la cuenta nueva.
+- **Pagos:** Onza no cobra en línea; la pantalla dice «Pagás en el local. No pedimos tarjeta». La compra simulada de monedas (apagada por defecto) se rotula como simulación y aclara que no se cobra nada.
 
 ## Qué impide cada ataque
 
@@ -40,4 +50,4 @@ Después, quitar `CUSTOMER_EMAIL_LOGIN` de `onza-clientes-dev` en `wrangler.port
 
 ## Sandbox
 
-Aislado en su propio proyecto (`pedidos`) y su propio Worker. Las cuentas con un clic solo se abren con el **código de tester** (`SANDBOX_ACCESS_CODE`, secreto del Worker, mínimo 16 caracteres): sin código configurado no abre ningún rol; con código válido se entrega una cookie httpOnly firmada de 12 horas. No hay excepciones en los portales reales: allí `/api/demo-session` responde 404.
+Aislado en su propio proyecto (`pedidos`) y su propio Worker. La pantalla pública del sandbox es la misma que la definitiva (no menciona pruebas). Las cuentas con un clic viven en una página interna no enlazada, `/interno` (404 fuera del sandbox), y solo se abren con el **código de tester** (`SANDBOX_ACCESS_CODE`, secreto del Worker, mínimo 16 caracteres): sin código configurado no abre ningún rol; con código válido se entrega una cookie httpOnly firmada de 12 horas. No hay excepciones en los portales reales: allí `/api/demo-session` responde 404.

@@ -55,3 +55,11 @@ export function cookieFrom(request: Request, name: string) {
   }
   return undefined;
 }
+
+/** ¿La persona que pide esta página ya pasó la puerta de testers? (para mostrar las herramientas internas) */
+export async function hasTesterPass() {
+  const code = testerCode();
+  if (!code) return false;
+  const { cookies } = await import("next/headers");
+  return passIsValid((await cookies()).get(TESTER_COOKIE)?.value, code);
+}

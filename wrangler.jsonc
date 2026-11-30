@@ -47,6 +47,7 @@
       "vars": {
         "ONZA_ENV": "sandbox",
         "ACCOUNTS_REQUIRED": "true",
+        "GUEST_ORDERS": "true",
         "DEMO_MODE": "true",
         "DEMO_LOGIN_ENABLED": "true",
         "PAYMENT_PROVIDER": "mock",
@@ -61,8 +62,8 @@
       "vars": {
         "ONZA_ENV": "dev",
         "ONZA_PORTAL": "clientes",
-        // Temporal: mientras Google no acepte este origen (docs/demo.md), el correo es la única entrada de clientes. Quitarlo al activar Google.
-        "CUSTOMER_EMAIL_LOGIN": "true",
+        // Invitados: explorar, pedir y seguir el pedido sin cuenta; premios y juego siguen siendo de cuentas con Google (docs/seguridad-acceso.md).
+        "GUEST_ORDERS": "true",
         "ACCOUNTS_REQUIRED": "true",
         "DEMO_MODE": "true",
         "PAYMENT_PROVIDER": "mock",

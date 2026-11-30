@@ -2,22 +2,27 @@ import Link from "next/link";
 import { portalHref } from "@/lib/portal-links";
 import { googleClientId } from "@/lib/auth/google-config";
 import { AuthForm } from "@/features/account/components/auth-form";
-import { safeNext } from "@/lib/access-policy";
+import { guestOrdersAllowed, safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
-import { DemoLogin } from "@/features/demo/components/demo-login";
-import { demoEnabled } from "@/features/demo/server/demo-accounts";
+import { GuestEntry } from "@/features/account/components/guest-entry";
 import { customerEmailLoginAllowed } from "@/features/demo/roles";
 import { OnzaLogo } from "@/components/ui/brand";
+import { Notice } from "@/components/ui/primitives";
 import styles from "./access.module.css";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; cuenta?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, cuenta } = await searchParams;
   const destination = safeNext(next);
-  const showDemo = demoEnabled();
+  const guests = guestOrdersAllowed();
+  const message = error
+    ? "El enlace venció o ya se usó. Intentá de nuevo."
+    : cuenta
+      ? "Para usar esta sección necesitás entrar con tu cuenta de Google."
+      : undefined;
   return (
     <AccessScreen>
       <div className={styles.content}>
@@ -30,17 +35,14 @@ export default async function Page({
           </h1>
         </section>
         <div className={styles.actions}>
+          {message && <Notice tone="warning">{message}</Notice>}
           <AuthForm
             next={destination}
             googleClientId={googleClientId()}
             emailLogin={customerEmailLoginAllowed()}
-            notice={
-              error
-                ? "El enlace venció o ya se usó. Intentá de nuevo."
-                : undefined
-            }
+            hideGoogleWhenUnavailable={guests}
           />
-          {showDemo && <DemoLogin title="Probar con un clic (datos ficticios)" />}
+          {guests && <GuestEntry next={destination} />}
           <p className={styles.legal}>
             Al continuar aceptás las <Link href="/policies">condiciones</Link> y
             la <Link href="/policies">política de privacidad</Link>.

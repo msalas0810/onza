@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GoogleSignIn } from "@/components/ui/google-sign-in";
@@ -9,6 +9,7 @@ import { Button, TextField } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
 import { safeNext } from "@/lib/access-policy";
 import { authErrorMessage } from "../auth-errors";
+import { adoptCart } from "@/features/orders/cart-store";
 type Mode = "in" | "up";
 const callback = (next: string) =>
   `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -16,7 +17,7 @@ const callback = (next: string) =>
  * Acceso del cliente: Google abierto a cualquier cuenta. El correo con contraseña solo se muestra donde `emailLogin` lo permite
  * (sandbox, local o `CUSTOMER_EMAIL_LOGIN=true` mientras Google no esté configurado).
  */
-export function AuthForm({ next, notice, googleClientId, emailLogin = true }: { next: string; notice?: string; googleClientId: string | null; emailLogin?: boolean }) {
+export function AuthForm({ next, notice, googleClientId, emailLogin = true, hideGoogleWhenUnavailable = false }: { next: string; notice?: string; googleClientId: string | null; emailLogin?: boolean; hideGoogleWhenUnavailable?: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("in");
   const [email, setEmail] = useState("");
@@ -25,6 +26,13 @@ export function AuthForm({ next, notice, googleClientId, emailLogin = true }: { 
   const [error, setError] = useState(notice ?? "");
   const [busy, setBusy] = useState(false);
   const up = mode === "up";
+  // Si quien entra venía como invitado, su carrito pasa a su cuenta (los pedidos los traslada el servidor).
+  const guestId = useRef<string | null>(null);
+  useEffect(() => {
+    browserDb().auth.getUser().then(({ data }) => {
+      guestId.current = data.user?.is_anonymous ? data.user.id : null;
+    }).catch(() => undefined);
+  }, []);
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
@@ -82,8 +90,11 @@ export function AuthForm({ next, notice, googleClientId, emailLogin = true }: { 
         <GoogleSignIn
           clientId={googleClientId}
           scope="customer"
+          hideWhenUnavailable={hideGoogleWhenUnavailable}
           next={next}
-          onSuccess={(to) => {
+          onSuccess={async (to) => {
+            const { data } = await browserDb().auth.getUser();
+            adoptCart(guestId.current, data.user?.id ?? null);
             router.replace(to);
             router.refresh();
           }}

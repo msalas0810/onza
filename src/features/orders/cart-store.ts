@@ -84,6 +84,22 @@ const storageKey = () => (scope ? `${baseKey}:${scope}` : `${baseKey}:anon`);
 /** Clave del carrito de una cuenta (para pruebas y para limpiar datos locales al cerrar sesión). */
 export const cartStorageKey = (id: string | null) =>
   id ? `${baseKey}:${id}` : `${baseKey}:anon`;
+/**
+ * Un invitado que entra con Google conserva su carrito: pasa a la clave de su cuenta nueva, salvo que esa cuenta ya tenga uno
+ * (entonces manda el de la cuenta y el del invitado se descarta). Solo mueve datos locales del propio dispositivo.
+ */
+export function adoptCart(fromId: string | null, toId: string | null) {
+  if (!fromId || !toId || fromId === toId) return;
+  try {
+    const from = cartStorageKey(fromId);
+    const draft = localStorage.getItem(from);
+    if (draft && !localStorage.getItem(cartStorageKey(toId))) localStorage.setItem(cartStorageKey(toId), draft);
+    localStorage.removeItem(from);
+    window.dispatchEvent(new Event(change));
+  } catch {
+    /* Sin almacenamiento: el carrito simplemente no se traslada. */
+  }
+}
 function subscribe(callback: () => void) {
   window.addEventListener(change, callback);
   window.addEventListener("storage", callback);

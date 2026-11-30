@@ -28,9 +28,9 @@ export function demoLoginAllowed(env: Record<string, string | undefined> = proce
   );
 }
 
-/** Correo y contraseña en los portales reales: el formulario del cliente solo existe en el sandbox o si se pide expresamente. */
+/** Correo y contraseña del cliente: solo si se pide expresamente. La pantalla pública se ve igual en todos los entornos (Google o invitado). */
 export function customerEmailLoginAllowed(env: Record<string, string | undefined> = process.env) {
-  return demoLoginAllowed(env) || env.CUSTOMER_EMAIL_LOGIN === "true";
+  return env.CUSTOMER_EMAIL_LOGIN === "true";
 }
 
 export const isDemoRole = (value: unknown): value is DemoRole =>

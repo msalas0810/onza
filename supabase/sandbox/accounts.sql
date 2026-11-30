@@ -8,7 +8,7 @@
 
 -- 1) Flags: contraseña para el equipo y MFA opcional, posibles solo con demo_enabled (guarda de la migración 045).
 update private.configuration set demo_enabled=true where id;
-update private.configuration set staff_password_login=true, platform_mfa_optional=true, accounts_required=true where id;
+update private.configuration set staff_password_login=true, platform_mfa_optional=true, accounts_required=false where id; -- false = los invitados pueden pedir (GUEST_ORDERS=true en el Worker)
 
 -- 2) El operador del sandbox es una cuenta ficticia: el correo real del operador no existe en esta base.
 do $$ begin

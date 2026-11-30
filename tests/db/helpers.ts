@@ -46,6 +46,7 @@ export const LATER_MIGRATIONS = [
   "202611300046_demo_activity_and_venue_org.sql",
   "202611300047_demo_guard_hardening.sql",
   "202611300048_single_operator_hardening.sql",
+  "202611300049_guest_claim_orders.sql",
 ];
 export async function database() {
   const db = new PGlite();

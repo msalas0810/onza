@@ -47,7 +47,10 @@ export function GoogleSignIn({
   scope,
   next,
   onSuccess,
+  hideWhenUnavailable = false,
 }: {
+  /** Sin configuración de Google no se dibuja nada (la pantalla ofrece otra entrada, p. ej. invitado), en vez de un aviso. */
+  hideWhenUnavailable?: boolean;
   clientId: string | null;
   scope: GoogleScope;
   next: string;
@@ -86,7 +89,7 @@ export function GoogleSignIn({
             setError(
               response.status === 403 ? MESSAGES[scope]
               : response.status === 401 ? "No pudimos verificar su cuenta de Google. Intente de nuevo."
-              : response.status === 503 ? "El acceso con Google aún no está configurado en este entorno."
+              : response.status === 503 ? "Por ahora no podés entrar con Google. Intentá de nuevo más tarde."
               : "No pudimos iniciar sesión. Intente de nuevo en unos minutos.",
             );
           } catch {
@@ -109,12 +112,13 @@ export function GoogleSignIn({
     attempt.current();
   }, [prepare]);
 
+  if (!clientId && hideWhenUnavailable) return null;
   if (!clientId)
-    return <Notice tone="warning" title="Acceso con Google no disponible">Este entorno todavía no tiene configurado el acceso con Google.</Notice>;
+    return <Notice tone="warning" title="Acceso con Google no disponible">Por ahora no podés entrar con Google. Intentá de nuevo más tarde.</Notice>;
 
   return (
     <div>
-      <div ref={slot} style={{ display: "flex", justifyContent: "center", minHeight: 44, opacity: busy ? 0.5 : 1, pointerEvents: busy ? "none" : "auto" }} aria-busy={busy} />
+      <div ref={slot} style={{ display: "flex", justifyContent: "center", minHeight: 44, colorScheme: "light", borderRadius: 999, overflow: "hidden", opacity: busy ? 0.5 : 1, pointerEvents: busy ? "none" : "auto" }} aria-busy={busy} />
       {error && (
         <div aria-live="polite" style={{ marginTop: 12 }}>
           <Notice tone="danger" title="No pudimos iniciar sesión">{error}</Notice>

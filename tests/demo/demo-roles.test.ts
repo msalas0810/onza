@@ -35,8 +35,8 @@ describe("correo y contraseña del cliente", () => {
     expect(customerEmailLoginAllowed({ ...on, ONZA_ENV: "dev" })).toBe(false);
   });
 
-  it("disponible en el sandbox", () => {
-    expect(customerEmailLoginAllowed({ ...on, ONZA_ENV: "sandbox" })).toBe(true);
+  it("tampoco cambia en el sandbox: la pantalla pública es la definitiva", () => {
+    expect(customerEmailLoginAllowed({ ...on, ONZA_ENV: "sandbox" })).toBe(false); // la pantalla pública no cambia en el sandbox
   });
 });
 

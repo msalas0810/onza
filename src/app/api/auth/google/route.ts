@@ -8,6 +8,7 @@ import { safeNext } from "@/lib/access-policy";
 import { isAllowedRequestOrigin } from "@/lib/request-origin";
 import { verifyGoogleIdToken } from "@/lib/auth/google-id-token";
 import { completeGoogleLogin, type LoginDeps } from "@/lib/auth/google-login";
+import { claimGuestOrders } from "@/lib/auth/guest-claim";
 import { GOOGLE_NONCE_COOKIE, googleClientId } from "@/lib/auth/google-config";
 import { clientIpOf, requestIdOf } from "@/lib/platform/log";
 
@@ -25,6 +26,15 @@ const sessionIdOf = (accessToken: string): string | null => {
   }
 };
 
+async function currentGuestId(): Promise<string | null> {
+  try {
+    const { data } = await (await serverDb()).auth.getUser();
+    return data.user?.is_anonymous ? data.user.id : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Canjea un ID token de Google por una sesión de Supabase del portal donde se pidió. Pasos: origen permitido, nonce propio
  * (cookie de un solo uso), verificación del token, política del portal, alta o vínculo de la cuenta y sesión registrada
@@ -40,6 +50,9 @@ export async function POST(request: Request) {
   store.delete({ name: GOOGLE_NONCE_COOKIE, path: "/api/auth/google" }); // un solo uso
   const body = (await request.json().catch(() => null)) as { credential?: unknown; scope?: unknown; next?: unknown } | null;
   const ids = { requestId: requestIdOf(request), ip: clientIpOf(request) };
+  // Si el navegador tiene una sesión de invitado, sus pedidos pasan a la cuenta de Google (solo portal de clientes). Se lee ANTES de
+  // crear la sesión nueva, que reemplaza a la anónima.
+  const guestId = await currentGuestId();
 
   const deps: LoginDeps = {
     verify: (credential) => verifyGoogleIdToken(credential, { clientId, nonce }),
@@ -96,5 +109,6 @@ export async function POST(request: Request) {
 
   const result = await completeGoogleLogin({ credential: body?.credential, scope: body?.scope, portal: currentPortal() }, deps);
   if (!result.ok) return fail(result.status, result.code);
+  await claimGuestOrders((name, args) => adminDb().rpc(name, args), guestId, result);
   return NextResponse.json({ ok: true, redirect: safeNext(typeof body?.next === "string" ? body.next : null) }, { headers: noStore });
 }

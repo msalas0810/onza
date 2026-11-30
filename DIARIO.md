@@ -43,7 +43,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–048** (hashes idénticos al historial; 048 = operador único), `accounts_required=true`, pagos **mock**. **Flags de contraseña encendidos** en `onza-dev` (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **049** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–049** (hashes idénticos al historial; 048 = operador único, 049 = pedidos de invitado), `accounts_required=true`, pagos **mock**. **Flags de contraseña encendidos** en `onza-dev` (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **050** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | Manu: iniciar sesión **una vez con una cuenta real de Google** en cada portal (PEN-046). Si entra, ejecutar el corte a solo-Google de `docs/seguridad-acceso.md` (una sentencia reversible) y quitar `CUSTOMER_EMAIL_LOGIN`; en el panel de Supabase desactivar sesiones anónimas y registro por correo. Después: repo privado, retirar Vercel, rotar la `service_role` (PEN-025) |
@@ -127,6 +127,24 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-30-01 · Experiencia de cliente definitiva: Google o invitado, sin elementos de prueba
+
+- **Fecha:** 2026-11-30 (America/Costa_Rica)
+- **Persona:** Manu (encargo: pantalla del cliente lista para producción, invitados que piden sin cuenta, premios solo con cuenta, accesos administrativos intactos, sandbox aislado).
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/brave-clarke-rqrbip` · commit de esta entrada. No se tocó `main` ni producción.
+- **Auditoría:** el modo «cuentas obligatorias» bloqueaba a los invitados en tres capas (proxy, servidor, trigger `guard_order_customer`) y el modo antiguo de invitados trataba a cualquier cuenta identificada como personal. La pantalla `/acceso` mostraba los cuatro botones de prueba y, en el sandbox, además el formulario de correo; `GoogleSignIn` sin configurar mostraba un aviso técnico. El pago de invitado (mayoría de edad y condiciones, exigidos por `create_order`) ya existía y se reutilizó.
+- **Qué cambió:**
+  - `/acceso` ofrece solo «Continuar con Google» y «Entrar como invitado» (`GuestEntry`, sesión anónima). Se quitaron los botones de prueba y el correo (`CUSTOMER_EMAIL_LOGIN` ya no está en `clientes-dev`).
+  - Modo con invitados (`GUEST_ORDERS=true` + `accounts_required=false` en la base): el invitado explora, arma el carrito, pide y sigue su pedido; juego, amigos, tienda, premios y cuenta lo llevan a Google con un aviso. Una cuenta sin perfil compra igual y completa el perfil al entrar a premios. (`decideAccess`, `assertCanOrder`, checkout.)
+  - Registro posterior sin perder nada: migración **049** `claim_guest_orders` (solo rol de servicio) traslada los pedidos del invitado a la cuenta de Google y `adoptCart` traslada el carrito.
+  - Herramientas de prueba solo en el sandbox: página interna `/interno` (404 fuera del sandbox) con los cuatro roles y el código de tester; el selector de rol solo aparece con la cookie de tester.
+  - Textos: la compra simulada de monedas dice que es una simulación y que no se cobra nada; sin «demo» ni «demostración» de cara al cliente. Botón de Google sin recuadro blanco; si Google no está configurado y hay invitados, no se dibuja aviso.
+- **Verificado:** suite de pruebas (ver abajo), `tsc` y `eslint` limpios. En vivo, portal de clientes de desarrollo, **invitado** de punta a punta: entrada con las dos opciones y sin textos de prueba, menú, carrito, checkout con sus dos casillas, pedido creado y visible en «Pedidos», bloqueo de juego/amigos/cuenta/tienda/avatar/ranking/historias/actividad (a `/acceso?cuenta=1`) y 404/redirección en `/panel`, `/admin`, `/staff`, `/onza`, `/api/team` y `/api/platform-admin`. **Cliente registrado** (sandbox, por `/interno`): pedido sin casillas repetidas, acceso a juego, cuenta, tienda, amigos y ranking, 404 en `/admin` y `/onza`.
+- **No verificado:** el traslado de pedidos y carrito con un inicio de sesión real de Google (solo con pruebas de base de datos y de la función; falta una cuenta real); pagos reales (no existen: Onza no cobra en línea); Safari de iPhone. La pantalla pública del sandbox no ofrece Google (sin origen registrado ni `SUPABASE_SERVICE_ROLE_KEY`): solo invitado.
+- **Cambios fuera del repo:** 049 aplicada y registrada en `onza-dev` (hash idéntico) y en `pedidos`; `accounts_required=false` en ambas bases; `GUEST_ORDERS=true` en `clientes-dev` y `sandbox`; los cuatro Workers republicados.
+- **Pendientes / siguiente paso:** PEN-046 (primer inicio de sesión real con Google; ahí se comprueba también el traslado de pedidos del invitado).
 
 ### D-2026-11-29-05 · Refuerzo de seguridad: operador único en la base, rol `onza` inerte, puerta de testers y pruebas de aislamiento
 
