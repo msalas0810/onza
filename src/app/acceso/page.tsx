@@ -8,7 +8,7 @@ import { GuestEntry } from "@/features/account/components/guest-entry";
 import { phoneLoginEnabled } from "@/lib/auth/phone-server";
 import { appleLoginEnabled } from "@/lib/auth/apple-config";
 import { OnzaLogo } from "@/components/ui/brand";
-import { Notice } from "@/components/ui/primitives";
+import { Notice, buttonClass } from "@/components/ui/primitives";
 import styles from "./access.module.css";
 export const dynamic = "force-dynamic";
 
@@ -56,7 +56,16 @@ export default async function Page({
           </h1>
         </section>
         <div className={styles.actions}>
-          {message && <Notice tone="warning">{message}</Notice>}
+          {message && (
+            <>
+              <Notice tone="warning">{message}</Notice>
+              {cuenta && (
+                <Link className={buttonClass({ variant: "secondary" })} href="/">
+                  Volver a explorar
+                </Link>
+              )}
+            </>
+          )}
           <p className={styles.benefit}>Crea tu cuenta y acumula puntos con tus compras</p>
           <AuthForm
             next={destination}
