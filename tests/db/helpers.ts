@@ -42,8 +42,17 @@ export const LATER_MIGRATIONS = [
   "202611290042_redeem_referrals.sql",
   "202611290043_preorders.sql",
   "202611290044_operator_onza.sql",
+  // Recuperadas del historial de `onza-dev` (D-2026-11-30-02). Siguen a 044 en el mismo orden en que se aplicaron.
+  "202611300045_demo_password_login.sql",
+  "202611300046_demo_activity_and_venue_org.sql",
+  "202611300047_demo_guard_hardening.sql",
+  "202611300048_single_operator_hardening.sql",
+  "202611300049_guest_claim_orders.sql",
+  "202611300050_phone_otp_guard.sql",
+  "202611300051_guest_no_points.sql",
 ];
-export async function database() {
+/** `upTo`: prefijo de versión (inclusive) de la última migración posterior a aplicar; sin él se aplican todas. */
+export async function database(options: { upTo?: string } = {}) {
   const db = new PGlite();
   await db.exec(
     `create role anon;create role authenticated;
@@ -97,8 +106,10 @@ export async function database() {
   await db.exec(
     readFileSync("supabase/migrations/202611170012_demo_listing.sql", "utf8"),
   );
-  for (const file of LATER_MIGRATIONS)
+  for (const file of LATER_MIGRATIONS) {
+    if (options.upTo && file.slice(0, 12) > options.upTo) continue;
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  }
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   // Los resultados de pago simulados (rechazo, timeout) son solo de pruebas: el valor por defecto de la base es cerrado.
   await db.exec("update private.configuration set allow_scenarios=true where id");

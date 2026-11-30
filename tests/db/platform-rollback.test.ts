@@ -36,7 +36,9 @@ async function present(db: Awaited<ReturnType<typeof database>>) {
 
 describe("migraciones del panel: reversión probada", () => {
   it("baja las diez en orden inverso, deja el sistema como estaba (con pedidos funcionando) y vuelve a subir", async () => {
-    const db = await database();
+    // Las bajadas (supabase/rollbacks) cubren 033–044. 045–051 dependen de esos objetos y no tienen bajada propia, así que
+    // la prueba parte de una base en 044, que es la que estas bajadas saben revertir.
+    const db = await database({ upTo: "202611290044" });
     try {
       const up = await present(db);
       expect(up.tables).toBe(6);

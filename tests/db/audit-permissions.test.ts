@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { database, actor, command, createInput, ids } from "./helpers";
+import { asOperator } from "./platform-helpers";
 
 /**
  * Matriz de permisos de la auditoría (2026-11-21): cliente, empleado, administrador, empleado de OTRO local, Onza y sesión
@@ -311,7 +312,8 @@ describe("equipo y plataforma", () => {
       await rejects(rpc("platform_command", [{ action: "venue_create", name: "Nuevo", slug: "nuevo-" + user.slice(-2), zone: "" }]), "NOT_AUTHORIZED");
       await rejects(rpc("platform_command", [{ action: "membership_save", venueId: ids.venue, userId: user, role: "admin" }]), "NOT_AUTHORIZED");
     }
-    await as(u.onza);
+    // Desde 048 solo el operador (cuenta del correo fijo, sesión de Google, segundo factor) es ONZA; el rol `onza` de una membresía ya no basta.
+    await asOperator(db);
     await rpc("platform_command", [{ action: "venue_create", name: "Nuevo", slug: "nuevo-onza", zone: "" }]);
   });
   it("sesión invitada: no es del equipo aunque tenga membresía antigua (is_staff exige no anónimo)", async () => {
@@ -377,7 +379,8 @@ describe("catálogo de permisos (bajo los permisos por defecto de Supabase)", ()
       `select n.nspname||'.'||p.proname f from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname in ('public','private') and has_function_privilege('anon',p.oid,'execute') order by 1`,
     );
-    expect(anon.rows.map((r) => r.f)).toEqual(["private.can_read_order", "private.is_staff", "private.venue_visible", "public.business_date_at"]);
+    // `staff_password_login_enabled` (045) es pública a propósito: devuelve solo un booleano para saber si se muestra el formulario de contraseña del equipo.
+    expect(anon.rows.map((r) => r.f)).toEqual(["private.can_read_order", "private.is_staff", "private.venue_visible", "public.business_date_at", "public.staff_password_login_enabled"]);
     const serverOnly = await db.query<{ f: string }>(
       `select p.proname f from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname='public' and has_function_privilege('authenticated',p.oid,'execute') and p.proname in ('team_lookup_email','team_attach','complete_password_change','auto_accept_tick','platform_is_operator_email','invitation_lookup','invitation_accept','coins_purchase_settle','coins_purchase_refund','gift_mark_paid')`,

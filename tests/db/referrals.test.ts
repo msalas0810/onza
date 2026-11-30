@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { actor, command, createInput, database, ids } from "./helpers";
+import { asOperator } from "./platform-helpers";
 
 /** Referidos (migración 042): un código por cliente, un solo uso por cliente nuevo, premio en el primer pedido entregado que alcance el mínimo. */
 type Db = Awaited<ReturnType<typeof database>>;
@@ -112,12 +113,12 @@ describe("referidos", () => {
     try {
       await actor(db, ids.admin, "adm", false);
       await expect(db.query("select public.economy_referral_settings_save($1::jsonb)", [JSON.stringify({ referrerCoins: 10, referredCoins: 5, minOrderMinor: 1000, monthlyCap: 3 })])).rejects.toThrow(/NOT_AUTHORIZED/);
-      await owner(db, "insert into public.memberships(user_id,venue_id,role) values($1,$2,'onza') on conflict do nothing", [ids.admin, ids.patio]);
-      await actor(db, ids.admin, "adm2", false);
+      // Desde 048 solo el operador (correo fijo) administra a nivel global; un rol `onza` en una membresía ya no basta.
+      await asOperator(db);
       await db.query("select public.economy_referral_settings_save($1::jsonb)", [JSON.stringify({ referrerCoins: 10, referredCoins: 5, minOrderMinor: 1000, monthlyCap: 3 })]);
       expect((await owner(db, "select referral_referrer_coins as a,referral_monthly_cap as c from public.economy_settings"))[0]).toEqual({ a: 10, c: 3 });
       for (const bad of [{ referrerCoins: -1 }, { monthlyCap: 5000 }, { minOrderMinor: "x" }]) {
-        await actor(db, ids.admin, "adm3", false);
+        await asOperator(db);
         await expect(db.query("select public.economy_referral_settings_save($1::jsonb)", [JSON.stringify({ referrerCoins: 10, referredCoins: 5, minOrderMinor: 1000, monthlyCap: 3, ...bad })])).rejects.toThrow(/INVALID_INPUT/);
       }
     } finally { await db.close(); }

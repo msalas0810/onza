@@ -24,15 +24,26 @@ describe("super administrador: lista de operadores", () => {
     }
   });
 
-  it("solo el script de operación (interruptor local a su transacción) puede agregar un operador", async () => {
+  it("048: aun con el interruptor de operación abierto, no hay otro operador ni otro correo (salvo el sandbox) y nunca una segunda fila", async () => {
     const db = await database();
     try {
       await db.exec("reset role");
-      await db.exec(
-        "begin; select set_config('onza.allow_operator_change','on',true); insert into private.platform_operators(email) values('futuro@ejemplo.com'); commit",
-      );
-      expect((await owner<{ n: number }>(db, "select count(*)::int n from private.platform_operators"))[0].n).toBe(2);
-      await expect(owner(db, "insert into private.platform_operators(email) values('otro@ejemplo.com')")).rejects.toThrow(/OPERATOR_LIST_LOCKED/);
+      const insert = "insert into private.platform_operators(email) values('futuro@ejemplo.com')";
+      // Interruptor de operación abierto, otro correo: rechazado por el correo fijo.
+      await expect(
+        db.exec(`begin; select set_config('onza.allow_operator_change','on',true); ${insert}; commit`),
+      ).rejects.toThrow(/OPERATOR_EMAIL_FIXED/);
+      await db.exec("rollback");
+      // Con el permiso de sandbox el correo se admite, pero el índice único impide una segunda fila.
+      await expect(
+        db.exec(
+          `begin; select set_config('onza.allow_operator_change','on',true); select set_config('onza.allow_sandbox_operator','on',true); ${insert}; commit`,
+        ),
+      ).rejects.toThrow(/platform_operators_single|duplicate key/);
+      await db.exec("rollback");
+      expect(await owner(db, "select email from private.platform_operators")).toEqual([{ email: OPERATOR_EMAIL }]);
+      // Sin el interruptor sigue cerrado.
+      await expect(owner(db, insert)).rejects.toThrow(/OPERATOR_LIST_LOCKED/);
     } finally {
       await db.close();
     }
