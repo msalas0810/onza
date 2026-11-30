@@ -1,3 +1,10 @@
+-- 049 · Invitados que se registran. ADITIVA: una función solo de servidor.
+-- Quien pide como invitado (sesión anónima de Supabase) y después entra con Google no pierde sus pedidos: el servidor, que ve a la vez
+-- la sesión anónima vigente del navegador y la identidad de Google recién verificada, traslada esos pedidos a la cuenta identificada.
+-- Los premios (monedas, XP, cashback) se calculan al entregar y exigen perfil, así que un pedido trasladado antes de entregarse
+-- premia a la cuenta nueva y nunca a la sesión anónima.
+-- Solo el rol de servicio la ejecuta. Defensas propias: el origen debe ser anónimo, el destino una cuenta personal (ni anónima ni del
+-- equipo ni de una empresa) y nunca se mueve nada entre dos cuentas identificadas.
 create function public.claim_guest_orders(p_guest uuid,p_user uuid) returns integer language plpgsql security definer set search_path='' as $$
 declare n integer;
 begin

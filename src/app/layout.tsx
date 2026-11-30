@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { AppHeader, CustomerNavigation } from "@/components/ui/navigation";
 import { AuthSync } from "@/components/ui/auth-sync";
 import { CartScope } from "@/features/orders/components/cart-scope";
+import { DemoSwitcher } from "@/features/demo/components/demo-switcher";
+import { demoEnabled } from "@/features/demo/server/demo-accounts";
+import { hasTesterPass } from "@/features/demo/server/tester-pass";
 import { currentUserId } from "@/lib/session-user";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import "@/styles/globals.css";
@@ -24,6 +27,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const userId = await currentUserId();
+  // Herramientas de prueba: solo en el sandbox y solo para quien ya pasó la puerta de testers. El público nunca las ve.
+  const testerTools = demoEnabled() && (await hasTesterPass());
   return (
     <html lang="es-CR" suppressHydrationWarning>
       <head>
@@ -39,6 +44,7 @@ export default async function RootLayout({
         <AppHeader />
         <main id="main">{children}</main>
         <CustomerNavigation />
+        {testerTools && <DemoSwitcher />}
       </body>
     </html>
   );

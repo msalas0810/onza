@@ -16,6 +16,10 @@ const ups = [
   "202611290042_redeem_referrals",
   "202611290043_preorders",
   "202611290044_operator_onza",
+  "202611300045_demo_password_login",
+  "202611300046_demo_activity_and_venue_org",
+  "202611300047_demo_guard_hardening",
+  "202611300051_guest_no_points",
 ];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>
   readFileSync(`supabase/${kind}/${name}.${kind === "migrations" ? "sql" : "down.sql"}`, "utf8");
@@ -36,9 +40,7 @@ async function present(db: Awaited<ReturnType<typeof database>>) {
 
 describe("migraciones del panel: reversión probada", () => {
   it("baja las diez en orden inverso, deja el sistema como estaba (con pedidos funcionando) y vuelve a subir", async () => {
-    // Las bajadas (supabase/rollbacks) cubren 033–044. 045–051 dependen de esos objetos y no tienen bajada propia, así que
-    // la prueba parte de una base en 044, que es la que estas bajadas saben revertir.
-    const db = await database({ upTo: "202611290044" });
+    const db = await database();
     try {
       const up = await present(db);
       expect(up.tables).toBe(6);

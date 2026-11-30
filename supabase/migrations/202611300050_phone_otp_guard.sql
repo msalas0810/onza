@@ -1,3 +1,9 @@
+-- 050 · Acceso por SMS: protección contra abuso. ADITIVA.
+-- Supabase ya limita el envío y la verificación de códigos por proyecto; esto agrega límites por TELÉFONO y por IP (guardada solo
+-- como hash) antes de que el servidor pida o verifique un código:
+--  - envío: espera mínima de 60 s entre códigos al mismo número, 3 por número cada 10 min, 10 por número al día, 20 por IP por hora;
+--  - verificación: tras 5 códigos fallidos en 10 min ese número queda bloqueado hasta que pasen.
+-- Solo el rol de servicio la ejecuta. Los registros de más de dos días se borran solos.
 create table private.otp_requests(
  id bigserial primary key,
  phone text not null check(phone ~ '^\+[1-9][0-9]{7,14}$'),

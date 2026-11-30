@@ -1,0 +1,77 @@
+/* Selector de rol del entorno demo. Flotante, arriba a la derecha: no tapa la barra inferior del cliente ni las acciones principales. */
+.root {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + var(--onza-space-8));
+  right: var(--onza-space-8);
+  z-index: 60;
+  display: grid;
+  justify-items: end;
+  gap: var(--onza-space-8);
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--onza-space-8);
+  min-height: var(--onza-size-touch-min);
+  padding: 0 var(--onza-space-16);
+  border: 1px solid var(--onza-control-border);
+  border-radius: var(--onza-radius-pill);
+  background: var(--onza-surface-raised);
+  color: var(--onza-text);
+  font: inherit;
+  font-size: var(--onza-type-label-size);
+  font-weight: var(--onza-type-label-weight);
+  box-shadow: var(--onza-layout-elevation-2);
+  cursor: pointer;
+}
+.toggle:focus-visible,
+.option:focus-visible {
+  outline: 2px solid var(--onza-focus);
+  outline-offset: 2px;
+}
+.menu {
+  display: grid;
+  gap: var(--onza-space-4);
+  width: min(280px, calc(100vw - 2 * var(--onza-space-16)));
+  padding: var(--onza-space-8);
+  border: 1px solid var(--onza-border);
+  border-radius: var(--onza-radius-sheet);
+  background: var(--onza-surface-raised);
+  box-shadow: var(--onza-layout-elevation-2);
+}
+.option {
+  display: grid;
+  gap: 2px;
+  min-height: var(--onza-size-touch-min);
+  padding: var(--onza-space-8) var(--onza-space-12);
+  border: 0;
+  border-radius: var(--onza-radius-control);
+  background: transparent;
+  color: var(--onza-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.option span {
+  color: var(--onza-text-muted);
+  font-size: var(--onza-type-caption-size);
+}
+.option[aria-current="true"] {
+  background: var(--onza-brand-soft);
+}
+.option:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.error {
+  margin: 0;
+  padding: var(--onza-space-8) var(--onza-space-12);
+  color: var(--onza-danger-text);
+  font-size: var(--onza-type-caption-size);
+}
+.note {
+  margin: 0;
+  padding: var(--onza-space-4) var(--onza-space-12);
+  color: var(--onza-text-muted);
+  font-size: var(--onza-type-caption-size);
+}

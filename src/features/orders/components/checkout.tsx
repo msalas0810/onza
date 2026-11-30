@@ -24,6 +24,7 @@ import {
 import { sendCommand, CommandError, isSessionError } from "../client-api";
 import { orderSchema, statusLabels, type Order } from "../types";
 import { SessionExpiredSheet } from "./session-expired-sheet";
+import { JoinRewards } from "@/features/account/components/join-rewards";
 import {
   WaitlistPanel,
   waitlistRequest,
@@ -92,13 +93,25 @@ const attemptStatusSchema = z.discriminatedUnion("attempt", [
   z.object({ attempt: z.literal("found"), order: orderSchema }),
 ]);
 
-export function Checkout({ accounts = false }: { accounts?: boolean }) {
+/**
+ * `accounts`: modo con cuentas (ACCOUNTS_REQUIRED). `member`: cuenta registrada de cliente (puntos, lista de espera).
+ * `profiled`: tiene perfil, donde ya aceptó mayoría de edad y condiciones. El invitado compra igual, sin interrupciones.
+ */
+export function Checkout({
+  accounts = false,
+  member = false,
+  profiled = false,
+}: {
+  accounts?: boolean;
+  member?: boolean;
+  profiled?: boolean;
+}) {
   const cart = useCart();
   const router = useRouter();
   const online = useOnline();
-  // Con cuentas, la mayoría de edad y las condiciones se aceptaron (con fecha y versión) en el perfil.
-  const [adult, setAdult] = useState(accounts);
-  const [policy, setPolicy] = useState(accounts);
+  // Con perfil, la mayoría de edad y las condiciones ya se aceptaron (con fecha y versión). Si no, se confirman acá.
+  const [adult, setAdult] = useState(profiled);
+  const [policy, setPolicy] = useState(profiled);
   const [error, setError] = useState<{
     code: string;
     message: string;
@@ -110,7 +123,7 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
   const venueId = cart?.venueId;
   // Recuperar el lugar en la lista de espera al volver a esta pantalla (vive en el servidor).
   useEffect(() => {
-    if (!accounts || !venueId) return;
+    if (!member || !venueId) return;
     let closed = false;
     void waitlistRequest("status", venueId)
       .then((entry) => {
@@ -124,13 +137,13 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
     return () => {
       closed = true;
     };
-  }, [accounts, venueId]);
+  }, [member, venueId]);
   // Canje de puntos del local (solo cuentas personales): saldo, tope del local y cuántos usar en este pedido.
   const subtotal = cart ? cartTotal(cart) : 0;
   const [rewards, setRewards] = useState<{ enabled: boolean; balance: number; max_points: number; max_percent: number } | null>(null);
   const [points, setPoints] = useState(0);
   useEffect(() => {
-    if (!accounts || !venueId || subtotal <= 0) return;
+    if (!member || !venueId || subtotal <= 0) return;
     const controller = new AbortController();
     void fetch(`/api/rewards?venue=${venueId}&total=${subtotal}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => (response.ok ? ((await response.json()) as { result?: typeof rewards }).result ?? null : null))
@@ -140,7 +153,7 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
       })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [accounts, venueId, subtotal]);
+  }, [member, venueId, subtotal]);
   // Pedido anticipado: el local fija la anticipación mínima y la ventana máxima; el servidor valida la hora.
   const [preorder, setPreorder] = useState<{ lead: number; hours: number } | null>(null);
   const [later, setLater] = useState(false);
@@ -261,6 +274,7 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
         </p>
         {(placed.redeemed_minor ?? 0) > 0 && <p className="muted">Usaste puntos por <Price amount={placed.redeemed_minor ?? 0} />. Pagás <Price amount={Math.max(placed.total_minor - (placed.redeemed_minor ?? 0), 0)} />.</p>}
         {placed.redeem_error && <p className="muted">No pudimos aplicar tus puntos: {errorMessage(new Error(placed.redeem_error))} Tu pedido quedó a precio completo.</p>}
+        {accounts && !member && <JoinRewards next={`/orders/${placed.id}`} />}
         <Link
           className={buttonClass({ variant: "secondary" })}
           href={`/orders/${placed.id}`}
@@ -304,9 +318,11 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
         data: { user },
       } = await db.auth.getUser();
       if (accounts) {
-        if (!user || user.is_anonymous) {
-          setExpired(true);
-          return;
+        // Sin sesión se compra como invitado, sin pedir registro (045). Una cuenta del equipo la rechaza el servidor.
+        if (!user) {
+          const { error } = await db.auth.signInAnonymously();
+          if (error)
+            throw new Error("No pudimos abrir tu pedido como invitado. Volvé a intentarlo en unos minutos.");
         }
       } else if (!user) {
         const { error } = await db.auth.signInAnonymously();
@@ -314,11 +330,8 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
           throw new Error(
             "No pudimos iniciar tu sesión invitada. Volvé a intentarlo en unos minutos.",
           );
-      } else if (!user.is_anonymous) {
-        throw new Error(
-          "Estás usando una sesión de personal. Abrí una ventana o perfil separado para pedir como invitado.",
-        );
       }
+      // Una cuenta del equipo no compra: lo decide el servidor (STAFF_CANNOT_ORDER) y la pantalla explica por qué.
       const current = await db.auth.getUser();
       attemptKey = checkoutAttemptKey(current.data.user?.id ?? null);
       const input = {
@@ -602,7 +615,7 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
           <Lock size={16} aria-hidden="true" />
           Pagás en el local. No pedimos tarjeta.
         </p>
-        {!accounts && (
+        {!profiled && (
           <>
             <label className="checkbox">
               <input
@@ -634,6 +647,11 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
         <p className="muted t-label">
           Podés cancelar hasta que el local acepte tu pedido.
         </p>
+        {accounts && !member && (
+          <p className="muted t-label">
+            <Link href="/acceso?next=%2Fcheckout">Crea tu cuenta</Link> y acumula puntos con tus compras. Es opcional.
+          </p>
+        )}
         {activeOrder && (
           <Notice
             tone="warning"
@@ -692,7 +710,7 @@ export function Checkout({ accounts = false }: { accounts?: boolean }) {
                 >
                   Revisar carrito
                 </Link>
-              ) : error.code === "VENUE_CAPACITY" && accounts && !waiting ? (
+              ) : error.code === "VENUE_CAPACITY" && member && !waiting ? (
                 <Button
                   size="sm"
                   loading={joining}

@@ -1,39 +1,26 @@
 import { redirect } from "next/navigation";
-import { AccessFrame } from "@/components/ui/access-frame";
-import { Notice } from "@/components/ui/primitives";
-import { StaffLogin } from "@/features/staff/components/login";
 import { staffHome } from "@/features/team/server/staff-home";
 import { currentAccount } from "@/lib/account";
 import { safeNext } from "@/lib/access-policy";
-import { googleClientId } from "@/lib/auth/google-config";
+import { currentPortal } from "@/lib/portal";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Alias de la puerta de Negocios (`/panel/acceso`): conserva los enlaces y marcadores anteriores. Con sesión del equipo va directo
+ * a su espacio; una cuenta de cliente elige en `/sesion-activa`; sin sesión se lleva a la puerta única (o a la del operador en el
+ * portal Admin, que sirve esta ruta por herencia).
+ */
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string; vencida?: string }>;
 }) {
-  const { next, vencida } = await searchParams;
+  const { next } = await searchParams;
   const { account } = await currentAccount();
-  // Con sesión del equipo nunca se muestra el formulario: se entra directo a su espacio.
   if (account.kind === "staff") redirect(await staffHome(next));
-  // Una cuenta personal vigente no se cierra sola: se elige continuar o usar otra cuenta.
   if (account.kind === "customer") redirect("/sesion-activa?want=equipo");
-  return (
-    <AccessFrame
-      video
-      eyebrow="Equipo"
-      title="Acceso del equipo"
-      subtitle="Entrá con el correo de Google que tu local autorizó."
-    >
-      {vencida && (
-        <div style={{ marginBottom: 16 }}>
-          <Notice tone="warning" title="Tu sesión venció">
-            Volvé a entrar para seguir operando.
-          </Notice>
-        </div>
-      )}
-      <StaffLogin next={safeNext(next, "") || undefined} googleClientId={googleClientId()} />
-    </AccessFrame>
-  );
+  const target = safeNext(next, "");
+  if (currentPortal() === "admin") redirect("/admin/acceso");
+  redirect(target ? `/panel/acceso?next=${encodeURIComponent(target)}` : "/panel/acceso");
 }

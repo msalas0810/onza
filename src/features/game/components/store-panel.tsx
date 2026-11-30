@@ -36,7 +36,7 @@ export function StorePanel({ store, packages }: { store: StoreView; packages: Co
     const result = await coinsApi({ package: code, idempotency: `${code}-${crypto.randomUUID()}` });
     setBusy(null);
     if (result.ok) {
-      setMessage({ tone: "success", text: "Compra simulada acreditada (demo, sin cobro real)." });
+      setMessage({ tone: "success", text: "Compra simulada acreditada: no se cobró nada." });
       router.refresh();
     } else setMessage({ tone: "danger", text: result.message });
   }
@@ -141,7 +141,7 @@ export function StorePanel({ store, packages }: { store: StoreView; packages: Co
       {packages.purchases_enabled && packages.packages.length > 0 ? (
         <div className="stack tight">
           <Notice tone="warning" title="Compra simulada">
-            Los cobros reales todavía no están habilitados: esta compra es una simulación de demostración.
+            Los cobros en línea todavía no están habilitados: esta compra es una simulación y no se cobra nada.
           </Notice>
           <ul className={styles.grid} style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {packages.packages.map((p) => (

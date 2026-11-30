@@ -42,7 +42,6 @@ export const LATER_MIGRATIONS = [
   "202611290042_redeem_referrals.sql",
   "202611290043_preorders.sql",
   "202611290044_operator_onza.sql",
-  // Recuperadas del historial de `onza-dev` (D-2026-11-30-02). Siguen a 044 en el mismo orden en que se aplicaron.
   "202611300045_demo_password_login.sql",
   "202611300046_demo_activity_and_venue_org.sql",
   "202611300047_demo_guard_hardening.sql",
@@ -51,8 +50,7 @@ export const LATER_MIGRATIONS = [
   "202611300050_phone_otp_guard.sql",
   "202611300051_guest_no_points.sql",
 ];
-/** `upTo`: prefijo de versión (inclusive) de la última migración posterior a aplicar; sin él se aplican todas. */
-export async function database(options: { upTo?: string } = {}) {
+export async function database() {
   const db = new PGlite();
   await db.exec(
     `create role anon;create role authenticated;
@@ -106,10 +104,8 @@ export async function database(options: { upTo?: string } = {}) {
   await db.exec(
     readFileSync("supabase/migrations/202611170012_demo_listing.sql", "utf8"),
   );
-  for (const file of LATER_MIGRATIONS) {
-    if (options.upTo && file.slice(0, 12) > options.upTo) continue;
+  for (const file of LATER_MIGRATIONS)
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  }
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   // Los resultados de pago simulados (rechazo, timeout) son solo de pruebas: el valor por defecto de la base es cerrado.
   await db.exec("update private.configuration set allow_scenarios=true where id");
@@ -129,8 +125,10 @@ export async function actor(
   const registry = (await db.query<{ t: string | null }>("select to_regclass('private.google_sessions')::text as t")).rows[0].t;
   if (!anonymous && registry)
     await db.query("insert into private.google_sessions(session_id,user_id) values($1,$2) on conflict(session_id) do update set user_id=excluded.user_id", [session, user]);
+  // El correo de la cuenta viaja en el token (como en Supabase): así el operador autorizado se reconoce por su correo verificado.
+  const email = (await db.query<{ e: string | null }>("select email as e from auth.users where id=$1", [user])).rows[0]?.e;
   await db.query(`select set_config('request.jwt.claims',$1,false)`, [
-    JSON.stringify({ sub: user, session_id: session, is_anonymous: anonymous, app_metadata: { provider: "google" }, amr: [{ method: "oauth", timestamp: Math.floor(Date.now() / 1000) }] }),
+    JSON.stringify({ sub: user, session_id: session, is_anonymous: anonymous, ...(email ? { email } : {}), app_metadata: { provider: "google" }, amr: [{ method: "oauth", timestamp: Math.floor(Date.now() / 1000) }] }),
   ]);
   await db.exec("set role authenticated");
 }

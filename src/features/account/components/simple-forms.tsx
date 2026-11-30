@@ -108,7 +108,11 @@ export function ResetPasswordForm() {
         });
         if (failure)
           return setError(
-            "El enlace venció. Pedí uno nuevo desde Recuperar contraseña.",
+            failure.code === "same_password"
+              ? "Usá una contraseña distinta a la actual."
+              : failure.code === "weak_password"
+                ? "La contraseña es muy débil. Usá una más larga y difícil de adivinar."
+                : "No pudimos guardar la contraseña. Si llegaste por un enlace, pedí uno nuevo desde Recuperar contraseña.",
           );
         router.replace("/");
         router.refresh();

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { setCartScope } from "../cart-store";
+import { adoptRememberedCart, setCartScope } from "../cart-store";
 /** Fija la cuenta dueña del carrito local. El valor se asigna durante el render para que los hijos ya lean la clave correcta. */
 export function CartScope({ userId }: { userId: string | null }) {
   setCartScope(userId);
@@ -11,6 +11,8 @@ export function CartScope({ userId }: { userId: string | null }) {
     } catch {
       /* Sin almacenamiento. */
     }
+    // Al volver de Apple o de la confirmación del correo, el carrito del invitado pasa a la cuenta.
+    adoptRememberedCart(userId);
     window.dispatchEvent(new Event("onza-cart-change"));
   }, [userId]);
   return null;

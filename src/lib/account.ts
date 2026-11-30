@@ -1,5 +1,5 @@
 import "server-only";
-import { serverDb } from "@/lib/supabase/server";
+import { requestUser } from "@/lib/supabase/request-user";
 import { isConfigured } from "@/lib/supabase/config";
 import type { Account } from "@/lib/access-policy";
 export type CurrentAccount = {
@@ -26,10 +26,7 @@ export async function currentAccount(): Promise<CurrentAccount> {
       email: null,
       profile: null,
     };
-  const db = await serverDb();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
+  const { db, user } = await requestUser();
   if (!user)
     return {
       account: { kind: "none", onboarded: false },

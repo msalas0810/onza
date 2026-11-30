@@ -1,0 +1,27 @@
+# Publica solo el portal de clientes de desarrollo (onza-clientes-dev) al subir cambios a esta rama.
+# No toca main, ni negocios/admin, ni producción. Requiere los secretos y variables de abajo en el repositorio.
+name: Deploy clientes-dev
+on:
+  push:
+    branches: [claude/fervent-dijkstra-kp6nod]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-clientes-dev
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run cf:build
+      - run: npx opennextjs-cloudflare deploy --env clientes-dev
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
