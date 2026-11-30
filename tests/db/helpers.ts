@@ -48,6 +48,7 @@ export const LATER_MIGRATIONS = [
   "202611300048_single_operator_hardening.sql",
   "202611300049_guest_claim_orders.sql",
   "202611300050_phone_otp_guard.sql",
+  "202611300051_guest_no_points.sql",
 ];
 export async function database() {
   const db = new PGlite();

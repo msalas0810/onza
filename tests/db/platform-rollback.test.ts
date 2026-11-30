@@ -19,6 +19,7 @@ const ups = [
   "202611300045_demo_password_login",
   "202611300046_demo_activity_and_venue_org",
   "202611300047_demo_guard_hardening",
+  "202611300051_guest_no_points",
 ];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>
   readFileSync(`supabase/${kind}/${name}.${kind === "migrations" ? "sql" : "down.sql"}`, "utf8");

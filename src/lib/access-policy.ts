@@ -24,7 +24,9 @@ export const guestOrdersAllowed = (
   env: Record<string, string | undefined> = process.env,
 ) => env.GUEST_ORDERS === "true";
 
-const COMMERCE = /^\/(v|cart|checkout|orders)(\/|$)|^\/$/;
+const COMMERCE = /^\/(v|cart|checkout|orders|bares)(\/|$)|^\/$/;
+/** Con cuenta registrada y sin perfil: comprar y ver la cuenta (puntos, contraseña) no piden datos extra. */
+const NO_PROFILE_OK = /^\/(v|cart|checkout|orders|bares|cuenta)(\/|$)|^\/$/;
 const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|amigos|actividad|juego|tienda|avatar|ranking|bares|historias)(\/|$)|^\/$/;
 const STAFF = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/(locales|clave)$/;
 const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
@@ -37,6 +39,11 @@ const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
 const OWN_GATE = /^\/admin(\/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento)(\/[A-Za-z0-9-]+)*)?$|^\/panel(\/[A-Za-z0-9_-]+)*$/;
 
 const ONZA_PAGES = /^\/onza(\/[a-z]+)?$/;
+
+/** Destino posterior al acceso, tomado del ?next= de la URL actual (solo rutas relativas del sitio). */
+function afterEntry(search: string) {
+  return safeNext(new URLSearchParams(search).get("next"));
+}
 
 /** Only same-site relative paths survive as post-login destinations. */
 export function safeNext(value: string | null | undefined, fallback = "/") {
@@ -63,14 +70,14 @@ export function decideAccess(
   if (path === "/onboarding") {
     if (signedOutCustomer) return "/acceso";
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
-    return account.onboarded ? "/" : null;
+    return account.onboarded ? afterEntry(search) : null;
   }
   if (CUSTOMER.test(path)) {
     if (guests && account.kind === "guest")
       return COMMERCE.test(path) ? null : `/acceso?next=${here}&cuenta=1`;
-    // Con invitados, una cuenta sin perfil compra igual; el perfil solo se pide al entrar a premios y juego.
+    // Con invitados, una cuenta sin perfil compra y ve su cuenta; el perfil solo se pide al entrar a amigos y juego.
     if (guests && account.kind === "customer" && !account.onboarded)
-      return COMMERCE.test(path) ? null : `/onboarding?next=${here}`;
+      return NO_PROFILE_OK.test(path) ? null : `/onboarding?next=${here}`;
     if (signedOutCustomer) return `/acceso?next=${here}`;
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
     if (!account.onboarded) return `/onboarding?next=${here}`;
@@ -88,8 +95,9 @@ export function decideAccess(
   }
   if (CUSTOMER_ENTRY.test(path)) {
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
+    // Ya con cuenta: vuelve exactamente a la sección de origen (el destino viaja en ?next=).
     if (account.kind === "customer")
-      return account.onboarded || guests ? "/" : "/onboarding";
+      return account.onboarded || guests ? afterEntry(search) : "/onboarding";
     return null;
   }
   if (path === "/equipo/acceso" && account.kind === "customer")

@@ -4,24 +4,26 @@ import { serverDb } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 /**
- * Con cuentas obligatorias todos son clientes identificados. Con invitados, solo lo es quien ya tiene perfil: el resto (invitados y
- * cuentas sin perfil) confirma mayoría de edad y condiciones en la compra, que es lo único que se les pide.
+ * Cuenta registrada (puntos, lista de espera) y perfil (ya aceptó mayoría de edad y condiciones). El invitado y la cuenta sin
+ * perfil confirman ambas cosas al pedir, que es lo único que se les pide. El tipo de cuenta lo decide la base.
  */
-async function identifiedCustomer() {
-  if (!guestOrdersAllowed()) return accountsRequired();
+async function customer() {
   try {
     const { data } = await (await serverDb()).rpc("current_account");
     const account = data as { kind?: string; onboarded?: boolean } | null;
-    return account?.kind === "customer" && account.onboarded === true;
+    const member = account?.kind === "customer";
+    return { member, profiled: member && account?.onboarded === true };
   } catch {
-    return false;
+    return { member: false, profiled: false };
   }
 }
 
 export default async function Page() {
+  const accounts = accountsRequired() || guestOrdersAllowed();
+  const { member, profiled } = accounts ? await customer() : { member: false, profiled: false };
   return (
     <div className="page">
-      <Checkout accounts={await identifiedCustomer()} />
+      <Checkout accounts={accounts} member={member} profiled={profiled} />
     </div>
   );
 }

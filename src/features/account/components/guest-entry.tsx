@@ -37,7 +37,7 @@ export function GuestEntry({ next }: { next: string }) {
     <div className="stack tight">
       <Button type="button" variant="secondary" block loading={busy} onClick={enter}>
         <UserRound size={20} aria-hidden="true" />
-        Entrar como invitado
+        Continuar como invitado
       </Button>
       {error && (
         <p className="notice error" role="alert">

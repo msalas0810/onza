@@ -6,7 +6,7 @@ import { guestOrdersAllowed, safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
 import { GuestEntry } from "@/features/account/components/guest-entry";
 import { phoneLoginEnabled } from "@/lib/auth/phone-server";
-import { customerEmailLoginAllowed } from "@/features/demo/roles";
+import { appleLoginEnabled } from "@/lib/auth/apple-config";
 import { OnzaLogo } from "@/components/ui/brand";
 import { Notice } from "@/components/ui/primitives";
 import styles from "./access.module.css";
@@ -22,7 +22,7 @@ export default async function Page({
   const message = error
     ? "El enlace venció o ya se usó. Intentá de nuevo."
     : cuenta
-      ? "Para usar esta sección necesitás entrar con tu cuenta de Google."
+      ? "Esta sección es para cuentas registradas. Tu carrito y tus pedidos te acompañan."
       : undefined;
   return (
     <AccessScreen>
@@ -37,10 +37,11 @@ export default async function Page({
         </section>
         <div className={styles.actions}>
           {message && <Notice tone="warning">{message}</Notice>}
+          <p className={styles.benefit}>Crea tu cuenta y acumula puntos con tus compras</p>
           <AuthForm
             next={destination}
             googleClientId={googleClientId()}
-            emailLogin={customerEmailLoginAllowed()}
+            appleLogin={appleLoginEnabled()}
             phoneLogin={phoneLoginEnabled()}
             hideGoogleWhenUnavailable={guests}
           />

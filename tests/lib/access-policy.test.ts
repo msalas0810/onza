@@ -126,8 +126,9 @@ describe("política de acceso", () => {
 });
 
 describe("política de acceso con invitados (GUEST_ORDERS=true)", () => {
-  const commerce = ["/", "/v/sala-norte", "/v/sala-norte/p/30000000-0000-4000-8000-000000000001", "/cart", "/checkout", "/orders", "/orders/30000000-0000-4000-8000-000000000001"];
-  const identified = ["/cuenta", "/amigos", "/actividad", "/juego", "/tienda", "/avatar", "/ranking", "/bares", "/historias"];
+  const commerce = ["/", "/v/sala-norte", "/v/sala-norte/p/30000000-0000-4000-8000-000000000001", "/cart", "/checkout", "/orders", "/orders/30000000-0000-4000-8000-000000000001", "/bares"];
+  const identified = ["/cuenta", "/amigos", "/actividad", "/juego", "/tienda", "/avatar", "/ranking", "/historias"];
+  const social = identified.filter((p) => p !== "/cuenta");
 
   it("sin ninguna sesión sigue pasando por la pantalla de acceso, que ofrece Google o invitado", () => {
     for (const p of [...commerce, ...identified]) expect(decideAccess(p, none, "", true), p).toBe(`/acceso?next=${encodeURIComponent(p)}`);
@@ -147,10 +148,17 @@ describe("política de acceso con invitados (GUEST_ORDERS=true)", () => {
     expect(decideAccess("/onboarding", guest, "", true)).toBe("/acceso");
   });
 
-  it("una cuenta de Google sin perfil compra de inmediato y completa su perfil solo al entrar a premios y juego", () => {
-    for (const p of commerce) expect(decideAccess(p, fresh, "", true), p).toBeNull();
-    for (const p of identified) expect(decideAccess(p, fresh, "", true), p).toBe(`/onboarding?next=${encodeURIComponent(p)}`);
+  it("una cuenta sin perfil compra y ve su cuenta (puntos); el perfil se pide solo en amigos y juego", () => {
+    for (const p of [...commerce, "/cuenta"]) expect(decideAccess(p, fresh, "", true), p).toBeNull();
+    for (const p of social) expect(decideAccess(p, fresh, "", true), p).toBe(`/onboarding?next=${encodeURIComponent(p)}`);
     expect(decideAccess("/acceso", fresh, "", true)).toBe("/");
+  });
+
+  it("al iniciar sesión vuelve exactamente a la sección de origen, solo dentro del sitio", () => {
+    expect(decideAccess("/acceso", fresh, "?next=%2Forders%2Fabc", true)).toBe("/orders/abc");
+    expect(decideAccess("/acceso", customer, "?next=%2Fv%2Fpatio%3Fspot%3D1", true)).toBe("/v/patio?spot=1");
+    expect(decideAccess("/acceso", customer, "?next=%2F%2Fevil.test", true)).toBe("/");
+    expect(decideAccess("/onboarding", customer, "?next=%2Famigos", true)).toBe("/amigos");
   });
 
   it("una cuenta con perfil usa todo y el personal sigue sin entrar al área de consumo", () => {

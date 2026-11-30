@@ -106,7 +106,9 @@ export async function executeCommand(raw: unknown) {
   )
     return data;
   if (command.action === "attempt_status") return attemptStatus(data);
-  if (command.action === "create" && command.redeemPoints) return applyPoints(db, data, command.redeemPoints);
+  // Canjear puntos es solo de cuentas registradas: la sesión invitada compra sin canje (la base también lo rechaza).
+  if (command.action === "create" && command.redeemPoints && !user.is_anonymous)
+    return applyPoints(db, data, command.redeemPoints);
   return enrichOrder(data);
 }
 /**

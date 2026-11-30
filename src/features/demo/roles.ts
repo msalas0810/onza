@@ -28,10 +28,6 @@ export function demoLoginAllowed(env: Record<string, string | undefined> = proce
   );
 }
 
-/** Correo y contraseña del cliente: solo si se pide expresamente. La pantalla pública se ve igual en todos los entornos (Google o invitado). */
-export function customerEmailLoginAllowed(env: Record<string, string | undefined> = process.env) {
-  return env.CUSTOMER_EMAIL_LOGIN === "true";
-}
 
 export const isDemoRole = (value: unknown): value is DemoRole =>
   DEMO_ROLES.some((entry) => entry.role === value);

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   DEMO_ROLES,
-  customerEmailLoginAllowed,
   demoLoginAllowed,
   isDemoRole,
 } from "@/features/demo/roles";
@@ -25,18 +24,6 @@ describe("acceso demo: solo donde puede existir", () => {
     expect(demoLoginAllowed({ DEMO_MODE: "true", ONZA_ENV: "sandbox" })).toBe(false);
     expect(demoLoginAllowed({ DEMO_LOGIN_ENABLED: "true", ONZA_ENV: "sandbox" })).toBe(false);
     expect(demoLoginAllowed({ DEMO_MODE: "false", DEMO_LOGIN_ENABLED: "true", ONZA_ENV: "sandbox" })).toBe(false);
-  });
-});
-
-describe("correo y contraseña del cliente", () => {
-  it("apagado en los portales reales salvo petición expresa", () => {
-    expect(customerEmailLoginAllowed({ ONZA_ENV: "dev" })).toBe(false);
-    expect(customerEmailLoginAllowed({ ONZA_ENV: "dev", CUSTOMER_EMAIL_LOGIN: "true" })).toBe(true);
-    expect(customerEmailLoginAllowed({ ...on, ONZA_ENV: "dev" })).toBe(false);
-  });
-
-  it("tampoco cambia en el sandbox: la pantalla pública es la definitiva", () => {
-    expect(customerEmailLoginAllowed({ ...on, ONZA_ENV: "sandbox" })).toBe(false); // la pantalla pública no cambia en el sandbox
   });
 });
 
