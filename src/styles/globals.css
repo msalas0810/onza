@@ -3951,3 +3951,18 @@ button.link-button {
   padding-top: var(--onza-space-16);
   border-top: 1px solid var(--onza-border);
 }
+
+/* Lenis: scroll suave en la página (ver src/components/motion/smooth-scroll.tsx). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}

@@ -3,6 +3,7 @@ import { AppHeader, CustomerNavigation } from "@/components/ui/navigation";
 import { AuthSync } from "@/components/ui/auth-sync";
 import { CartScope } from "@/features/orders/components/cart-scope";
 import { currentUserId } from "@/lib/session-user";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import "@/styles/globals.css";
 export const metadata: Metadata = {
   title: "Onza · Pedí y recogé",
@@ -34,6 +35,7 @@ export default async function RootLayout({
         </a>
         <CartScope userId={userId} />
         <AuthSync userId={userId} />
+        <SmoothScroll />
         <AppHeader />
         <main id="main">{children}</main>
         <CustomerNavigation />
