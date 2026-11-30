@@ -46,7 +46,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La próxima migración es la **045** |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | Seguir `docs/plan-maestro.md` desde la etapa 2 (limpieza). Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
+| Siguiente tarea exacta | Acceso de cliente: decidir la migración 045 para pedidos de invitado y dar de alta Google/Apple en Auth (D-2026-11-30-01). Luego seguir `docs/plan-maestro.md` desde la etapa 2 (limpieza). Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
 
 ### Pendientes abiertos
 
@@ -125,6 +125,20 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-30-01 · Acceso de cliente: cuatro opciones y cuenta única por correo
+
+- **Fecha:** 2026-11-30 (America/Costa_Rica)
+- **Persona:** Manu (encargo: registro y acceso simplificados; Apple, Google, correo e invitado; sesiones persistentes; sin duplicados; recuperación de contraseña; conservar carrito y pedidos al pasar de invitado a cuenta).
+- **IA:** Claude Code · modelo no registrado en el repositorio (ver la sesión)
+- **Rama y commits:** `claude/fervent-dijkstra-kp6nod` · `7cbc4a7`
+- **Qué cambió:** `/acceso` muestra Apple, Google, correo e «Entrar como invitado». El correo es un solo formulario: ingresa si la cuenta existe y la crea si no. Un invitado que se registra con correo convierte su misma cuenta (`updateUser`), así que conserva carrito y pedidos. Se quitó el acceso demo de la pantalla pública.
+- **Archivos clave:** `src/features/account/components/auth-form.tsx`, `src/app/acceso/page.tsx`.
+- **Verificado:** `tsc --noEmit` sin errores; `eslint` sin errores en los archivos tocados; `vitest run` 79 archivos / 544 pruebas en verde (sobre el árbol con el cambio).
+- **No verificado:** el flujo en navegador (registro, ingreso, recuperación, conversión de invitado); Apple y Google en `onza-dev`; pedidos de invitado.
+- **Sin resolver:** Apple y Google siguen apagados en Auth de `onza-dev` (faltan credenciales; la API de administración no tiene `projects_read`). `accounts_required=true` impide pedidos de invitado: requiere migración 045 y decisión sobre la regla de dinero del blueprint §0. Vincular identidades exige `security_manual_linking_enabled`. `site_url` y `uri_allow_list` de Auth siguen con URLs de Vercel.
+- **Decisiones:** la conversión de invitado usa el mismo usuario en lugar de crear uno nuevo, para no perder el carrito. Un correo ya registrado con otra contraseña recibe un mensaje sin revelar más.
+- **Pendientes / siguiente paso:** decidir la migración 045 para pedidos de invitado; dar de alta Google (PEN-035) y Apple; probar el flujo en navegador.
 
 ### D-2026-11-29-02 · Unificar todo en `main` y respaldar antes del plan maestro
 
