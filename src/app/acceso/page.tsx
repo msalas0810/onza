@@ -5,6 +5,7 @@ import { AuthForm } from "@/features/account/components/auth-form";
 import { guestOrdersAllowed, safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
 import { GuestEntry } from "@/features/account/components/guest-entry";
+import { phoneLoginEnabled } from "@/lib/auth/phone-server";
 import { customerEmailLoginAllowed } from "@/features/demo/roles";
 import { OnzaLogo } from "@/components/ui/brand";
 import { Notice } from "@/components/ui/primitives";
@@ -40,6 +41,7 @@ export default async function Page({
             next={destination}
             googleClientId={googleClientId()}
             emailLogin={customerEmailLoginAllowed()}
+            phoneLogin={phoneLoginEnabled()}
             hideGoogleWhenUnavailable={guests}
           />
           {guests && <GuestEntry next={destination} />}

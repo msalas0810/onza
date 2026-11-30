@@ -128,6 +128,20 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-11-30-02 · Rendimiento de sesión, Amigos con perfil y acceso por SMS en vista previa
+
+- **Fecha:** 2026-11-30 (America/Costa_Rica)
+- **Persona:** Manu (encargo: acceso simple y fluido, Amigos sin volver a login, rendimiento medido, SMS para Costa Rica).
+- **IA:** Claude Code · claude-haiku-5-5 (la sesión cambió de modelo a mitad del trabajo)
+- **Rama y commits:** `claude/brave-clarke-rqrbip` · commit de esta entrada. No se tocó `main` ni producción.
+- **Causa de Amigos:** una cuenta de Google reconocida sin perfil completo va a «Completá tu perfil» porque Amigos y Cuenta exigen fecha de nacimiento (mayoría de edad). La sesión sí se conserva. Ahora el formulario sugiere el @usuario, muestra a qué sección vuelve y retorna a la sección original.
+- **Rendimiento:** una sola consulta de sesión por petición (`requestUser`, con `cache` de React) en lugar de una por capa. Medido con tres muestras por ruta (DOM listo, mediana): /amigos 701→385 ms, /cuenta 396→358 ms, / 331→226 ms, /v/patio-central 433→373 ms, /juego 408→364 ms; /orders 251→293 ms (ruido). El costo dominante en desarrollo son los archivos JS servidos desde KV (500–800 ms cada uno), propio del despliegue de prueba.
+- **Invitado a cuenta:** comprobante firmado del invitado (`onza-guest-ticket`, 24 h) y traslado de pedidos y carrito al entrar con correo, teléfono o Google (`claim_guest_orders`).
+- **SMS (vista previa, apagado):** migración 050 con límites por número e IP (60 s entre códigos, 3 cada 10 min, 10 al día, 20 por IP por hora, bloqueo tras 5 fallos). Rutas de envío y verificación con `PHONE_LOGIN` (apagado en todos los Workers: `/api/auth/phone/*` responde 404). Pendiente: elegir proveedor y confirmar tarifa de Costa Rica (las fuentes dan $0.042 y $0.0874 para Twilio; no hay tarifa confirmada de Vonage), crear la cuenta del proveedor y configurar Supabase.
+- **Verificado:** pruebas de autenticación (38 en verde) y de límites SMS en la base; `tsc` y `eslint` limpios. En vivo: `/api/auth/phone/send` responde 404 (apagado, como debe ser).
+- **No verificado:** envío real de SMS; retorno a Amigos después de completar el perfil; correo y contraseña con envío real (requiere SMTP configurado en Supabase); inicio de sesión real con Google.
+- **Pendientes / siguiente paso:** decidir proveedor SMS y terminar la activación; configurar SMTP para correo y contraseña; PEN-046 (primer inicio de sesión real con Google). Borrar la cuenta de prueba `amigos.prueba@onza.test` de `onza-dev`.
+
 ### D-2026-11-30-01 · Experiencia de cliente definitiva: Google o invitado, sin elementos de prueba
 
 - **Fecha:** 2026-11-30 (America/Costa_Rica)

@@ -53,6 +53,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/auth\/callback$/, cls: "public", gate: "none" },
   { pattern: /^\/api\/(catalog|commands|orders|social|game|game\/coins|rewards|health)$/, cls: "public", gate: "session" },
   { pattern: /^\/api\/auth\/google(\/nonce)?$/, cls: "public", gate: "none", note: "Inicio de sesión con Google: verifica el ID token, el nonce y la política del portal en el servidor." },
+  { pattern: /^\/api\/auth\/guest-ticket(\/claim)?$/, cls: "public", gate: "session", note: "Comprobante firmado de invitado y traslado de sus pedidos al entrar (solo la propia sesión)." },
+  { pattern: /^\/api\/auth\/phone\/(send|verify)$/, cls: "public", gate: "none", note: "Código por SMS: límites por teléfono e IP en la base antes de enviar o verificar." },
   { pattern: /^\/api\/demo-session$/, cls: "public", gate: "none", note: "Solo en el sandbox y con código de tester." },
   { pattern: /^\/interno$/, cls: "public", gate: "none", note: "Herramientas de prueba: 404 fuera del sandbox; dentro, pide el código de tester para abrir cualquier rol." },
   { pattern: /^\/(_next|access|brand|fonts|demo-venues|demo-products)\//, cls: "public", gate: "none", note: "Archivos estáticos." },

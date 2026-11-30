@@ -10,6 +10,7 @@ import { errorMessage } from "@/lib/errors";
 import { safeNext } from "@/lib/access-policy";
 import { authErrorMessage } from "../auth-errors";
 import { adoptCart } from "@/features/orders/cart-store";
+import { PhoneLogin } from "./phone-login";
 type Mode = "in" | "up";
 const callback = (next: string) =>
   `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -17,7 +18,7 @@ const callback = (next: string) =>
  * Acceso del cliente: Google abierto a cualquier cuenta. El correo con contraseña solo se muestra donde `emailLogin` lo permite
  * (sandbox, local o `CUSTOMER_EMAIL_LOGIN=true` mientras Google no esté configurado).
  */
-export function AuthForm({ next, notice, googleClientId, emailLogin = true, hideGoogleWhenUnavailable = false }: { next: string; notice?: string; googleClientId: string | null; emailLogin?: boolean; hideGoogleWhenUnavailable?: boolean }) {
+export function AuthForm({ next, notice, googleClientId, emailLogin = true, phoneLogin = false, hideGoogleWhenUnavailable = false }: { next: string; notice?: string; googleClientId: string | null; emailLogin?: boolean; phoneLogin?: boolean; hideGoogleWhenUnavailable?: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("in");
   const [email, setEmail] = useState("");
@@ -31,8 +32,17 @@ export function AuthForm({ next, notice, googleClientId, emailLogin = true, hide
   useEffect(() => {
     browserDb().auth.getUser().then(({ data }) => {
       guestId.current = data.user?.is_anonymous ? data.user.id : null;
+      // El servidor firma el id del invitado: sirve aunque la cuenta se confirme después por correo.
+      if (guestId.current) void fetch("/api/auth/guest-ticket", { method: "POST" }).catch(() => undefined);
     }).catch(() => undefined);
   }, []);
+  /** Después de entrar: pedidos (servidor, con el comprobante) y carrito (este dispositivo) del invitado pasan a la cuenta. */
+  async function afterSignIn() {
+    if (!guestId.current) return;
+    await fetch("/api/auth/guest-ticket/claim", { method: "POST" }).catch(() => undefined);
+    const { data } = await browserDb().auth.getUser();
+    adoptCart(guestId.current, data.user?.id ?? null);
+  }
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
@@ -50,8 +60,10 @@ export function AuthForm({ next, notice, googleClientId, emailLogin = true, hide
           options: { emailRedirectTo: callback(next) },
         });
         if (e) throw e;
-        if (data.session) router.replace(next);
-        else
+        if (data.session) {
+          await afterSignIn();
+          router.replace(next);
+        } else
           router.replace(
             `/confirmar?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`,
           );
@@ -68,6 +80,7 @@ export function AuthForm({ next, notice, googleClientId, emailLogin = true, hide
                 ? "CONNECTION_ERROR"
                 : "Correo o contraseña incorrectos.",
           );
+        await afterSignIn();
         router.replace(next);
       }
       router.refresh();
@@ -100,6 +113,17 @@ export function AuthForm({ next, notice, googleClientId, emailLogin = true, hide
           }}
         />
       </div>
+      {phoneLogin && (
+        <PhoneLogin
+          next={next}
+          onSignedIn={async (to) => {
+            const { data } = await browserDb().auth.getUser();
+            adoptCart(guestId.current, data.user?.id ?? null);
+            router.replace(to);
+            router.refresh();
+          }}
+        />
+      )}
       {emailLogin && (
       <details className="email-access" open={notice ? true : undefined}>
         <summary className="btn secondary auth-provider">
