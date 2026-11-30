@@ -126,6 +126,34 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-11-30-01 · Integrar Lenis (scroll suave) y GSAP con ScrollTrigger
+
+- **Fecha y hora:** 2026-11-30 (hora no registrada)
+- **Persona:** msalas0810 (pedido directo en la sesión)
+- **IA:** Claude Code · claude-haiku-5-5
+- **Rama y commits:** `claude/serene-bohr-guegup` · `a7d7855`
+- **Qué cambió:**
+  - Lenis 1.3.28 se activa en todo el sitio desde `SmoothScroll` (en el layout). Con «reducir movimiento» activo no se crea.
+  - GSAP 3.15.1 + `@gsap/react` 2.1.2: el ticker de GSAP mueve a Lenis y ScrollTrigger se sincroniza con su scroll. Un solo bucle de animación.
+  - `ScrollReveal` revela un bloque al entrar en pantalla, una sola vez; con reducir movimiento queda en su estado final.
+  - Muestra de la sección «Movimiento» en `/design-system`.
+  - Estilos de Lenis en `globals.css`. Dependencias fijadas exactas; el lockfile solo agrega paquetes.
+- **Archivos clave:** `src/components/motion/gsap.ts`, `src/components/motion/smooth-scroll.tsx`, `src/components/motion/scroll-reveal.tsx`, `src/app/layout.tsx`, `src/app/design-system/page.tsx`, `src/styles/globals.css`, `package.json`, `package-lock.json`.
+- **Verificado:**
+  - `npm ci` limpio con el lockfile anterior: exit 0.
+  - `npm run typecheck`: sin errores.
+  - `npm run lint`: 0 errores; 2 advertencias preexistentes en `cloudflare/portales-worker.js` y `scripts/deploy/upload-assets-kv.mjs`.
+  - `npm test`: 79 archivos, 544 pruebas, todas pasan.
+  - `npm run build` (Next 16.4.6): compila y genera todas las rutas, exit 0.
+- **No verificado:**
+  - Comportamiento en navegador: que Lenis suavice el scroll, que los revelados se disparen y que el `/design-system` renderice. No se corrió Playwright ni se abrió el sitio.
+  - Reducir movimiento en el navegador real.
+  - Safari de iPhone (AGENTS.md exige probarlo antes de prometer scroll suave).
+  - Interacción con modales de Radix y con el escáner QR: no se agregó `data-lenis-prevent`; hoy no hay listas con scroll interno tratadas.
+  - La revisión de licencia de GSAP («Standard no-charge license») no está registrada en `THIRD_PARTY_NOTICES.md`.
+- **Decisiones:** Lenis y GSAP sin `autoRaf` ni CDN; un solo ticker de GSAP para todo el scroll. `SmoothScroll` es una isla sin interfaz para no convertir el layout en `use client`. `@gsap/react` 2.1.2 es la versión publicada más reciente; la última release de GSAP es de 2026-11-04, así que se pinó la anterior de Lenis (1.3.28) en vez de la 1.3.29, publicada el 2026-11-26.
+- **Pendientes / siguiente paso:** abrir `/design-system` en Playwright (escritorio y 390 px) y confirmar que el scroll suave y los revelados funcionan y que con `prefers-reduced-motion` no hay animación; probar en iPhone Safari real; registrar la licencia de GSAP en `THIRD_PARTY_NOTICES.md`.
+
 ### D-2026-11-29-02 · Unificar todo en `main` y respaldar antes del plan maestro
 
 - **Fecha:** 2026-11-29 (America/Costa_Rica)
