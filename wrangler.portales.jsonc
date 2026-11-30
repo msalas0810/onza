@@ -40,6 +40,32 @@
         "ENABLE_DESIGN_SYSTEM": "false"
       }
     },
+    // Vista previa de la rama de desarrollo (mismo Worker que el entorno branch-preview de wrangler.jsonc), publicada desde la sesión.
+    "branch-preview": {
+      "name": "onza-branch-preview",
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "onza-branch-preview"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "ASSETS_KV",
+          "id": "c36c73817c2347a1a94d392bf94a14f7"
+        }
+      ],
+      "vars": {
+        "ONZA_ENV": "preview",
+        "GUEST_ORDERS": "true",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
     "clientes-dev": {
       "name": "onza-clientes-dev",
       "services": [

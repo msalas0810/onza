@@ -44,7 +44,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–051** (051 = puntos solo con cuenta, registrada como `202611300051`; comprobado el 2026-11-30). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. **Flags de contraseña del equipo encendidos** (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **052** |
-| Vista previa de la rama de desarrollo | Preparada, **sin desplegar**: `.github/workflows/deploy-dev-preview.yml` → Worker `onza-branch-preview` contra `onza-dev`. Apagada hasta crear `DEV_PREVIEW_DEPLOY_ENABLED` en GitHub (PEN-049) |
+| Vista previa de la rama de desarrollo | **Publicada**: https://onza-branch-preview.onza.workers.dev (Worker `onza-branch-preview`, base `onza-dev`, pagos `mock`). Publicada a mano desde la sesión el 2026-11-30 (D-2026-11-30-08); todavía **no se actualiza sola**: falta activar el despliegue automático (PEN-049) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | Desplegar la rama `claude/fervent-dijkstra-kp6nod` en `onza-clientes-dev` y probar allí el traslado de pedidos del invitado con la clave de servicio del Worker (D-2026-11-30-05). Manu: un inicio de sesión real con Google (PEN-046); configurar SMTP propio para altas por correo (PEN-015); credenciales de Apple y luego `APPLE_LOGIN=true`. **No** desactivar sesiones anónimas ni el registro por correo: ahora son parte del producto |
@@ -101,8 +101,8 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-046 | **Google: causa corregida, falta un inicio de sesión real.** El error «The given origin is not allowed…» no era propagación ni Google Cloud: la app enviaba `Referrer-Policy: no-referrer` y el botón de Google no recibe el origen de la página. Se cambió a `strict-origin-when-cross-origin` y se republicaron los tres Workers `*-dev`; el botón ya se dibuja sin error en los tres. **No se probó un inicio de sesión completo** (requiere una cuenta real de Google). Hasta entonces siguen encendidos `staff_password_login`, `platform_mfa_optional` y `CUSTOMER_EMAIL_LOGIN` | 2026-11-29 |
 | PEN-047 | Sandbox: **resuelto** (D-2026-11-29-04). Quedan riesgos conocidos: el Worker de Cloudflare rechaza ≈0,5 % de las peticiones por límite de recursos (plan Free; reintentar lo resuelve) y la ruta heredada `/admin/<local>` rechaza a la cuenta Mega Admin (comportamiento previo, no se tocó) | 2026-11-29 |
 | PEN-048 | `onza-dev` tiene encendidos `staff_password_login` y `platform_mfa_optional` (equipo con contraseña y operador sin segundo factor) y `accounts_required=false`. Es solo para demo. Un proyecto que no sea de demo no puede encenderlos (guarda de 045), pero hay que comprobar que queden apagados antes de cualquier lanzamiento | 2026-11-30 |
-| PEN-049 | Vista previa de la rama de desarrollo: falta crear en GitHub la variable `DEV_PREVIEW_DEPLOY_ENABLED=true`, los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` y las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la API de Actions está bloqueada desde las sesiones de IA); cargar los secretos del Worker `onza-branch-preview`; sumar su origen a las Redirect URLs de Supabase (hoy no hay ninguna `workers.dev` en la lista) | 2026-11-30 |
-| PEN-050 | Dos cuentas de Cloudflare: el conector MCP de Cloudflare ve una cuenta con un `onza-clientes-dev` creado el 2026-11-30 y la cuenta del token de la API contiene los Workers reales (`onza-admin-dev`, `onza-clientes-dev`, `onza-demo`, `onza-negocios-dev`, `onza-sandbox`; no existen `onza-preview` ni `onza`). Confirmar cuál usan los secrets de GitHub | 2026-11-30 |
+| PEN-049 | Vista previa `onza-branch-preview`: para que se publique sola al subir la rama falta **una** de estas dos cosas. (a) GitHub: secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `DEV_PREVIEW_DEPLOY_ENABLED=true` (la API de Actions está bloqueada desde las sesiones de IA y el conector de GitHub no conecta). (b) Instalar la app de GitHub de Cloudflare Workers Builds y crear el trigger (la API de Cloudflare lo admite; la conexión con GitHub la autoriza una persona). Además: agregar `https://onza-branch-preview.onza.workers.dev` como origen de JavaScript autorizado del cliente OAuth de Google (hoy el botón de Google falla con «origin is not allowed») y a las Redirect URLs de Supabase (el token de la sesión solo lee: 403 al escribir) | 2026-11-30 |
+| PEN-050 | Dos cuentas de Cloudflare: la del token de la API de la sesión (`65fcd343…`) contiene los Workers reales y ahora también `onza-branch-preview`; el conector MCP de Cloudflare ve otra cuenta con un solo `onza-clientes-dev` (creado el 2026-11-30). No se sabe a cuál apuntan los secrets de GitHub. El job `deploy` de `deploy-clientes-dev.yml` (rama `claude/fervent-dijkstra-kp6nod`) falló el 2026-11-30 y no se pudo leer el motivo (los logs de Actions están bloqueados) | 2026-11-30 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -131,6 +131,35 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-30-08 · Recuperar el frontend de 045–051 y publicar `onza-branch-preview`
+
+- **Fecha y hora:** 2026-11-30 (hora no registrada)
+- **Persona:** msalas0810 (pedido directo en la sesión)
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/serene-bohr-guegup` · `79d75f8` (fusión de `claude/fervent-dijkstra-kp6nod`) y el commit de esta entrada
+- **Qué cambió:**
+  - El frontend que faltaba **sí estaba en GitHub**: la rama `claude/fervent-dijkstra-kp6nod` (incluye a `brave-clarke-rqrbip`) tiene el código de acceso con Google o invitado, reclamo de pedidos de invitado, OTP por teléfono, puerta de testers y el sandbox, más las bajadas de 045–051 en `supabase/rollbacks/`. Se fusionó en la rama de desarrollo. `claude/keen-ptolemy-mvwr23` es una línea paralela anterior (contraseña del equipo y semilla «Onza Demo») que esa rama reemplazó; no se fusionó.
+  - Las migraciones 045, 046, 047 y 051 de esa rama son idénticas al SQL registrado en `onza-dev`; 048–050 difieren solo en comentarios (comparado sin comentarios, sin diferencias). Se tomaron las versiones de esa rama, que traen los comentarios. Esto cierra el PEN-046 y el PEN-047 que había abierto D-2026-11-30-07 (las bajadas existen y el código está en el repo); los PEN-046 y PEN-047 vigentes son los de la otra rama.
+  - Se publicó **`onza-branch-preview`** en la cuenta de Cloudflare que contiene los Workers (Worker nuevo, KV nuevo `onza-branch-preview-assets`; los Workers existentes y producción no se tocaron).
+  - Entorno `branch-preview` con `GUEST_ORDERS=true` (como clientes-dev) y sin `DEMO_LOGIN_ENABLED`, que es solo del sandbox. Entorno equivalente en `wrangler.portales.jsonc` y script `npm run cf:deploy:branch-preview:session`.
+- **Archivos clave:** `wrangler.jsonc`, `wrangler.portales.jsonc`, `package.json`, `README.md`, `DIARIO.md`.
+- **Verificado:**
+  - Sobre la fusión: typecheck sin errores, lint 0 errores, `npm test` 95 archivos y 639 pruebas, `cf:build` sin secretos (2775 KiB de 3072) y `wrangler --dry-run` correcto.
+  - La subida nativa de assets de `wrangler deploy` falló con 401 detrás del proxy de la sesión (ya documentado en `docs/portales.md`). Se usó el camino documentado: estáticos en KV (97 archivos) y `wrangler deploy -c wrangler.portales.jsonc --env branch-preview`.
+  - Secretos del Worker cargados por la API de Cloudflare, sin imprimir valores: `APP_ORIGIN`, `GOOGLE_CLIENT_ID` (público), `PICKUP_TOKEN_KEY_VERSION` y una `PICKUP_TOKEN_ENCRYPTION_KEY` propia de este Worker, aleatoria. No se cargó `SUPABASE_SERVICE_ROLE_KEY`.
+  - Navegador (Playwright, 390 px): `/` redirige a `/acceso`; «Continuar como invitado» funciona; el listado muestra los cuatro locales de `onza-dev`; Lenis activo. Recorrido completo como invitado en Picnic: agregar, carrito, checkout y confirmar dieron `POST /api/commands` 200; el pedido #796133 quedó «Recibido» y se canceló desde la propia pantalla («Sin pago»). Queda ese pedido de prueba cancelado en `onza-dev`.
+  - `/design-system` no muestra el sistema de diseño (responde la página «No encontramos…», aunque con estado HTTP 200).
+- **No verificado:**
+  - Inicio de sesión con Google: el origen del Worker no está autorizado en el cliente OAuth («The given origin is not allowed for the given client ID»). Lo autoriza una persona en Google Cloud.
+  - Redirect URLs de Supabase: el token de la sesión puede leer la configuración de Auth pero no escribirla (403). Afecta a enlaces de correo (confirmación y recuperación); el acceso de invitado funciona sin ellas.
+  - Funciones que usan `SUPABASE_SERVICE_ROLE_KEY` (alta del equipo, traslado de pedidos de invitado a una cuenta): sin esa clave no funcionan en esta vista previa. Es la decisión PEN-014.
+  - El workflow `deploy-dev-preview.yml` nunca desplegó: sus secrets no existen. Safari de iPhone real.
+- **Decisiones:**
+  - Clave de tickets propia en vez de copiar la de los demás Workers (no se pueden leer): los tickets de retiro creados en la vista previa solo se leen allí.
+  - Se agregó `onza-branch-preview.onza.workers.dev` a los hosts permitidos del entorno de sesión «Onza» (con aprobación) para poder verificar la página; antes el proxy la bloqueaba (403).
+  - No se tocó la configuración de Auth de Supabase ni se reintentó tras el 403.
+- **Pendientes / siguiente paso:** PEN-049 (activar el despliegue automático, el origen de Google y las Redirect URLs de Supabase) y PEN-050.
 
 ### D-2026-11-30-07 · Versionar 045–051 y preparar la vista previa de la rama de desarrollo en Cloudflare
 
