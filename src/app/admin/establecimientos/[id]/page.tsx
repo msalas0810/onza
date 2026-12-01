@@ -28,13 +28,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const qr = await QRCode.toDataURL(link, { width: 480, margin: 2, errorCorrectionLevel: "M" });
   const max = Math.max(1, ...d.activity_30d.map((a) => a.orders));
   return (
-    <PlatformShell active="establecimientos" email={email}>
+    <PlatformShell active="establecimientos" email={email} trail={[{ label: v.name }]}>
       <div className={styles.head}>
         <h1>{v.name}</h1>
         <span className={styles.badge} data-tone={v.suspended_at ? "warn" : v.publication_status === "published" ? "ok" : undefined}>
           {v.suspended_at ? "Suspendido" : (VENUE_STATUS[v.publication_status] ?? v.publication_status)}
         </span>
       </div>
+      <nav className={styles.actions} aria-label="Relacionado con el establecimiento">
+        <Link className="btn secondary sm" href={`/admin/pedidos?local=${v.id}`}>Pedidos</Link>
+        <Link className="btn secondary sm" href={`/admin/historial?entidad=public.venues&id=${v.id}`}>Historial de cambios</Link>
+      </nav>
       <p className={styles.muted}>{d.organization ? <>Empresa: <Link href={`/admin/empresas/${d.organization.id}`}>{d.organization.name}</Link></> : "Sin empresa asignada"} · {v.zone || "sin zona"}</p>
       {v.suspended_at && <p>Suspendido: {v.suspended_reason}</p>}
       <VenueActions venue={v} />

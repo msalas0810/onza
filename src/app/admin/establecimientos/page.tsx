@@ -2,9 +2,18 @@ import Link from "next/link";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { VENUE_STATUS, type VenueRow } from "@/features/platform/types";
+import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
 import styles from "@/features/platform/components/platform.module.css";
 
 export const dynamic = "force-dynamic";
+const columns: Column[] = [
+  { key: "name", label: "Establecimiento", hrefKey: "href", subKey: "path" },
+  { key: "organization", label: "Empresa", hrefKey: "org_href", filter: true },
+  { key: "status", label: "Estado", type: "badge", labels: { ...VENUE_STATUS, suspended: "Suspendido" }, tones: { published: "ok", suspended: "warn", archived: "bad" }, filter: true },
+  { key: "directory", label: "Directorio", filter: true },
+  { key: "reception", label: "Recepción", filter: true },
+  { key: "orders", label: "Pedidos", hrefKey: "orders_href" },
+];
 const FILTERS = [["", "Todos"], ["published", "Publicados"], ["directory", "En directorio"], ["pending", "Pendientes"], ["suspended", "Suspendidos"], ["archived", "Archivados"]] as const;
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ filtro?: string; q?: string }> }) {
@@ -13,6 +22,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
   const { data, error } = await db.rpc("platform_venues_list", { input: { filter: filtro ?? "", q: q ?? "" } });
   if (error) throw new Error(error.message);
   const items = (data as unknown as { items: VenueRow[] }).items;
+  const rows: Row[] = items.map((v) => ({
+    id: v.id, name: v.name, path: `/v/${v.slug}`, organization: v.organization ?? "Sin empresa", org_href: v.organization_id ? `/admin/empresas/${v.organization_id}` : null,
+    status: v.suspended ? "suspended" : v.publication_status, directory: v.directory_visible ? "Sí" : "No",
+    reception: v.open_state === "open" && !v.paused ? "Recibe pedidos" : v.paused ? "En pausa" : "Cerrado",
+    orders: "Ver pedidos", orders_href: `/admin/pedidos?local=${v.id}`, href: `/admin/establecimientos/${v.id}`,
+  }));
   return (
     <PlatformShell active="establecimientos" email={email}>
       <div className={styles.head}>
@@ -27,23 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
         <label className="field"><span>Buscar</span><input name="q" defaultValue={q ?? ""} maxLength={100} /></label>
         <button className="btn secondary" type="submit">Buscar</button>
       </form>
-      <div className={styles.scroll}>
-        <table className={styles.table}>
-          <thead><tr><th>Establecimiento</th><th>Empresa</th><th>Estado</th><th>Directorio</th><th>Recepción</th></tr></thead>
-          <tbody>
-            {items.length === 0 && <tr><td colSpan={5} className={styles.muted}>No hay establecimientos con ese filtro.</td></tr>}
-            {items.map((v) => (
-              <tr key={v.id}>
-                <td><Link href={`/admin/establecimientos/${v.id}`}>{v.name}</Link><br /><span className={styles.muted}>/v/{v.slug}</span></td>
-                <td>{v.organization_id ? <Link href={`/admin/empresas/${v.organization_id}`}>{v.organization}</Link> : <span className={styles.muted}>Sin empresa</span>}</td>
-                <td>{v.suspended ? <span className={styles.badge} data-tone="warn">Suspendido</span> : (VENUE_STATUS[v.publication_status] ?? v.publication_status)}</td>
-                <td>{v.directory_visible ? "Sí" : "No"}</td>
-                <td>{v.open_state === "open" && !v.paused ? "Recibe pedidos" : v.paused ? "En pausa" : "Cerrado"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable id="l" columns={columns} rows={rows} exportName="establecimientos" empty="No hay establecimientos con ese filtro." />
     </PlatformShell>
   );
 }

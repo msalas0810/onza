@@ -33,6 +33,10 @@ export async function GET(request: Request) {
           return db.rpc("platform_users_list", { input: { kind: q.kind ?? "members", q: q.q ?? "" } });
         case "audit":
           return db.rpc("platform_audit_list", { input: { organizationId: q.organizationId ?? "", action: q.action ?? "", before: q.before ?? "" } });
+        case "search":
+          return db.rpc("platform_search", { input: { q: q.q } });
+        case "versions":
+          return db.rpc("platform_versions_list", { input: { entity: q.entity ?? "", entityId: q.entityId ?? "", mine: q.mine === "true", limit: q.limit ?? "" } });
       }
     };
     const { data, error } = await call();

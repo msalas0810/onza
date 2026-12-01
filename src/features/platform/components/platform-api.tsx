@@ -3,10 +3,13 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { Button, Notice, TextField } from "@/components/ui/primitives";
+import { recordAction } from "./undo-stack";
 import styles from "./platform.module.css";
 
 export type ApiResult<T> = { ok: true; result: T } | { ok: false; code: string; message: string };
-type Ctx = { command: <T = unknown>(body: Record<string, unknown>) => Promise<ApiResult<T>>; get: <T = unknown>(view: Record<string, string>) => Promise<ApiResult<T>> };
+/** track=false: no anotar la acción en la pila de deshacer (lo usan deshacer y rehacer, para no anotarse a sí mismos). */
+type CommandOptions = { track?: boolean };
+type Ctx = { command: <T = unknown>(body: Record<string, unknown>, options?: CommandOptions) => Promise<ApiResult<T>>; get: <T = unknown>(view: Record<string, string>) => Promise<ApiResult<T>> };
 const PlatformApi = createContext<Ctx | null>(null);
 
 /**
@@ -21,7 +24,7 @@ export function PlatformApiProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const waiter = useRef<((ok: boolean) => void) | null>(null);
 
-  const raw = useCallback(async <T,>(url: string, init?: RequestInit): Promise<{ status: number; body: { ok?: boolean; result?: T; data?: T; error?: string; message?: string } | null }> => {
+  const raw = useCallback(async <T,>(url: string, init?: RequestInit): Promise<{ status: number; body: { ok?: boolean; result?: T; data?: T; error?: string; message?: string; versions?: { id: number; title: string }[] } | null }> => {
     try {
       const response = await fetch(url, { cache: "no-store", ...init });
       return { status: response.status, body: await response.json().catch(() => null) };
@@ -43,10 +46,13 @@ export function PlatformApiProvider({ children }: { children: ReactNode }) {
 
   // Dos intentos como máximo: si el primero pide REAUTH_REQUIRED y la persona verifica su código, se reintenta una sola vez.
   const run = useCallback(
-    async <T,>(url: string, init: RequestInit | undefined, canRetry: boolean): Promise<ApiResult<T>> => {
+    async <T,>(url: string, init: RequestInit | undefined, canRetry: boolean, track = false): Promise<ApiResult<T>> => {
       for (let attempt = 0; attempt < 2; attempt++) {
         const { status, body } = await raw<T>(url, init);
-        if (status === 200 && body?.ok) return { ok: true, result: (body.result ?? body.data) as T };
+        if (status === 200 && body?.ok) {
+          if (track && body.versions) recordAction(body.versions);
+          return { ok: true, result: (body.result ?? body.data) as T };
+        }
         if (body?.error === "SESSION_REVOKED") {
           router.replace("/admin/acceso?motivo=sesion");
           return { ok: false, code: "SESSION_REVOKED", message: body.message ?? "Su sesión fue revocada." };
@@ -61,7 +67,8 @@ export function PlatformApiProvider({ children }: { children: ReactNode }) {
   );
 
   const command: Ctx["command"] = useCallback(
-    (body) => run("/api/platform-admin/commands", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, true),
+    (body, options) =>
+      run("/api/platform-admin/commands", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, true, options?.track ?? true),
     [run],
   );
   const get: Ctx["get"] = useCallback((view) => run(`/api/platform-admin/data?${new URLSearchParams(view).toString()}`, undefined, false), [run]);
