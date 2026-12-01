@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
+import { BackLink } from "@/features/platform/components/back-link";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { OrgActions, OrgEditor, InvitePanel, InventoryExport } from "@/features/platform/components/org-panels";
 import { OrgBillingEditor } from "@/features/platform/components/finance-panels";
@@ -26,7 +27,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const billing = await db.rpc("platform_org_billing_get", { p_org: id });
   if (billing.error) throw new Error(billing.error.message);
   return (
-    <PlatformShell active="empresas" email={email} trail={[{ label: o.name }]}>
+    <PlatformShell active="negocios" email={email} trail={[{ label: "Empresas", href: "/admin/negocios?tab=empresas" }, { label: o.name }]}>
+      <BackLink href={o.status === "closed" ? "/admin/negocios?tab=papelera" : "/admin/negocios?tab=empresas"}>Volver a Empresas y locales</BackLink>
       <div className={styles.head}>
         <h1>{o.name}</h1>
         <span className={styles.badge} data-tone={ORG_STATUS[o.status]?.tone}>{ORG_STATUS[o.status]?.label ?? o.status}</span>

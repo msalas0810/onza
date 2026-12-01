@@ -5,10 +5,11 @@ import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
 import { ROLES, ROLE_LABELS, SCOPED_ROLES, type OrgRole } from "../schemas";
 import { usePlatformApi } from "./platform-api";
 import { ConfirmAction, CopyField } from "./common";
+import { restoreOrgs, trashOrgs } from "./negocios-actions";
 import type { OrgDetail } from "../types";
 import styles from "./platform.module.css";
 
-/** Activar, suspender, desactivar y eliminar una empresa, siempre con confirmación en pantalla. */
+/** Activar, suspender y mover a la papelera una empresa, siempre con confirmación en pantalla. El borrado definitivo vive en la papelera. */
 export function OrgActions({ org }: { org: OrgDetail["organization"] }) {
   const api = usePlatformApi();
   const router = useRouter();
@@ -20,23 +21,27 @@ export function OrgActions({ org }: { org: OrgDetail["organization"] }) {
   return (
     <div className={styles.actions}>
       {org.status !== "active" && (
-        <ConfirmAction label="Activar" title="Activar la empresa" description="La empresa vuelve a operar y a recibir pedidos." onConfirm={setStatus("active")} />
+        <ConfirmAction label={org.status === "closed" ? "Restaurar" : "Activar"} title={org.status === "closed" ? "Restaurar la empresa" : "Activar la empresa"} description="La empresa vuelve a operar y a recibir pedidos."
+          onConfirm={async () => {
+            if (org.status !== "closed") return setStatus("active")({ reason: "" });
+            const r = await restoreOrgs(api, [{ id: org.id, name: org.name }]);
+            if (r.ok) router.refresh();
+            return r.ok ? null : r.message;
+          }} />
       )}
       {org.status === "active" && (
         <ConfirmAction label="Suspender" title="Suspender la empresa" danger requireReason onConfirm={setStatus("suspended")}
           description="Una empresa suspendida no puede operar ni recibir pedidos nuevos, y sus locales dejan de verse en el directorio." />
       )}
       {org.status !== "closed" && (
-        <ConfirmAction label="Desactivar" title="Desactivar la empresa" danger requireReason onConfirm={setStatus("closed")}
-          description="La empresa queda cerrada. Es el paso previo para poder eliminarla." />
+        <ConfirmAction label="Mover a la papelera" title="Mover la empresa a la papelera" danger
+          description="La empresa queda cerrada y deja de operar. Sus locales y datos siguen ahí. Se restaura con un clic, desde la papelera o con Deshacer."
+          onConfirm={async () => {
+            const r = await trashOrgs(api, [{ id: org.id, name: org.name }]);
+            if (r.ok) router.push("/admin/negocios?tab=empresas");
+            return r.ok ? null : r.message;
+          }} />
       )}
-      <ConfirmAction label="Eliminar" title="Eliminar la empresa" danger requireText={org.slug} disabled={org.status !== "closed"}
-        description="Solo se puede eliminar una empresa desactivada y sin establecimientos. No se puede deshacer."
-        onConfirm={async ({ typed }) => {
-          const r = await api.command({ command: "org_delete", id: org.id, confirmSlug: typed });
-          if (r.ok) router.replace("/admin/empresas");
-          return r.ok ? null : r.message;
-        }} />
     </div>
   );
 }

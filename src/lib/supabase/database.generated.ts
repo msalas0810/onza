@@ -1465,6 +1465,8 @@ export type Database = {
         Args: { p_guest: string; p_user: string };
         Returns: number;
       };
+      platform_venue_duplicate: { Args: { input: Json }; Returns: Json };
+      platform_venue_assign_org: { Args: { input: Json }; Returns: Json };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

@@ -20,7 +20,7 @@ export type RouteRule = { pattern: RegExp; cls: RouteClass; gate: RouteGate; not
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 /** Páginas estáticas del panel de plataforma (conviven con /admin/[venueId], que es un uuid). */
-export const PLATFORM_PAGES = ["seguridad", "empresas", "establecimientos", "usuarios", "auditoria", "finanzas", "nueva-empresa", "nuevo-establecimiento", "pedidos", "clientes", "historial"] as const;
+export const PLATFORM_PAGES = ["seguridad", "empresas", "establecimientos", "usuarios", "auditoria", "finanzas", "nueva-empresa", "nuevo-establecimiento", "pedidos", "clientes", "historial", "negocios", "economia", "avatares", "moderacion"] as const;
 
 export const ROUTE_RULES: readonly RouteRule[] = [
   // --- Plataforma (superadministrador) ---

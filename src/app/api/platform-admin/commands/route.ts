@@ -78,6 +78,10 @@ export async function POST(request: Request) {
         return ok(unwrap(await db.rpc("platform_venue_set_status", { input: { id: cmd.id, action: cmd.action, reason: cmd.reason ?? "", meta } })));
       case "venue_delete":
         return ok(unwrap(await db.rpc("platform_venue_delete", { input: { id: cmd.id, confirmSlug: cmd.confirmSlug, meta } })));
+      case "venue_duplicate":
+        return ok(unwrap(await db.rpc("platform_venue_duplicate", { input: { id: cmd.id, name: cmd.name, slug: cmd.slug, meta } })));
+      case "venue_assign_org":
+        return ok(unwrap(await db.rpc("platform_venue_assign_org", { input: { venueId: cmd.venueId, organizationId: cmd.organizationId, meta } })));
       case "invitation_create": {
         const { token, hash } = newInviteToken();
         const created = unwrap<{ id: string; expires_at: string }>(

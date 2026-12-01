@@ -10,12 +10,12 @@
 | --- | --- | --- |
 | 1. Dashboard | Resumen de 30 días: empresas, locales, pedidos, gráfico por día y por empresa | `/admin`, RPC `platform_overview` |
 | 2. Empresas y sucursales | Lista con filtros, ficha, edición, estados (suspender, cerrar), borrado protegido, alta guiada de 4 pasos (empresa → local → propietario → confirmación) con QR e invitación, invitaciones por rol y local, facturación por empresa | `/admin/empresas`, `/admin/establecimientos`, `/admin/nueva-empresa`, migraciones 034–035 y 040 |
-| 3. Catálogo | Menú del local **en solo lectura** para la plataforma (lo edita el dueño en `/panel`); inventario anti-sobreventa; catálogo de avatares con importación CSV | `platform_venue_menu`, `/onza/catalogo`, migración 039 |
+| 3. Catálogo | Menú del local **en solo lectura** para la plataforma (lo edita el dueño en `/panel`); inventario anti-sobreventa; catálogo de avatares con importación CSV | `platform_venue_menu`, `/admin/avatares` (antes `/onza/catalogo`), migración 039 |
 | 4. Pedidos | Solo el panel de cada local; la plataforma veía «pedidos recientes» en la ficha de empresa | — |
 | 5. Finanzas | KPIs del periodo, planes y comisiones editables, facturas internas (generar, emitir, cobrar, anular), transacciones globales, conciliación por local | `/admin/finanzas`, migraciones 040–041 |
 | 6. Clientes | Lista de consumidores (correo, usuario) dentro de «Usuarios»; suspender y borrar cuentas | `/admin/usuarios`, acción `user` |
-| 7. Puntos y cashback | Reglas por local, campañas con presupuesto, libro de puntos de solo inserción, canje en el checkout, referidos | migraciones 028 y 042, panel del local, `/onza/economia` |
-| 8. Gamificación | XP, niveles, insignias, monedas, campañas de juego, ranking de amigos, moderación de historias | migraciones 029–031, `/onza/economia`, `/onza/moderacion` |
+| 7. Puntos y cashback | Reglas por local, campañas con presupuesto, libro de puntos de solo inserción, canje en el checkout, referidos | migraciones 028 y 042, panel del local, `/admin/economia` |
+| 8. Gamificación | XP, niveles, insignias, monedas, campañas de juego, ranking de amigos, moderación de historias | migraciones 029–031, `/admin/economia`, `/admin/moderacion` (antes `/onza/*`, que ahora redirige) |
 | 9. Marketing | Campañas de puntos y de juego (multiplicadores). Sin envío (push/correo) ni cupones | ídem; PEN-043 |
 | 10. Analytics | Resumen global y por empresa; informes financieros por local | `platform_overview`, `org_finance_report` |
 | 11. Soporte | No existía | — |
@@ -90,3 +90,13 @@ Cada etapa: migración aditiva con reversión y prueba, pantalla, `npm run check
 - `tests/db/platform-rollback.test.ts`: la 045 baja y vuelve a subir, dos veces sin error.
 - Inventario de rutas, política de acceso y portales: las rutas nuevas son del operador.
 - Pendiente: probar las pantallas en un navegador real contra `onza-dev` (la 045 **no está aplicada** en ninguna base remota).
+
+## Organización del panel (2026-12-01)
+
+Todo vive dentro del panel: menú lateral y encabezado siempre visibles; el logotipo vuelve al Panel; migas clicables y «← Volver».
+
+- **Menú:** Inicio (Panel) · Negocios (Empresas y locales) · Operación (Pedidos, Clientes) · Dinero (Finanzas) · Fidelización y juego (Economía y campañas, Catálogo de avatares, Moderación de historias) · Sistema (Usuarios y permisos, Historial y papelera, Auditoría, Seguridad).
+- **Empresas y locales** (`/admin/negocios?tab=locales|empresas|papelera`): crear, duplicar (migración 054), administrar y «Eliminar». Eliminar archiva el local o cierra la empresa; una barra persistente ofrece Deshacer y Ver papelera.
+- **Papelera única:** Restaurar o «Borrar para siempre» (hay que escribir el enlace). Lo borrado queda en «Eliminados definitivamente» y se puede restaurar. Pedidos, pagos, comisiones y puntos no se borran ni se restauran: se corrigen con ajustes.
+- **Detalle del local:** pestañas Resumen, Personal, Menú, QR e Historial. El personal se agrega por correo con invitación (sin UUID).
+- **Rutas antiguas:** `/onza*`, `/admin/empresas`, `/admin/establecimientos` y `/admin/nuevo-establecimiento` redirigen a las nuevas.

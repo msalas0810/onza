@@ -124,8 +124,8 @@ export default async function Page() {
         )}
         {platform && (
           <div style={{ marginTop: 24 }}>
-            <Link className={buttonClass({ variant: "quiet" })} href={portalHref("admin", "/onza")}>
-              Configuración global Onza
+            <Link className={buttonClass({ variant: "quiet" })} href={portalHref("admin", "/admin")}>
+              Ir al Mega Admin
             </Link>
           </div>
         )}

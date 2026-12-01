@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Download } from "lucide-react";
 import { formatCrc, formatDate } from "../types";
 import styles from "./platform.module.css";
@@ -50,14 +50,21 @@ const csvCell = (s: string) => {
  * El estado vive en la URL (con el prefijo `id`), así que un enlace reproduce la misma vista y el botón Atrás la respeta.
  * Los datos llegan del servidor ya autorizados; la tabla no pide nada por su cuenta.
  */
-export function DataTable({ id, columns, rows, exportName, empty = "No hay registros.", initialSort }: {
+export function DataTable({ id, columns, rows, exportName, empty = "No hay registros.", initialSort, selectable = false, rowActions, bulk }: {
   id: string; columns: Column[]; rows: Row[]; exportName: string; empty?: string; initialSort?: { key: string; dir: "asc" | "desc" };
+  /** Casillas de selección (cada fila necesita un `id` de texto). */
+  selectable?: boolean;
+  /** Acciones al final de cada fila (solo desde componentes de cliente: recibe una función). */
+  rowActions?: (row: Row) => ReactNode;
+  /** Barra de acciones en lote; recibe las filas elegidas y una función para limpiar la selección. */
+  bulk?: (selected: Row[], clear: () => void) => ReactNode;
 }) {
   const p = (k: string) => `${id}_${k}`;
   const [q, setQ] = useState("");
   const [sort, setSort] = useState(initialSort ?? null);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   // Estado inicial desde la URL (enlace directo) y escritura de vuelta sin recargar los datos del servidor.
   useEffect(() => {
@@ -107,6 +114,9 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
     return list;
   }, [rows, columns, q, filters, sort]);
 
+  // La selección solo conserva filas que siguen existiendo (tras archivar o filtrar no quedan casillas fantasma).
+  const chosen = useMemo(() => visible.filter((r) => selected.has(String(r.id))), [visible, selected]);
+  const toggle = (rid: string) => setSelected((cur) => { const n = new Set(cur); if (n.has(rid)) n.delete(rid); else n.add(rid); return n; });
   const pages = Math.max(1, Math.ceil(visible.length / PAGE));
   const current = Math.min(page, pages - 1);
   const slice = visible.slice(current * PAGE, current * PAGE + PAGE);
@@ -139,11 +149,23 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
         ))}
         <button type="button" className="btn secondary" onClick={exportCsv} disabled={visible.length === 0}><Download size={16} aria-hidden /> Exportar CSV</button>
       </div>
+      {selectable && bulk && chosen.length > 0 && (
+        <div className={styles.bulkBar} role="region" aria-label="Acciones sobre lo seleccionado">
+          <strong>{chosen.length} seleccionado{chosen.length === 1 ? "" : "s"}</strong>
+          <div className={styles.actions}>{bulk(chosen, () => setSelected(new Set()))}<button type="button" className="btn quiet sm" onClick={() => setSelected(new Set())}>Quitar selección</button></div>
+        </div>
+      )}
       <p className={styles.muted} aria-live="polite">{visible.length === rows.length ? `${rows.length} registros` : `${visible.length} de ${rows.length} registros`}</p>
       <div className={styles.scroll}>
         <table className={styles.table}>
           <thead>
             <tr>
+              {selectable && (
+                <th style={{ width: 44 }}>
+                  <input type="checkbox" className={styles.check} aria-label="Elegir todos los visibles" checked={slice.length > 0 && slice.every((r) => selected.has(String(r.id)))}
+                    onChange={(e) => setSelected((cur) => { const n = new Set(cur); for (const r of slice) { if (e.target.checked) n.add(String(r.id)); else n.delete(String(r.id)); } return n; })} />
+                </th>
+              )}
               {columns.map((c) => {
                 const dir = sort?.key === c.key ? sort.dir : null;
                 const Icon = dir === "asc" ? ArrowUp : dir === "desc" ? ArrowDown : ArrowUpDown;
@@ -153,12 +175,16 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
                   </th>
                 );
               })}
+              {rowActions && <th><span className="sr-only">Acciones</span></th>}
             </tr>
           </thead>
           <tbody>
-            {slice.length === 0 && <tr><td colSpan={columns.length} className={styles.muted}>{empty}</td></tr>}
+            {slice.length === 0 && <tr><td colSpan={columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0)} className={styles.muted}>{empty}</td></tr>}
             {slice.map((r, i) => (
-              <tr key={String(r.id ?? i)}>
+              <tr key={String(r.id ?? i)} data-selected={selected.has(String(r.id)) || undefined}>
+                {selectable && (
+                  <td><input type="checkbox" className={styles.check} aria-label={`Elegir ${String(r[columns[0].key] ?? "fila")}`} checked={selected.has(String(r.id))} onChange={() => toggle(String(r.id))} /></td>
+                )}
                 {columns.map((c) => {
                   const text = display(c, r[c.key]);
                   const href = c.hrefKey ? r[c.hrefKey] : null;
@@ -170,6 +196,7 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
                     </td>
                   );
                 })}
+                {rowActions && <td className={styles.rowActions}>{rowActions(r)}</td>}
               </tr>
             ))}
           </tbody>
