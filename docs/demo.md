@@ -50,7 +50,7 @@ enlace ni la compra simulada de monedas. Las demás pantallas no la necesitan.
    `PICKUP_TOKEN_KEY_VERSION` y las ocho variables `DEMO_*`. Las `NEXT_PUBLIC_SUPABASE_*` son las de `pedidos`, fijadas al compilar.
 
 Alternativa por consola, si se prefiere no aplicar el esquema por herramientas: con la contraseña de la base de `pedidos`,
-`npx supabase db push --db-url "postgresql://postgres:<clave>@db.rkovcljfefppaqfyfyux.supabase.co:5432/postgres"` y después
+`npx supabase db push --db-url "$SUPABASE_DB_URL"` (cadena de conexión de la base de `pedidos` con su contraseña, tomada de Supabase → Settings → Database y guardada solo en tu terminal) y después
 `psql` con `supabase/seed.sql` y el `accounts.sql` ya sustituido.
 
 ## Estado (2026-11-29)

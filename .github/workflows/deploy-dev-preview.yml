@@ -41,9 +41,6 @@ jobs:
     # Environment propio: sus secrets solo existen aquí y su regla de ramas (Settings → Environments) debe permitir solo la rama
     # de desarrollo. No comparte secrets con `preview` (main) ni con `production`.
     environment: branch-preview
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,8 +50,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Rama, base onza-dev y nombre del Worker (onza-branch-preview) antes de tocar nada.
+      # URL de onza-dev y clave PUBLICABLE desde un archivo versionado, no desde `vars.*`: GitHub imprime el valor de las variables en la
+      # cabecera de cada paso y este registro es público (PEN-051). El script valida la forma y no imprime la clave.
+      - run: node scripts/deploy/load-public-env.mjs
+      # Rama, base onza-dev, Worker (onza-branch-preview) y validez de la clave publicable (Supabase debe aceptarla), antes de tocar nada.
       - run: node scripts/deploy/assert-dev-preview.mjs
+        env:
+          VERIFY_SUPABASE_KEY: "1"
       # El build corre SIN el token de Cloudflare: el código de la app y sus dependencias nunca lo ven.
       - run: npm run cf:build
       # Único paso con el token: publicar el entorno branch-preview y nada más.
