@@ -48,7 +48,7 @@ describe("045: flags de demo", () => {
     }
   });
 
-  it("con los flags apagados, una sesión de contraseña no entra; con ellos encendidos entra al panel, y el segundo factor sigue su flag", async () => {
+  it("con los flags apagados, una sesión de contraseña no entra; con la contraseña de demo entra al panel, y lo sensible siempre pide segundo factor (052)", async () => {
     const db = await database();
     try {
       const id = await account(db, OPERATOR_EMAIL);
@@ -61,9 +61,10 @@ describe("045: flags de demo", () => {
       // La contraseña abre la puerta, pero una acción sensible sigue pidiendo segundo factor mientras ese flag esté apagado.
       await expect(call(db, "platform_access", true)).rejects.toThrow(/REAUTH_REQUIRED/);
 
-      await setConfig(db, "platform_mfa_optional=true");
+      // 052: el segundo factor ya no es opcional. El flag no se puede encender y la acción sensible sigue pidiendo TOTP.
+      await expect(setConfig(db, "platform_mfa_optional=true")).rejects.toThrow(/MFA_OPTIONAL_RETIRED/);
       await as(db, id, OPERATOR_EMAIL, { provider: "email" });
-      expect(await call(db, "platform_access", true)).toMatchObject({ ok: true });
+      await expect(call(db, "platform_access", true)).rejects.toThrow(/REAUTH_REQUIRED/);
 
       // Al apagar los flags todo vuelve a como estaba: Google y TOTP.
       await setConfig(db, "platform_mfa_optional=false, staff_password_login=false");
@@ -77,7 +78,7 @@ describe("045: flags de demo", () => {
   it("R1 se mantiene: con contraseña encendida, una cuenta que no es el operador sigue sin entrar", async () => {
     const db = await database();
     try {
-      await setConfig(db, "demo_enabled=true, staff_password_login=true, platform_mfa_optional=true");
+      await setConfig(db, "demo_enabled=true, staff_password_login=true");
       const stranger = await account(db, "cliente@ejemplo.com");
       await as(db, stranger, "cliente@ejemplo.com", { provider: "email" });
       await expect(call(db, "platform_access", false)).rejects.toThrow(/NOT_FOUND/);

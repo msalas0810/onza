@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  branchPreviewConfigProblems,
+  parseJsonc,
   DEV_PREVIEW_BRANCHES,
   DEV_PREVIEW_WRANGLER_ENV,
   ONZA_DEV_SUPABASE_URL,
@@ -60,18 +62,38 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
   });
 
   it("solo despliega el entorno branch-preview: ni production, ni preview, ni los portales", () => {
-    const deploys = workflow.match(/npm run cf:deploy:[\w-]+/g) ?? [];
-    expect(deploys).toEqual([`npm run cf:deploy:${DEV_PREVIEW_WRANGLER_ENV}`]);
+    const deploys = workflow.match(/opennextjs-cloudflare deploy[^\n]*/g) ?? [];
+    expect(deploys).toEqual([`opennextjs-cloudflare deploy --env ${DEV_PREVIEW_WRANGLER_ENV}`]);
     expect(workflow).not.toMatch(/--env\s+(production|preview)\b/);
     expect(workflow).not.toMatch(/inputs\.target/);
+    expect(workflow).not.toMatch(/npm run cf:deploy/);
   });
 
-  it("corre las pruebas antes de desplegar y verifica la base antes de publicar", () => {
+  it("corre las pruebas antes de desplegar, verifica rama/base/Worker y construye sin el token", () => {
     expect(workflow).toMatch(/needs:\s*verify/);
     expect(workflow).toContain("npm run check");
-    expect(workflow.indexOf("assert-dev-preview.mjs")).toBeLessThan(
-      workflow.indexOf("cf:deploy:branch-preview"),
-    );
+    expect(workflow).toMatch(/if: vars\.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github\.ref == 'refs\/heads\/claude\/serene-bohr-guegup'/);
+    expect(workflow).toContain("environment: branch-preview");
+    const assertAt = workflow.indexOf("assert-dev-preview.mjs");
+    const buildAt = workflow.indexOf("npm run cf:build");
+    const deployAt = workflow.indexOf("opennextjs-cloudflare deploy");
+    expect(assertAt).toBeGreaterThan(0);
+    expect(assertAt).toBeLessThan(buildAt);
+    expect(buildAt).toBeLessThan(deployAt);
+    // El token aparece una sola vez y después del build.
+    expect(workflow.match(/secrets\.CLOUDFLARE_API_TOKEN/g)).toHaveLength(1);
+    expect(workflow.indexOf("secrets.CLOUDFLARE_API_TOKEN")).toBeGreaterThan(deployAt);
+  });
+
+  it("la guarda rechaza un entorno branch-preview que apunte a otro Worker o a pagos reales", () => {
+    const config = parseJsonc(wrangler);
+    expect(branchPreviewConfigProblems(config)).toEqual([]);
+    const bad = structuredClone(config);
+    bad.env["branch-preview"].name = "onza";
+    bad.env["branch-preview"].vars.REAL_PAYMENTS_ENABLED = "true";
+    bad.env["branch-preview"].vars.DEMO_LOGIN_ENABLED = "true";
+    expect(branchPreviewConfigProblems(bad)).toHaveLength(3);
+    expect(branchPreviewConfigProblems({ env: {} })).toHaveLength(1);
   });
 
   it("el Worker de la vista previa tiene nombre propio y pagos reales apagados", () => {

@@ -379,7 +379,7 @@ describe("catálogo de permisos (bajo los permisos por defecto de Supabase)", ()
        where n.nspname in ('public','private') and has_function_privilege('anon',p.oid,'execute') order by 1`,
     );
     // `staff_password_login_enabled` es pública a propósito (045): solo devuelve un booleano para decidir si se muestra el formulario.
-    expect(anon.rows.map((r) => r.f)).toEqual(["private.can_read_order", "private.is_staff", "private.venue_visible", "public.business_date_at", "public.staff_password_login_enabled"]);
+    expect(anon.rows.map((r) => r.f)).toEqual(["private.can_read_order", "private.is_staff", "private.venue_public", "private.venue_visible", "public.business_date_at", "public.staff_password_login_enabled"]);
     const serverOnly = await db.query<{ f: string }>(
       `select p.proname f from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname='public' and has_function_privilege('authenticated',p.oid,'execute') and p.proname in ('team_lookup_email','team_attach','complete_password_change','auto_accept_tick','platform_is_operator_email','invitation_lookup','invitation_accept','coins_purchase_settle','coins_purchase_refund','gift_mark_paid')`,

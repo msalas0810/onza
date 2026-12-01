@@ -43,8 +43,8 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–051** (051 = puntos solo con cuenta, registrada como `202611300051`; comprobado el 2026-11-30). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. **Flags de contraseña del equipo encendidos** (`staff_password_login`, `platform_mfa_optional`, `demo_enabled`): se apagan cuando Google funcione (PEN-046). La próxima migración es la **052** |
-| Vista previa de la rama de desarrollo | **Publicada**: https://onza-branch-preview.onza.workers.dev (Worker `onza-branch-preview`, base `onza-dev`, pagos `mock`). Publicada a mano desde la sesión el 2026-11-30 (D-2026-11-30-08); todavía **no se actualiza sola**: falta activar el despliegue automático (PEN-049) |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–052** (052 = endurecimiento de seguridad, registrada como `202611300052`; comprobado el 2026-11-30). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. La próxima migración es la **053** |
+| Vista previa de la rama de desarrollo | **Publicada**: https://onza-branch-preview.onza.workers.dev (Worker `onza-branch-preview`, base `onza-dev`, pagos `mock`), republicada el 2026-11-30 con las cabeceras nuevas (D-2026-11-30-09). Workflow endurecido y listo; **no se actualiza sola** hasta configurar el environment `branch-preview` en GitHub (PEN-049) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | Desplegar la rama `claude/fervent-dijkstra-kp6nod` en `onza-clientes-dev` y probar allí el traslado de pedidos del invitado con la clave de servicio del Worker (D-2026-11-30-05). Manu: un inicio de sesión real con Google (PEN-046); configurar SMTP propio para altas por correo (PEN-015); credenciales de Apple y luego `APPLE_LOGIN=true`. **No** desactivar sesiones anónimas ni el registro por correo: ahora son parte del producto |
@@ -100,8 +100,8 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-045 | Probar en un navegador y en un iPhone real las pantallas 039–044 (inventario, ventas, finanzas, canje, referidos, hora de retiro) | 2026-11-29 |
 | PEN-046 | **Google: causa corregida, falta un inicio de sesión real.** El error «The given origin is not allowed…» no era propagación ni Google Cloud: la app enviaba `Referrer-Policy: no-referrer` y el botón de Google no recibe el origen de la página. Se cambió a `strict-origin-when-cross-origin` y se republicaron los tres Workers `*-dev`; el botón ya se dibuja sin error en los tres. **No se probó un inicio de sesión completo** (requiere una cuenta real de Google). Hasta entonces siguen encendidos `staff_password_login`, `platform_mfa_optional` y `CUSTOMER_EMAIL_LOGIN` | 2026-11-29 |
 | PEN-047 | Sandbox: **resuelto** (D-2026-11-29-04). Quedan riesgos conocidos: el Worker de Cloudflare rechaza ≈0,5 % de las peticiones por límite de recursos (plan Free; reintentar lo resuelve) y la ruta heredada `/admin/<local>` rechaza a la cuenta Mega Admin (comportamiento previo, no se tocó) | 2026-11-29 |
-| PEN-048 | `onza-dev` tiene encendidos `staff_password_login` y `platform_mfa_optional` (equipo con contraseña y operador sin segundo factor) y `accounts_required=false`. Es solo para demo. Un proyecto que no sea de demo no puede encenderlos (guarda de 045), pero hay que comprobar que queden apagados antes de cualquier lanzamiento | 2026-11-30 |
-| PEN-049 | Vista previa `onza-branch-preview`: para que se publique sola al subir la rama falta **una** de estas dos cosas. (a) GitHub: secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `DEV_PREVIEW_DEPLOY_ENABLED=true` (la API de Actions está bloqueada desde las sesiones de IA y el conector de GitHub no conecta). (b) Instalar la app de GitHub de Cloudflare Workers Builds y crear el trigger (la API de Cloudflare lo admite; la conexión con GitHub la autoriza una persona). Además: agregar `https://onza-branch-preview.onza.workers.dev` como origen de JavaScript autorizado del cliente OAuth de Google (hoy el botón de Google falla con «origin is not allowed») y a las Redirect URLs de Supabase (el token de la sesión solo lee: 403 al escribir) | 2026-11-30 |
+| PEN-048 | `onza-dev`: `platform_mfa_optional` quedó apagado y retirado (052). Siguen `staff_password_login=true` (equipo con contraseña) y `accounts_required=false`, solo para la demo; apagar la contraseña del equipo deja sin acceso al equipo actual hasta que Google funcione (PEN-046). Configuración de Auth pendiente de una persona (el token de la sesión no puede escribirla): contraseña mínima 8, protección contra contraseñas filtradas y captcha | 2026-11-30 |
+| PEN-049 | Vista previa `onza-branch-preview`: para que se publique sola al subir la rama, en GitHub (la API de Actions está bloqueada desde las sesiones de IA): environment `branch-preview` con regla de ramas = solo `claude/serene-bohr-guegup` (y revisor si se quiere); **en ese environment** los secrets `CLOUDFLARE_API_TOKEN` (solo *Workers Scripts: Edit* de la cuenta de los Workers) y `CLOUDFLARE_ACCOUNT_ID`; variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y por último `DEV_PREVIEW_DEPLOY_ENABLED=true`. El token no se puede limitar por Worker: lo más seguro es una cuenta de Cloudflare aparte para vistas previas. Además: origen de Google para el Worker y Redirect URL de Supabase | 2026-11-30 |
 | PEN-050 | Dos cuentas de Cloudflare: la del token de la API de la sesión (`65fcd343…`) contiene los Workers reales y ahora también `onza-branch-preview`; el conector MCP de Cloudflare ve otra cuenta con un solo `onza-clientes-dev` (creado el 2026-11-30). No se sabe a cuál apuntan los secrets de GitHub. El job `deploy` de `deploy-clientes-dev.yml` (rama `claude/fervent-dijkstra-kp6nod`) falló el 2026-11-30 y no se pudo leer el motivo (los logs de Actions están bloqueados) | 2026-11-30 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
@@ -131,6 +131,53 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-11-30-09 · Endurecimiento de seguridad: MFA del Mega Admin, catálogo, CSP y workflows (052)
+
+- **Fecha y hora:** 2026-11-30, tarde (America/Costa_Rica)
+- **Persona:** msalas0810 (pedido directo en la sesión, tras la auditoría)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/serene-bohr-guegup` · el commit de esta entrada
+- **Qué cambió:**
+  - **Migración 052** (aplicada y registrada en `onza-dev`, con bajada idempotente):
+    - El Mega Admin ya no puede saltarse el segundo factor: `platform_mfa_optional` se retiró y toda acción sensible exige TOTP reciente.
+    - Una sesión de contraseña de una cuenta con factor verificado solo es operador con `aal2`. Sin factor verificado conserva la lectura y `/admin/seguridad` para activarlo.
+    - El catálogo (productos, categorías, mapas, puntos de entrega) de locales no publicados deja de ser público.
+    - Se revoca a anon `rls_auto_enable()`.
+  - **CSP completa** y HSTS/COOP en `src/lib/security-headers.ts`.
+  - **Workflows:**
+    - El token de Cloudflare solo llega al paso que publica; el build corre sin él.
+    - Cada job que publica tiene cerrojo de rama, environment propio y `persist-credentials: false`.
+    - `deploy-workers` publica solo desde `main`.
+    - La guarda de la vista previa también comprueba que el entorno publique `onza-branch-preview` con pagos simulados.
+  - **Pruebas nuevas:** `tests/db/security-hardening.test.ts`, `tests/lib/security-headers.test.ts` y `tests/scripts/workflows-security.test.ts`. Se ajustaron `demo-flags`, `audit-permissions`, `platform-rollback` y `dev-preview` al comportamiento nuevo.
+  - Documentado en `docs/seguridad-acceso.md` y README.
+- **Archivos clave:** `supabase/migrations/202611300052_security_hardening.sql`, `supabase/rollbacks/202611300052_security_hardening.down.sql`, `src/lib/security-headers.ts`, `next.config.ts`, `.github/workflows/*.yml`, `scripts/lib/dev-preview.mjs`, `scripts/deploy/assert-dev-preview.mjs`.
+- **Verificado:**
+  - **Impacto medido antes de aplicar.** El Mega Admin entra solo con contraseña (29 sesiones aal1 en 7 días) y su TOTP está sin verificar. Por eso no se exigió aal2 para todo, solo para lo sensible: la app ya pide el código e inscribe el factor. En `onza-dev` no había locales ocultos (0), así que el cambio de catálogo no oculta nada hoy.
+  - **Catálogo remoto = repo después de aplicar 052:** 14/14 políticas, RLS 73/73, permisos de columnas y de funciones para anon y authenticated (la única diferencia es `rls_auto_enable`, función de la plataforma, ahora sin permisos para la API).
+  - **Linter de Supabase antes de 052:** sin errores. Avisos esperados: invitados anónimos y 141 funciones `SECURITY DEFINER` (modelo RPC, cubierto por pruebas). Avisos corregidos o abiertos: `rls_auto_enable` ejecutable por anon (corregido) y protección contra contraseñas filtradas (pendiente: configuración de Auth).
+  - **En vivo contra `onza-dev`:**
+    - Como visitante: 401 en pedidos, perfiles, membresías, empresas y auditoría; 404 en tablas privadas; RPC de operador denegadas.
+    - Como invitado nuevo: 0 filas en pedidos, ítems, perfiles, membresías, empresas y auditoría (hay 714 pedidos de otros); escrituras directas rechazadas (403); `platform_access` y `platform_overview` → NOT_FOUND; `otp_guard` y `claim_guest_orders` → permiso denegado. Quedó un usuario anónimo de prueba.
+  - **Preview republicada** (versión `8763ae1e`) con las cabeceras nuevas:
+    - Pedido de invitado de punta a punta (#801682, cancelado después), Lenis activo.
+    - Sin violaciones de CSP en `/acceso`, `/panel/acceso`, `/v/picnic` y `/policies`, y sin errores de consola.
+    - Los otros cinco Workers conservan su último despliegue (2026-11-30 01:14 y anteriores).
+  - **Local:** typecheck y lint sin errores; build y `cf:build` correctos (2775.83 KiB). Antes de corregir la bajada, la suite completa dio 654/655: falló la prueba que aplica dos veces cada bajada (faltaba `if exists`). Se corrigió y la corrida completa final dio **98 archivos y 655 pruebas, todas pasan**, con typecheck, lint y build sin errores.
+- **No verificado:**
+  - Inicio de sesión real del Mega Admin con TOTP (no hay credenciales en la sesión): lo cubren las pruebas en PGlite y la igualdad de funciones con `onza-dev`.
+  - Aislamiento en vivo entre dos locales o dos empresas (no hay credenciales de personal en la sesión): lo cubren las pruebas de la cadena (incluidas las de la matriz de permisos).
+  - GitHub Actions: environments, secrets, variables y protección de ramas (API bloqueada: 403). El token de Cloudflare para GitHub no existe todavía; desde la sesión no se pueden crear tokens (9109).
+  - Configuración de Auth de Supabase (escritura: 403).
+- **Decisiones:**
+  - No se apagó la contraseña del equipo en `onza-dev`: el equipo actual entra así y Google no está probado (cortaría el servicio). Queda en PEN-048.
+  - CSP con `'unsafe-inline'` en scripts: los nonces exigen cambiar `src/proxy.ts` y el layout; se dejó documentado como siguiente paso.
+  - El despliegue automático **no** se activó: sus permisos no se pueden comprobar desde la sesión.
+- **Pendientes / siguiente paso:**
+  - PEN-048: configuración de Auth y contraseña del equipo.
+  - PEN-049: environment `branch-preview` con sus secrets y su regla de ramas; después la variable de activación.
+  - El Mega Admin debe activar su TOTP en `/admin/seguridad` para volver a hacer acciones sensibles.
 
 ### D-2026-11-30-08 · Recuperar el frontend de 045–051 y publicar `onza-branch-preview`
 

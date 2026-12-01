@@ -49,6 +49,8 @@ export const LATER_MIGRATIONS = [
   "202611300049_guest_claim_orders.sql",
   "202611300050_phone_otp_guard.sql",
   "202611300051_guest_no_points.sql",
+  // Endurecimiento de la auditoría del 2026-11-30: MFA del Mega Admin y catálogo de locales no publicados.
+  "202611300052_security_hardening.sql",
 ];
 export async function database() {
   const db = new PGlite();

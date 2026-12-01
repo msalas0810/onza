@@ -51,3 +51,22 @@ Después, quitar `CUSTOMER_EMAIL_LOGIN` de `onza-clientes-dev` en `wrangler.port
 ## Sandbox
 
 Aislado en su propio proyecto (`pedidos`) y su propio Worker. La pantalla pública del sandbox es la misma que la definitiva (no menciona pruebas). Las cuentas con un clic viven en una página interna no enlazada, `/interno` (404 fuera del sandbox), y solo se abren con el **código de tester** (`SANDBOX_ACCESS_CODE`, secreto del Worker, mínimo 16 caracteres): sin código configurado no abre ningún rol; con código válido se entrega una cookie httpOnly firmada de 12 horas. No hay excepciones en los portales reales: allí `/api/demo-session` responde 404.
+
+## Endurecimiento del 2026-11-30 (migración 052, D-2026-11-30-09)
+
+Resultado de la auditoría previa a activar el despliegue automático de la vista previa.
+
+| Riesgo | Qué cambió | Dónde |
+| --- | --- | --- |
+| Mega Admin sin segundo factor en la demo | `platform_mfa_optional` retirado: toda acción sensible del operador exige TOTP o llave de los últimos 15 minutos, en cualquier entorno, y la guarda impide volver a encender el flag. Una sesión de **contraseña** de la demo de una cuenta con factor verificado solo es operador con `aal2`. Sin factor verificado conserva la lectura del panel y `/admin/seguridad` para activarlo (nadie queda fuera). Google no cambia | `supabase/migrations/202611300052_security_hardening.sql`, `tests/db/security-hardening.test.ts` |
+| Catálogo de locales no publicados legible por cualquiera | Productos, categorías, mapas y puntos de entrega siguen la regla de `venues_read` (o el personal del local) | ídem |
+| `rls_auto_enable()` ejecutable por anon (linter de Supabase) | Se revoca a los roles de la API; el event trigger sigue funcionando | ídem |
+| CSP sin `script-src` ni `connect-src` | CSP completa: `default-src 'self'`; scripts solo propios y de Google Identity Services; conexiones solo al proyecto Supabase (https y wss) y a Google; marcos solo de Google. Se suman HSTS y `Cross-Origin-Opener-Policy: same-origin-allow-popups` | `src/lib/security-headers.ts`, `tests/lib/security-headers.test.ts` |
+| Workflows que publican con un token de cuenta | Token solo en el paso de publicación (el build corre sin él), cerrojo de rama por job, environment propio por destino (`branch-preview`, `clientes-dev`, `preview`/`production`), `persist-credentials: false`; `deploy-workers` solo desde `main`; la guarda previa verifica rama, base y que el entorno publique `onza-branch-preview` con pagos simulados | `.github/workflows/`, `scripts/lib/dev-preview.mjs`, `tests/scripts/workflows-security.test.ts` |
+
+Lo que sigue abierto y por qué:
+
+- **`script-src` mantiene `'unsafe-inline'`.** Next inserta datos en línea y el layout tiene un script de tema. Quitarlo exige nonces por petición desde `src/proxy.ts`. Mitiga carga de scripts ajenos y exfiltración, no un XSS en línea.
+- **Configuración de Auth de Supabase** (contraseña mínima 8, protección contra contraseñas filtradas, captcha para anónimos y registro): el token de la sesión puede leerla pero no escribirla (403). La cambia una persona en Dashboard → Authentication.
+- **Contraseña del equipo en `onza-dev`** (`staff_password_login=true`): sigue encendida porque el acceso con Google todavía no se probó de punta a punta (PEN-046 de la otra rama). Apagarla deja sin acceso al equipo actual, que entra con contraseña. Decisión del dueño.
+- **Token de Cloudflare**: no se puede limitar por Worker. La separación real exige secrets solo en el environment `branch-preview`, con su regla de ramas, y de preferencia una cuenta de Cloudflare aparte para las vistas previas.

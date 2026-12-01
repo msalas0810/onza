@@ -12,9 +12,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    # Solo su rama, aunque se lance a mano, y con environment propio (sus secrets y su regla de ramas).
+    if: github.ref == 'refs/heads/claude/fervent-dijkstra-kp6nod'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: clientes-dev
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
