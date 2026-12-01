@@ -70,3 +70,7 @@ Lo que sigue abierto y por qué:
 - **Configuración de Auth de Supabase** (contraseña mínima 8, protección contra contraseñas filtradas, captcha para anónimos y registro): el token de la sesión puede leerla pero no escribirla (403). La cambia una persona en Dashboard → Authentication.
 - **Contraseña del equipo en `onza-dev`** (`staff_password_login=true`): sigue encendida porque el acceso con Google todavía no se probó de punta a punta (PEN-046 de la otra rama). Apagarla deja sin acceso al equipo actual, que entra con contraseña. Decisión del dueño.
 - **Token de Cloudflare**: no se puede limitar por Worker. La separación real exige secrets solo en el environment `branch-preview`, con su regla de ramas, y de preferencia una cuenta de Cloudflare aparte para las vistas previas.
+
+### Rama única para publicar la vista previa (2026-12-01)
+
+La vista previa (`onza-branch-preview`) solo se publica desde `claude/serene-bohr-guegup`, no desde el prefijo `claude/**`: con el prefijo, cualquier sesión de Claude Code podía publicar con el token de Cloudflare de la cuenta. El cerrojo está en tres sitios que deben coincidir: `on.push.branches` y el `if` del job `deploy` (workflow), `DEV_PREVIEW_BRANCH` (guarda `assert-dev-preview.mjs`, que corta antes de compilar) y la regla *Deployment branches* del environment `branch-preview` (solo ese nombre, sin comodines). Las dos primeras las fijan pruebas automáticas; la tercera es configuración de GitHub y la comprueba una persona.
