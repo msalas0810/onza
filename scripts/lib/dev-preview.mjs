@@ -1,3 +1,5 @@
+import { publishableKeyProblems } from "./supabase-keys.mjs";
+
 // Reglas puras del despliegue de la vista previa de la rama de desarrollo (las usa scripts/deploy/assert-dev-preview.mjs).
 // Objetivo: que este camino nunca pueda tocar production ni apuntar a una base que no sea onza-dev.
 
@@ -20,8 +22,7 @@ export function devPreviewProblems({ ref, supabaseUrl, publishableKey }) {
     problems.push(
       "NEXT_PUBLIC_SUPABASE_URL no apunta a onza-dev: la vista previa solo puede usar la base de desarrollo.",
     );
-  if (!publishableKey)
-    problems.push("Falta NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.");
+  problems.push(...publishableKeyProblems(publishableKey));
   return problems;
 }
 

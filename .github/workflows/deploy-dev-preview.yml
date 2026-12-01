@@ -37,9 +37,6 @@ jobs:
     # Environment propio: sus secrets solo existen aquí y su regla de ramas (Settings → Environments) debe permitir solo la rama
     # de desarrollo. No comparte secrets con `preview` (main) ni con `production`.
     environment: branch-preview
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,10 +46,18 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Rama, base onza-dev y nombre del Worker (onza-branch-preview) antes de tocar nada.
+      # Rama, base onza-dev, Worker (onza-branch-preview) y forma + validez de la clave publicable, antes de tocar nada.
+      # Las variables van solo en los pasos que las usan: cada paso imprime su bloque `env` en el registro (público en este repo).
       - run: node scripts/deploy/assert-dev-preview.mjs
+        env:
+          VERIFY_SUPABASE_KEY: "1"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
       # El build corre SIN el token de Cloudflare: el código de la app y sus dependencias nunca lo ven.
       - run: npm run cf:build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
       # Único paso con el token: publicar el entorno branch-preview y nada más.
       - run: npx --no-install opennextjs-cloudflare deploy --env branch-preview
         env:

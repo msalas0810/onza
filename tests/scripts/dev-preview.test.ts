@@ -12,7 +12,7 @@ import {
 const ok = {
   ref: `refs/heads/${DEV_PREVIEW_BRANCHES[0]}`,
   supabaseUrl: ONZA_DEV_SUPABASE_URL,
-  publishableKey: "publica-123456",
+  publishableKey: "sb_publishable_AbCdEfGhIjKlMnOp12345678",
 };
 
 describe("vista previa de la rama de desarrollo: reglas de despliegue", () => {
@@ -41,6 +41,17 @@ describe("vista previa de la rama de desarrollo: reglas de despliegue", () => {
       expect(devPreviewProblems({ ...ok, supabaseUrl })).not.toEqual([]);
   });
 
+  it("rechaza una clave con forma de secreto o de otro tipo, sin repetir el valor", () => {
+    const secret = "sbp_" + "0123456789abcdef".repeat(2) + "01234567";
+    const problems = devPreviewProblems({ ...ok, publishableKey: secret });
+    expect(problems).toHaveLength(1);
+    expect(problems.join(" ")).toContain("token personal de Supabase");
+    expect(problems.join(" ")).not.toContain(secret);
+    expect(
+      devPreviewProblems({ ...ok, publishableKey: "una-clave-cualquiera" }),
+    ).toHaveLength(1);
+  });
+
   it("exige la clave publicable", () => {
     expect(devPreviewProblems({ ...ok, publishableKey: "" })).not.toEqual([]);
   });
@@ -63,7 +74,9 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
 
   it("solo despliega el entorno branch-preview: ni production, ni preview, ni los portales", () => {
     const deploys = workflow.match(/opennextjs-cloudflare deploy[^\n]*/g) ?? [];
-    expect(deploys).toEqual([`opennextjs-cloudflare deploy --env ${DEV_PREVIEW_WRANGLER_ENV}`]);
+    expect(deploys).toEqual([
+      `opennextjs-cloudflare deploy --env ${DEV_PREVIEW_WRANGLER_ENV}`,
+    ]);
     expect(workflow).not.toMatch(/--env\s+(production|preview)\b/);
     expect(workflow).not.toMatch(/inputs\.target/);
     expect(workflow).not.toMatch(/npm run cf:deploy/);
@@ -72,7 +85,9 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
   it("corre las pruebas antes de desplegar, verifica rama/base/Worker y construye sin el token", () => {
     expect(workflow).toMatch(/needs:\s*verify/);
     expect(workflow).toContain("npm run check");
-    expect(workflow).toMatch(/if: vars\.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github\.ref == 'refs\/heads\/claude\/serene-bohr-guegup'/);
+    expect(workflow).toMatch(
+      /if: vars\.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github\.ref == 'refs\/heads\/claude\/serene-bohr-guegup'/,
+    );
     expect(workflow).toContain("environment: branch-preview");
     const assertAt = workflow.indexOf("assert-dev-preview.mjs");
     const buildAt = workflow.indexOf("npm run cf:build");
@@ -82,7 +97,9 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
     expect(buildAt).toBeLessThan(deployAt);
     // El token aparece una sola vez y después del build.
     expect(workflow.match(/secrets\.CLOUDFLARE_API_TOKEN/g)).toHaveLength(1);
-    expect(workflow.indexOf("secrets.CLOUDFLARE_API_TOKEN")).toBeGreaterThan(deployAt);
+    expect(workflow.indexOf("secrets.CLOUDFLARE_API_TOKEN")).toBeGreaterThan(
+      deployAt,
+    );
   });
 
   it("la guarda rechaza un entorno branch-preview que apunte a otro Worker o a pagos reales", () => {
@@ -94,6 +111,21 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
     bad.env["branch-preview"].vars.DEMO_LOGIN_ENABLED = "true";
     expect(branchPreviewConfigProblems(bad)).toHaveLength(3);
     expect(branchPreviewConfigProblems({ env: {} })).toHaveLength(1);
+  });
+
+  it("las variables de Supabase van solo en los pasos que las usan y la clave se valida en vivo antes de publicar", () => {
+    const deployJob = workflow.slice(workflow.indexOf("\n  deploy:\n"));
+    // Sin `env` a nivel de job: cada paso imprime su bloque env en el registro público.
+    expect(deployJob).not.toMatch(/\n    env:/);
+    const assertStep = deployJob.slice(
+      deployJob.indexOf("assert-dev-preview.mjs"),
+      deployJob.indexOf("npm run cf:build"),
+    );
+    expect(assertStep).toContain('VERIFY_SUPABASE_KEY: "1"');
+    expect(assertStep).toContain("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+    expect(
+      deployJob.match(/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: \$\{\{/g),
+    ).toHaveLength(2);
   });
 
   it("el Worker de la vista previa tiene nombre propio y pagos reales apagados", () => {

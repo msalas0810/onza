@@ -15,4 +15,15 @@ if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);
   process.exit(1);
 }
+// En Actions (VERIFY_SUPABASE_KEY=1): la clave tiene que ser aceptada por el proyecto. Una clave inválida compila una web rota.
+if (process.env.VERIFY_SUPABASE_KEY === "1") {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" },
+  }).catch(() => null);
+  if (!response?.ok) {
+    console.error(`✗ Supabase rechazó la clave publicable de la variable (HTTP ${response?.status ?? "sin respuesta"}). No se publica una web que no puede abrir sesión.`);
+    process.exit(1);
+  }
+  console.log("✓ Supabase acepta la clave publicable.");
+}
 console.log("✓ Rama de desarrollo, base onza-dev y Worker onza-branch-preview confirmados.");
