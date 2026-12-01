@@ -14,6 +14,8 @@ export type InvoiceRow = {
 export type TransactionRow = {
   payment_id: string; order_code: string; created_at: string; venue: string; organization: string | null; order_status: string; payment_status: string;
   authorized_minor: number; captured_minor: number; refunded_minor: number; commission_bps: number | null; commission_minor: number | null;
+  /** Desde la migración 045: enlace al pedido de origen y origen del cobro. */
+  order_id?: string; organization_id?: string | null; venue_id?: string; provider?: string; origin?: "simulado" | "real";
 };
 export type OrgBilling = {
   organization_id: string; name: string; plan: Plan["code"]; status: "trial" | "active" | "past_due" | "canceled"; trial_ends_at: string | null; notes: string | null;

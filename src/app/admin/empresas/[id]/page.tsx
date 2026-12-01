@@ -26,11 +26,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const billing = await db.rpc("platform_org_billing_get", { p_org: id });
   if (billing.error) throw new Error(billing.error.message);
   return (
-    <PlatformShell active="empresas" email={email}>
+    <PlatformShell active="empresas" email={email} trail={[{ label: o.name }]}>
       <div className={styles.head}>
         <h1>{o.name}</h1>
         <span className={styles.badge} data-tone={ORG_STATUS[o.status]?.tone}>{ORG_STATUS[o.status]?.label ?? o.status}</span>
       </div>
+      <nav className={styles.actions} aria-label="Relacionado con la empresa">
+        <Link className="btn secondary sm" href={`/admin/pedidos?empresa=${o.id}`}>Pedidos</Link>
+        <Link className="btn secondary sm" href={`/admin/finanzas?empresa=${o.id}#transacciones`}>Transacciones</Link>
+        <Link className="btn secondary sm" href={`/admin/historial?entidad=public.organizations&id=${o.id}`}>Historial de cambios</Link>
+      </nav>
       {o.status_reason && <p className={styles.muted}>Motivo: {o.status_reason}</p>}
       <OrgActions org={o} />
       <h2>Datos comerciales</h2>

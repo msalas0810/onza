@@ -4,6 +4,7 @@ import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
 import { COUNTRIES, isCountry, slugify, validatePhone, validateTaxId, SLUG_PATTERN, type Country } from "../validation";
 import { usePlatformApi } from "./platform-api";
 import { CopyField } from "./common";
+import { useDraft } from "./use-draft";
 import styles from "./platform.module.css";
 
 const STEPS = ["Empresa", "Establecimiento", "Administrador", "Confirmación"] as const;
@@ -19,6 +20,8 @@ export function NewOrganizationWizard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Created | null>(null);
+  const draftValue = useMemo(() => ({ step, org, venue, owner }), [step, org, venue, owner]);
+  const draft = useDraft("wizard:nueva-empresa", draftValue, { title: org.name || "Empresa sin nombre", enabled: !created && Boolean(org.name || venue.name || owner) });
 
   const country: Country = isCountry(org.country) ? org.country : "CR";
   const tax = useMemo(() => (org.tax_id ? validateTaxId(country, org.tax_id) : null), [org.tax_id, country]);
@@ -51,8 +54,10 @@ export function NewOrganizationWizard() {
       owner: { email: owner },
     });
     setBusy(false);
-    if (result.ok) setCreated(result.result);
-    else setError(result.message);
+    if (result.ok) {
+      setCreated(result.result);
+      void draft.discard();
+    } else setError(result.message);
   }
 
   if (created)
@@ -73,6 +78,25 @@ export function NewOrganizationWizard() {
 
   return (
     <div className={styles.stack}>
+      {draft.pending && (
+        <Notice tone="neutral" title="Hay un borrador sin terminar">
+          «{String(draft.pending.payload.org?.name || "Empresa sin nombre")}», guardado el {new Date(draft.pending.updated_at).toLocaleString("es-CR")}.{" "}
+          <span className={styles.actions}>
+            <Button type="button" size="sm" onClick={() => {
+              const d = draft.take();
+              if (!d) return;
+              setOrg(d.org);
+              setVenue(d.venue);
+              setOwner(d.owner);
+              setStep(Math.min(Math.max(d.step, 0), 3));
+            }}>Continuar el borrador</Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => void draft.discard()}>Empezar de cero</Button>
+          </span>
+        </Notice>
+      )}
+      <p className={styles.muted} aria-live="polite">
+        {draft.status.kind === "saving" ? "Guardando borrador…" : draft.status.kind === "saved" ? `Borrador guardado a las ${draft.status.at}. Puede salir y continuar después (Historial › Borradores).` : draft.status.kind === "error" ? "No se pudo guardar el borrador. Sus datos siguen en pantalla." : "El formulario se guarda solo mientras escribe."}
+      </p>
       <ol className={styles.steps} aria-label="Pasos">
         {STEPS.map((label, i) => (
           <li key={label} aria-current={i === step ? "step" : undefined}>{i + 1}. {label}</li>

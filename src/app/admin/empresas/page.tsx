@@ -1,10 +1,22 @@
 import Link from "next/link";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
-import { ORG_STATUS, formatDate, type OrgRow } from "@/features/platform/types";
+import { ORG_STATUS, type OrgRow } from "@/features/platform/types";
+import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
 import styles from "@/features/platform/components/platform.module.css";
 
 export const dynamic = "force-dynamic";
+const columns: Column[] = [
+  { key: "name", label: "Empresa", hrefKey: "href", subKey: "slug" },
+  { key: "country", label: "País", filter: true },
+  { key: "plan", label: "Plan", filter: true },
+  { key: "status", label: "Estado", type: "badge", labels: Object.fromEntries(Object.entries(ORG_STATUS).map(([k, v]) => [k, v.label])), tones: Object.fromEntries(Object.entries(ORG_STATUS).map(([k, v]) => [k, v.tone])), filter: true },
+  { key: "demo", label: "Demostración", filter: true },
+  { key: "venues", label: "Locales", type: "number" },
+  { key: "members", label: "Personas", type: "number" },
+  { key: "orders_30d", label: "Pedidos 30 d", type: "number", hrefKey: "orders_href" },
+  { key: "created_at", label: "Alta", type: "date" },
+];
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ estado?: string; demo?: string; q?: string }> }) {
   const { estado, demo, q } = await searchParams;
@@ -12,6 +24,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { data, error } = await db.rpc("platform_orgs_list", { input: { status: estado ?? "", demo: demo ?? "", q: q ?? "" } });
   if (error) throw new Error(error.message);
   const list = data as unknown as { total: number; items: OrgRow[] };
+  const rows: Row[] = list.items.map((o) => ({
+    id: o.id, name: o.name, slug: `/${o.slug}`, country: o.country, plan: o.plan, status: o.status, demo: o.is_demo ? "Sí" : "No", venues: o.venues, members: o.members,
+    orders_30d: o.orders_30d, created_at: o.created_at, href: `/admin/empresas/${o.id}`, orders_href: `/admin/pedidos?empresa=${o.id}`,
+  }));
   return (
     <PlatformShell active="empresas" email={email}>
       <div className={styles.head}>
@@ -28,23 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <label className="field"><span>Buscar</span><input name="q" defaultValue={q ?? ""} maxLength={100} /></label>
         <button className="btn secondary" type="submit">Filtrar</button>
       </form>
-      <p className={styles.muted}>{list.total} empresas</p>
-      <div className={styles.scroll}>
-        <table className={styles.table}>
-          <thead><tr><th>Empresa</th><th>País</th><th>Plan</th><th>Estado</th><th className={styles.num}>Locales</th><th className={styles.num}>Personas</th><th className={styles.num}>Pedidos 30 d</th><th>Alta</th></tr></thead>
-          <tbody>
-            {list.items.length === 0 && <tr><td colSpan={8} className={styles.muted}>No hay empresas con esos filtros.</td></tr>}
-            {list.items.map((o) => (
-              <tr key={o.id}>
-                <td><Link href={`/admin/empresas/${o.id}`}>{o.name}</Link>{o.is_demo && <> <span className={styles.badge}>demo</span></>}<br /><span className={styles.muted}>/{o.slug}</span></td>
-                <td>{o.country}</td><td>{o.plan}</td>
-                <td><span className={styles.badge} data-tone={ORG_STATUS[o.status]?.tone}>{ORG_STATUS[o.status]?.label ?? o.status}</span></td>
-                <td className={styles.num}>{o.venues}</td><td className={styles.num}>{o.members}</td><td className={styles.num}>{o.orders_30d}</td><td>{formatDate(o.created_at)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable id="e" columns={columns} rows={rows} exportName="empresas" empty="No hay empresas con esos filtros." />
     </PlatformShell>
   );
 }

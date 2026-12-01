@@ -116,7 +116,7 @@ describe("política de acceso", () => {
     );
   });
   it("el panel de plataforma y el de empresa deciden su acceso en el servidor; /admin/<uuid> sigue siendo del equipo del local", () => {
-    for (const p of ["/admin", "/admin/acceso", "/admin/empresas", "/admin/empresas/30000000-0000-4000-8000-000000000001", "/admin/nueva-empresa", "/panel", "/panel/acceso", "/panel/personal", "/panel/invitacion/abc_DEF-123"])
+    for (const p of ["/admin", "/admin/acceso", "/admin/empresas", "/admin/empresas/30000000-0000-4000-8000-000000000001", "/admin/nueva-empresa", "/admin/pedidos", "/admin/pedidos/30000000-0000-4000-8000-000000000001", "/admin/clientes/30000000-0000-4000-8000-000000000001", "/admin/historial", "/admin/historial/42", "/panel", "/panel/acceso", "/panel/personal", "/panel/invitacion/abc_DEF-123"])
       for (const account of [none, guest, fresh])
         expect(decideAccess(p, account), p).toBeNull();
     const local = "/admin/20000000-0000-4000-8000-000000000001";

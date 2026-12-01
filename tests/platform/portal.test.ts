@@ -14,7 +14,7 @@ describe("portales", () => {
 
   it.each([
     ["/admin", "admin"], ["/admin/empresas", "admin"], ["/admin/acceso", "admin"], ["/admin/auditoria", "admin"],
-    ["/api/platform-admin/data", "admin"], ["/onza", "admin"], ["/api/onza", "admin"],
+    ["/api/platform-admin/data", "admin"], ["/api/platform-admin/drafts", "admin"], ["/admin/pedidos", "admin"], ["/admin/historial/12", "admin"], ["/admin/clientes", "admin"], ["/onza", "admin"], ["/api/onza", "admin"],
     ["/panel", "negocios"], ["/panel/personal", "negocios"], ["/panel/invitacion/abcdefghijklmnopqrstu", "negocios"],
     ["/api/panel/commands", "negocios"], [`/admin/<uuid>`, "negocios"], [`/staff/<uuid>`, "negocios"],
     ["/equipo/acceso", "negocios"], ["/api/team", "negocios"], ["/api/loyalty", "negocios"],

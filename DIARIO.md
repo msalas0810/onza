@@ -43,10 +43,10 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | Destino nuevo: un solo Worker de Cloudflare `onza-demo` (etapa 10 del plan). Mientras tanto siguen los tres Workers `onza-*-dev` de D-2026-11-28-02 |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La próxima migración es la **045** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La **045** (historial del Mega Admin) existe en el repo pero **no está aplicada** en ninguna base remota. La próxima migración nueva es la **046** (el plan maestro reservaba 045/046 para el acceso demo y la asignación de locales: pasan a 046/047) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | Seguir `docs/plan-maestro.md` desde la etapa 2 (limpieza). Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
+| Siguiente tarea exacta | Mega Admin 2.0: aplicar la 045 en `onza-dev` (con autorización de Manu) y seguir la hoja de ruta de `docs/negocio/mega-admin-2.md` §5 (etapa A). En paralelo, `docs/plan-maestro.md` desde la etapa 2 (limpieza). Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
 
 ### Pendientes abiertos
 
@@ -97,6 +97,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-043 | Estaciones separadas cocina/barra y canal de envío de campañas (push/correo) | 2026-11-29 |
 | PEN-044 | Pedido anticipado con el local cerrado (hoy exige local abierto) y regalos entre clientes (deshabilitados) | 2026-11-29 |
 | PEN-045 | Probar en un navegador y en un iPhone real las pantallas 039–044 (inventario, ventas, finanzas, canje, referidos, hora de retiro) | 2026-11-29 |
+| PEN-046 | Mega Admin 2.0: la 045 no está aplicada en `onza-dev`; la ficha de pedido (`/admin/pedidos/[id]`) no se abrió en un navegador (el simulador local no creó un pedido); faltan los módulos de la hoja de ruta (`docs/negocio/mega-admin-2.md` §5: catálogo editable, liquidaciones, simulador de puntos, misiones, marketing, analytics, soporte) | 2026-12-01 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -125,6 +126,23 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-01-01 · Mega Admin 2.0, primera entrega: marco nuevo, búsqueda global, historial con deshacer/rehacer, papelera, borradores, pedidos y clientes
+
+- **Fecha:** 2026-11-30 (America/Costa_Rica; 2026-12-01 UTC)
+- **Persona:** Manu (encargo: rediseñar el Mega Admin como centro administrativo integral)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/determined-edison-qkcp2e` · el commit de esta entrada. No se tocó `main`, producción ni ninguna base remota.
+- **Auditoría:** qué existía por módulo y qué falta en `docs/negocio/mega-admin-2.md` §1 y §5. El encargo completo (13 módulos) no cabe en una sesión: se hicieron primero navegación, búsqueda, historial/recuperación y el desglose financiero, como pide el orden de ejecución.
+- **Qué cambió:**
+  - Migración **045** (`202612010045_admin_history.sql`, con reversión): versiones de solo inserción por trigger en tablas de configuración (nunca pedidos, pagos ni libros; nunca perfiles), restauración total o por campo hacia atrás o adelante con motivo, segundo factor, conflictos y auditoría; papelera; borradores por operador; búsqueda global; pedidos globales con canal y origen (simulado/real); ficha de pedido y de cliente; transacciones con su pedido de origen. Puntos, juego, planes y facturación: historial de solo lectura (sus RPC tienen reglas que una restauración se saltaría). Campos de estado congelados. El trigger nunca frena una operación.
+  - Interfaz: barra lateral agrupada, encabezado con atrás/adelante, búsqueda global (Ctrl/⌘+K), migas y deshacer/rehacer por pestaña; `DataTable` (buscar, filtrar, ordenar, exportar CSV, estado en la URL) en empresas, locales, pedidos, clientes, historial y transacciones; páginas nuevas `/admin/pedidos[/id]`, `/admin/clientes[/id]`, `/admin/historial[/id]` (comparador); KPIs de finanzas con desglose; alta de empresa con autoguardado.
+  - Rutas nuevas agregadas al inventario, a la política de acceso y al mapa de portales (sin eso el portal admin las habría bloqueado).
+- **Archivos clave:** `supabase/migrations/202612010045_admin_history.sql`, `src/features/platform/{nav.ts,admin-types.ts}`, `src/features/platform/components/{admin-header,admin-nav,data-table,history-panels,undo-stack,use-draft}.tsx?`, `src/app/admin/{pedidos,clientes,historial}/`, `src/app/api/platform-admin/{commands,drafts}/route.ts`, `docs/negocio/mega-admin-2.md`, `scripts/verify/mega-admin-2.mjs`.
+- **Verificado:** `tsc` sin errores; `eslint .` 0 errores (los 2 avisos previos); `vitest run` 80 archivos / 559 pruebas (incluye `tests/db/admin-history.test.ts`, 11 casos, y la reversión de la 045 dos veces); `next build` correcto; `scripts/verify/mega-admin-2.mjs` contra `npm run demo:local` (migraciones reales en PGlite) con Chromium: 33/33 comprobaciones (404 para no operadores en rutas nuevas, búsqueda, deshacer/rehacer, comparador con conflicto, papelera, borrador, tablas, móvil 390 px sin desplazamiento horizontal). Capturas fuera del repo.
+- **No verificado:** la 045 en Supabase real (no aplicada); la ficha de pedido en navegador (el simulador no aceptó crear un pedido de prueba; la RPC sí está probada en PGlite); tema oscuro; Safari de iPhone.
+- **Decisiones:** la restauración genérica solo en tablas cuyas reglas viven en restricciones (empresas, locales, categorías, productos); deshacer un alta no va por el historial; la papelera no se vacía (solo inserción). Numeración: esta migración tomó la 045.
+- **Pendientes / siguiente paso:** PEN-046. Aplicar la 045 en `onza-dev` cuando Manu lo autorice y repetir el verificador contra el despliegue; etapa A de la hoja de ruta.
 
 ### D-2026-11-29-02 · Unificar todo en `main` y respaldar antes del plan maestro
 

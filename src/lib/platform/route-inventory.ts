@@ -20,13 +20,13 @@ export type RouteRule = { pattern: RegExp; cls: RouteClass; gate: RouteGate; not
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 /** Páginas estáticas del panel de plataforma (conviven con /admin/[venueId], que es un uuid). */
-export const PLATFORM_PAGES = ["seguridad", "empresas", "establecimientos", "usuarios", "auditoria", "finanzas", "nueva-empresa", "nuevo-establecimiento"] as const;
+export const PLATFORM_PAGES = ["seguridad", "empresas", "establecimientos", "usuarios", "auditoria", "finanzas", "nueva-empresa", "nuevo-establecimiento", "pedidos", "clientes", "historial"] as const;
 
 export const ROUTE_RULES: readonly RouteRule[] = [
   // --- Plataforma (superadministrador) ---
   { pattern: /^\/admin$/, cls: "platform", gate: "operator" },
   { pattern: new RegExp(`^/admin/(${PLATFORM_PAGES.join("|")})(/[A-Za-z0-9-]+)*$`), cls: "platform", gate: "operator" },
-  { pattern: /^\/api\/platform-admin\/(data|commands)$/, cls: "platform", gate: "operator" },
+  { pattern: /^\/api\/platform-admin\/(data|commands|drafts)$/, cls: "platform", gate: "operator" },
   { pattern: /^\/onza(\/[a-z]+)?$/, cls: "platform", gate: "legacy-onza", note: "Economía, catálogo y moderación. Desde 044 la puerta acepta al operador único (Google + MFA) y, por compatibilidad, la membresía `onza`." },
   { pattern: /^\/api\/(onza|platform)$/, cls: "platform", gate: "legacy-onza", note: "Idem." },
 

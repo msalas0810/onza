@@ -37,6 +37,10 @@ export const PLATFORM_MESSAGES: Record<string, string> = {
   AUTH_ADMIN_FAILED: "El proveedor de autenticación no completó la acción. Intente de nuevo.",
   ACCOUNT_EXISTS: "Ya existe una cuenta con ese correo. Inicie sesión para aceptar la invitación.",
   WEAK_PASSWORD: "Use al menos 10 caracteres.",
+  NOT_RESTORABLE: "Ese cambio no se puede revertir desde el historial. Hágalo desde su módulo (archivar o eliminar).",
+  ALREADY_EXISTS: "El registro ya existe: no está en la papelera.",
+  PARENT_MISSING: "Primero restaure el registro del que depende (por ejemplo, la empresa o el local).",
+  RESTORE_INVALID: "Los valores anteriores ya no cumplen las reglas actuales. Corrija el registro desde su módulo.",
 };
 const CODES = Object.keys(PLATFORM_MESSAGES);
 const status = (code: string) =>

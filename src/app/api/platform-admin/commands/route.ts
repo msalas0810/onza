@@ -4,7 +4,9 @@ import { readJson } from "@/lib/audit-log";
 import { adminDb } from "@/lib/supabase/admin";
 import { guardPlatformRequest } from "@/lib/platform/guard";
 import { inviteUrl, newInviteToken } from "@/lib/platform/invite";
-import { commandSchema, normalizeOrganization } from "@/features/platform/schemas";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.generated";
+import { commandSchema, normalizeOrganization, type PlatformCommand } from "@/features/platform/schemas";
 import { noStore, platformFailure, rejectForeignOrigin } from "@/features/platform/http";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +29,15 @@ export async function POST(request: Request) {
   if (denied) return denied;
   try {
     const cmd = commandSchema.parse(await readJson(request, 30_000));
+    // Para deshacer/rehacer: las versiones que esta acción deja en el historial (solo las del operador, posteriores a esta marca).
+    const mark = await lastVersionId(db);
+    const response = await run(cmd);
+    return attachVersions(response, db, mark);
+  } catch (error) {
+    return platformFailure(error);
+  }
+
+  async function run(cmd: PlatformCommand): Promise<NextResponse> {
     switch (cmd.command) {
       case "onboard": {
         const { token, hash } = newInviteToken();
@@ -90,10 +101,30 @@ export async function POST(request: Request) {
         if (done.error) throw new Error("AUTH_ADMIN_FAILED");
         return ok(recorded);
       }
+      case "history_restore":
+        return ok(unwrap(await db.rpc("platform_version_restore", { input: { versionId: cmd.versionId, side: cmd.side, fields: cmd.fields ?? [], force: cmd.force ?? false, reason: cmd.reason, meta } })));
     }
-  } catch (error) {
-    return platformFailure(error);
   }
 }
 
 const ok = (result: unknown) => NextResponse.json({ ok: true, result }, { headers: noStore });
+
+type VersionItem = { id: number; op: string; label: string; title: string };
+
+async function lastVersionId(db: SupabaseClient<Database>): Promise<number | null> {
+  const { data, error } = await db.rpc("platform_versions_list", { input: { limit: 1 } });
+  if (error) return null;
+  return (data as { max_id?: number | null } | null)?.max_id ?? 0;
+}
+
+/** Agrega a una respuesta correcta las versiones reversibles que dejó (cambios y borrados; las altas se deshacen desde su módulo). */
+async function attachVersions(response: NextResponse, db: SupabaseClient<Database>, mark: number | null) {
+  if (mark === null || response.status !== 200) return response;
+  const body = (await response.clone().json()) as { ok?: boolean; result?: unknown };
+  if (!body.ok) return response;
+  const { data } = await db.rpc("platform_versions_list", { input: { after: mark, mine: true, limit: 50 } });
+  const versions = ((data as { items?: VersionItem[] } | null)?.items ?? [])
+    .filter((v) => v.op === "update" || v.op === "delete")
+    .map((v) => ({ id: v.id, title: `${v.label} · ${v.title}` }));
+  return NextResponse.json({ ...body, versions }, { headers: noStore });
+}
