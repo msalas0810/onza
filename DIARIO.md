@@ -44,7 +44,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–052** (052 = endurecimiento de seguridad, registrada como `202611300052`; comprobado el 2026-11-30). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. La próxima migración es la **053** |
-| Vista previa de la rama de desarrollo | **Funcionando**: https://onza-branch-preview.onza.workers.dev (Worker `onza-branch-preview`, base `onza-dev`, pagos `mock`). Última publicación 2026-12-01 (versión `b354befd`, manual, con la clave publicable correcta). **Los pushes todavía NO la publican bien**: el despliegue de Actions ya autentica en Cloudflare, pero la variable `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` de GitHub contiene un token personal de Supabase, no la clave publicable (PEN-051, crítico) |
+| Vista previa de la rama de desarrollo | **Funcionando**: https://onza-branch-preview.onza.workers.dev (Worker `onza-branch-preview`, base `onza-dev`, pagos `mock`), versión `b354befd` publicada a mano el 2026-12-01. **Los despliegues de Actions siguen bloqueados por la guarda**: el environment `branch-preview` tiene su propia `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` con el token `sbp_…`, que pisa a la variable correcta del repositorio (PEN-051) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | Desplegar la rama `claude/fervent-dijkstra-kp6nod` en `onza-clientes-dev` y probar allí el traslado de pedidos del invitado con la clave de servicio del Worker (D-2026-11-30-05). Manu: un inicio de sesión real con Google (PEN-046); configurar SMTP propio para altas por correo (PEN-015); credenciales de Apple y luego `APPLE_LOGIN=true`. **No** desactivar sesiones anónimas ni el registro por correo: ahora son parte del producto |
@@ -103,7 +103,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-048 | `onza-dev`: `platform_mfa_optional` quedó apagado y retirado (052). Siguen `staff_password_login=true` (equipo con contraseña) y `accounts_required=false`, solo para la demo; apagar la contraseña del equipo deja sin acceso al equipo actual hasta que Google funcione (PEN-046). Configuración de Auth pendiente de una persona (el token de la sesión no puede escribirla): contraseña mínima 8, protección contra contraseñas filtradas y captcha | 2026-11-30 |
 | PEN-049 | Despliegue automático de la Preview: el token de Cloudflare ya tiene permiso y el job `deploy` del run 46545077548 (intento 2) **publicó** `onza-branch-preview`. Lo que impide darlo por bueno es PEN-051. Siguen sin verificarse por API (403 desde la sesión) la regla *Deployment branches* del environment `branch-preview` y sus revisores. El namespace KV `onza-branch-preview-assets` quedó sin uso cuando Actions publicó con estáticos nativos: borrarlo cuando se confirme que ese camino es el definitivo | 2026-12-01 |
 | PEN-050 | Dos cuentas de Cloudflare: la del token de la API de la sesión (`65fcd343…`) contiene los Workers reales y ahora también `onza-branch-preview`; el conector MCP de Cloudflare ve otra cuenta con un solo `onza-clientes-dev` (creado el 2026-11-30). No se sabe a cuál apuntan los secrets de GitHub. El job `deploy` de `deploy-clientes-dev.yml` (rama `claude/fervent-dijkstra-kp6nod`) falló el 2026-11-30 y no se pudo leer el motivo (los logs de Actions están bloqueados) | 2026-11-30 |
-| PEN-051 | **CRÍTICO — credencial expuesta.** La variable de GitHub `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` tiene un valor `sbp_…` de 44 caracteres: un **token personal de Supabase** (acceso de gestión a la cuenta), no la clave publicable (`sb_publishable_…`). Quedó (1) compilado en el JavaScript público de la Preview entre 02:54 y la republicación manual, y (2) impreso 6 veces en el registro público del intento 2 del run 46545077548. La web ya se limpió (el archivo que lo contenía responde 404 y el bundle no tiene `sbp_`). **Falta, y solo puede hacerlo el dueño:** revocar ese token en Supabase → Account → Access Tokens, y después corregir la variable con la clave publicable (Supabase → Settings → API Keys) y borrar los registros del run (Actions → run → ⋯ → Delete all logs). Hasta revocarlo, hay que darlo por comprometido | 2026-12-01 |
+| PEN-051 | **CRÍTICO — credencial expuesta, causa localizada.** El valor `sbp_…` (token personal de Supabase) vive hoy como **variable del environment `branch-preview`** y pisa a la variable correcta del repositorio (el diagnóstico `diagnose=true` del run 46692320568 lo muestra: repositorio → `sb_publishable_` = true; environment → `sbp_` = true). Por eso el run 46688845091 fue cortado por la guarda antes de compilar. Está impreso en los registros públicos de los runs 46545077548 (intento 2) y 46688845091. **Falta, y solo puede hacerlo el dueño** (la API de environments no es alcanzable desde la sesión y el borrado fue denegado por el control de permisos): (1) revocar el token en Supabase → Account → Access Tokens; (2) GitHub → Settings → Environments → `branch-preview` → *Environment variables* → borrar `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la del repositorio ya es correcta); (3) borrar los registros de esos dos runs (Actions → run → ⋯ → *Delete all logs*). Después se reejecuta el despliegue | 2026-12-01 |
 | PEN-052 | Mega Admin 2.0: la 045 no está aplicada en `onza-dev`; la ficha de pedido (`/admin/pedidos/[id]`) no se abrió en un navegador (el simulador local no creó un pedido); faltan los módulos de la hoja de ruta (`docs/negocio/mega-admin-2.md` §5: catálogo editable, liquidaciones, simulador de puntos, misiones, marketing, analytics, soporte) | 2026-12-01 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
@@ -134,7 +134,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
-### D-2026-12-01-04 · Mega Admin 2.0: unión a main y migración 053 aplicada en onza-dev
+### D-2026-12-01-05 · Mega Admin 2.0: unión a main y migración 053 aplicada en onza-dev
 
 - **Fecha:** 2026-12-01 (UTC; America/Costa_Rica 2026-11-30)
 - **Persona:** Manu (encargo: «hazlo tú» sobre los tres pasos: unir, aplicar en base, desplegar)
@@ -148,7 +148,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** el recorrido de navegador contra `onza-dev` (no se desplegó la interfaz); la reversión `.down.sql` contra la base real.
 - **Pendientes / siguiente paso:** (a) Manu decide si la rama `claude/serene-bohr-guegup` (045–052) entra a `main`, porque el repo no tiene esos archivos y `onza-dev` sí; (b) crear la variable `CLOUDFLARE_DEPLOY_ENABLED` y los secretos, o autorizar el despliegue manual; (c) PEN-046 se actualiza con esto.
 
-### D-2026-12-01-03 · Mega Admin 2.0, primera entrega: marco nuevo, búsqueda global, historial con deshacer/rehacer, papelera, borradores, pedidos y clientes
+### D-2026-12-01-04 · Mega Admin 2.0, primera entrega: marco nuevo, búsqueda global, historial con deshacer/rehacer, papelera, borradores, pedidos y clientes
 
 - **Fecha:** 2026-11-30 (America/Costa_Rica; 2026-12-01 UTC)
 - **Persona:** Manu (encargo: rediseñar el Mega Admin como centro administrativo integral)
@@ -164,6 +164,26 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** la 045 en Supabase real (no aplicada); la ficha de pedido en navegador (el simulador no aceptó crear un pedido de prueba; la RPC sí está probada en PGlite); tema oscuro; Safari de iPhone.
 - **Decisiones:** la restauración genérica solo en tablas cuyas reglas viven en restricciones (empresas, locales, categorías, productos); deshacer un alta no va por el historial; la papelera no se vacía (solo inserción). Numeración: esta migración tomó la 045.
 - **Pendientes / siguiente paso:** PEN-046. Aplicar la 045 en `onza-dev` cuando Manu lo autorice y repetir el verificador contra el despliegue; etapa A de la hoja de ruta.
+
+### D-2026-12-01-03 · Despliegue automático desde Actions: bloqueado por una variable del environment que pisa a la del repositorio
+
+- **Fecha y hora:** 2026-12-01 (hora no registrada)
+- **Persona:** msalas0810 (pedido directo en la sesión)
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/serene-bohr-guegup` · `0f5b723` (diagnóstico) y el commit de esta entrada, todos con `[skip ci]`
+- **Qué cambió:** el workflow `deploy-dev-preview.yml` acepta `diagnose=true` (solo diagnóstico, sin pruebas ni publicación): dos jobs que imprimen verdadero/falso, uno sin environment y otro con `branch-preview`. Prueba nueva que fija que el diagnóstico nunca imprime valores.
+- **Verificado:**
+  - Disparo por API (`workflow_dispatch` sobre `4ec820c`, run 46688845091): `verify` pasó (11 min 26 s); `deploy` falló a los 35 s en la guarda `assert-dev-preview.mjs`, **antes de compilar y de publicar** (pasos de build y publicación omitidos). Mensaje: la clave contiene un token personal de Supabase. La guarda nueva funcionó como se diseñó.
+  - Ámbito del valor incorrecto, por el diagnóstico (run 46692320568): en el ámbito **repositorio**, `NEXT_PUBLIC_SUPABASE_URL` es la de `onza-dev`, la clave empieza por `sb_publishable_` y `DEV_PREVIEW_DEPLOY_ENABLED` es `true`; en el ámbito **environment `branch-preview`**, la clave empieza por `sbp_` y no por `sb_publishable_`. Una variable de environment tiene prioridad sobre la del repositorio con el mismo nombre, y el job `deploy` usa ese environment: por eso recibe el token.
+  - Cloudflare: ningún Worker cambió durante esta tarea (los seis conservan versión y fecha). La Preview vigente es la publicación manual `b354befd` (clave correcta); en navegador real: Google visible sin avisos, entrada como invitado, 4 locales, pedido simulado #7750D7 creado y cancelado, sin violaciones de CSP.
+- **No verificado:**
+  - Que el último commit se publique desde Actions y que un push despliegue solo: no se pudo, la guarda lo impide mientras el environment tenga la variable pisando a la del repositorio. El disparo automático por push sí quedó demostrado antes (run 46545077548) y el diagnóstico confirma que las variables del repositorio (clave, URL y activación) son correctas.
+  - Los secrets del environment y su regla de ramas: no se pueden leer desde la sesión.
+- **Decisiones:**
+  - No se intentó rodear la denegación: borrar una variable del environment es un cambio de configuración que no se pidió (solo se pidió verificar).
+  - No se volvió a disparar el despliegue: la guarda lo cortaría igual, y cada intento imprime el token en otro registro público.
+  - El diagnóstico se dejó como entrada opcional del workflow ya registrado (un archivo aparte no se registró porque se subió con `[skip ci]`).
+- **Pendientes / siguiente paso:** PEN-051: revocar el token, borrar la variable del environment, borrar los registros. Después, reejecutar el despliegue por API y comprobar que la versión de la Preview cambia y que un push posterior la actualiza.
 
 ### D-2026-12-01-02 · Reejecución del despliegue de la Preview y fuga de un token de Supabase
 
