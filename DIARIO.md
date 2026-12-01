@@ -43,7 +43,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial. Contiene Workers, juego, mega admin, portales, Google y 039–044. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | Destino nuevo: un solo Worker de Cloudflare `onza-demo` (etapa 10 del plan). Mientras tanto siguen los tres Workers `onza-*-dev` de D-2026-11-28-02 |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La **053** (historial del Mega Admin, antes 045) existe en el repo pero **no está aplicada** en `onza-dev`. `onza-dev` ya tiene 045–052 aplicadas desde la rama `claude/serene-bohr-guegup`, que no está en `main`. La próxima migración nueva es la **046** (el plan maestro reservaba 045/046 para el acceso demo y la asignación de locales: pasan a 046/047) |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–044** (comprobado el 2026-11-29), `accounts_required=true`, pagos **mock**. La **053** (historial del Mega Admin, antes 045) está aplicada en `onza-dev` desde D-2026-12-01-02; la interfaz aún no está desplegada. `onza-dev` ya tiene 045–052 aplicadas desde la rama `claude/serene-bohr-guegup`, que no está en `main`. La próxima migración nueva es la **046** (el plan maestro reservaba 045/046 para el acceso demo y la asignación de locales: pasan a 046/047) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | Mega Admin 2.0: aplicar la 045 en `onza-dev` (con autorización de Manu) y seguir la hoja de ruta de `docs/negocio/mega-admin-2.md` §5 (etapa A). En paralelo, `docs/plan-maestro.md` desde la etapa 2 (limpieza). Manu: poner el repo en privado, retirar Vercel, rotar la `service_role` (PEN-025) |
@@ -126,6 +126,20 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-01-02 · Mega Admin 2.0: unión a main y migración 053 aplicada en onza-dev
+
+- **Fecha:** 2026-12-01 (UTC; America/Costa_Rica 2026-11-30)
+- **Persona:** Manu (encargo: «hazlo tú» sobre los tres pasos: unir, aplicar en base, desplegar)
+- **IA:** Claude Code · claude-haiku-5-5
+- **Rama y commits:** PR #4 `claude/determined-edison-qkcp2e` → `main` (merge `04e4d46`, contiene `9ddab4b`); renumeración a 053 en `db3adb7`.
+- **Qué cambió:**
+  - Paso 1: PR #4 unido a `main`. Las fallas de CI (`supabase-integration` y 5 e2e de `checks`) ya existían idénticas en `main` desde el 29 de noviembre; los tipos, el lint y las 559 pruebas unitarias pasan.
+  - Paso 2 (parcial): `onza-dev` ya tenía 045–052 aplicadas desde la rama `claude/serene-bohr-guegup` (no en `main`). Para no chocar, la migración del historial pasó de 045 a **053** (`202612010053_admin_history.sql`, con su reversión). Revisado: ninguna función de 045–052 remotas coincide con las que define o redefine la 053. Aplicada en `onza-dev` con nombre `admin_history`; comprobado después: 14 tablas registradas, 14 triggers, funciones presentes, 1 operador intacto.
+  - Paso 3 (no hecho): el despliegue de Workers requiere la variable de repositorio `CLOUDFLARE_DEPLOY_ENABLED=true` y las credenciales de Cloudflare, que no están en esta sesión.
+- **Verificado:** `tsc`; `vitest` de `tests/db/admin-history.test.ts` y `platform-rollback.test.ts` (13/13) con la numeración 053; consulta de solo lectura sobre `onza-dev` después de aplicar.
+- **No verificado:** el recorrido de navegador contra `onza-dev` (no se desplegó la interfaz); la reversión `.down.sql` contra la base real.
+- **Pendientes / siguiente paso:** (a) Manu decide si la rama `claude/serene-bohr-guegup` (045–052) entra a `main`, porque el repo no tiene esos archivos y `onza-dev` sí; (b) crear la variable `CLOUDFLARE_DEPLOY_ENABLED` y los secretos, o autorizar el despliegue manual; (c) PEN-046 se actualiza con esto.
 
 ### D-2026-12-01-01 · Mega Admin 2.0, primera entrega: marco nuevo, búsqueda global, historial con deshacer/rehacer, papelera, borradores, pedidos y clientes
 
