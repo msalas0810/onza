@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const { email } = await requirePlatformPage("/admin/nueva-empresa");
   return (
-    <PlatformShell active="empresas" email={email}>
+    <PlatformShell active="negocios" email={email}>
       <h1>Nueva empresa</h1>
       <NewOrganizationWizard />
     </PlatformShell>

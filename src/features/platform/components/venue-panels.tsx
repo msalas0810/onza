@@ -6,10 +6,15 @@ import { SLUG_PATTERN, slugify } from "../validation";
 import { usePlatformApi } from "./platform-api";
 import { ConfirmAction } from "./common";
 import { PreorderSettings } from "./preorder-settings";
+import { notify, recordInverse } from "./undo-stack";
+import { duplicateVenue, restoreVenues, trashVenues } from "./negocios-actions";
 import type { ServiceModes, VenueDetail } from "../types";
 import styles from "./platform.module.css";
 
-/** Publicar, suspender, archivar y eliminar un establecimiento (la suspensión solo la aplica el superadministrador). */
+/**
+ * Publicar, suspender, duplicar y mover a la papelera un establecimiento. «Eliminar» no existe como borrado directo: va a la papelera
+ * (archiva) y se restaura con un clic; el borrado definitivo vive solo en la papelera.
+ */
 export function VenueActions({ venue }: { venue: VenueDetail["venue"] }) {
   const api = usePlatformApi();
   const router = useRouter();
@@ -19,9 +24,10 @@ export function VenueActions({ venue }: { venue: VenueDetail["venue"] }) {
     return r.ok ? null : r.message;
   };
   const suspended = Boolean(venue.suspended_at);
+  const archived = venue.publication_status === "archived";
   return (
     <div className={styles.actions}>
-      {venue.publication_status !== "published" && venue.publication_status !== "archived" && (
+      {venue.publication_status !== "published" && !archived && (
         <ConfirmAction label="Publicar" title="Publicar el establecimiento" description="Pasa a verse en el directorio (si está marcado como visible) y a recibir pedidos." onConfirm={act("publish")} />
       )}
       {!suspended ? (
@@ -29,18 +35,28 @@ export function VenueActions({ venue }: { venue: VenueDetail["venue"] }) {
       ) : (
         <ConfirmAction label="Levantar suspensión" title="Levantar la suspensión" description={`Motivo actual: ${venue.suspended_reason ?? "sin motivo"}.`} onConfirm={act("unsuspend")} />
       )}
-      {venue.publication_status !== "archived" ? (
-        <ConfirmAction label="Archivar" title="Archivar el establecimiento" danger description="Deja de verse y de recibir pedidos. Se conserva todo su historial." onConfirm={act("archive")} />
-      ) : (
-        <ConfirmAction label="Desarchivar" title="Desarchivar el establecimiento" description="Vuelve a borrador; después puede publicarlo." onConfirm={act("unarchive")} />
-      )}
-      <ConfirmAction label="Eliminar" title="Eliminar el establecimiento" danger requireText={venue.slug} disabled={venue.publication_status !== "archived"}
-        description="Solo se puede eliminar un establecimiento archivado y sin pedidos. No se puede deshacer."
-        onConfirm={async ({ typed }) => {
-          const r = await api.command({ command: "venue_delete", id: venue.id, confirmSlug: typed });
-          if (r.ok) router.replace("/admin/establecimientos");
+      <ConfirmAction label="Duplicar" title="Duplicar el establecimiento" description="Crea una copia como borrador cerrado, con su configuración, categorías y productos. No copia pedidos, personal ni plano."
+        onConfirm={async () => {
+          const r = await duplicateVenue(api, { id: venue.id, name: venue.name });
+          if (r.ok) router.refresh();
           return r.ok ? null : r.message;
         }} />
+      {!archived ? (
+        <ConfirmAction label="Mover a la papelera" title="Mover el establecimiento a la papelera" danger
+          description="Deja de verse y de recibir pedidos. Se conserva todo (personal, menú, plano y pedidos) y se restaura con un clic, desde la papelera o con Deshacer."
+          onConfirm={async () => {
+            const r = await trashVenues(api, [{ id: venue.id, name: venue.name }]);
+            if (r.ok) router.push("/admin/negocios");
+            return r.ok ? null : r.message;
+          }} />
+      ) : (
+        <ConfirmAction label="Restaurar" title="Restaurar el establecimiento" description="Vuelve como borrador; después puede publicarlo."
+          onConfirm={async () => {
+            const r = await restoreVenues(api, [{ id: venue.id, name: venue.name }]);
+            if (r.ok) router.refresh();
+            return r.ok ? null : r.message;
+          }} />
+      )}
     </div>
   );
 }
@@ -102,7 +118,7 @@ export function VenueEditor({ venue, mode = "platform" }: { venue: VenueDetail["
   );
 }
 
-export function NewVenueForm({ organizations }: { organizations: { id: string; name: string }[] }) {
+export function NewVenueForm({ organizations, onDone }: { organizations: { id: string; name: string }[]; onDone?: () => void }) {
   const api = usePlatformApi();
   const [org, setOrg] = useState(organizations[0]?.id ?? "");
   const [name, setName] = useState("");
@@ -118,8 +134,14 @@ export function NewVenueForm({ organizations }: { organizations: { id: string; n
     setError("");
     const r = await api.command<{ venue_id: string; menu_path: string }>({ command: "venue_create", organizationId: org, venue: { name, slug, zone } });
     setBusy(false);
-    if (r.ok) setDone({ id: r.result.venue_id, menuUrl: r.result.menu_path });
-    else setError(r.message);
+    if (!r.ok) return setError(r.message);
+    // Deshacer = archivar el local recién creado (va a la papelera); rehacer lo saca de ahí.
+    recordInverse(`crear «${name}»`, [{ command: "venue_status", id: r.result.venue_id, action: "archive", reason: "" }], [{ command: "venue_status", id: r.result.venue_id, action: "unarchive", reason: "" }]);
+    notify(`Se creó «${name}» en borrador. No se publica solo.`, { undoable: true, link: { href: `/admin/establecimientos/${r.result.venue_id}`, label: "Abrir el local" } });
+    if (onDone) {
+      setName(""); setSlug(""); setZone(""); setTouched(false);
+      onDone();
+    } else setDone({ id: r.result.venue_id, menuUrl: r.result.menu_path });
   }
   if (done)
     return (

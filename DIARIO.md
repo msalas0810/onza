@@ -43,7 +43,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | Versión oficial (`8f318e0` al cerrar D-2026-12-01-06). Contiene Workers, juego, Mega Admin 2.0, portales, acceso con invitado, endurecimiento 052 y migraciones 001–053. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–053** (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. La próxima migración es la **054** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–054** (054 = duplicar local, 2026-12-01) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. La próxima migración es la **054** |
 | Vista previa de la rama de desarrollo | **Funcionando con despliegue automático**: https://onza-branch-preview.onza.workers.dev. La publica GitHub Actions al empujar a `claude/serene-bohr-guegup`, que es la **única** rama autorizada (D-2026-12-01-06). El commit publicado lo informa `GET /api/health` (campo `commit`). Pagos `mock`, base `onza-dev`. La URL de `onza-dev` y la clave publicable salen de `config/dev-preview.public.json` y no de variables de GitHub (PEN-051) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
@@ -136,6 +136,32 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-01-08 · Mega Admin: todo dentro del panel, «Empresas y locales», papelera única y deshacer visible
+
+- **Fecha y hora:** 2026-12-01, tarde (America/Costa_Rica)
+- **Persona:** msalas0810 (aprobó la maqueta con «Apruébalo y programa todo»)
+- **IA:** Claude Code · claude-sonnet-5-5 (con tramos de `claude-haiku-5-5` en la misma sesión)
+- **Rama y commits:** `claude/determined-edison-qkcp2e` (commit y PR indicados al cierre en el chat; sin hash escrito aquí porque el commit incluye este archivo)
+- **Qué cambió:**
+  - **Un solo panel:** el menú lateral y el encabezado están en todas las páginas del Mega Admin. Menú: Inicio (Panel) · Negocios (Empresas y locales) · Operación (Pedidos, Clientes) · Dinero (Finanzas) · Fidelización y juego (Economía y campañas, Catálogo de avatares, Moderación de historias) · Sistema (Usuarios y permisos, Historial y papelera, Auditoría, Seguridad). El logotipo vuelve siempre al Panel; migas clicables y botón «← Volver».
+  - **`/onza`, `/onza/economia`, `/onza/catalogo`, `/onza/moderacion`** ahora solo redirigen a `/admin/negocios`, `/admin/economia`, `/admin/avatares`, `/admin/moderacion`. Se eliminó `platform-panel.tsx` y sus tres botones, los formularios sueltos de crear local / asignar personal / asignar empresa, y la asignación por UUID.
+  - **Empresas y locales** (`/admin/negocios`): pestañas Locales / Empresas / Papelera; crear, duplicar, administrar y «Eliminar». `/admin/empresas`, `/admin/establecimientos` y `/admin/nuevo-establecimiento` redirigen allí.
+  - **Eliminar = papelera:** archiva el local o cierra la empresa (con confirmación). Una barra persistente (no desaparece sola) ofrece Deshacer y Ver papelera. «Borrar para siempre» solo existe en la papelera y exige escribir el enlace; lo borrado queda en «Eliminados definitivamente» y se puede restaurar. Pedidos, pagos, comisiones y puntos nunca se borran ni se restauran (`VENUE_HAS_DATA` lo impide).
+  - **Deshacer/Rehacer** del encabezado cubre también estas acciones (comandos inversos además de versiones). Acciones en lote con casillas; mismas acciones por fila (Administrar, Duplicar, Eliminar).
+  - **Detalle del local** con pestañas Resumen, Personal, Menú, QR e Historial; personal por **invitación con correo** (enlace de un solo uso mostrado una vez).
+  - **Migración 054** `platform_venue_duplicate` (+ rollback): copia configuración, categorías y productos no archivados; borrador cerrado; sin personal ni pedidos; auditoría `venue.duplicate`. Aplicada en `onza-dev` (registrada como `202612010054`, SQL idéntico al archivo). Comandos nuevos `venue_duplicate` y `venue_assign_org`.
+  - **CSS:** en móvil la tabla ancha ya no ensancha la página (`.shell`/`.stack` con `minmax(0, 1fr)`, `.scroll` posicionado).
+- **Verificado:**
+  - `tsc` sin errores; `eslint` 0 errores (1 aviso previo en `upload-assets-kv.mjs`); `npm run build` correcto.
+  - `vitest` de `tests/platform`, `tests/lib` y los dos archivos SQL nuevos: 15 archivos / 126 pruebas en verde (incluye `nav`, `negocios-actions`, `venue-duplicate` y la reversión de 054).
+  - **Navegador real contra el entorno local** (`npm run demo:local`, operador con TOTP simulado): `node scripts/verify/mega-admin-negocios.mjs` → todas las comprobaciones en verde: redirecciones de `/onza*`, grupos del menú, logotipo al Panel, crear (aviso persistente + Deshacer), duplicar, eliminar con confirmación + Deshacer, lote de 2, papelera, restaurar, borrar para siempre con nombre escrito, restaurar eliminado, personal por correo, pestañas y Volver, empresa a papelera y Deshacer, 390 px sin desplazamiento horizontal, sin errores de JavaScript.
+- **No verificado:**
+  - La interfaz autenticada como operador en la Preview (Google + TOTP solo lo hace el dueño).
+  - Resultado de la suite completa de `vitest` (ver el cierre en el chat y el CI del PR).
+  - Contraste/lector de pantalla de las pantallas nuevas con herramienta automática.
+- **Decisiones:** «Eliminar» nunca borra de golpe; no se tocó el modelo de dinero ni los libros de puntos.
+- **Pendientes / siguiente paso:** fusionar, avanzar `claude/serene-bohr-guegup` y verificar `/api/health`; PEN-051 y PEN-046 siguen siendo del dueño.
 
 ### D-2026-12-01-07 · Sincronización completa, E2E corregidos y Preview automática verificada de extremo a extremo
 

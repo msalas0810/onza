@@ -22,7 +22,7 @@ export const PLATFORM_MESSAGES: Record<string, string> = {
   ORGANIZATION_HAS_VENUES: "La empresa todavía tiene establecimientos. Elimínelos primero.",
   ORGANIZATION_SUSPENDED: "La empresa está suspendida y no puede operar.",
   VENUE_NOT_ARCHIVED: "Para eliminar un establecimiento, primero debe archivarlo.",
-  VENUE_HAS_DATA: "El establecimiento tiene pedidos u otros datos y no se puede eliminar. Archívelo.",
+  VENUE_HAS_DATA: "El establecimiento tiene pedidos u otros datos y no se puede borrar para siempre. Se queda en la papelera, archivado, con todo su historial.",
   VENUE_NOT_IN_ORGANIZATION: "Uno de los establecimientos no pertenece a esta empresa.",
   VENUE_SUSPENDED: "El establecimiento está suspendido.",
   INVITATION_EXISTS: "Ya hay una invitación pendiente para ese correo.",

@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Redo2, Search, Undo2 } from "lucide-react";
 import { Notice } from "@/components/ui/primitives";
 import { NAV_ITEMS } from "../nav";
 import { usePlatformApi } from "./platform-api";
-import { pushRedo, pushUndo, takeRedo, takeUndo, useUndoState, type UndoEntry } from "./undo-stack";
+import { useUndoState } from "./undo-stack";
+import { useHistoryActions } from "./use-history-actions";
 import styles from "./platform.module.css";
 
 export type Crumb = { label: string; href?: string };
@@ -141,45 +142,8 @@ function GlobalSearch() {
 }
 
 function UndoRedo() {
-  const api = usePlatformApi();
-  const router = useRouter();
   const { undo, redo } = useUndoState();
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; versionId?: number } | null>(null);
-
-  const apply = useCallback(
-    async (entry: UndoEntry, side: "before" | "after") => {
-      // Deshacer revierte en orden inverso; rehacer, en el orden original.
-      const ids = side === "before" ? [...entry.versionIds].reverse() : entry.versionIds;
-      for (const versionId of ids) {
-        const r = await api.command<{ ok: boolean; error?: string }>(
-          { command: "history_restore", versionId, side, reason: side === "before" ? "Deshacer desde el panel" : "Rehacer desde el panel" },
-          { track: false },
-        );
-        if (!r.ok) return { text: r.message, versionId };
-        if (!r.result.ok) return { text: "El registro cambió después de esa acción. Revíselo en el comparador antes de revertir.", versionId };
-      }
-      return null;
-    },
-    [api],
-  );
-
-  async function run(kind: "undo" | "redo") {
-    const entry = kind === "undo" ? takeUndo() : takeRedo();
-    if (!entry) return;
-    setBusy(true);
-    setProblem(null);
-    const failure = await apply(entry, kind === "undo" ? "before" : "after");
-    setBusy(false);
-    if (failure) {
-      (kind === "undo" ? pushUndo : pushRedo)(entry);
-      setProblem(failure);
-      return;
-    }
-    (kind === "undo" ? pushRedo : pushUndo)(entry);
-    router.refresh();
-  }
-
+  const { run, busy, problem, clearProblem } = useHistoryActions();
   const lastUndo = undo.at(-1);
   const lastRedo = redo.at(-1);
   return (
@@ -197,7 +161,7 @@ function UndoRedo() {
           <Notice tone="warning" title="No se pudo revertir">
             {problem.text}{" "}
             {problem.versionId && <Link href={`/admin/historial/${problem.versionId}`}>Abrir el comparador</Link>}{" "}
-            <button type="button" className="btn quiet sm" onClick={() => setProblem(null)}>Cerrar</button>
+            <button type="button" className="btn quiet sm" onClick={clearProblem}>Cerrar</button>
           </Notice>
         </div>
       )}

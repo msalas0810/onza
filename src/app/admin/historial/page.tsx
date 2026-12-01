@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
 import { DraftsList } from "@/features/platform/components/history-panels";
-import { OP_LABELS, type DraftRow, type TrashRow, type VersionRow } from "@/features/platform/admin-types";
+import { OP_LABELS, type DraftRow, type VersionRow } from "@/features/platform/admin-types";
 import styles from "@/features/platform/components/platform.module.css";
 
 export const dynamic = "force-dynamic";
@@ -19,18 +20,13 @@ const changeColumns: Column[] = [
   { key: "actor", label: "Quién", filter: true },
   { key: "reason", label: "Motivo" },
 ];
-const trashColumns: Column[] = [
-  { key: "at", label: "Eliminado", type: "date" },
-  { key: "label", label: "Tipo", filter: true },
-  { key: "title", label: "Registro", hrefKey: "href" },
-  { key: "actor", label: "Quién" },
-  { key: "restorable", label: "Recuperable aquí" },
-];
 
 /** Historial y recuperación: cada cambio de configuración, la papelera y los borradores del operador. */
 export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const tab = TABS.find(([t]) => t === sp.tab)?.[0] ?? "cambios";
+  // Hay una sola papelera, y vive en Empresas y locales (con locales, empresas y eliminados definitivamente).
+  if (tab === "papelera") redirect("/admin/negocios?tab=papelera");
   const { db, email } = await requirePlatformPage("/admin/historial");
   const base = (t: string) => `/admin/historial?tab=${t}`;
   let body: React.ReactNode;
@@ -65,17 +61,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         {oldest && list.items.length === 300 && (
           <p><Link className="btn secondary sm" href={`${base("cambios")}&antes=${oldest}${sp.entidad ? `&entidad=${sp.entidad}` : ""}${sp.id ? `&id=${sp.id}` : ""}`}>Ver cambios anteriores</Link></p>
         )}
-      </>
-    );
-  } else if (tab === "papelera") {
-    const { data, error } = await db.rpc("platform_trash_list", { input: { q: (sp.q ?? "").slice(0, 100) } });
-    if (error) throw new Error(error.message);
-    const items = (data as unknown as { items: TrashRow[] }).items;
-    const rows: Row[] = items.map((t) => ({ id: t.id, at: t.at, label: t.label, title: t.title, href: `/admin/historial/${t.id}`, actor: t.actor_email ?? "Sistema", restorable: t.restorable ? "Sí" : "Desde su módulo" }));
-    body = (
-      <>
-        <p className={styles.muted}>Todo lo eliminado de empresas, locales, categorías y productos queda aquí con su contenido completo. Abra un registro para recuperarlo. La papelera no se vacía: el historial es de solo inserción.</p>
-        <DataTable id="t" columns={trashColumns} rows={rows} exportName="papelera" empty="La papelera está vacía." />
       </>
     );
   } else {

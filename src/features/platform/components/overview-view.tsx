@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatCrc, ORG_STATUS, type Overview } from "../types";
 import styles from "./platform.module.css";
 
-export function OverviewView({ data }: { data: Overview }) {
+export function OverviewView({ data, trashCount = 0 }: { data: Overview; trashCount?: number }) {
   const max = Math.max(1, ...data.by_day.map((d) => d.orders));
   const cards: [string, string | number, string?][] = [
     ["Empresas", data.organizations.total, `${data.organizations.active} activas · ${data.organizations.suspended} suspendidas`],
@@ -13,7 +13,7 @@ export function OverviewView({ data }: { data: Overview }) {
   return (
     <div>
       <div className={styles.head}>
-        <h1>Resumen global</h1>
+        <h1>Panel</h1>
         <span className={styles.muted}>Del {data.period.from} al {data.period.to}</span>
       </div>
       <div className={styles.cards}>
@@ -25,6 +25,25 @@ export function OverviewView({ data }: { data: Overview }) {
           </div>
         ))}
       </div>
+      <h2>Atajos</h2>
+      <nav className={styles.actions} aria-label="Atajos">
+        <Link className="btn" href="/admin/nueva-empresa">+ Nueva empresa</Link>
+        <Link className="btn secondary" href="/admin/negocios?nuevo=local">+ Nuevo local</Link>
+        <Link className="btn secondary" href="/admin/pedidos">Ver pedidos</Link>
+        <Link className="btn secondary" href="/admin/finanzas">Finanzas</Link>
+        <Link className="btn secondary" href="/admin/negocios?tab=papelera">Papelera{trashCount ? ` (${trashCount})` : ""}</Link>
+      </nav>
+      {(data.venues.without_organization > 0 || trashCount > 0) && (
+        <>
+          <h2>Requiere atención</h2>
+          <ul>
+            {data.venues.without_organization > 0 && (
+              <li>{data.venues.without_organization} locales no tienen empresa asignada. <Link href="/admin/negocios">Abrir Empresas y locales</Link> y asignarla en la pestaña Personal de cada local.</li>
+            )}
+            {trashCount > 0 && <li>Hay {trashCount} elementos en la <Link href="/admin/negocios?tab=papelera">papelera</Link>: restáurelos o bórrelos para siempre.</li>}
+          </ul>
+        </>
+      )}
       <h2>Pedidos por día</h2>
       <div className={styles.bars} role="img" aria-label={`Pedidos por día: máximo ${max}`}>
         {data.by_day.map((d) => (
@@ -47,9 +66,6 @@ export function OverviewView({ data }: { data: Overview }) {
           </tbody>
         </table>
       </div>
-      {data.venues.without_organization > 0 && (
-        <p className={styles.muted}>{data.venues.without_organization} establecimientos anteriores al modelo de empresas todavía no tienen empresa asignada.</p>
-      )}
     </div>
   );
 }

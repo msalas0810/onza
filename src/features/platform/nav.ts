@@ -1,6 +1,6 @@
 /**
  * Mapa del Mega Admin. Cada entrada apunta a una pantalla que EXISTE y funciona; los módulos que todavía no tienen pantalla no
- * aparecen (no hay botones sin función). El estado por módulo está en docs/negocio/mega-admin-2.md.
+ * aparecen (no hay botones sin función). «Empresas y locales» junta lista, alta, duplicado, personal, QR y papelera. El estado por módulo está en docs/negocio/mega-admin-2.md.
  */
 export type NavItem = { id: string; href: string; label: string; icon: NavIcon; keywords?: string };
 export type NavGroup = { label: string; items: readonly NavItem[] };
@@ -9,14 +9,11 @@ export type NavIcon =
   | "history" | "audit" | "lock" | "catalog" | "user";
 
 export const NAV_GROUPS = [
-  { label: "General", items: [{ id: "resumen", href: "/admin", label: "Dashboard", icon: "dashboard", keywords: "inicio kpi resumen" }] },
+  { label: "Inicio", items: [{ id: "resumen", href: "/admin", label: "Panel", icon: "dashboard", keywords: "inicio dashboard kpi resumen atajos" }] },
   {
     label: "Negocios",
     items: [
-      { id: "empresas", href: "/admin/empresas", label: "Empresas", icon: "building", keywords: "organizaciones clientes contratos" },
-      { id: "establecimientos", href: "/admin/establecimientos", label: "Establecimientos", icon: "store", keywords: "locales sucursales bares qr" },
-      { id: "nueva-empresa", href: "/admin/nueva-empresa", label: "Nueva empresa", icon: "plus", keywords: "alta asistente crear negocio" },
-      { id: "catalogo", href: "/onza/catalogo", label: "Catálogo de avatares", icon: "catalog", keywords: "artículos tienda importar" },
+      { id: "negocios", href: "/admin/negocios", label: "Empresas y locales", icon: "building", keywords: "empresas organizaciones establecimientos locales sucursales bares crear duplicar archivar eliminar personal qr contratos nueva" },
     ],
   },
   {
@@ -27,18 +24,22 @@ export const NAV_GROUPS = [
     ],
   },
   {
-    label: "Dinero y fidelización",
+    label: "Dinero",
+    items: [{ id: "finanzas", href: "/admin/finanzas", label: "Finanzas", icon: "wallet", keywords: "comisiones facturas transacciones conciliación" }],
+  },
+  {
+    label: "Fidelización y juego",
     items: [
-      { id: "finanzas", href: "/admin/finanzas", label: "Finanzas", icon: "wallet", keywords: "comisiones facturas transacciones conciliación" },
-      { id: "economia", href: "/onza/economia", label: "Puntos, juego y campañas", icon: "coins", keywords: "xp niveles monedas cashback referidos" },
-      { id: "moderacion", href: "/onza/moderacion", label: "Moderación", icon: "trophy", keywords: "historias reportes fraude" },
+      { id: "economia", href: "/admin/economia", label: "Economía y campañas", icon: "coins", keywords: "puntos cashback xp niveles monedas referidos campañas monetización" },
+      { id: "avatares", href: "/admin/avatares", label: "Catálogo de avatares", icon: "catalog", keywords: "artículos tienda importar csv" },
+      { id: "moderacion", href: "/admin/moderacion", label: "Moderación de historias", icon: "trophy", keywords: "historias reportes fraude" },
     ],
   },
   {
     label: "Sistema",
     items: [
       { id: "usuarios", href: "/admin/usuarios", label: "Usuarios y permisos", icon: "users", keywords: "miembros operadores roles" },
-      { id: "historial", href: "/admin/historial", label: "Historial y papelera", icon: "history", keywords: "versiones restaurar deshacer borradores" },
+      { id: "historial", href: "/admin/historial", label: "Historial y papelera", icon: "history", keywords: "versiones restaurar deshacer borradores papelera eliminados" },
       { id: "auditoria", href: "/admin/auditoria", label: "Auditoría", icon: "audit", keywords: "registro acciones" },
       { id: "seguridad", href: "/admin/seguridad", label: "Seguridad", icon: "lock", keywords: "segundo factor totp" },
     ],
