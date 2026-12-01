@@ -3,11 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isConfigured, supabaseConfig } from "@/lib/supabase/config";
 import { classifyRoute, isRouteInventoried } from "@/lib/platform/route-inventory";
 import { currentPortal, portalServes, PORTAL_HOME } from "@/lib/portal";
+import { demoLoginAllowed } from "@/features/demo/roles";
 import { platformPageDecision } from "@/lib/platform/proxy-gate";
 import { clientIpOf, requestIdOf } from "@/lib/platform/log";
 import {
   accountsRequired,
   decideAccess,
+  guestOrdersAllowed,
   type Account,
 } from "@/lib/access-policy";
 const PASS_THROUGH = /^\/(api|auth)(\/|$)/;
@@ -15,6 +17,9 @@ const STAFF_AREA = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/locales$/;
 export async function proxy(request: NextRequest) {
   // Denegar por defecto: una ruta que no está en el inventario (src/lib/platform/route-inventory.ts) no existe para nadie.
   if (!isRouteInventoried(request.nextUrl.pathname))
+    return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+  // Herramientas de prueba: fuera del sandbox no existen (404 real; una página que llama a notFound() ya transmitida respondería 200).
+  if (request.nextUrl.pathname === "/interno" && !demoLoginAllowed())
     return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
   // Portal del despliegue (ONZA_PORTAL): lo que no es de este portal no existe aquí. La raíz lleva al inicio del portal.
   const portal = currentPortal();
@@ -42,9 +47,10 @@ export async function proxy(request: NextRequest) {
   // Un fallo transitorio de Auth no es «sin sesión»: no se redirige al acceso ni se adivina la cuenta. Se pide reintentar.
   if (authError && transientFailure(authError) && !PASS_THROUGH.test(pathname))
     return retryResponse(request);
-  // Páginas del panel de plataforma: la decisión se toma ACÁ para que quien no es el operador reciba un 404 real.
+  // Páginas del panel de plataforma y de economía (/onza): desde 048 ambas son solo del operador único. La decisión se toma ACÁ
+  // para que quien no es el operador reciba un 404 real.
   const rule = classifyRoute(pathname);
-  if (rule?.gate === "operator" && !pathname.startsWith("/api/")) {
+  if ((rule?.gate === "operator" || rule?.gate === "legacy-onza") && !pathname.startsWith("/api/")) {
     const decision = await platformPageDecision(db, data.user, authError, {
       requestId: requestIdOf(request),
       ip: clientIpOf(request),
@@ -87,7 +93,7 @@ export async function proxy(request: NextRequest) {
       mustChangePassword: value?.mustChangePassword === true,
     };
   }
-  const target = decideAccess(pathname, account, request.nextUrl.search);
+  const target = decideAccess(pathname, account, request.nextUrl.search, guestOrdersAllowed());
   return target ? redirect(request, response, target) : response;
 }
 function transientFailure(error: { name?: string; status?: number }) {

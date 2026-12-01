@@ -35,17 +35,23 @@ const MONTHS = [
 export function OnboardingForm({
   next,
   defaultName,
+  defaultUsername = "",
+  defaultPhone = "",
 }: {
   next: string;
   defaultName: string;
+  /** Sugerido a partir del nombre o del correo de Google: la persona solo lo confirma. */
+  defaultUsername?: string;
+  /** Teléfono ya conocido de la cuenta (por ejemplo, verificado por SMS). */
+  defaultPhone?: string;
 }) {
   const router = useRouter();
   const year = new Date().getFullYear();
   const [f, setF] = useState({
     fullName: defaultName,
-    username: "",
+    username: defaultUsername,
     phoneCountry: "+506",
-    phone: "",
+    phone: defaultPhone.startsWith("+506") ? defaultPhone.slice(4) : "",
     day: "",
     month: "",
     year: "",

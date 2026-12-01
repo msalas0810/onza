@@ -79,8 +79,8 @@ async function nowCR(db: Db) {
 }
 
 /** Pedido real hasta cobro capturado: cliente crea, barra acepta y marca listo, y el cobro se confirma con el código. */
-async function paidOrder(db: Db, key: string, customer: string = ids.customer) {
-  await actor(db, customer, `device-${key}`, false);
+async function paidOrder(db: Db, key: string, customer: string = ids.customer, anonymous = false) {
+  await actor(db, customer, `device-${key}`, anonymous);
   const made = await command(db, createInput(key));
   await actor(db, ids.staff, `bar-${key}`, false);
   await command(db, {
@@ -315,7 +315,7 @@ describe("fidelización · acumulación al confirmar el cobro", () => {
     }
   });
 
-  it("no abona con el programa apagado, ni a una cuenta sin perfil completo", async () => {
+  it("no abona con el programa apagado ni a una compra de invitado; sí a una cuenta registrada sin perfil (051)", async () => {
     const db = await setup();
     try {
       await saveProgram(db, { enabled: false, basePercent: 10 });
@@ -323,8 +323,10 @@ describe("fidelización · acumulación al confirmar el cobro", () => {
       expect(await earnRows(db, off.orderId)).toEqual([]);
 
       await saveProgram(db, { enabled: true, basePercent: 10 });
-      const guest = await paidOrder(db, "earn-guest", ids.other);
+      const guest = await paidOrder(db, "earn-guest", ids.other, true);
       expect(await earnRows(db, guest.orderId)).toEqual([]);
+      const noProfile = await paidOrder(db, "earn-no-profile", ids.other);
+      expect((await earnRows(db, noProfile.orderId)).length).toBeGreaterThan(0);
     } finally {
       await db.close();
     }

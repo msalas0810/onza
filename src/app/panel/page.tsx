@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentAccount } from "@/lib/account";
+import { staffHome } from "@/features/team/server/staff-home";
 import { loadPanel } from "@/lib/platform/panel-session";
 import { PanelShell } from "@/features/platform/components/panel-shell";
 import { formatCrc, type PanelSummary } from "@/features/platform/types";
@@ -10,6 +13,13 @@ const STATUS_LABELS: Record<string, string> = { queued: "En cola", preparing: "P
 export default async function Page({ searchParams }: { searchParams: Promise<{ empresa?: string; local?: string; dias?: string }> }) {
   const sp = await searchParams;
   const { db, orgs, org, venue } = await loadPanel("/panel", sp);
+  // Los roles operativos (empleado, cocina) no ven el resumen de la empresa: `org_summary` no los admite y daría error.
+  if (org && ["staff", "kitchen"].includes(org.role)) redirect(await staffHome());
+  if (!org) {
+    // Empleados y administradores de un local sin empresa entran por la misma puerta: van a su barra o a su administración.
+    const { account } = await currentAccount();
+    if (account.kind === "staff") redirect(await staffHome());
+  }
   if (!org)
     return (
       <div className={styles.auth}><div className={styles.authBox}><h1>Panel de empresa</h1><p>Su cuenta no pertenece a ninguna empresa. Pida una invitación a quien administra la suya.</p></div></div>

@@ -9,7 +9,8 @@ it("el acceso demo está apagado salvo que se pida con su propio indicador", () 
   expect(demoEnabled()).toBe(false);
 });
 
-it("necesita el modo demo y el indicador a la vez", () => {
+it("necesita el modo demo y el indicador a la vez, y ONZA_ENV=sandbox", () => {
+  vi.stubEnv("ONZA_ENV", "sandbox");
   vi.stubEnv("DEMO_MODE", "false");
   vi.stubEnv("DEMO_LOGIN_ENABLED", "true");
   expect(demoEnabled()).toBe(false);

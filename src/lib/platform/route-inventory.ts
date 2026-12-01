@@ -8,7 +8,7 @@
  *
  * `gate` documenta la comprobación REAL de cada ruta (no solo su etiqueta):
  *  - operator:    guardPlatformRequest / requirePlatformPage (un solo correo, verificado, sesión viva, segundo factor en acciones sensibles).
- *  - legacy-onza: el acceso anterior por membresía con rol `onza` (/onza y sus API). NO es el control de un solo correo: deuda registrada.
+ *  - legacy-onza: rutas de economía (/onza y sus API). Desde 048 `is_onza()` es solo el operador único con Google; la membresía `onza` quedó inerte. Las páginas se resuelven en el proxy como las de plataforma (404 real).
  *  - member:      membresía de local o de empresa.
  *  - session:     cuenta de cliente con sesión.
  *  - token:       invitación o enlace con token secreto.
@@ -27,7 +27,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/admin$/, cls: "platform", gate: "operator" },
   { pattern: new RegExp(`^/admin/(${PLATFORM_PAGES.join("|")})(/[A-Za-z0-9-]+)*$`), cls: "platform", gate: "operator" },
   { pattern: /^\/api\/platform-admin\/(data|commands|drafts)$/, cls: "platform", gate: "operator" },
-  { pattern: /^\/onza(\/[a-z]+)?$/, cls: "platform", gate: "legacy-onza", note: "Economía, catálogo y moderación. Desde 044 la puerta acepta al operador único (Google + MFA) y, por compatibilidad, la membresía `onza`." },
+  { pattern: /^\/onza(\/[a-z]+)?$/, cls: "platform", gate: "legacy-onza", note: "Economía, catálogo y moderación. Desde 048 la puerta es solo el operador único con sesión de Google." },
   { pattern: /^\/api\/(onza|platform)$/, cls: "platform", gate: "legacy-onza", note: "Idem." },
 
   // --- Públicas por diseño (acceso del operador y de empresas, invitaciones por token) ---
@@ -53,7 +53,10 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/auth\/callback$/, cls: "public", gate: "none" },
   { pattern: /^\/api\/(catalog|commands|orders|social|game|game\/coins|rewards|health)$/, cls: "public", gate: "session" },
   { pattern: /^\/api\/auth\/google(\/nonce)?$/, cls: "public", gate: "none", note: "Inicio de sesión con Google: verifica el ID token, el nonce y la política del portal en el servidor." },
-  { pattern: /^\/api\/demo-session$/, cls: "public", gate: "none", note: "Solo con DEMO_MODE=true." },
+  { pattern: /^\/api\/auth\/guest-ticket(\/claim)?$/, cls: "public", gate: "session", note: "Comprobante firmado de invitado y traslado de sus pedidos al entrar (solo la propia sesión)." },
+  { pattern: /^\/api\/auth\/phone\/(send|verify)$/, cls: "public", gate: "none", note: "Código por SMS: límites por teléfono e IP en la base antes de enviar o verificar." },
+  { pattern: /^\/api\/demo-session$/, cls: "public", gate: "none", note: "Solo en el sandbox y con código de tester." },
+  { pattern: /^\/interno$/, cls: "public", gate: "none", note: "Herramientas de prueba: 404 fuera del sandbox; dentro, pide el código de tester para abrir cualquier rol." },
   { pattern: /^\/(_next|access|brand|fonts|demo-venues|demo-products)\//, cls: "public", gate: "none", note: "Archivos estáticos." },
   { pattern: /^\/(favicon\.ico|manifest\.webmanifest)$/, cls: "public", gate: "none" },
   { pattern: /^\/__nextjs/, cls: "public", gate: "none", note: "Herramientas internas de Next en desarrollo." },

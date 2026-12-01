@@ -628,6 +628,7 @@ export type Database = {
           map_y: string | null;
           redeemed_minor: number;
           scheduled_for: string | null;
+          guest: boolean;
         };
         Insert: {
           id?: string;
@@ -655,6 +656,7 @@ export type Database = {
           map_y?: string | null;
           redeemed_minor?: number;
           scheduled_for?: string | null;
+          guest?: boolean;
         };
         Update: {
           id?: string;
@@ -682,6 +684,7 @@ export type Database = {
           map_y?: string | null;
           redeemed_minor?: number;
           scheduled_for?: string | null;
+          guest?: boolean;
         };
         Relationships: [];
       };
@@ -1454,6 +1457,14 @@ export type Database = {
       platform_orders_list: { Args: { input?: Json }; Returns: Json };
       platform_order_get: { Args: { p_id: string }; Returns: Json };
       platform_customer_get: { Args: { p_id: string }; Returns: Json };
+      otp_guard: {
+        Args: { p_phone: string; p_ip_hash: string; p_kind: string };
+        Returns: string;
+      };
+      claim_guest_orders: {
+        Args: { p_guest: string; p_user: string };
+        Returns: number;
+      };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

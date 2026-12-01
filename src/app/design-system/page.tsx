@@ -15,6 +15,7 @@ import { VenueProfile } from "@/features/admin/components/venue-profile";
 import { ProductMenu } from "@/features/catalog/components/product-menu";
 import { ProductEditorSample } from "./product-editor-sample";
 import { ControlsSample } from "./controls-sample";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import type { Product, Venue } from "@/features/catalog/server/queries";
 import type { VenueCardData } from "@/features/catalog/components/venue-card";
 
@@ -53,7 +54,11 @@ const sampleVenue: Venue = {
   suspended_at: null,
   suspended_reason: null,
   suspended_by: null,
-  service_modes: { dine_in: true, pickup: true, delivery: { enabled: false, zones: [], fee_minor: 0, min_order_minor: 0 } },
+  service_modes: {
+    dine_in: true,
+    pickup: true,
+    delivery: { enabled: false, zones: [], fee_minor: 0, min_order_minor: 0 },
+  },
   brand_color: null,
 };
 
@@ -271,6 +276,27 @@ export default function DesignSystem() {
           />
           <PhotoFallback name="Paloma" />
           <ErrorState message="No pudimos confirmar el cobro. Consultá el estado antes de reintentar." />
+        </section>
+        <section className="stack" aria-label="Movimiento al hacer scroll">
+          <h2>Movimiento</h2>
+          <p className="muted">
+            El scroll es suave (Lenis) y cada bloque entra con un revelado corto
+            (GSAP). Con «reducir movimiento» activo, todo queda en su estado
+            final.
+          </p>
+          <ScrollReveal>
+            <StatusBadge>Bloque 1 · se revela al entrar</StatusBadge>
+          </ScrollReveal>
+          <ScrollReveal>
+            <StatusBadge tone="success">
+              Bloque 2 · se revela al entrar
+            </StatusBadge>
+          </ScrollReveal>
+          <ScrollReveal>
+            <StatusBadge tone="warning">
+              Bloque 3 · se revela al entrar
+            </StatusBadge>
+          </ScrollReveal>
         </section>
       </div>
     </div>

@@ -26,6 +26,23 @@
         "ENABLE_DESIGN_SYSTEM": "false"
       }
     },
+    // Vista previa de la rama de desarrollo (workflow deploy-dev-preview.yml). Worker propio: no pisa preview (main), production
+    // ni los portales *-dev, que hoy corren código compilado fuera de este repo.
+    "branch-preview": {
+      "name": "onza-branch-preview",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-branch-preview" }],
+      "vars": {
+        "ONZA_ENV": "preview",
+        // Igual que clientes-dev: invitados que compran sin cuenta (docs/seguridad-acceso.md). DEMO_LOGIN_ENABLED NO va: es solo del sandbox.
+        "GUEST_ORDERS": "true",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
     "production": {
       "name": "onza",
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza" }],
@@ -39,12 +56,31 @@
         "ENABLE_DESIGN_SYSTEM": "false"
       }
     },
+    // Entorno demo AISLADO: su propia base de Supabase (datos ficticios, contraseña y MFA opcionales), un solo Worker que sirve los
+    // tres portales y acceso con un clic a los cuatro roles. Es el ÚNICO entorno con DEMO_LOGIN_ENABLED (ver src/features/demo/roles.ts).
+    "sandbox": {
+      "name": "onza-sandbox",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-sandbox" }],
+      "vars": {
+        "ONZA_ENV": "sandbox",
+        "ACCOUNTS_REQUIRED": "true",
+        "GUEST_ORDERS": "true",
+        "DEMO_MODE": "true",
+        "DEMO_LOGIN_ENABLED": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    },
     "clientes-dev": {
       "name": "onza-clientes-dev",
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-clientes-dev" }],
       "vars": {
         "ONZA_ENV": "dev",
         "ONZA_PORTAL": "clientes",
+        // Invitados: explorar, pedir y seguir el pedido sin cuenta; premios y juego siguen siendo de cuentas con Google (docs/seguridad-acceso.md).
+        "GUEST_ORDERS": "true",
         "ACCOUNTS_REQUIRED": "true",
         "DEMO_MODE": "true",
         "PAYMENT_PROVIDER": "mock",

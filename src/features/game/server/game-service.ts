@@ -1,5 +1,5 @@
 import "server-only";
-import { serverDb } from "@/lib/supabase/server";
+import { requestUser } from "@/lib/supabase/request-user";
 import { adminDb } from "@/lib/supabase/admin";
 import { assertMockPayments } from "@/features/payments/server/provider";
 import {
@@ -17,11 +17,7 @@ import {
 
 /** Todo el juego social pasa por funciones de la base que validan cuenta, edad y alcance (migraciones 029–032). */
 async function db() {
-  const client = await serverDb();
-  const {
-    data: { user },
-    error,
-  } = await client.auth.getUser();
+  const { db: client, user, error } = await requestUser();
   if (error && ((error.status ?? 0) >= 500 || error.name === "AuthRetryableFetchError"))
     throw new Error("CONNECTION_ERROR");
   if (error || !user) throw new Error("SESSION_REQUIRED");

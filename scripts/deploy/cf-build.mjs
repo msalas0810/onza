@@ -16,6 +16,7 @@ import {
   publicOnlyNextEnv,
   secretEntries,
 } from "../lib/worker-env.mjs";
+import { secretShapedSupabaseKey, secretsInText } from "../lib/supabase-keys.mjs";
 
 const FREE_PLAN_KIB = 3 * 1024;
 const OUT = ".open-next";
@@ -25,6 +26,16 @@ let checked = false;
 process.on("exit", () => {
   if (!checked) rmSync(OUT, { recursive: true, force: true });
 });
+
+// Una variable NEXT_PUBLIC_* se compila dentro del JavaScript público. Si la clave «publicable» es en realidad un secreto,
+// se corta antes de compilar (y sin imprimir el valor).
+const publishableShape = secretShapedSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+if (publishableShape) {
+  console.error(
+    `✗ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY contiene un ${publishableShape}: iría al JavaScript público. Revocalo y cargá la clave publicable (sb_publishable_…).`,
+  );
+  process.exit(1);
+}
 
 execFileSync("npx", ["--no-install", "opennextjs-cloudflare", "build"], {
   stdio: "inherit",
@@ -60,7 +71,8 @@ for (const path of walk(OUT)) {
     rmSync(path);
     continue;
   }
-  const keys = leakedSecretKeys(readFileSync(path, "utf8"), secrets);
+  const content = readFileSync(path, "utf8");
+  const keys = [...leakedSecretKeys(content, secrets), ...secretsInText(content)];
   if (keys.length) leaks.push(`${path}: ${[...new Set(keys)].join(", ")}`);
 }
 if (leaks.length) {

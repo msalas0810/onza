@@ -112,7 +112,7 @@ describe("referidos", () => {
     try {
       await actor(db, ids.admin, "adm", false);
       await expect(db.query("select public.economy_referral_settings_save($1::jsonb)", [JSON.stringify({ referrerCoins: 10, referredCoins: 5, minOrderMinor: 1000, monthlyCap: 3 })])).rejects.toThrow(/NOT_AUTHORIZED/);
-      await owner(db, "insert into public.memberships(user_id,venue_id,role) values($1,$2,'onza') on conflict do nothing", [ids.admin, ids.patio]);
+      await owner(db, "insert into auth.users(id,email,email_confirmed_at) values($1,'admin.choliempresas@gmail.com',now()) on conflict(id) do update set email=excluded.email, email_confirmed_at=now()", [ids.admin]);
       await actor(db, ids.admin, "adm2", false);
       await db.query("select public.economy_referral_settings_save($1::jsonb)", [JSON.stringify({ referrerCoins: 10, referredCoins: 5, minOrderMinor: 1000, monthlyCap: 3 })]);
       expect((await owner(db, "select referral_referrer_coins as a,referral_monthly_cap as c from public.economy_settings"))[0]).toEqual({ a: 10, c: 3 });
