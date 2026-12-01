@@ -2,6 +2,10 @@
 
 Maqueta de la capa social de ONZA para revisar producto y diseño. **No es una función implementada**: todo vive en el navegador con datos ficticios.
 
+## Integración con la app de pedidos
+
+ONZA Social es un extra de la app de pedidos: se abre desde Explorar («Social») y Cuenta («ONZA Social (extra)»), ocupa la pantalla completa y vuelve a pedidos con «‹ ONZA». La barra inferior de pedidos no cambia. Los locales de demostración que existen en el catálogo real (`realSlug`: `sala-norte`, `patio-central`, `club-cero`) enlazan con «Pedir en ONZA» a `/v/<slug>`. Los datos sociales siguen siendo de ejemplo.
+
 ## Aislamiento
 
 - Ruta única `/preview/social`, clasificada como pública en `src/lib/platform/route-inventory.ts` (sin sesión, sin Supabase).

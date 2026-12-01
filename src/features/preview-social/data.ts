@@ -29,6 +29,8 @@ export const product = (id: string) => PRODUCTS.find((p) => p.id === id);
 export type Bar = {
   id: string; name: string; zone: Zone; cat: Category; x: number; y: number; hue: number; cashbackPct: number;
   about: string; cover?: string; open: string; menu: string[];
+  /** Slug del local en el catálogo real de ONZA (solo los locales de demostración que ya existen allí). */
+  realSlug?: string;
 };
 const B = (id: string, name: string, zone: Zone, cat: Category, x: number, y: number, hue: number, about: string, cover?: string): Bar => ({
   id, name, zone, cat, x, y, hue, about, cover, cashbackPct: [3, 4, 5, 6][id.length % 4], open: cat === "Club" ? "20:00 – 03:00" : cat === "Cervecería" ? "13:00 – 00:00" : "16:00 – 01:00",
@@ -51,10 +53,10 @@ const RAW_BARS: Bar[] = [
   B("faro-azul", "Faro Azul", "Playa del Coco", "Playa", 410, 150, 205, "Terraza sobre el muelle con luces cálidas."),
   B("muelle-9", "Muelle 9", "Playa del Coco", "Playa", 450, 190, 215, "Barra de mariscos y cerveza helada."),
   B("brasa-norte", "Brasa Norte", "Playa del Coco", "Rooftop", 470, 130, 12, "Parrilla y cócteles ahumados con vista al puerto."),
-  B("club-cero", "Club Cero", "Playa del Coco", "Club", 500, 175, 330, "Pista, DJ residentes y barra iluminada.", "/demo-venues/club-cero-cover.jpg"),
+  { ...B("club-cero", "Club Cero", "Playa del Coco", "Club", 500, 175, 330, "Pista, DJ residentes y barra iluminada.", "/demo-venues/club-cero-cover.jpg"), realSlug: "club-cero" },
   B("luz-coco", "Luz de Coco", "Playa del Coco", "Cócteles", 430, 230, 310, "Cócteles de coco, ron y especias."),
-  B("patio-central", "Patio Central", "Liberia", "Cócteles", 620, 330, 255, "Patio de piedra con mesas largas en el centro.", "/demo-venues/patio-central-cover.jpg"),
-  B("sala-norte", "Sala Norte", "Liberia", "Música en vivo", 680, 290, 340, "Sala íntima con escenario y buena acústica.", "/demo-venues/sala-norte-cover.jpg"),
+  { ...B("patio-central", "Patio Central", "Liberia", "Cócteles", 620, 330, 255, "Patio de piedra con mesas largas en el centro.", "/demo-venues/patio-central-cover.jpg"), realSlug: "patio-central" },
+  { ...B("sala-norte", "Sala Norte", "Liberia", "Música en vivo", 680, 290, 340, "Sala íntima con escenario y buena acústica.", "/demo-venues/sala-norte-cover.jpg"), realSlug: "sala-norte" },
   B("sabana", "Sabana Taproom", "Liberia", "Cervecería", 720, 360, 40, "Cervecería de galera con mesas de campo."),
   B("calle-real", "Calle Real", "Liberia", "Cócteles", 590, 390, 280, "Esquina clásica con coctelería de barra."),
   B("tierra-seca", "Tierra Seca", "Liberia", "Música en vivo", 650, 430, 20, "Ska, folk y cumbia los viernes."),

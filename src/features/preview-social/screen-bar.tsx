@@ -36,6 +36,7 @@ export function BarScreen({ param }: { param: string }) {
         <div className="sp-row sp-wrap">
           {here ? <span className="sp-pill sp-pill-ok"><Check size={14} aria-hidden="true" />Check-in activo</span> : <button className="sp-btn" onClick={() => dispatch({ t: "checkIn", barId: b.id })}><MapPin size={16} aria-hidden="true" />{visited ? "Hacer check-in" : "Check-in y desbloquear"}</button>}
           <button className="sp-btn sp-btn-ghost" onClick={() => setTab("menu")}><Wine size={16} aria-hidden="true" />Abrir el menú</button>
+          {b.realSlug && <a className="sp-btn sp-btn-ghost" href={`/v/${b.realSlug}`}><ShoppingBag size={16} aria-hidden="true" />Pedir en ONZA</a>}
           <button className="sp-btn sp-btn-ghost" onClick={() => dispatch({ t: "favorite", barId: b.id })} aria-pressed={me.favorites.includes(b.id)}>{me.favorites.includes(b.id) ? "En favoritos" : "Favorito"}</button>
         </div>
         <button className="sp-presence-chip" onClick={() => go("presence", b.id)} aria-label={`${present.length} personas presentes. Ver quiénes`}>

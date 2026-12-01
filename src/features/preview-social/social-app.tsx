@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Compass, Home, RotateCcw, Sparkles, Trophy, User, Wine, Gift } from "lucide-react"
 import { useEffect, type ReactNode } from "react"
 import { AppProvider, TABS, useApp, type Screen, type Tab } from "./app-context"
@@ -143,7 +144,7 @@ function Shell() {
         <p className="sp-muted sp-xs">Probá: enviá un trago desde Casa Selva (Bares → Presentes), cambiá a la persona que lo recibe, aceptalo y mirá cómo cambian los saldos y el ranking.</p>
       </aside>
       <div className="sp-phone">
-        <div className="sp-demo-strip"><span><i aria-hidden="true" />PREVIEW · datos ficticios</span>
+        <div className="sp-demo-strip"><Link className="sp-strip-b sp-strip-back" href="/" aria-label="Volver a ONZA, explorar y pedir">‹ ONZA</Link><span><i aria-hidden="true" />Social · datos de ejemplo</span>
           <button className="sp-strip-b" onClick={() => open({ k: "switch" })} aria-label={`Viendo como ${person(state.me).name}. Cambiar de usuario`}>Como {person(state.me).name.split(" ")[0]} ▾</button></div>
         <div className="sp-panes" id="sp-main"><Panes /></div>
         <nav className="sp-nav" aria-label="Navegación principal">

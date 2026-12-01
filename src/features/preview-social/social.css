@@ -326,3 +326,6 @@ select.sp-input { appearance: none; background-image: linear-gradient(45deg, tra
 /* ---------- Piezas del avatar (PNG) ---------- */
 .sp-thumb { display: inline-flex; flex: none; border-radius: 14px; object-fit: contain; background: radial-gradient(circle at 50% 30%, #3a3060, #17141f 75%); }
 .sp-thumb-empty { align-items: center; justify-content: center; text-align: center; padding: 4px; font-size: 9.5px; line-height: 1.15; font-weight: 600; color: var(--sp-muted); border: 1px dashed #4a4560; background: var(--sp-raised); }
+
+.sp-strip-back { display: inline-flex; align-items: center; color: var(--sp-violet-soft) !important; font-weight: 700; text-decoration: none; min-height: 28px; }
+.sp-root a.sp-btn { text-decoration: none; }

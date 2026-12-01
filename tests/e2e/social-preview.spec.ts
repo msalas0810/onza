@@ -442,3 +442,26 @@ test.describe("ONZA Social · Mis drinks", () => {
     await expect(page.getByRole("dialog", { name: /Historia de Valeria/ })).toContainText("Hoy lleva 5 drinks registrados");
   });
 });
+
+test.describe("ONZA Social · integración con la app de pedidos", () => {
+  test("se entra desde Explorar y Cuenta, y se vuelve a pedidos con un toque", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("link", { name: /Social/ }).first().click();
+    await expect(page).toHaveURL(/\/preview\/social$/);
+    await expect(page.getByTestId("social-preview")).toBeVisible();
+    await page.getByRole("link", { name: "Volver a ONZA, explorar y pedir" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("body > .hdr")).toBeVisible();
+    await expect(page.getByTestId("social-preview")).toHaveCount(0);
+  });
+  test("los locales que existen en el catálogo real enlazan a su pantalla de pedido", async ({ page }) => {
+    await open(page);
+    await nav(page, "Bares").click();
+    await page.getByRole("button", { name: /Patio Central/ }).first().click();
+    await expect(page.getByRole("link", { name: "Pedir en ONZA" })).toHaveAttribute("href", "/v/patio-central");
+    await page.getByRole("button", { name: "Volver" }).click();
+    await page.getByRole("button", { name: /Casa Selva/ }).first().click();
+    await expect(page.getByRole("link", { name: "Pedir en ONZA" })).toHaveCount(0);
+  });
+});

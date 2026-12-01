@@ -45,7 +45,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–054** (054 = duplicar local, 2026-12-01) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. La próxima migración es la **054** |
 | Vista previa de la rama de desarrollo | **Funcionando con despliegue automático**: https://onza-branch-preview.onza.workers.dev. La publica GitHub Actions al empujar a `claude/serene-bohr-guegup`, que es la **única** rama autorizada (D-2026-12-01-06). El commit publicado lo informa `GET /api/health` (campo `commit`). Pagos `mock`, base `onza-dev`. La URL de `onza-dev` y la clave publicable salen de `config/dev-preview.public.json` y no de variables de GitHub (PEN-051) |
-| Preview social (`/preview/social`) | Maqueta interactiva con datos ficticios, integrada en `claude/serene-bohr-guegup` (D-2026-12-01-11): se publica con la Preview en `https://onza-branch-preview.onza.workers.dev/preview/social`. Avatar sin dibujos, listo para PNG. Doc: `docs/preview-social.md` |
+| Preview social (`/preview/social`) | Maqueta interactiva con datos ficticios, integrada en la app de pedidos como extra (botón «Social» en Explorar y sección en Cuenta, D-2026-12-01-12); se publica en `https://onza-branch-preview.onza.workers.dev/preview/social` y en el portal `onza-clientes-dev`. Avatar sin dibujos, listo para PNG. Doc: `docs/preview-social.md` |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
 | Siguiente tarea exacta | **Manu (lo único que no puede hacer la sesión):** (1) revocar el token `sbp_…` en Supabase → Account → Access Tokens y borrar los registros de los runs 46545077548 y 46688845091 en Actions (PEN-051; el borrado fue denegado por el clasificador de permisos de la sesión); (2) un inicio de sesión real con Google (PEN-046); (3) SMTP propio para altas por correo (PEN-015). **Para desplegar la Preview:** empujar (o integrar con avance rápido) a `claude/serene-bohr-guegup` y esperar `verify` + `deploy`; comprobar con `EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs`. Después: etapa A de `docs/negocio/mega-admin-2.md` §5 y `docs/plan-maestro.md`. **No** desactivar sesiones anónimas ni el registro por correo |
@@ -137,6 +137,18 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-01-12 · ONZA Social integrado en la app de pedidos como extra y desplegado en el portal de clientes
+
+- **Fecha y hora:** 2026-12-01, noche (America/Costa_Rica)
+- **Persona:** msalas0810 (pidió integrar lo social a ONZA como extra de los pedidos y desplegarlo; eligió entrada en la app con datos simulados y el portal de clientes en pruebas)
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/serene-bohr-guegup` → avance directo a `claude/fervent-dijkstra-kp6nod` (la rama que publica `onza-clientes-dev`); hashes en el historial.
+- **Qué cambió:** acceso a ONZA Social desde Explorar (botón «Social») y desde Cuenta (sección «ONZA Social (extra)»); la barra superior de la maqueta trae «‹ ONZA» para volver a explorar y pedir; los tres locales de demostración que existen en el catálogo real (`sala-norte`, `patio-central`, `club-cero`) muestran «Pedir en ONZA» hacia `/v/<slug>`. La barra de navegación de pedidos no cambia (sigue en cinco pestañas). Sigue siendo de ejemplo: no toca la base, los pedidos ni los puntos reales; el contador y las amistades de la maqueta no se alimentan todavía de pedidos reales.
+- **Archivos clave:** `src/app/page.tsx`, `src/app/cuenta/page.tsx`, `src/features/preview-social/social-app.tsx`, `data.ts` (`realSlug`), `screen-bar.tsx`, `tests/e2e/social-preview.spec.ts`.
+- **Verificado:** `tsc` y `eslint` sin avisos; Playwright 32/32 en `social-preview.spec.ts` (incluye entrar desde Explorar, volver a pedidos y el enlace a `/v/patio-central`).
+- **No verificado:** ver el resultado del despliegue en la entrada de cierre del chat; Safari de iPhone; conectar lo social a datos reales (decisión pendiente: requiere migraciones, RLS y revisión legal del contador de alcohol).
+- **Pendientes / siguiente paso:** decidir si el contador y los amigos pasan a datos reales (etapa aparte, regla R4 de migraciones); cargar los PNG del avatar.
 
 ### D-2026-12-01-11 · ONZA Social integrado en la rama de la Preview y avatar sin dibujos (listo para PNG)
 
