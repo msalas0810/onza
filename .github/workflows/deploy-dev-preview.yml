@@ -8,12 +8,12 @@
 name: Deploy dev preview
 on:
   push:
-    branches: ["claude/**"]
+    branches: [claude/serene-bohr-guegup]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  # Una publicación a la vez: si dos ramas de trabajo empujan juntas, la segunda espera (no cancela una publicación a medias).
+  # Una publicación a la vez: si dos empujes llegan juntos, el segundo espera (no cancela una publicación a medias).
   group: deploy-dev-preview
   cancel-in-progress: false
 jobs:
@@ -34,12 +34,13 @@ jobs:
       - run: npm run test:e2e -- tests/e2e/design-system.spec.ts tests/e2e/local-ui.spec.ts
   deploy:
     needs: verify
-    # Doble cerrojo: la variable de activación y el prefijo de rama de trabajo. `main` y cualquier otra rama no llegan a este job.
-    if: vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && startsWith(github.ref, 'refs/heads/claude/')
+    # Doble cerrojo: la variable de activación y UNA sola rama (la misma de `on.push.branches`). `main`, las demás ramas `claude/*` y
+    # cualquier dispatch desde otra rama no llegan a este job.
+    if: vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/claude/serene-bohr-guegup'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Environment propio: sus secrets solo existen aquí y su regla de ramas (Settings → Environments) debe permitir solo la rama
-    # de desarrollo. No comparte secrets con `preview` (main) ni con `production`.
+    # Environment propio: sus secrets solo existen aquí y su regla de ramas (Settings → Environments) debe permitir solo
+    # `claude/serene-bohr-guegup`. No comparte secrets con `preview` (main) ni con `production`.
     environment: branch-preview
     steps:
       - uses: actions/checkout@v4

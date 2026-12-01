@@ -4,20 +4,13 @@ import { publishableKeyProblems } from "./supabase-keys.mjs";
 // Objetivo: que este camino nunca pueda tocar production ni apuntar a una base que no sea onza-dev.
 
 /**
- * Ramas que pueden desplegar la vista previa: las de trabajo de Claude Code (`claude/<nombre>`). Cada sesión recibe su propia rama y
- * no se puede elegir el nombre, así que el cerrojo es por prefijo. `main`, `feat/**` y cualquier otra rama quedan fuera. Tiene que
- * coincidir con `on.push.branches` y con el `if` del job `deploy` de deploy-dev-preview.yml.
+ * ÚNICA rama que puede desplegar la vista previa. Antes era el prefijo `claude/**` (cualquier sesión de Claude Code publicaba con el
+ * token de Cloudflare); ahora es una rama concreta. Otras ramas de trabajo se integran en esta para verse en la vista previa.
+ * Tiene que coincidir con `on.push.branches` y con el `if` del job `deploy` de deploy-dev-preview.yml (lo comprueba una prueba),
+ * y con la regla *Deployment branches* del environment `branch-preview`.
  */
-export const DEV_PREVIEW_BRANCH_PREFIX = "claude/";
-export const DEV_PREVIEW_BRANCH_GLOB = "claude/**";
-/** Nombre de rama válido para la vista previa: el prefijo y algo después, sin segmentos vacíos ni «..». */
-export const isDevPreviewBranch = (branch) =>
-  typeof branch === "string" &&
-  branch.startsWith(DEV_PREVIEW_BRANCH_PREFIX) &&
-  branch.length > DEV_PREVIEW_BRANCH_PREFIX.length &&
-  !branch.includes("..") &&
-  !branch.includes("//") &&
-  !branch.endsWith("/");
+export const DEV_PREVIEW_BRANCH = "claude/serene-bohr-guegup";
+export const isDevPreviewBranch = (branch) => branch === DEV_PREVIEW_BRANCH;
 /** Proyecto Supabase de desarrollo (el mismo que fijan scripts/db/configure-hosted.mjs y configure-workers-secrets.mjs). */
 export const ONZA_DEV_SUPABASE_URL = "https://ukdjuubekpanizcmppod.supabase.co";
 /** Único entorno de Wrangler que despliega este camino. */
@@ -29,7 +22,7 @@ export function devPreviewProblems({ ref, supabaseUrl, publishableKey }) {
   const branch = (ref ?? "").replace(/^refs\/heads\//, "");
   if (!ref?.startsWith("refs/heads/") || !isDevPreviewBranch(branch))
     problems.push(
-      `La rama "${branch || ref || "(vacía)"}" no puede desplegar la vista previa de desarrollo. Permitidas: ${DEV_PREVIEW_BRANCH_GLOB}.`,
+      `La rama "${branch || ref || "(vacía)"}" no puede desplegar la vista previa de desarrollo. Permitida: ${DEV_PREVIEW_BRANCH}.`,
     );
   if (supabaseUrl !== ONZA_DEV_SUPABASE_URL)
     problems.push(
@@ -52,15 +45,24 @@ export function parseJsonc(text) {
 /** Problemas del entorno branch-preview de wrangler.jsonc: nombre propio, pagos simulados y sin acceso demo de un clic. */
 export function branchPreviewConfigProblems(config) {
   const env = config?.env?.[DEV_PREVIEW_WRANGLER_ENV];
-  if (!env) return [`wrangler.jsonc no define el entorno ${DEV_PREVIEW_WRANGLER_ENV}.`];
+  if (!env)
+    return [`wrangler.jsonc no define el entorno ${DEV_PREVIEW_WRANGLER_ENV}.`];
   const problems = [];
   if (env.name !== "onza-branch-preview")
-    problems.push(`El entorno ${DEV_PREVIEW_WRANGLER_ENV} publicaría "${env.name}" en vez de onza-branch-preview.`);
+    problems.push(
+      `El entorno ${DEV_PREVIEW_WRANGLER_ENV} publicaría "${env.name}" en vez de onza-branch-preview.`,
+    );
   if ((env.services ?? []).some((s) => s.service !== "onza-branch-preview"))
     problems.push("WORKER_SELF_REFERENCE apunta a otro Worker.");
   const vars = env.vars ?? {};
-  if (vars.REAL_PAYMENTS_ENABLED !== "false" || vars.PAYMENT_PROVIDER !== "mock")
-    problems.push("La vista previa tiene que usar pagos simulados (PAYMENT_PROVIDER=mock, REAL_PAYMENTS_ENABLED=false).");
-  if (vars.DEMO_LOGIN_ENABLED === "true") problems.push("DEMO_LOGIN_ENABLED es solo del sandbox.");
+  if (
+    vars.REAL_PAYMENTS_ENABLED !== "false" ||
+    vars.PAYMENT_PROVIDER !== "mock"
+  )
+    problems.push(
+      "La vista previa tiene que usar pagos simulados (PAYMENT_PROVIDER=mock, REAL_PAYMENTS_ENABLED=false).",
+    );
+  if (vars.DEMO_LOGIN_ENABLED === "true")
+    problems.push("DEMO_LOGIN_ENABLED es solo del sandbox.");
   return problems;
 }
