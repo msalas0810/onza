@@ -25,5 +25,3 @@ jobs:
           echo "clave empieza por sb_publishable_: ${{ startsWith(vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, 'sb_publishable_') }}"
           echo "clave empieza por sbp_ (token personal): ${{ startsWith(vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, 'sbp_') }}"
           echo "DEV_PREVIEW_DEPLOY_ENABLED: ${{ vars.DEV_PREVIEW_DEPLOY_ENABLED }}"
-          echo "secret CLOUDFLARE_API_TOKEN presente: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}"
-          echo "secret CLOUDFLARE_ACCOUNT_ID presente: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}"
