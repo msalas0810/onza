@@ -93,7 +93,7 @@ describe("Enviar un trago", () => {
     expect(giftCheck(s, { ...args, to: "valeria" }).ok).toBe(false);
     expect(giftCheck(s, { ...args, to: "carlos" }).ok).toBe(false); // no está presente
     expect(giftCheck(run(s, { t: "block", id: "andres" }), args).ok).toBe(false);
-    const out = PEOPLE.length && barMenu("casa-selva").find((p) => soldOut("casa-selva", p.id));
+    const out = barMenu("casa-selva").find((p) => soldOut("casa-selva", p.id));
     expect(out).toBeTruthy();
     expect(giftCheck(s, { ...args, productId: out!.id }).ok).toBe(false);
     expect(giftCheck(run(s, { t: "switch", id: "andres" }, { t: "setVisible", v: false }, { t: "switch", id: "valeria" }), args).ok).toBe(false);
