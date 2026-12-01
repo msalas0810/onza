@@ -10,13 +10,43 @@ on:
   push:
     branches: [claude/serene-bohr-guegup]
   workflow_dispatch:
+    inputs:
+      diagnose:
+        description: "Solo diagnóstico de variables (verdadero/falso, sin valores): no prueba ni publica"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: deploy-dev-preview
   cancel-in-progress: true
 jobs:
+  # Con `diagnose=true` solo corren estos dos jobs. Imprimen verdadero/falso y nunca un valor: sirve para saber en qué ámbito vive
+  # una variable. Un job sin environment ve las variables del repositorio; el de `branch-preview` ve las de ese environment,
+  # que tienen prioridad sobre las del repositorio con el mismo nombre.
+  diag-repositorio:
+    if: inputs.diagnose == true
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "ÁMBITO: repositorio (sin environment)"
+          echo "URL es la de onza-dev: ${{ vars.NEXT_PUBLIC_SUPABASE_URL == 'https://ukdjuubekpanizcmppod.supabase.co' }}"
+          echo "clave empieza por sb_publishable_: ${{ startsWith(vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, 'sb_publishable_') }}"
+          echo "clave empieza por sbp_ (token personal): ${{ startsWith(vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, 'sbp_') }}"
+          echo "DEV_PREVIEW_DEPLOY_ENABLED: ${{ vars.DEV_PREVIEW_DEPLOY_ENABLED }}"
+  diag-environment:
+    if: inputs.diagnose == true
+    runs-on: ubuntu-latest
+    environment: branch-preview
+    steps:
+      - run: |
+          echo "ÁMBITO: environment branch-preview (sus variables pisan a las del repositorio)"
+          echo "URL es la de onza-dev: ${{ vars.NEXT_PUBLIC_SUPABASE_URL == 'https://ukdjuubekpanizcmppod.supabase.co' }}"
+          echo "clave empieza por sb_publishable_: ${{ startsWith(vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, 'sb_publishable_') }}"
+          echo "clave empieza por sbp_ (token personal): ${{ startsWith(vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, 'sbp_') }}"
+          echo "DEV_PREVIEW_DEPLOY_ENABLED: ${{ vars.DEV_PREVIEW_DEPLOY_ENABLED }}"
   verify:
+    if: inputs.diagnose != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +61,7 @@ jobs:
   deploy:
     needs: verify
     # Doble cerrojo: la variable de activación y la rama. Un dispatch desde otra rama no llega a este job.
-    if: vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/claude/serene-bohr-guegup'
+    if: inputs.diagnose != true && vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/claude/serene-bohr-guegup'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Environment propio: sus secrets solo existen aquí y su regla de ramas (Settings → Environments) debe permitir solo la rama

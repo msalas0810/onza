@@ -86,7 +86,7 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
     expect(workflow).toMatch(/needs:\s*verify/);
     expect(workflow).toContain("npm run check");
     expect(workflow).toMatch(
-      /if: vars\.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github\.ref == 'refs\/heads\/claude\/serene-bohr-guegup'/,
+      /if: inputs\.diagnose != true && vars\.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github\.ref == 'refs\/heads\/claude\/serene-bohr-guegup'/,
     );
     expect(workflow).toContain("environment: branch-preview");
     const assertAt = workflow.indexOf("assert-dev-preview.mjs");
@@ -111,6 +111,21 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
     bad.env["branch-preview"].vars.DEMO_LOGIN_ENABLED = "true";
     expect(branchPreviewConfigProblems(bad)).toHaveLength(3);
     expect(branchPreviewConfigProblems({ env: {} })).toHaveLength(1);
+  });
+
+  it("el diagnóstico de variables solo imprime verdadero/falso, nunca un valor ni un secret", () => {
+    const diag = workflow.slice(
+      workflow.indexOf("diag-repositorio:"),
+      workflow.indexOf("\n  verify:"),
+    );
+    expect(diag).toContain(
+      "startsWith(vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    );
+    expect(diag).not.toMatch(
+      /\$\{\{ vars\.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \}\}/,
+    );
+    expect(diag).not.toContain("secrets.");
+    expect(diag).not.toContain("env:");
   });
 
   it("las variables de Supabase van solo en los pasos que las usan y la clave se valida en vivo antes de publicar", () => {
