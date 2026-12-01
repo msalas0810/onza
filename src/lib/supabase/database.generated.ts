@@ -1373,6 +1373,14 @@ export type Database = {
         Returns: undefined;
       };
       auth_user_id_by_email: { Args: { p_email: string }; Returns: string };
+      otp_guard: {
+        Args: { p_phone: string; p_ip_hash: string; p_kind: string };
+        Returns: string;
+      };
+      claim_guest_orders: {
+        Args: { p_guest: string; p_user: string };
+        Returns: number;
+      };
       stock_set: { Args: { input: Json }; Returns: Json };
       stock_adjust: { Args: { input: Json }; Returns: Json };
       stock_overview: { Args: { p_venue: string }; Returns: Json };

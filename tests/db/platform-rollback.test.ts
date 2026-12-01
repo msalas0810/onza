@@ -16,6 +16,11 @@ const ups = [
   "202611290042_redeem_referrals",
   "202611290043_preorders",
   "202611290044_operator_onza",
+  "202611300045_demo_password_login",
+  "202611300046_demo_activity_and_venue_org",
+  "202611300047_demo_guard_hardening",
+  "202611300051_guest_no_points",
+  "202611300052_security_hardening",
   "202612010053_admin_history",
 ];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>

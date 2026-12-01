@@ -84,6 +84,48 @@ const storageKey = () => (scope ? `${baseKey}:${scope}` : `${baseKey}:anon`);
 /** Clave del carrito de una cuenta (para pruebas y para limpiar datos locales al cerrar sesión). */
 export const cartStorageKey = (id: string | null) =>
   id ? `${baseKey}:${id}` : `${baseKey}:anon`;
+/**
+ * Un invitado que entra con Google conserva su carrito: pasa a la clave de su cuenta nueva, salvo que esa cuenta ya tenga uno
+ * (entonces manda el de la cuenta y el del invitado se descarta). Solo mueve datos locales del propio dispositivo.
+ */
+const guestCartKey = "onza-cart-from";
+/**
+ * Antes de un ingreso que sale de la página (Apple o el enlace de confirmación del correo), recuerda de qué invitado es el
+ * carrito de este dispositivo. Al volver con la cuenta, `adoptRememberedCart` lo traslada. Vence en un día.
+ */
+export function rememberGuestCart(guestId: string | null) {
+  if (!guestId) return;
+  try {
+    localStorage.setItem(guestCartKey, JSON.stringify({ id: guestId, at: Date.now() }));
+  } catch {
+    /* Sin almacenamiento. */
+  }
+}
+export function adoptRememberedCart(toId: string | null) {
+  if (!toId) return;
+  try {
+    const value = JSON.parse(localStorage.getItem(guestCartKey) ?? "null") as { id?: unknown; at?: unknown } | null;
+    if (!value || typeof value.id !== "string" || typeof value.at !== "number") return;
+    if (Date.now() - value.at > 24 * 60 * 60 * 1000) return localStorage.removeItem(guestCartKey);
+    if (value.id === toId) return; // Sigue siendo el mismo invitado: nada que trasladar todavía.
+    localStorage.removeItem(guestCartKey);
+    adoptCart(value.id, toId);
+  } catch {
+    /* Sin almacenamiento. */
+  }
+}
+export function adoptCart(fromId: string | null, toId: string | null) {
+  if (!fromId || !toId || fromId === toId) return;
+  try {
+    const from = cartStorageKey(fromId);
+    const draft = localStorage.getItem(from);
+    if (draft && !localStorage.getItem(cartStorageKey(toId))) localStorage.setItem(cartStorageKey(toId), draft);
+    localStorage.removeItem(from);
+    window.dispatchEvent(new Event(change));
+  } catch {
+    /* Sin almacenamiento: el carrito simplemente no se traslada. */
+  }
+}
 function subscribe(callback: () => void) {
   window.addEventListener(change, callback);
   window.addEventListener("storage", callback);

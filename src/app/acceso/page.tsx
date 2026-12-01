@@ -2,21 +2,48 @@ import Link from "next/link";
 import { portalHref } from "@/lib/portal-links";
 import { googleClientId } from "@/lib/auth/google-config";
 import { AuthForm } from "@/features/account/components/auth-form";
-import { safeNext } from "@/lib/access-policy";
+import { guestOrdersAllowed, safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
-import { DemoLogin } from "@/features/demo/components/demo-login";
-import { demoEnabled } from "@/features/demo/server/demo-accounts";
+import { GuestEntry } from "@/features/account/components/guest-entry";
+import { phoneLoginEnabled } from "@/lib/auth/phone-server";
+import { appleLoginEnabled } from "@/lib/auth/apple-config";
 import { OnzaLogo } from "@/components/ui/brand";
+import { Notice, buttonClass } from "@/components/ui/primitives";
 import styles from "./access.module.css";
 export const dynamic = "force-dynamic";
+
+const SECTIONS: Record<string, string> = {
+  juego: "el juego",
+  amigos: "Amigos",
+  actividad: "Actividad",
+  tienda: "la tienda",
+  avatar: "tu avatar",
+  ranking: "el ranking",
+  historias: "las historias",
+  cuenta: "tu cuenta",
+};
+/** Nombre de la sección que pidió el invitado, a partir del destino («/juego» → «el juego»). */
+function accountSection(destination: string) {
+  const first = destination.split(/[/?#]/)[1] ?? "";
+  return SECTIONS[first] ?? "esta sección";
+}
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; cuenta?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, cuenta } = await searchParams;
   const destination = safeNext(next);
-  const showDemo = demoEnabled();
+  const guests = guestOrdersAllowed();
+  // Invitado que tocó una sección de cuenta: se le dice cuál y puede volver a explorar (no a esa misma pantalla).
+  const section = accountSection(destination);
+  // Un invitado que entra desde una sección de cuenta vuelve a explorar, no a esa sección (que lo devolvería acá).
+  const guestNext = section === "esta sección" ? destination : "/";
+  const message = error
+    ? "El enlace venció o ya se usó. Intentá de nuevo."
+    : cuenta
+      ? `Para usar ${section} necesitás una cuenta. Tu carrito y tus pedidos te acompañan.`
+      : undefined;
   return (
     <AccessScreen>
       <div className={styles.content}>
@@ -29,23 +56,25 @@ export default async function Page({
           </h1>
         </section>
         <div className={styles.actions}>
+          {message && (
+            <>
+              <Notice tone="warning">{message}</Notice>
+              {cuenta && (
+                <Link className={buttonClass({ variant: "secondary" })} href="/">
+                  Volver a explorar
+                </Link>
+              )}
+            </>
+          )}
+          <p className={styles.benefit}>Crea tu cuenta y acumula puntos con tus compras</p>
           <AuthForm
             next={destination}
             googleClientId={googleClientId()}
-            notice={
-              error
-                ? "El enlace venció o ya se usó. Intentá de nuevo."
-                : undefined
-            }
+            appleLogin={appleLoginEnabled()}
+            phoneLogin={phoneLoginEnabled()}
+            hideGoogleWhenUnavailable={guests}
           />
-          {showDemo && (
-            <DemoLogin
-              title="O probá una cuenta demo"
-              options={[
-                { role: "customer", label: "Entrar como cliente demo", next: destination },
-              ]}
-            />
-          )}
+          {guests && <GuestEntry next={guestNext} />}
           <p className={styles.legal}>
             Al continuar aceptás las <Link href="/policies">condiciones</Link> y
             la <Link href="/policies">política de privacidad</Link>.

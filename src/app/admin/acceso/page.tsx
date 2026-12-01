@@ -10,13 +10,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
   const { motivo, next } = await searchParams;
   const target = safeNext(next, "/admin");
   return (
-    <PortalLoginGate
+    <PortalLogin
+      mode="operator"
       notice={motivo === "sesion" ? "Su sesión terminó. Inicie sesión de nuevo." : undefined}
       next={target.startsWith("/admin") ? target : "/admin"}
+      googleClientId={googleClientId()}
     />
   );
-}
-
-function PortalLoginGate({ notice, next }: { notice?: string; next: string }) {
-  return <PortalLogin mode="operator" next={next} notice={notice} googleClientId={googleClientId()} />;
 }

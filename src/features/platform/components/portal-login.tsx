@@ -11,7 +11,7 @@ import styles from "./platform.module.css";
  * La autorización la decide el servidor (operador único o correo autorizado por un establecimiento); esta pantalla no concede nada.
  * El operador con segundo factor activo escribe además el código de 6 dígitos justo después de entrar con Google.
  */
-export function PortalLogin({ mode, next, notice, googleClientId }: { mode: "operator" | "company"; next: string; notice?: string; googleClientId: string | null }) {
+export function PortalLogin({ mode, next, notice, googleClientId, extra }: { mode: "operator" | "company"; next: string; notice?: string; googleClientId: string | null; extra?: React.ReactNode }) {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"google" | "code">("google");
@@ -79,6 +79,7 @@ export function PortalLogin({ mode, next, notice, googleClientId }: { mode: "ope
           </div>
         )}
         <GoogleSignIn clientId={googleClientId} scope={mode === "operator" ? "operator" : "company"} next={next} onSuccess={afterGoogle} />
+        {extra}
       </div>
     </div>
   );
