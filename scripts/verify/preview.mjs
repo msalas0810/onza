@@ -138,16 +138,43 @@ else {
       const seen = await card.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
       check(`D · la cola de la barra muestra el pedido ${code}`, seen, staffPage.url().replace(BASE, ""));
       await staffPage.screenshot({ path: `${OUT}/barra-cola-1280.png` });
-      const accept = await staffContext.request.post(`${BASE}/api/commands`, { headers, data: JSON.stringify({ action: "accept", orderId, expectedVersion: 1, idempotencyKey: `qa-acc-${orderId.slice(0, 8)}-${Date.now()}` }) });
-      check("D · la barra acepta el pedido (pago simulado capturado)", accept.ok(), `HTTP ${accept.status()}`);
+      // Permisos: ni la barra ni el cliente (con sesión real) son el operador: el Mega Admin y su API responden 404 para ambos.
+      for (const [who, ctx] of [["la barra", staffContext], ["el cliente", context]]) {
+        const leaks = [];
+        for (const path of ["/admin", "/admin/empresas", "/admin/pedidos", "/admin/historial", "/admin/clientes", "/admin/finanzas", "/api/platform-admin/data?view=overview", "/api/platform-admin/drafts"]) {
+          const status = (await ctx.request.get(`${BASE}${path}`, { maxRedirects: 0 })).status();
+          if (status !== 404) leaks.push(`${path}→${status}`);
+        }
+        const status = (await ctx.request.post(`${BASE}/api/platform-admin/commands`, { headers, data: "{}" })).status();
+        if (status !== 404) leaks.push(`POST commands→${status}`);
+        check(`D · con sesión, ${who} no ve nada del Mega Admin (404)`, leaks.length === 0, leaks.join(", "));
+      }
+      const post = async (data) => (await staffContext.request.post(`${BASE}/api/commands`, { headers, data: JSON.stringify({ idempotencyKey: `qa-${data.action}-${orderId.slice(0, 8)}-${Date.now()}`, ...data }) }));
+      const accept = await post({ action: "accept", orderId, expectedVersion: 1 });
+      check("D · la barra acepta el pedido", accept.ok(), `HTTP ${accept.status()}`);
       await page.reload({ waitUntil: "networkidle" });
-      const preparing = await page.locator(".badge", { hasText: "Preparando" }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
-      check("D · el cliente ve «Preparando»", preparing);
-      await page.screenshot({ path: `${OUT}/pedido-preparando-390.png` });
+      check("D · el cliente ve «Preparando»", await page.locator(".badge", { hasText: "Preparando" }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
+      const ready = await post({ action: "ready", orderId, expectedVersion: 2 });
+      check("D · la barra marca el pedido listo", ready.ok(), `HTTP ${ready.status()}`);
+      await page.reload({ waitUntil: "networkidle" });
+      check("D · el cliente ve «Listo para retirar» y su QR de autorización", (await page.locator(".badge", { hasText: "Listo para retirar" }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false)) && (await page.getByAltText("QR de autorización de retiro").isVisible().catch(() => false)));
+      await page.screenshot({ path: `${OUT}/pedido-listo-390.png` });
+      const ticket = (await (await context.request.get(`${BASE}/api/orders?order=${orderId}`)).json())[0];
+      // Pago simulado: el cobro (y con él los puntos) ocurre al entregar. Entrega con el código privado del cliente.
+      const resolved = await (await post({ action: "resolve", venueId, code: ticket?.pickup_code })).json().catch(() => ({}));
+      check("D · la barra valida el código de retiro del cliente", Boolean(resolved.claim_id), JSON.stringify(Object.keys(resolved)));
+      const capture = await (await post({ action: "capture", orderId, claimId: resolved.claim_id, scenario: "approved" })).json().catch(() => ({}));
+      check("D · el pago simulado queda capturado", capture.payment_state === "captured", String(capture.payment_state ?? capture.error));
+      const complete = await (await post({ action: "complete", orderId, claimId: resolved.claim_id, physicalHandoff: true })).json().catch(() => ({}));
+      check("D · la entrega queda registrada", complete.status === "delivered", String(complete.status ?? complete.error));
+      await page.goto(`${BASE}/orders/${orderId}`, { waitUntil: "networkidle" });
+      check("D · el cliente ve «Entregado»", await page.locator(".badge", { hasText: "Entregado" }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
+      // Puntos del local: «Tus puntos» solo lista un local cuando su saldo es mayor que cero. EXPECT_POINTS=1 si el programa está encendido.
       await page.goto(`${BASE}/cuenta`, { waitUntil: "networkidle" });
-      note(`puntos en /cuenta: ${(await page.getByText(/puntos/i).count()) > 0 ? "hay saldo visible" : "sin saldo (el programa del local puede estar apagado)"}`);
-      const cancel = await staffContext.request.post(`${BASE}/api/commands`, { headers, data: JSON.stringify({ action: "cancel", orderId, expectedVersion: 2, idempotencyKey: `qa-can-${orderId.slice(0, 8)}-${Date.now()}`, reason: "Verificación automática de la Preview" }) });
-      note(`cierre del pedido de prueba por la barra: HTTP ${cancel.status()}`);
+      const earned = (await page.locator('section[aria-label="Tus puntos"] dd').allTextContents()).map((t) => Number(t.replace(/[^\d]/g, ""))).reduce((a, b) => a + b, 0);
+      if (process.env.EXPECT_POINTS === "1") check("D · el cobro acredita puntos al cliente en /cuenta", earned > 0, `saldo=${earned}`);
+      else note(`saldo de puntos tras el cobro: ${earned} (EXPECT_POINTS no activado: el programa del local puede estar apagado)`);
+      await page.screenshot({ path: `${OUT}/cuenta-puntos-390.png` });
       await staffContext.close();
     }
   } else if (orderId) note("D (barra) omitida: faltan QA_STAFF_EMAIL/QA_STAFF_PASSWORD");
