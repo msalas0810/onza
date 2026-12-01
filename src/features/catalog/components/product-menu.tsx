@@ -8,6 +8,7 @@ import { CartDock } from "@/features/orders/components/cart-dock";
 import { useCart } from "@/features/orders/cart-store";
 import { AddProduct } from "./add-product";
 import { ProductImage } from "./product-image";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { productImageSrc } from "../product-image-src";
 
 export function ProductMenu({
@@ -58,7 +59,7 @@ export function ProductMenu({
       {shown.map((c) => (
         <section className="category" id={`category-${c.id}`} key={c.id}>
           <h2 className="eyebrow section-label">{c.label}</h2>
-          <div className="pgrid">
+          <ScrollReveal className="pgrid">
           {visible
             .filter((p) => p.category_id === c.id)
             .map((p) => (
@@ -95,7 +96,7 @@ export function ProductMenu({
                 </div>
               </article>
             ))}
-          </div>
+          </ScrollReveal>
         </section>
       ))}
       {!visible.length && (
