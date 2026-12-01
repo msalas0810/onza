@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   branchPreviewConfigProblems,
   parseJsonc,
-  DEV_PREVIEW_BRANCH_GLOB,
+  DEV_PREVIEW_BRANCH,
   DEV_PREVIEW_WRANGLER_ENV,
   isDevPreviewBranch,
   ONZA_DEV_SUPABASE_URL,
@@ -12,16 +12,20 @@ import {
 import { PUBLIC_ENV_FILE, publicEnvProblems } from "../../scripts/deploy/load-public-env.mjs";
 
 const ok = {
-  ref: "refs/heads/claude/determined-edison-qkcp2e",
+  ref: `refs/heads/${DEV_PREVIEW_BRANCH}`,
   supabaseUrl: ONZA_DEV_SUPABASE_URL,
   publishableKey: "sb_publishable_AbCdEfGhIjKlMnOp12345678",
 };
 
 describe("vista previa de la rama de desarrollo: reglas de despliegue", () => {
-  it("deja pasar las ramas de trabajo claude/* con la base onza-dev", () => {
+  it("deja pasar solo la rama de desarrollo autorizada con la base onza-dev", () => {
+    expect(DEV_PREVIEW_BRANCH).toBe("claude/serene-bohr-guegup");
     expect(devPreviewProblems(ok)).toEqual([]);
-    expect(devPreviewProblems({ ...ok, ref: "refs/heads/claude/serene-bohr-guegup" })).toEqual([]);
-    expect(devPreviewProblems({ ...ok, ref: "refs/heads/claude/sub/rama" })).toEqual([]);
+  });
+
+  it("otras ramas de trabajo claude/* ya no publican la vista previa", () => {
+    for (const branch of ["claude/determined-edison-qkcp2e", "claude/fervent-dijkstra-kp6nod", "claude/sub/rama", "claude/serene-bohr-guegup-2", "claude/serene-bohr-guegup/x"])
+      expect(devPreviewProblems({ ...ok, ref: `refs/heads/${branch}` }), branch).not.toEqual([]);
   });
 
   it("no despliega desde main, desde otra rama ni sin rama", () => {
@@ -77,13 +81,14 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
   );
   const wrangler = readFileSync("wrangler.jsonc", "utf8");
 
-  it("solo se dispara desde las ramas de trabajo (claude/**) y nunca desde main", () => {
+  it("solo se dispara desde la rama autorizada y nunca desde main ni desde un comodín", () => {
     const branches =
       /push:\s*\n\s*branches:\s*\[(.*?)\]/.exec(workflow)?.[1] ?? "";
     expect(branches.split(",").map((b) => b.trim().replace(/"/g, ""))).toEqual([
-      DEV_PREVIEW_BRANCH_GLOB,
+      DEV_PREVIEW_BRANCH,
     ]);
     expect(isDevPreviewBranch("main")).toBe(false);
+    expect(isDevPreviewBranch(DEV_PREVIEW_BRANCH)).toBe(true);
   });
 
   it("publica de una en una, sin cancelar una publicación a medias", () => {
@@ -104,7 +109,8 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
     expect(workflow).toMatch(/needs:\s*verify/);
     expect(workflow).toContain("npm run check");
     expect(workflow).toContain("tests/e2e/design-system.spec.ts tests/e2e/local-ui.spec.ts");
-    expect(workflow).toMatch(/if: vars\.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && startsWith\(github\.ref, 'refs\/heads\/claude\/'\)/);
+    expect(workflow).toMatch(/if: vars\.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github\.ref == 'refs\/heads\/claude\/serene-bohr-guegup'/);
+    expect(workflow).not.toContain("startsWith(github.ref");
     expect(workflow).toContain("environment: branch-preview");
     const assertAt = workflow.indexOf("assert-dev-preview.mjs");
     const buildAt = workflow.indexOf("npm run cf:build");
