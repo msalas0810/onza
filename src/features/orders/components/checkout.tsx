@@ -161,15 +161,24 @@ export function Checkout({
   useEffect(() => {
     if (!venueId) return;
     let closed = false;
-    void browserDb()
-      .from("venues")
-      .select("preorder_enabled,preorder_lead_minutes,preorder_max_hours")
-      .eq("id", venueId)
-      .maybeSingle()
+    // El pedido anticipado es opcional: si el cliente de datos no está configurado o la consulta falla, simplemente no se ofrece.
+    // Un `throw` síncrono aquí tumbaría toda la pantalla de pago.
+    let query;
+    try {
+      query = browserDb()
+        .from("venues")
+        .select("preorder_enabled,preorder_lead_minutes,preorder_max_hours")
+        .eq("id", venueId)
+        .maybeSingle();
+    } catch {
+      return;
+    }
+    void Promise.resolve(query)
       .then(({ data }) => {
         if (closed) return;
         setPreorder(data?.preorder_enabled ? { lead: data.preorder_lead_minutes, hours: data.preorder_max_hours } : null);
-      });
+      })
+      .catch(() => undefined);
     return () => {
       closed = true;
     };

@@ -27,7 +27,8 @@ for (const width of [360, 390, 430, 768, 1280])
     });
 test("tema y foco persistentes", async ({ page }) => {
   await page.goto("/design-system");
-  await page.goto("/settings");
+  // El selector de tema vive en Cuenta (la antigua ruta /settings se retiró).
+  await page.goto("/cuenta");
   await page.getByRole("button", { name: "Oscuro", exact: true }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
