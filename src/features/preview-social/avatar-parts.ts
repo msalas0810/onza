@@ -1,6 +1,6 @@
 /**
  * Catálogo de piezas del avatar (maqueta ONZA Social). Dos cuerpos base (m/f) con piezas intercambiables por categoría.
- * Los gráficos son provisionales (SVG propio, ver avatar.tsx). Los definitivos llegarán como CSV + PNG:
+ * No hay dibujos incluidos: avatar.tsx muestra una silueta neutra hasta que lleguen los PNG definitivos (CSV + PNG):
  * `registerAvatarAssets(parseAvatarCsv(texto))` reemplaza el dibujo de cualquier pieza sin tocar el editor.
  */
 export type Slot =

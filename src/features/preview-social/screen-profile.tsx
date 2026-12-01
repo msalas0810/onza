@@ -1,7 +1,7 @@
 "use client";
 import { Award, Ban, ChevronRight, Lock, Palette, Play, RotateCcw, Shirt, ShoppingBag, Shuffle, Sparkles, Users, Wallet, Wine, Check, Eye, Gift as GiftIcon, Glasses, Footprints, Gem, Zap, Crown, UserPlus, UserCheck, ArrowRight, Loader2 } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Avatar } from "./avatar"
+import { Avatar, PieceThumb } from "./avatar"
 import { useApp } from "./app-context"
 import { EDITOR_GROUPS, PARTS, SLOT_LABEL, isUsable, itemKey, type AvatarConfig, type PartOption, type Slot } from "./avatar-parts"
 import { ACHIEVEMENTS, PACKS, bar, person } from "./data"
@@ -87,7 +87,7 @@ function OptionButton({ slot, o, cfg, owned, level, onPick }: { slot: Slot; o: P
   const thumb = THUMB_SLOTS.includes(slot);
   return (
     <button className="sp-opt" data-on={on} data-lock={!usable} aria-pressed={on} onClick={() => onPick(note)} aria-label={`${o.label}${!usable ? ", bloqueado" : ""}`}>
-      {thumb && <Avatar cfg={{ ...cfg, [slot]: o.id }} mode="bust" size={58} label="" className="sp-opt-av" />}
+      {thumb && <PieceThumb slot={slot} id={o.id} base={cfg.base} />}
       <span className="sp-opt-l">{o.label}</span>
       {!usable && <span className="sp-opt-lock"><Lock size={11} aria-hidden="true" />{lockedByLevel ? `Nv ${o.unlockLevel}` : num(o.price ?? 0)}</span>}
     </button>
@@ -131,7 +131,7 @@ export function EditorScreen() {
             </div>
           </section>
         ))}
-        <p className="sp-muted sp-xs">Gráficos provisionales. Los definitivos se cargan desde un CSV de metadatos con referencias a PNG (ver docs/preview-social.md), sin cambiar este editor.</p>
+        <p className="sp-muted sp-xs">Los personajes se muestran como silueta neutra hasta que se carguen los PNG definitivos (CSV de metadatos + imágenes, ver docs/preview-social.md). Las opciones ya funcionan y se guardan.</p>
       </div>
     </div>
   );
@@ -254,7 +254,7 @@ export function ShopScreen() {
           const short = (o.price ?? 0) - me.coins;
           return (
             <li key={key} className="sp-card sp-shop-item" data-r={RARITY_TONE[o.rarity ?? "común"]}>
-              <Avatar cfg={{ ...me.avatar, [slot]: o.id }} mode="bust" size={78} label={`${o.label} puesto`} className="sp-shop-th" />
+              <PieceThumb slot={slot} id={o.id} base={me.avatar.base} size={78} />
               <div className="sp-grow"><strong>{o.label}</strong>
                 <p className="sp-row sp-wrap"><span className="sp-rar" data-r={RARITY_TONE[o.rarity ?? "común"]}>{o.rarity}</span><span className="sp-xs sp-muted">{SLOT_LABEL[slot]}</span></p>
                 <p className="sp-row"><CoinGlyph size={16} /><strong>{num(o.price ?? 0)}</strong>{owned && <span className="sp-pill sp-pill-ok">En tu inventario</span>}{lock && <span className="sp-pill sp-pill-warn"><Lock size={12} aria-hidden="true" />Nivel {o.unlockLevel}</span>}</p>

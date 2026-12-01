@@ -322,3 +322,7 @@ select.sp-input { appearance: none; background-image: linear-gradient(45deg, tra
 .sp-night-rows { display: grid; gap: 6px; font-size: 14px; } .sp-night-rows > div { color: #e8e3f4; }
 .sp-night-photo { display: block; height: 120px; border-radius: 16px; overflow: hidden; background: #f6f1ec; } .sp-night-photo img { width: 100%; height: 100%; object-fit: contain; }
 .sp-night-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--sp-muted); }
+
+/* ---------- Piezas del avatar (PNG) ---------- */
+.sp-thumb { display: inline-flex; flex: none; border-radius: 14px; object-fit: contain; background: radial-gradient(circle at 50% 30%, #3a3060, #17141f 75%); }
+.sp-thumb-empty { align-items: center; justify-content: center; text-align: center; padding: 4px; font-size: 9.5px; line-height: 1.15; font-weight: 600; color: var(--sp-muted); border: 1px dashed #4a4560; background: var(--sp-raised); }
