@@ -3,18 +3,19 @@
 #   (el que despliega main) ni los portales `onza-*-dev`.
 # - Siempre contra onza-dev: scripts/deploy/assert-dev-preview.mjs frena el despliegue si la base o la rama no son las esperadas.
 # - Primero typecheck, lint, pruebas y build (`npm run check`); solo si pasan se despliega.
-# - Las pruebas corren siempre en la rama. El despliegue queda apagado hasta que el dueño cree la variable de repositorio
+# - Las pruebas (check + E2E de navegador) corren siempre en la rama. El despliegue queda apagado hasta que el dueño cree la variable de repositorio
 #   DEV_PREVIEW_DEPLOY_ENABLED=true y los secrets en el environment `branch-preview` (ver README «Vista previa de la rama de desarrollo»).
 name: Deploy dev preview
 on:
   push:
-    branches: [claude/serene-bohr-guegup]
+    branches: ["claude/**"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
+  # Una publicación a la vez: si dos ramas de trabajo empujan juntas, la segunda espera (no cancela una publicación a medias).
   group: deploy-dev-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -28,10 +29,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # Navegador real: diseño en 5 anchos y dos temas, carrito, checkout y tema persistente.
+      - run: npx playwright install --with-deps chrome
+      - run: npm run test:e2e -- tests/e2e/design-system.spec.ts tests/e2e/local-ui.spec.ts
   deploy:
     needs: verify
-    # Doble cerrojo: la variable de activación y la rama. Un dispatch desde otra rama no llega a este job.
-    if: vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/claude/serene-bohr-guegup'
+    # Doble cerrojo: la variable de activación y el prefijo de rama de trabajo. `main` y cualquier otra rama no llegan a este job.
+    if: vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && startsWith(github.ref, 'refs/heads/claude/')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Environment propio: sus secrets solo existen aquí y su regla de ramas (Settings → Environments) debe permitir solo la rama

@@ -39,7 +39,12 @@ describe("workflows de GitHub Actions", () => {
         deployJobs++;
         const where = `${file} → ${job.name}`;
         expect(job.text, where).toMatch(/\n    environment: /);
-        expect(job.text, where).toMatch(/\n    if: [^\n]*github\.ref == 'refs\/heads\/[^']+'/);
+        // Cerrojo de rama: igualdad exacta con una rama, o (solo la vista previa de desarrollo) el prefijo de ramas de trabajo.
+        expect(job.text, where).toMatch(
+          /\n    if: [^\n]*(github\.ref == 'refs\/heads\/[^']+'|startsWith\(github\.ref, 'refs\/heads\/claude\/'\))/,
+        );
+        if (job.text.includes("startsWith(github.ref"))
+          expect(job.text, where).toMatch(/environment: branch-preview/);
         // Ni a nivel de workflow ni de job: solo en el `env` del paso de publicación.
         expect(text.slice(0, text.indexOf("\njobs:\n")), where).not.toContain("CLOUDFLARE_API_TOKEN");
         for (const step of steps(job.text)) {

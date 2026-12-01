@@ -1,8 +1,21 @@
 // Reglas puras del despliegue de la vista previa de la rama de desarrollo (las usa scripts/deploy/assert-dev-preview.mjs).
 // Objetivo: que este camino nunca pueda tocar production ni apuntar a una base que no sea onza-dev.
 
-/** Ramas que pueden desplegar la vista previa. Tiene que coincidir con `on.push.branches` de deploy-dev-preview.yml. */
-export const DEV_PREVIEW_BRANCHES = ["claude/serene-bohr-guegup"];
+/**
+ * Ramas que pueden desplegar la vista previa: las de trabajo de Claude Code (`claude/<nombre>`). Cada sesión recibe su propia rama y
+ * no se puede elegir el nombre, así que el cerrojo es por prefijo. `main`, `feat/**` y cualquier otra rama quedan fuera. Tiene que
+ * coincidir con `on.push.branches` y con el `if` del job `deploy` de deploy-dev-preview.yml.
+ */
+export const DEV_PREVIEW_BRANCH_PREFIX = "claude/";
+export const DEV_PREVIEW_BRANCH_GLOB = "claude/**";
+/** Nombre de rama válido para la vista previa: el prefijo y algo después, sin segmentos vacíos ni «..». */
+export const isDevPreviewBranch = (branch) =>
+  typeof branch === "string" &&
+  branch.startsWith(DEV_PREVIEW_BRANCH_PREFIX) &&
+  branch.length > DEV_PREVIEW_BRANCH_PREFIX.length &&
+  !branch.includes("..") &&
+  !branch.includes("//") &&
+  !branch.endsWith("/");
 /** Proyecto Supabase de desarrollo (el mismo que fijan scripts/db/configure-hosted.mjs y configure-workers-secrets.mjs). */
 export const ONZA_DEV_SUPABASE_URL = "https://ukdjuubekpanizcmppod.supabase.co";
 /** Único entorno de Wrangler que despliega este camino. */
@@ -12,9 +25,9 @@ export const DEV_PREVIEW_WRANGLER_ENV = "branch-preview";
 export function devPreviewProblems({ ref, supabaseUrl, publishableKey }) {
   const problems = [];
   const branch = (ref ?? "").replace(/^refs\/heads\//, "");
-  if (!ref?.startsWith("refs/heads/") || !DEV_PREVIEW_BRANCHES.includes(branch))
+  if (!ref?.startsWith("refs/heads/") || !isDevPreviewBranch(branch))
     problems.push(
-      `La rama "${branch || ref || "(vacía)"}" no puede desplegar la vista previa de desarrollo. Permitidas: ${DEV_PREVIEW_BRANCHES.join(", ")}.`,
+      `La rama "${branch || ref || "(vacía)"}" no puede desplegar la vista previa de desarrollo. Permitidas: ${DEV_PREVIEW_BRANCH_GLOB}.`,
     );
   if (supabaseUrl !== ONZA_DEV_SUPABASE_URL)
     problems.push(
