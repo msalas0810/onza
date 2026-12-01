@@ -40,7 +40,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Campo | Valor |
 | --- | --- |
 | Rama vigente de trabajo | `main` es la **única** versión (unificada el 2026-11-29 desde `feat/portales`, D-2026-11-29-02). Plan en curso: `docs/plan-maestro.md`. Las ramas viejas se archivan como tags `archive/*` y se borran |
-| `main` | Versión oficial (`8f318e0` al cerrar D-2026-12-01-06). Contiene Workers, juego, Mega Admin 2.0, portales, acceso con invitado, endurecimiento 052 y migraciones 001–053. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
+| `main` | Versión oficial (`955b352` al cerrar D-2026-12-01-09; antes `8f318e0`). Contiene Workers, juego, Mega Admin 2.0, portales, acceso con invitado, endurecimiento 052 y migraciones 001–053. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–054** (054 = duplicar local, 2026-12-01) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. La próxima migración es la **054** |
@@ -136,6 +136,24 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-01-09 · Cierre de D-2026-12-01-08: PR #8 fusionada y Preview verificada
+
+- **Fecha y hora:** 2026-12-01, tarde (America/Costa_Rica)
+- **Persona:** msalas0810
+- **IA:** Claude Code (sesión con cambios de modelo a mitad de sesión; los modelos usados no se registran aquí)
+- **Rama y commits:** PR [#8](https://github.com/msalas0810/onza/pull/8) (rama `claude/determined-edison-qkcp2e`, commit `5cc1aba`) fusionada a `main` como `955b352` (squash). Publicada en `claude/serene-bohr-guegup` con avance rápido a `955b352`.
+- **Qué cambió:** solo cierre documental. Se corrige lo que D-2026-12-01-08 dejaba como «no verificado».
+- **Verificado:**
+  - `vitest run` completo: 104 archivos / 702 pruebas en verde (antes figuraba como no verificado).
+  - CI de `5cc1aba`: `checks`, `workers-build`, `security` y `supabase-integration` en éxito.
+  - Workflow `Deploy dev preview` de `955b352` (run 46728923015): `verify` y `deploy` en éxito. `/api/health` de la Preview reportó `commit=955b352…` tras unos minutos de propagación.
+  - `scripts/verify/preview.mjs` contra la Preview: todas las comprobaciones en verde, incluidas invitado, cliente con correo, barra (cola, aceptar, listo, validar retiro, pago simulado, entrega), 404 del Mega Admin sin sesión y CSP.
+- **No verificado:**
+  - La interfaz autenticada del operador en la Preview (Google + TOTP, solo el dueño).
+  - Temas claro y oscuro de las pantallas nuevas.
+  - Puntos tras el cobro: el verificador no tenía `EXPECT_POINTS` (el programa del local puede estar apagado).
+- **Pendientes / siguiente paso:** PEN-051 y PEN-046 siguen siendo del dueño.
 
 ### D-2026-12-01-08 · Mega Admin: todo dentro del panel, «Empresas y locales», papelera única y deshacer visible
 
