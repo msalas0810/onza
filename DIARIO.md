@@ -47,7 +47,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Vista previa de la rama de desarrollo | **Funcionando con despliegue automático**: https://onza-branch-preview.onza.workers.dev. La publica GitHub Actions al empujar a `claude/serene-bohr-guegup`, que es la **única** rama autorizada (D-2026-12-01-06). El commit publicado lo informa `GET /api/health` (campo `commit`). Pagos `mock`, base `onza-dev`. La URL de `onza-dev` y la clave publicable salen de `config/dev-preview.public.json` y no de variables de GitHub (PEN-051) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | **Manu (lo único que no puede hacer la sesión):** (1) revocar el token `sbp_…` en Supabase → Account → Access Tokens y borrar los registros de los runs 46545077548 y 46688845091 en Actions (PEN-051; el borrado fue denegado por el clasificador de permisos de la sesión); (2) un inicio de sesión real con Google (PEN-046); (3) SMTP propio para altas por correo (PEN-015). **Para desplegar la Preview:** empujar (o integrar con avance rápido) a `claude/serene-bohr-guegup` y esperar `verify` + `deploy`; comprobar con `EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs`. Después: etapa A de `docs/negocio/mega-admin-2.md` §5 y `docs/plan-maestro.md`. **No** desactivar sesiones anónimas ni el registro por correo |
+| Siguiente tarea exacta | Diseño del menú de tragos (D-2026-12-01-08, rama `claude/dazzling-ramanujan-xrjnpy`, commit `09c2f09`): verificar en navegador el revelado de `/v/[slug]` y registrar la licencia de GSAP. **Manu (lo único que no puede hacer la sesión):** (1) revocar el token `sbp_…` en Supabase → Account → Access Tokens y borrar los registros de los runs 46545077548 y 46688845091 en Actions (PEN-051; el borrado fue denegado por el clasificador de permisos de la sesión); (2) un inicio de sesión real con Google (PEN-046); (3) SMTP propio para altas por correo (PEN-015). **Para desplegar la Preview:** empujar (o integrar con avance rápido) a `claude/serene-bohr-guegup` y esperar `verify` + `deploy`; comprobar con `EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs`. Después: etapa A de `docs/negocio/mega-admin-2.md` §5 y `docs/plan-maestro.md`. **No** desactivar sesiones anónimas ni el registro por correo |
 
 ### Pendientes abiertos
 
@@ -136,6 +136,29 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-01-08 · Revelado de las categorías del menú de tragos con GSAP (Lenis ya estaba activo)
+
+- **Fecha y hora:** 2026-12-01 (hora no registrada)
+- **Persona:** usuario de la sesión (pedido directo: cómo conectar GSAP y Lenis para dar más diseño al menú de tragos)
+- **IA:** Claude Code · modelo no registrado en el repositorio
+- **Rama y commits:** `claude/dazzling-ramanujan-xrjnpy` · `09c2f09`
+- **Qué cambió:**
+  - Lenis y GSAP ya estaban integrados desde `a7d7855` (D-2026-11-30-06): `SmoothScroll` en el layout y `ScrollReveal` como isla. No se agregó ninguna dependencia nueva.
+  - La grilla de cada categoría de `/v/[slug]` (`ProductMenu`) ahora usa `ScrollReveal`: cada categoría sube y aparece al entrar en pantalla, una sola vez. El DOM no cambia (mismo `div.pgrid`).
+  - Con reducir movimiento activo, la grilla aparece en su estado final.
+- **Archivos clave:** `src/features/catalog/components/product-menu.tsx`, `src/components/motion/scroll-reveal.tsx`, `src/components/motion/smooth-scroll.tsx`.
+- **Verificado:**
+  - `npm run typecheck`: exit 0.
+  - `npx eslint` sobre `product-menu.tsx` y `src/components/motion`: sin salida (sin errores ni advertencias).
+  - `npx vitest run tests/catalog`: 2 archivos, 4/4 pruebas pasan.
+  - `npm run build`: exit 0; compila, pasa TypeScript y genera `/v/[slug]`.
+- **No verificado:**
+  - Suite completa de `vitest`: en esta sesión se quedó colgada sin salida durante más de 10 minutos (sin terminar en 4 minutos de ejecución aislada). No se investigó si el cuelgue existía antes de este cambio; el cambio solo toca UI y no altera pruebas de catálogo.
+  - Comportamiento en navegador: que la animación se dispare, que Lenis suavice el scroll y que con reducir movimiento no haya animación. No se corrió Playwright.
+  - Safari de iPhone (AGENTS.md exige probarlo antes de prometer scroll o animación).
+- **Decisiones:** se reutilizó `ScrollReveal` en vez de animar cada tarjeta, para no introducir animación por producto en una lista larga. Se descartó un efecto de gradiente o de brillo porque AGENTS.md lo prohíbe.
+- **Pendientes / siguiente paso:** abrir `/v/<local>` con Playwright en escritorio y 390 px y confirmar revelado, scroll y reducir movimiento; probar en iPhone Safari real; registrar la licencia de GSAP en `THIRD_PARTY_NOTICES.md` (pendiente desde D-2026-11-30-06); investigar el cuelgue de `vitest run` completo.
 
 ### D-2026-12-01-07 · Sincronización completa, E2E corregidos y Preview automática verificada de extremo a extremo
 
