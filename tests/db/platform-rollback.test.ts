@@ -16,7 +16,7 @@ const ups = [
   "202611290042_redeem_referrals",
   "202611290043_preorders",
   "202611290044_operator_onza",
-  "202612010045_admin_history",
+  "202612010053_admin_history",
 ];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>
   readFileSync(`supabase/${kind}/${name}.${kind === "migrations" ? "sql" : "down.sql"}`, "utf8");
