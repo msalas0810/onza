@@ -1,6 +1,7 @@
 "use client";
 import { Ban, Check, Gift as GiftIcon, Loader2, ShieldCheck, ShieldX, UserCheck, UserPlus, Wine, X, Sparkles, Crown, Compass, Users, CalendarDays, Camera, Shield, Star, MapPin } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { dateStr, totalsFor } from "./drinks";
 import { Avatar } from "./avatar"
 import { useApp } from "./app-context"
 import { ACHIEVEMENTS, bar, barMenu, person, product, soldOut, type Achievement } from "./data"
@@ -35,6 +36,7 @@ export function PersonSheet({ id, barId, onClose }: { id: string; barId?: string
         <div className="sp-row sp-wrap sp-center"><span className="sp-pill sp-pill-violet">Nivel {lvl}</span><span className="sp-pill">{STAGES[stageOf(lvl)].name}</span>{u.checkIn && u.visible && <span className="sp-pill sp-pill-ok">En {bar(u.checkIn.barId).name}</span>}</div>
         {u.status && <p className="sp-quote">“{u.status}”</p>}
         <p className="sp-sm">{p.bio}</p>
+        {!isMe && u.shareCounter && (friend || false) && <p className="sp-pill sp-pill-violet">Hoy lleva {totalsFor(state, id, { date: dateStr() }).total} drinks registrados</p>}
         {!isMe && <p className="sp-sm sp-muted">{mutual.length} {mutual.length === 1 ? "amigo en común" : "amigos en común"}{mutual.length ? `: ${mutual.slice(0, 3).map(first).join(", ")}` : ""}</p>}
         <div className="sp-ach-row" aria-label="Logros visibles">
           {earned.length === 0 ? <span className="sp-muted sp-sm">Sin logros visibles todavía</span> : earned.map((a) => <span key={a.id} className="sp-ach" title={a.desc}><span aria-hidden="true">{ACH_ICON[a.icon]}</span>{a.name}</span>)}
@@ -63,7 +65,7 @@ export function GiftFlow({ to, barId, onClose }: { to: string; barId: string; on
   const { state, dispatch, close, open, toast } = useApp();
   const b = bar(barId);
   const target = person(to);
-  const menu = barMenu(barId);
+  const menu = barMenu(barId).filter((m) => m.drink !== false);
   const [step, setStep] = useState<Step>(0);
   const [pid, setPid] = useState("");
   const [msg, setMsg] = useState("");

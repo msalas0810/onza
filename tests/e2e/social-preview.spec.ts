@@ -308,3 +308,137 @@ test.describe("ONZA Social · responsive", () => {
     await expect(page.locator("body > .bnav")).toBeHidden();
   });
 });
+
+test.describe("ONZA Social · Mis drinks", () => {
+  const view = (page: Page) => page.locator(".sp-pane[data-active=true] .sp-view[data-top=true]");
+  async function openDrinks(page: Page) {
+    await open(page);
+    await page.getByRole("button", { name: /Mis drinks: 5 registrados hoy/ }).click();
+    await expect(page.getByRole("heading", { name: "Mis drinks", level: 1 })).toBeVisible();
+  }
+
+  test("Mi noche muestra 5 drinks: 3 por pedido ONZA y 2 agregados manualmente", async ({ page }) => {
+    await openDrinks(page);
+    const night = view(page).getByRole("region", { name: "Mi noche" });
+    await expect(night).toContainText("5");
+    await expect(night).toContainText("3 pedidos mediante ONZA");
+    await expect(night).toContainText("2 agregados manualmente");
+    await expect(view(page).getByText(/no es una medición verificada/i)).toBeVisible();
+    await expect(view(page).getByText("Pedido ONZA").first()).toBeVisible();
+    await expect(view(page).getByText("Agregado por mí").first()).toBeVisible();
+  });
+
+  test("agregar un drink manual actualiza el total al instante y no genera monedas ni cashback", async ({ page }) => {
+    await openDrinks(page);
+    await view(page).getByRole("button", { name: "Agregar drink" }).last().click();
+    const sheet = page.getByRole("dialog", { name: "Agregar drink" });
+    await sheet.getByRole("button", { name: "Vino" }).click();
+    await sheet.getByLabel("Cantidad").fill("3");
+    await sheet.getByRole("button", { name: "Ayer" }).click();
+    await sheet.getByRole("button", { name: "Hoy" }).click();
+    await sheet.getByRole("button", { name: "Guardar registro" }).click();
+    await expect(view(page).getByRole("region", { name: "Mi noche" })).toContainText("8");
+    await expect(view(page).getByRole("region", { name: "Mi noche" })).toContainText("5 agregados manualmente");
+    await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Inicio" }).click();
+    await expect(page.getByRole("button", { name: /Avatar Coins: 420/ })).toBeVisible();
+  });
+
+  test("valida cantidad y fecha futura, permite fechas pasadas y una cantidad grande", async ({ page }) => {
+    await openDrinks(page);
+    await view(page).getByRole("button", { name: "Agregar drink" }).last().click();
+    const sheet = page.getByRole("dialog", { name: "Agregar drink" });
+    await sheet.getByLabel("Cantidad").fill("");
+    await sheet.getByRole("button", { name: "Guardar registro" }).click();
+    await expect(sheet.locator(".sp-err")).toContainText("cantidad entera");
+    await sheet.getByLabel("Cantidad").fill("120");
+    await sheet.getByLabel("Fecha").fill("2999-01-01");
+    await sheet.getByRole("button", { name: "Guardar registro" }).click();
+    await expect(sheet.locator(".sp-err")).toContainText("futura");
+    await sheet.getByLabel("Fecha").fill("2020-05-10");
+    await sheet.getByRole("button", { name: "Guardar registro" }).click();
+    await view(page).getByRole("tab", { name: "Mi historial" }).click();
+    await expect(view(page).getByRole("region", { name: /10 may|domingo 10 may|sábado 10 may|lunes 10 may|martes 10 may|miércoles 10 may|jueves 10 may|viernes 10 may/ })).toContainText("120 drinks registrados");
+  });
+
+  test("editar y eliminar un registro manual; los de pedido no se editan", async ({ page }) => {
+    await openDrinks(page);
+    const row = view(page).locator("li.sp-log", { hasText: "Shot de tequila" });
+    await row.getByRole("button", { name: "Editar" }).click();
+    const sheet = page.getByRole("dialog", { name: "Editar drink" });
+    await sheet.getByLabel("Cantidad").fill("4");
+    await sheet.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(view(page).getByRole("region", { name: "Mi noche" })).toContainText("8");
+    await view(page).locator("li.sp-log", { hasText: "Shot de tequila" }).getByRole("button", { name: "Eliminar" }).click();
+    await expect(view(page).getByRole("region", { name: "Mi noche" })).toContainText("4");
+    await expect(view(page).locator("li.sp-log", { hasText: "Lager" }).getByRole("button", { name: "Editar" })).toHaveCount(0);
+  });
+
+  test("evita duplicados: «Sí, ya está contado» no suma otra vez", async ({ page }) => {
+    await openDrinks(page);
+    await view(page).getByRole("button", { name: "Agregar drink" }).last().click();
+    const sheet = page.getByRole("dialog", { name: "Agregar drink" });
+    await sheet.getByRole("button", { name: "Cerveza" }).click();
+    await sheet.getByLabel("Establecimiento (opcional)").selectOption({ label: "Casa Selva · Tamarindo" });
+    await sheet.getByRole("button", { name: "Guardar registro" }).click();
+    await expect(sheet.getByText("¿Es el mismo pedido?")).toBeVisible();
+    await sheet.getByRole("button", { name: "Sí, ya está contado" }).click();
+    await expect(view(page).getByRole("region", { name: "Mi noche" })).toContainText("5");
+  });
+
+  test("un pedido ONZA suma solo bebidas; fallo y devolución no duplican", async ({ page }) => {
+    await open(page);
+    await nav(page, "Bares").click();
+    await page.getByRole("button", { name: /Casa Selva/ }).first().click();
+    await page.getByRole("tab", { name: "Menú" }).click();
+    await page.getByRole("button", { name: "Agregar Lager artesanal al pedido" }).click();
+    await page.getByRole("button", { name: "Agregar Lager artesanal al pedido" }).click();
+    await page.getByRole("button", { name: /Ver pedido/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Tu pedido" });
+    await sheet.getByRole("button", { name: "Simular pago fallido" }).click();
+    await expect(sheet.getByRole("alert")).toContainText("no se registró ningún drink");
+    await sheet.getByRole("button", { name: "Confirmar pedido (simulado)" }).click();
+    await expect(sheet.getByText("+2 drinks registrados · Pedido ONZA")).toBeVisible();
+    await sheet.getByRole("button", { name: "Listo" }).click();
+    await nav(page, "Perfil").click();
+    await page.getByRole("button", { name: /Mis drinks/ }).click();
+    await expect(view(page).getByRole("region", { name: "Mi noche" })).toContainText("7");
+    await view(page).locator("li.sp-log", { hasText: "Lager artesanal" }).first().getByRole("button", { name: "Simular devolución" }).click();
+    await expect(view(page).getByRole("region", { name: "Mi noche" })).toContainText("5");
+  });
+
+  test("compartir mi noche en el feed y verlo actualizado con nuevos registros", async ({ page }) => {
+    await openDrinks(page);
+    await view(page).getByRole("button", { name: "Compartir mi noche" }).click();
+    const sheet = page.getByRole("dialog", { name: "Compartir mi noche" });
+    await sheet.getByLabel("Una fotografía").uncheck();
+    await expect(sheet.getByText("Hoy lleva 5 drinks registrados").first()).toBeVisible();
+    await sheet.getByRole("tab", { name: "Tarjeta" }).click();
+    await expect(sheet.getByRole("button", { name: "Compartir tarjeta" })).toBeVisible();
+    await sheet.getByRole("tab", { name: "Feed" }).click();
+    await sheet.getByRole("button", { name: "Publicar en el feed" }).click();
+    await nav(page, "Inicio").click();
+    await expect(view(page).locator("article[data-kind=drinks]").first()).toContainText("Hoy lleva 5 drinks registrados");
+  });
+
+  test("la publicación de Carlos muestra drinks, bebida y bar, con las acciones pedidas", async ({ page }) => {
+    await open(page);
+    const post = page.locator("article[data-kind=drinks]").first();
+    await expect(post).toContainText("Carlos");
+    await expect(post).toContainText("Hoy lleva 3 drinks registrados");
+    await expect(post).toContainText("Está tomando gin tonic");
+    for (const name of ["Reaccionar", "Comentar", "Ver perfil", "Ver bar", "Enviar un trago"]) await expect(post.getByRole("button", { name })).toBeVisible();
+    await post.getByRole("button", { name: "Ver bar" }).click();
+    await expect(page.getByRole("heading", { name: "Salitre Taproom", level: 1 })).toBeVisible();
+  });
+
+  test("Drink Story con el contador del día", async ({ page }) => {
+    await openDrinks(page);
+    await view(page).getByRole("button", { name: "Compartir mi noche" }).click();
+    const sheet = page.getByRole("dialog", { name: "Compartir mi noche" });
+    await sheet.getByRole("tab", { name: "Drink Story" }).click();
+    await sheet.getByRole("button", { name: "Publicar Drink Story" }).click();
+    await nav(page, "Inicio").click();
+    await page.getByRole("button", { name: /Historia de Valeria|Tu historia/ }).first().click();
+    await expect(page.getByRole("dialog", { name: /Historia de Valeria/ })).toContainText("Hoy lleva 5 drinks registrados");
+  });
+});

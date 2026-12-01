@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { OnzaLogo } from "@/components/ui/brand"
 import { useApp } from "./app-context"
 import { bar, barMenu, person, product, type Post } from "./data"
+import { DrinksPostBody, NightCard } from "./screen-drinks";
+import { dateStr, photoUrl, totalsFor } from "./drinks";
 import { planGoing, planLeader, presentAt, unread, type Plan } from "./store"
 import { BarCover, CoinGlyph, Empty, PersonAvatar, ScreenHeader, Sheet, Skeleton, fmtWhen, money, num, useFirstLoad } from "./ui"
 
@@ -13,7 +15,7 @@ const seenStories = new Set<string>();
 function DrinkTile({ id, size = 64 }: { id: string; size?: number }) {
   const p = product(id);
   // eslint-disable-next-line @next/next/no-img-element
-  return <span className="sp-drink" style={{ width: size, height: size }}>{p && <img src={`/demo-products/${p.img}.png`} alt="" width={size} height={size} loading="lazy" />}</span>;
+  return <span className="sp-drink" style={{ width: size, height: size }}>{p && <img src={photoUrl(p.img)} alt="" width={size} height={size} loading="lazy" />}</span>;
 }
 export { DrinkTile };
 
@@ -29,6 +31,7 @@ export function HomeScreen() {
     return p.who === state.me || me.friends.includes(p.who);
   });
   const plans = state.plans.filter((p) => state.me in p.invited);
+  const tonight = totalsFor(state, state.me, { date: dateStr() });
   return (
     <div className="sp-screen">
       <header className="sp-home-h">
@@ -44,6 +47,14 @@ export function HomeScreen() {
         <button className="sp-greet-b" onClick={() => setTab("profile")} aria-label="Abrir tu perfil"><PersonAvatar id={state.me} size={52} ring /></button>
         <div><p className="sp-muted sp-sm">Buenas noches</p><h1 className="sp-h1">Hola, {first(state.me)}</h1></div>
       </div>
+
+      <section className="sp-mynight-card" aria-label="Mi noche">
+        <button className="sp-mn-body" onClick={() => go("drinks")} aria-label={`Mis drinks: ${tonight.total} registrados hoy. Abrir`}>
+          <span className="sp-mn-n" aria-hidden="true">{tonight.total}</span>
+          <span className="sp-grow"><strong>Mi noche</strong><span className="sp-sm block">{tonight.total === 0 ? "Todavía sin drinks registrados" : `${tonight.total === 1 ? "1 drink registrado" : `${tonight.total} drinks registrados`} · ${tonight.order} ONZA · ${tonight.manual} manual`}</span></span>
+        </button>
+        <button className="sp-btn sp-btn-sm sp-btn-add" onClick={() => open({ k: "addDrink" })}><Plus size={16} aria-hidden="true" />Agregar drink</button>
+      </section>
 
       {pendingGifts.length > 0 && (
         <button className="sp-gift-banner" onClick={() => open({ k: "giftView", id: pendingGifts[0].id })}>
@@ -85,6 +96,39 @@ export function HomeScreen() {
 }
 
 function PostCard({ p }: { p: Post }) {
+  return p.kind === "drinks" ? <DrinksPost p={p} /> : <BasicPost p={p} />;
+}
+
+/** Publicación «Mi noche»: contador, bebida, lugar, foto y compañía, siempre al día con los registros actuales. */
+function DrinksPost({ p }: { p: Post }) {
+  const { state, dispatch, go, open, setTab, toast } = useApp();
+  const sh = state.shares.find((x) => x.id === p.ref);
+  const mine = p.who === state.me;
+  const liked = (state.likes[p.id] ?? []).includes(state.me);
+  const barId = sh?.barId ?? state.users[p.who].checkIn?.barId;
+  const present = !mine && !!barId && state.users[p.who].checkIn?.barId === barId && state.users[p.who].visible;
+  return (
+    <article className="sp-card sp-post" data-kind="drinks">
+      <div className="sp-post-h">
+        <button className="sp-plain" onClick={() => (mine ? setTab("profile") : open({ k: "person", id: p.who, barId }))} aria-label={`Ver a ${first(p.who)}`}><PersonAvatar id={p.who} size={44} status /></button>
+        <div className="sp-grow"><p className="sp-post-t"><strong>{mine ? "Vos" : first(p.who)}</strong> compartió su noche</p><p className="sp-muted sp-sm sp-row"><span className="sp-kind" aria-hidden="true"><Wine size={16} /></span>{p.ago}</p></div>
+      </div>
+      {sh && <DrinksPostBody shareId={sh.id} />}
+      <div className="sp-post-a">
+        <button className="sp-act" data-on={liked} aria-pressed={liked} onClick={() => dispatch({ t: "like", postId: p.id })}><Heart size={18} aria-hidden="true" fill={liked ? "currentColor" : "none"} /><span>{(state.likes[p.id] ?? []).length}</span><span className="sp-vh">Reaccionar</span></button>
+        <button className="sp-act" onClick={() => open({ k: "comments", postId: p.id })}><MessageCircle size={18} aria-hidden="true" /><span>{(state.comments[p.id] ?? []).length}</span><span className="sp-vh">Comentar</span></button>
+        <button className="sp-act" onClick={() => { try { void navigator.clipboard?.writeText(`https://onza.example/preview/social#${p.id}`); } catch { /* sin portapapeles */ } toast("Enlace copiado (simulado)", "info"); }}><Share2 size={18} aria-hidden="true" /><span className="sp-vh">Compartir</span></button>
+      </div>
+      <div className="sp-row sp-wrap">
+        <button className="sp-btn sp-btn-ghost sp-btn-sm" onClick={() => (mine ? setTab("profile") : go("user", p.who))}>Ver perfil</button>
+        {barId && <button className="sp-btn sp-btn-ghost sp-btn-sm" onClick={() => go("bar", barId)}>Ver bar</button>}
+        {present && <button className="sp-btn sp-btn-sm" onClick={() => open({ k: "person", id: p.who, barId })}><Wine size={16} aria-hidden="true" />Enviar un trago</button>}
+      </div>
+    </article>
+  );
+}
+
+function BasicPost({ p }: { p: Post }) {
   const { state, dispatch, go, setTab, open, toast } = useApp();
   const liked = (state.likes[p.id] ?? []).includes(state.me);
   const likeCount = (state.likes[p.id] ?? []).length;
@@ -92,7 +136,7 @@ function PostCard({ p }: { p: Post }) {
   const b = p.barId ? bar(p.barId) : null;
   const mine = p.who === state.me;
   const here = b ? presentAt(state, b.id).filter((x) => x.id !== state.me) : [];
-  const icon = { presence: <MapPin size={16} />, unlock: <Sparkles size={16} />, levelup: <Flame size={16} />, gift: <Gift size={16} />, plan: <CalendarDays size={16} /> }[p.kind];
+  const icon = { drinks: <Wine size={16} />, presence: <MapPin size={16} />, unlock: <Sparkles size={16} />, levelup: <Flame size={16} />, gift: <Gift size={16} />, plan: <CalendarDays size={16} /> }[p.kind];
   const text = p.kind === "gift" && state.gifts.find((g) => g.id === p.ref)?.from !== state.me ? p.text : p.kind === "gift" ? "enviaste un trago" : p.text;
   return (
     <article className="sp-card sp-post" data-kind={p.kind}>
@@ -175,12 +219,13 @@ export function StoryViewer({ id, onClose }: { id: string; onClose: () => void }
       </div>
       <div className="sp-story-media" data-video={s.video}>
         <BarCover b={b} className="sp-story-bg" />
-        <div className="sp-story-shot">{p && <img src={`/demo-products/${p.img}.png`} alt={p.name} />}</div>
+        <div className="sp-story-shot">{p && <img src={photoUrl(p.img)} alt={p.name} />}</div>
         {s.video && <span className="sp-videotag"><i aria-hidden="true" />Video · 0:07</span>}
       </div>
       <button className="sp-story-nav sp-story-prev" disabled={idx === 0} onClick={() => { setIdx(idx - 1); setSent([]); }} aria-label="Historia anterior" />
       <button className="sp-story-nav sp-story-next" onClick={() => (idx < list.length - 1 ? (setIdx(idx + 1), setSent([])) : onClose())} aria-label="Historia siguiente" />
       <div className="sp-story-bot">
+        {s.shareId && <NightCard uid={s.who} show={state.shares.find((x) => x.id === s.shareId)?.show} people={state.shares.find((x) => x.id === s.shareId)?.people} date={state.shares.find((x) => x.id === s.shareId)?.date} barId={state.shares.find((x) => x.id === s.shareId)?.barId} photo={state.shares.find((x) => x.id === s.shareId)?.photo} />}
         <p className="sp-story-cap">{s.caption}</p>
         {p && <div className="sp-story-drink"><DrinkTile id={p.id} size={44} /><div className="sp-grow"><strong>{p.name}</strong><span className="sp-sm">{p.kind} · {money(p.price)}</span></div><button className="sp-btn sp-btn-sm" onClick={() => goBar(true)}>Ver en el menú</button></div>}
         <div className="sp-story-act">
@@ -206,7 +251,7 @@ export function StoryComposer({ onClose }: { onClose: () => void }) {
   const { state, dispatch, toast } = useApp();
   const visited = state.users[state.me].visited;
   const [barId, setBarId] = useState(state.users[state.me].checkIn?.barId ?? visited[0] ?? "");
-  const menu = barId ? barMenu(barId) : [];
+  const menu = barId ? barMenu(barId).filter((m) => m.drink !== false) : [];
   const [pid, setPid] = useState("");
   const [cap, setCap] = useState("");
   const chosen = menu.find((m) => m.id === pid) ?? menu[0];
@@ -331,6 +376,19 @@ export function PlanScreen({ id }: { id: string }) {
           );
         })}
       </ul>
+      <h2 className="sp-h2 sp-pad-x">Drinks de la salida</h2>
+      <div className="sp-card sp-pad sp-stack" style={{ margin: "0 16px" }}>
+        <p className="sp-muted sp-xs">Bebidas registradas y vinculadas a esta salida. Cada persona decide si muestra su contador.</p>
+        <ul className="sp-list sp-list-tight">
+          {Object.keys(plan.invited).map((uid) => {
+            const u = state.users[uid];
+            const visible = uid === state.me || u.shareCounter;
+            const t = totalsFor(state, uid, { planId: plan.id });
+            return <li key={uid} className="sp-row sp-sm"><PersonAvatar id={uid} size={28} /><span className="sp-grow">{uid === state.me ? "Vos" : first(uid)}</span>{visible ? <strong>{t.total === 1 ? "1 drink registrado" : `${t.total} drinks registrados`}</strong> : <span className="sp-muted">Contador privado</span>}</li>;
+          })}
+        </ul>
+        {mine && <button className="sp-btn sp-btn-ghost sp-btn-sm" onClick={() => open({ k: "addDrink", planId: plan.id })}><Plus size={16} aria-hidden="true" />Agregar drink a esta salida</button>}
+      </div>
       <h2 className="sp-h2 sp-pad-x">Quién va</h2>
       <ul className="sp-list">
         {Object.entries(plan.invited).map(([uid, st]) => (

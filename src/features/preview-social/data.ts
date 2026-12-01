@@ -6,7 +6,7 @@ export const CATEGORIES: Category[] = ["Cócteles", "Cervecería", "Rooftop", "P
 export const ZONES = ["Tamarindo", "Nosara", "Playa del Coco", "Liberia", "Flamingo"] as const;
 export type Zone = (typeof ZONES)[number];
 
-export type Product = { id: string; name: string; kind: string; alcohol: boolean; price: number; img: string; desc: string };
+export type Product = { id: string; name: string; kind: string; alcohol: boolean; price: number; img: string; desc: string; drink?: boolean };
 export const PRODUCTS: Product[] = [
   { id: "p-spritz", name: "Spritz de guayaba", kind: "Cóctel", alcohol: true, price: 4200, img: "cocktail", desc: "Guayaba, espumoso y naranja amarga." },
   { id: "p-mojito", name: "Mojito de piña", kind: "Cóctel", alcohol: true, price: 4600, img: "highball", desc: "Ron blanco, piña asada, hierbabuena." },
@@ -20,6 +20,9 @@ export const PRODUCTS: Product[] = [
   { id: "p-virgin", name: "Virgin colada", kind: "Sin alcohol", alcohol: false, price: 3000, img: "soft", desc: "Piña, coco y hielo frappé." },
   { id: "p-limonada", name: "Limonada de hierbabuena", kind: "Sin alcohol", alcohol: false, price: 2000, img: "soft", desc: "Limón, menta y soda." },
   { id: "p-kombucha", name: "Kombucha de jengibre", kind: "Sin alcohol", alcohol: false, price: 2400, img: "soft", desc: "Fermentada, ligera, con burbuja." },
+  { id: "p-tabla", name: "Tabla para compartir", kind: "Comida", alcohol: false, price: 6500, img: "food", desc: "Quesos, frutas y pan de la casa.", drink: false },
+  { id: "p-nachos", name: "Nachos con frijoles", kind: "Comida", alcohol: false, price: 4200, img: "food", desc: "Para acompañar la ronda.", drink: false },
+  { id: "p-gt2", name: "Gin tonic clásico", kind: "Highball", alcohol: true, price: 4400, img: "highball", desc: "Ginebra, tónica y limón." },
 ];
 export const product = (id: string) => PRODUCTS.find((p) => p.id === id);
 
@@ -124,9 +127,10 @@ export const PACKS: Pack[] = [
   { id: "c2500", coins: 2500, bonus: 400, price: 19000, tag: "Mejor valor" },
 ];
 
-export type PostKind = "presence" | "unlock" | "levelup" | "gift" | "plan";
+export type PostKind = "presence" | "unlock" | "levelup" | "gift" | "plan" | "drinks";
 export type Post = { id: string; kind: PostKind; who: string; barId?: string; ago: string; text: string; ref?: string; level?: number };
 export const SEED_POSTS: Post[] = [
+  { id: "po-drinks", kind: "drinks", who: "carlos", barId: "salitre", ago: "hace 5 min", text: "", ref: "sh-carlos" },
   { id: "po1", kind: "presence", who: "sofia", barId: "tintero", ago: "hace 12 min", text: "está en Tintero Rooftop", ref: "" },
   { id: "po2", kind: "unlock", who: "carlos", barId: "salitre", ago: "hace 40 min", text: "desbloqueó un nuevo bar: Salitre Taproom" },
   { id: "po3", kind: "levelup", who: "maria", ago: "hace 1 h", text: "acaba de subir al nivel 9", level: 9 },
@@ -145,6 +149,7 @@ export const TOWN_STORIES = [
 /** Presencia inicial de personas ficticias que comparten voluntariamente su ubicación. */
 export const SEED_PRESENCE: Record<string, { barId: string; status: string }> = {
   sofia: { barId: "tintero", status: "Con ganas de brindar sin prisa" },
+  carlos: { barId: "salitre", status: "Probando la IPA nueva" },
   andres: { barId: "casa-selva", status: "Abierto a conocer gente" },
   daniela: { barId: "casa-selva", status: "Esperando al grupo" },
   tomas: { barId: "casa-selva", status: "" },

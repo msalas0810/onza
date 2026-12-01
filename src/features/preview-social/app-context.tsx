@@ -26,11 +26,11 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => void liste
 
 export type Tab = "home" | "explore" | "bars" | "rankings" | "profile";
 export const TABS: Tab[] = ["home", "explore", "bars", "rankings", "profile"];
-export type ScreenName = Tab | "bar" | "presence" | "notifications" | "plans" | "plan" | "planNew" | "gifts" | "wallet" | "editor" | "evolution" | "shop" | "coins" | "user" | "achievements" | "privacy";
+export type ScreenName = Tab | "bar" | "presence" | "notifications" | "plans" | "plan" | "planNew" | "gifts" | "wallet" | "editor" | "evolution" | "shop" | "coins" | "user" | "achievements" | "privacy" | "drinks";
 export type Screen = { n: ScreenName; p?: string };
 export type Overlay =
   | { k: "story"; id: string } | { k: "gift"; to: string; barId: string } | { k: "person"; id: string; barId?: string } | { k: "switch" }
-  | { k: "comments"; postId: string } | { k: "storyNew" } | { k: "cart" } | { k: "giftView"; id: string } | { k: "code"; id: string };
+  | { k: "comments"; postId: string } | { k: "storyNew" } | { k: "cart" } | { k: "giftView"; id: string } | { k: "code"; id: string } | { k: "addDrink"; editId?: string; planId?: string } | { k: "shareNight" };
 export type Toast = { id: number; text: string; tone?: "ok" | "info" };
 export type Celebration = { kind: "unlock" | "level"; title: string; sub: string; barId?: string };
 

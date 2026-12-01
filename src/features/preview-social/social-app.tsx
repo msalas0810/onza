@@ -5,6 +5,7 @@ import { AppProvider, TABS, useApp, type Screen, type Tab } from "./app-context"
 import { PEOPLE, PLAYABLE, person } from "./data"
 import { levelFor, unread } from "./store"
 import { BarScreen, CartSheet, PresenceScreen } from "./screen-bar"
+import { AddDrinkSheet, DrinksScreen, ShareNightSheet } from "./screen-drinks";
 import { BarsScreen, ExploreScreen } from "./screen-explore"
 import { GiftFlow, GiftView, GiftsScreen, PersonSheet } from "./screen-gift"
 import { CommentsSheet, HomeScreen, NotificationsScreen, PlanNewScreen, PlanScreen, PlansScreen, StoryComposer, StoryViewer } from "./screen-home"
@@ -40,6 +41,7 @@ function ScreenView({ s }: { s: Screen }) {
     case "user": return <UserScreen id={s.p ?? ""} />;
     case "achievements": return <AchievementsScreen />;
     case "privacy": return <PrivacyScreen />;
+    case "drinks": return <DrinksScreen />;
   }
 }
 
@@ -75,6 +77,8 @@ function Overlays() {
     case "cart": return <CartSheet onClose={close} />;
     case "giftView": return <GiftView id={o.id} onClose={close} />;
     case "switch": return <SwitchSheet onClose={close} />;
+    case "addDrink": return <AddDrinkSheet editId={o.editId} planId={o.planId} onClose={close} />;
+    case "shareNight": return <ShareNightSheet onClose={close} />;
     default: return null;
   }
 }

@@ -3,7 +3,8 @@
  * ninguna acción llama a Supabase, a pagos ni a los sistemas de pedidos o fidelización reales.
  * Las reglas de negocio (precio, edad, disponibilidad, saldo) se revalidan aquí y no en la UI.
  */
-import { ACHIEVEMENTS, BARS, PEOPLE, PACKS, SEED_AVATARS, SEED_FRIENDS, SEED_POSTS, SEED_PRESENCE, SEED_VISITED, SEED_XP, TOWN_STORIES, ZONES, bar, barMenu, person, product, soldOut, zoneBars, type Post, type Zone } from "./data"
+import { ACHIEVEMENTS, BARS, PEOPLE, PACKS, PRODUCTS, SEED_AVATARS, SEED_FRIENDS, SEED_POSTS, SEED_PRESENCE, SEED_VISITED, SEED_XP, TOWN_STORIES, ZONES, bar, barMenu, person, product, soldOut, zoneBars, type Post, type Zone } from "./data"
+import { DRINK_KINDS, MAX_QTY, dateStr, daysAgo, isDrinkKind, isFuture, kindOfProduct, nowStamp, validStamp, type DrinkKind, type DrinkLog, type DrinkShare, type ShareShow } from "./drinks";
 import { isUsable, itemKey, part, DEFAULT_AVATAR, type AvatarConfig, type Slot } from "./avatar-parts"
 
 export type Period = "week" | "month" | "all";
@@ -14,7 +15,7 @@ export type UserState = {
   avatar: AvatarConfig; owned: string[]; coins: number; xp: Record<Period, number>; cashback: Record<string, number>;
   visited: string[]; visits: Record<string, number>; favorites: string[]; friends: string[]; blocked: string[];
   checkIn: { barId: string } | null; visible: boolean; autoEnd: "3h" | "close" | "off"; status: string;
-  achievements: string[]; purchaseXp: number; endedPresence: boolean; cart: { barId: string; lines: CartLine[] } | null;
+  achievements: string[]; purchaseXp: number; endedPresence: boolean; shareCounter: boolean; cart: { barId: string; lines: CartLine[] } | null;
 };
 export type GiftStatus = "pending" | "accepted" | "declined" | "delivered";
 export type Gift = { id: string; from: string; to: string; barId: string; productId: string; message: string; status: GiftStatus; code: string; price: number; ago: string };
@@ -22,15 +23,16 @@ export type RsvpStatus = "invited" | "going" | "maybe" | "declined";
 export type Plan = { id: string; title: string; host: string; barOptions: string[]; when: string; note: string; invited: Record<string, RsvpStatus>; votes: Record<string, string> };
 export type NotifKind = "friend-arrived" | "gift" | "unlock" | "levelup" | "coins" | "plan" | "rank" | "friend-request" | "delivered" | "achievement";
 export type Notif = { id: string; to: string; kind: NotifKind; title: string; body: string; ref?: string; barId?: string; ago: string; read: boolean };
-export type Story = { id: string; who: string; barId: string; productId: string; caption: string; video: boolean; ago: string };
+export type Story = { id: string; who: string; barId: string; productId: string; caption: string; video: boolean; ago: string; shareId?: string };
 export type Comment = { id: string; who: string; text: string };
 export type FriendRequest = { id: string; from: string; to: string; status: "pending" | "accepted" | "declined" };
-export type Order = { id: string; user: string; barId: string; total: number; paid: number; discount: number; ago: string };
+export type Order = { id: string; user: string; barId: string; total: number; paid: number; discount: number; ago: string; status: "paid" | "refunded" | "failed"; lines: CartLine[]; reward: number; coins: number };
 
 export type State = {
   v: 1; me: string; seq: number; users: Record<string, UserState>; gifts: Gift[]; plans: Plan[]; notifs: Notif[]; stories: Story[]; posts: Post[];
   likes: Record<string, string[]>; comments: Record<string, Comment[]>; reactions: Record<string, Record<string, string>>;
   requests: FriendRequest[]; ledger: Ledger[]; orders: Order[]; eventGoing: Record<string, string[]>;
+  drinks: DrinkLog[]; shares: DrinkShare[];
 };
 
 // ---------------------------------------------------------------------------
@@ -71,11 +73,41 @@ function seedUser(id: string): UserState {
   return {
     avatar: SEED_AVATARS[id] ?? DEFAULT_AVATAR[person(id).base], owned: w.owned, coins: w.coins, xp: { ...SEED_XP[id] }, cashback: w.cashback,
     visited, visits: Object.fromEntries(visited.map((b) => [b, 1 + (hash(id + b) % 9)])), favorites: id === "valeria" ? ["casa-selva", "tintero"] : [],
-    friends: [], blocked: [], checkIn: null, visible: true, autoEnd: "3h", status: SEED_PRESENCE[id]?.status ?? "", achievements: [], purchaseXp: 0, endedPresence: false, cart: null,
+    friends: [], blocked: [], checkIn: null, visible: true, autoEnd: "3h", status: SEED_PRESENCE[id]?.status ?? "", achievements: [], purchaseXp: 0, endedPresence: false, shareCounter: ["valeria", "sofia", "carlos", "andres", "maria", "daniela"].includes(id), cart: null,
   };
 }
 
 const n = (to: string, kind: NotifKind, title: string, body: string, ago: string, ref?: string, barId?: string, read = false, i = 0): Notif => ({ id: `n-${to}-${kind}-${i}`, to, kind, title, body, ago, ref, barId, read });
+/** Registros de ejemplo, relativos a la fecha actual (hoy, ayer…). */
+function seedDrinks(s: State) {
+  const at = (days: number, hm: string) => `${daysAgo(days)}T${hm}`;
+  const order = (user: string, barId: string, days: number, hm: string, lines: CartLine[]) => {
+    const id = nid(s, "o");
+    const total = lines.reduce((a, l) => a + (product(l.productId)?.price ?? 0) * l.qty, 0);
+    s.orders.push({ id, user, barId, total, paid: total, discount: 0, ago: days ? `hace ${days} d` : "hoy", status: "paid", lines, reward: Math.floor((total * bar(barId).cashbackPct) / 100), coins: Math.floor(total / 250) });
+    for (const l of lines) { const p = product(l.productId)!; const kind = kindOfProduct(p); if (kind) s.drinks.push({ id: nid(s, "d"), user, source: "order", kind, name: p.name, qty: l.qty, barId, at: at(days, hm), orderId: id, productId: p.id, companions: [], photo: p.img, status: "active" }); }
+  };
+  const manual = (user: string, kind: DrinkKind, name: string, qty: number, days: number, hm: string, barId?: string, extra: Partial<DrinkLog> = {}) =>
+    s.drinks.push({ id: nid(s, "d"), user, source: "manual", kind, name, qty, barId, at: at(days, hm), companions: [], status: "active", ...extra });
+  // Valeria: 3 por pedido ONZA y 2 agregados por ella esta noche
+  order("valeria", "casa-selva", 0, "20:10", [{ productId: "p-lager", qty: 2 }, { productId: "p-gt2", qty: 1 }]);
+  manual("valeria", "shot", "Shot de tequila", 1, 0, "21:05", "casa-selva", { note: "Lo invitó un amigo en la barra", companions: ["sofia"] });
+  manual("valeria", "beer", "Cerveza", 1, 0, "21:40", undefined, { note: "En efectivo, en la calle" });
+  manual("valeria", "cocktail", "Mojito", 2, 2, "19:30", "marea-alta", { photo: "highball" });
+  order("valeria", "salitre", 5, "18:45", [{ productId: "p-ipa", qty: 3 }]);
+  manual("valeria", "zero", "Limonada", 2, 9, "17:00", "ceiba");
+  manual("valeria", "wine", "Copa de vino", 1, 40, "20:00", undefined, { note: "Antes de usar ONZA" });
+  // amigos
+  order("carlos", "salitre", 0, "19:50", [{ productId: "p-ipa", qty: 2 }]);
+  manual("carlos", "cocktail", "Gin tonic", 1, 0, "20:35", "salitre", { photo: "highball" });
+  manual("sofia", "cocktail", "Spritz", 1, 0, "19:20", "tintero", { photo: "cocktail" });
+  manual("sofia", "zero", "Kombucha", 1, 0, "20:10", "tintero");
+  order("andres", "casa-selva", 0, "20:00", [{ productId: "p-virgin", qty: 1 }]);
+  manual("mateo", "beer", "Cerveza", 2, 1, "21:00", "ola-dorada");
+  const show = { count: true, drink: true, place: true, photo: true, people: true, avatar: true };
+  s.shares.push({ id: "sh-carlos", user: "carlos", date: dateStr(), as: "feed", show, people: ["andres"], photo: "highball", barId: "salitre" });
+}
+
 export function initState(): State {
   const users = Object.fromEntries(PEOPLE.map((p) => [p.id, seedUser(p.id)]));
   // amistades simétricas
@@ -86,7 +118,7 @@ export function initState(): State {
   for (const [id, p] of Object.entries(SEED_PRESENCE)) users[id].checkIn = { barId: p.barId };
   const s: State = {
     v: 1, me: "valeria", seq: 100, users, gifts: [], plans: [], notifs: [], stories: [], posts: SEED_POSTS, likes: { po3: ["sofia", "carlos"], po2: ["andres"] }, comments: { po3: [{ id: "cm1", who: "sofia", text: "¡Vamos por ese nivel 10!" }] },
-    reactions: {}, requests: [{ id: "fr-seed", from: "luciana", to: "valeria", status: "pending" }], ledger: [], orders: [], eventGoing: { "casa-selva-e1": ["sofia", "andres"] },
+    reactions: {}, requests: [{ id: "fr-seed", from: "luciana", to: "valeria", status: "pending" }], ledger: [], orders: [], eventGoing: { "casa-selva-e1": ["sofia", "andres"] }, drinks: [], shares: [],
   };
   s.gifts.push({ id: "g-seed", from: "andres", to: "valeria", barId: "casa-selva", productId: "p-spritz", message: "Para que arranques bien el viernes.", status: "pending", code: "ONZ-7K2Q", price: 4200, ago: "hace 2 h" });
   s.plans.push({
@@ -94,6 +126,7 @@ export function initState(): State {
     invited: { daniela: "going", sofia: "going", andres: "going", carlos: "going", maria: "maybe", valeria: "invited" }, votes: { sofia: "casa-selva", andres: "marea-alta", carlos: "casa-selva" },
   });
   s.stories = TOWN_STORIES.map((t) => ({ ...t }));
+  seedDrinks(s);
   s.ledger = [
     { id: "l1", user: "valeria", kind: "xp", delta: 120, label: "Desbloqueaste Salitre Taproom", barId: "salitre", ago: "hace 3 días" },
     { id: "l2", user: "valeria", kind: "cashback", delta: 210, label: "Pedido en Casa Selva · 5%", barId: "casa-selva", ago: "hace 3 días" },
@@ -180,6 +213,7 @@ export function giftCheck(s: State, a: { to: string; barId: string; productId: s
   const p = product(a.productId);
   const target = s.users[a.to];
   if (!p || !target || !bar(a.barId).menu.includes(a.productId)) return { ok: false, reason: "Esa bebida no está en el menú de este bar." };
+  if (p.drink === false) return { ok: false, reason: "Solo se pueden enviar bebidas." };
   if (a.to === from) return { ok: false, reason: "No podés enviarte un trago a vos mismo." };
   if (target.blocked.includes(from) || s.users[from].blocked.includes(a.to)) return { ok: false, reason: "No podés enviar tragos a este usuario." };
   if (!target.visible || target.checkIn?.barId !== a.barId) return { ok: false, reason: "Esta persona ya no comparte su presencia en este bar." };
@@ -199,7 +233,10 @@ export type Action =
   | { t: "friendRequest"; to: string } | { t: "respondRequest"; id: string; accept: boolean } | { t: "npcAccept"; id: string }
   | { t: "sendGift"; to: string; barId: string; productId: string; message: string }
   | { t: "respondGift"; id: string; accept: boolean } | { t: "deliverGift"; id: string }
-  | { t: "addToCart"; barId: string; productId: string } | { t: "setQty"; productId: string; qty: number } | { t: "clearCart" } | { t: "placeOrder"; redeem: number }
+  | { t: "addToCart"; barId: string; productId: string } | { t: "setQty"; productId: string; qty: number } | { t: "clearCart" } | { t: "placeOrder"; redeem: number; at?: string } | { t: "failOrder" } | { t: "cancelOrder"; orderId: string }
+  | { t: "addDrink"; kind: DrinkKind; qty: number; at?: string; barId?: string; name?: string; note?: string; photo?: string; planId?: string; companions?: string[]; sameOrder?: boolean }
+  | { t: "editDrink"; id: string; patch: Partial<Pick<DrinkLog, "kind" | "qty" | "at" | "barId" | "name" | "note" | "photo" | "planId" | "companions">> } | { t: "deleteDrink"; id: string } | { t: "excludeLog"; id: string }
+  | { t: "setShareCounter"; v: boolean } | { t: "shareNight"; as: DrinkShare["as"]; date?: string; show: ShareShow; people: string[]; photo?: string; barId?: string }
   | { t: "buyItem"; slot: Slot; id: string } | { t: "setPart"; slot: Slot; id: string } | { t: "setBase"; base: "m" | "f" } | { t: "resetAvatar" }
   | { t: "buyCoins"; packId: string }
   | { t: "like"; postId: string } | { t: "comment"; postId: string; text: string } | { t: "react"; storyId: string; emoji: string } | { t: "addStory"; barId: string; productId: string; caption: string }
@@ -251,6 +288,16 @@ function purchaseXp(s: State, uid: string, v: number, label: string, barId?: str
   if (u.purchaseXp >= PURCHASE_XP_CAP) return;
   u.purchaseXp++;
   addXp(s, uid, v, label, barId);
+}
+function buildManual(s: State, uid: string, a: { kind: DrinkKind; qty: number; at: string; barId?: string; name?: string; note?: string; photo?: string; planId?: string; companions?: string[] }, id: string): DrinkLog {
+  const u = s.users[uid];
+  const planOk = a.planId && s.plans.some((p) => p.id === a.planId && uid in p.invited);
+  return {
+    id, user: uid, source: "manual", kind: a.kind, name: (a.name ?? "").trim().slice(0, 40) || DRINK_KINDS.find((k) => k.id === a.kind)!.label, qty: a.qty,
+    barId: a.barId && BARS.some((b) => b.id === a.barId) ? a.barId : undefined, at: a.at, planId: planOk ? a.planId : undefined,
+    companions: (a.companions ?? []).filter((c) => u.friends.includes(c)).slice(0, 5), photo: a.photo && PRODUCTS.some((p) => p.img === a.photo) ? a.photo : undefined,
+    note: a.note?.trim().slice(0, 80) || undefined, status: "active",
+  };
 }
 const code = (s: State) => `ONZ-${(((s.seq * 2654435761) >>> 0).toString(36) + "XXXX").slice(0, 4).toUpperCase()}`;
 
@@ -384,9 +431,77 @@ export function reduce(prev: State, a: Action): State {
       ledger(s, me, "cashback", -redeem, `Canje en ${b.name}`, b.id);
       ledger(s, me, "cashback", reward, `Pedido en ${b.name} · ${b.cashbackPct}%`, b.id);
       addCoins(s, me, Math.floor(paid / 250), `Compra elegible en ${b.name}`, b.id);
-      s.orders.unshift({ id: nid(s, "o"), user: me, barId: b.id, total, paid, discount: redeem, ago: "ahora" });
+      const orderId = nid(s, "o");
+      const lines = u.cart.lines.map((l) => ({ ...l }));
+      s.orders.unshift({ id: orderId, user: me, barId: b.id, total, paid, discount: redeem, ago: "ahora", status: "paid", lines, reward, coins: Math.floor(paid / 250) });
+      // Contador automático: solo bebidas del pedido (la comida no cuenta), con origen «Pedido ONZA».
+      const stamp = a.at && validStamp(a.at) ? a.at : nowStamp();
+      for (const l of lines) {
+        const p = product(l.productId);
+        const kind = p ? kindOfProduct(p) : null;
+        if (p && kind) s.drinks.unshift({ id: nid(s, "d"), user: me, source: "order", kind, name: p.name, qty: l.qty, barId: b.id, at: stamp, orderId, productId: p.id, companions: [], photo: p.img, status: "active" });
+      }
       purchaseXp(s, me, EARN.order, `Pedido en ${b.name}`, b.id);
       u.cart = null;
+      return s;
+    }
+    case "failOrder": {
+      // Pago fallido: no se registra nada ni se acredita nada; el pedido queda como intento fallido.
+      if (!u.cart) return prev;
+      s.orders.unshift({ id: nid(s, "o"), user: me, barId: u.cart.barId, total: cartTotal(u), paid: 0, discount: 0, ago: "ahora", status: "failed", lines: u.cart.lines.map((l) => ({ ...l })), reward: 0, coins: 0 });
+      return s;
+    }
+    case "cancelOrder": {
+      // Devolución idempotente: anula los registros del pedido (sin duplicar) y revierte cashback y monedas.
+      const o = s.orders.find((x) => x.id === a.orderId);
+      if (!o || o.user !== me || o.status !== "paid") return prev;
+      o.status = "refunded";
+      for (const l of s.drinks) if (l.orderId === o.id) l.status = "voided";
+      u.cashback[o.barId] = Math.max(0, (u.cashback[o.barId] ?? 0) + o.discount - o.reward);
+      ledger(s, me, "cashback", o.discount - o.reward, `Devolución de pedido en ${bar(o.barId).name}`, o.barId);
+      const back = Math.min(u.coins, o.coins);
+      u.coins -= back;
+      ledger(s, me, "coins", -back, `Devolución de pedido en ${bar(o.barId).name}`, o.barId);
+      return s;
+    }
+    case "addDrink": {
+      // Registro manual: sin comprobante, sin transacción, sin cashback, monedas ni XP.
+      const qty = Math.floor(a.qty);
+      const at = a.at && validStamp(a.at) ? a.at : nowStamp();
+      if (!isDrinkKind(a.kind) || !(qty >= 1 && qty <= MAX_QTY) || isFuture(at) || a.sameOrder) return prev;
+      s.drinks.unshift(buildManual(s, me, { ...a, qty, at }, nid(s, "d")));
+      return s;
+    }
+    case "editDrink": {
+      const l = s.drinks.find((x) => x.id === a.id);
+      if (!l || l.user !== me || l.source !== "manual") return prev;
+      const qty = a.patch.qty === undefined ? l.qty : Math.floor(a.patch.qty);
+      const at = a.patch.at ?? l.at;
+      if (!(qty >= 1 && qty <= MAX_QTY) || !validStamp(at) || isFuture(at) || (a.patch.kind !== undefined && !isDrinkKind(a.patch.kind))) return prev;
+      Object.assign(l, buildManual(s, me, { kind: a.patch.kind ?? l.kind, qty, at, barId: "barId" in a.patch ? a.patch.barId : l.barId, name: a.patch.name ?? l.name, note: "note" in a.patch ? a.patch.note : l.note, photo: "photo" in a.patch ? a.patch.photo : l.photo, planId: "planId" in a.patch ? a.patch.planId : l.planId, companions: a.patch.companions ?? l.companions }, l.id));
+      return s;
+    }
+    case "deleteDrink": {
+      const i = s.drinks.findIndex((x) => x.id === a.id && x.user === me && x.source === "manual");
+      if (i < 0) return prev;
+      s.drinks.splice(i, 1);
+      return s;
+    }
+    case "excludeLog": {
+      // «No lo tomé yo» (p. ej. se lo compró a un amigo): se oculta del contador sin tocar el pedido real.
+      const l = s.drinks.find((x) => x.id === a.id && x.user === me && x.source === "order");
+      if (!l) return prev;
+      l.excluded = !l.excluded;
+      return s;
+    }
+    case "setShareCounter": u.shareCounter = a.v; return s;
+    case "shareNight": {
+      const date = a.date && /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : dateStr();
+      const id = nid(s, "sh-");
+      const people = a.people.filter((p) => u.friends.includes(p)).slice(0, 5);
+      s.shares.unshift({ id, user: me, date, as: a.as, show: a.show, people, photo: a.photo, barId: a.barId && bar(a.barId) ? a.barId : undefined });
+      if (a.as === "feed") s.posts = [{ id: nid(s, "po"), kind: "drinks", who: me, barId: a.barId, ago: "ahora", text: "", ref: id }, ...s.posts];
+      if (a.as === "story") s.stories.unshift({ id: nid(s, "my-"), who: me, barId: a.barId ?? u.checkIn?.barId ?? u.visited[0] ?? "casa-selva", productId: product(a.photo ?? "")?.id ?? "p-spritz", caption: "", video: false, ago: "ahora", shareId: id });
       return s;
     }
     case "buyItem": {
@@ -481,7 +596,7 @@ export function loadState(raw: string | null): State {
   try {
     if (raw) {
       const p = JSON.parse(raw) as State;
-      if (p?.v === 1 && p.users && p.users[p.me] && p.eventGoing) return p;
+      if (p?.v === 1 && p.users && p.users[p.me] && p.eventGoing && p.drinks && p.shares) return p;
     }
   } catch {
     /* estado corrupto: se descarta */

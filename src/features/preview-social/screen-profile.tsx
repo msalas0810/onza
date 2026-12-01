@@ -19,6 +19,7 @@ export function ProfileScreen() {
   const stage = stageOf(lvl);
   const base = xpAt(lvl), next = xpAt(lvl + 1);
   const rows: { icon: ReactNode; label: string; sub: string; on: () => void }[] = [
+    { icon: <Wine size={20} />, label: "Mis drinks", sub: "Tu contador, historial y cómo compartirlo", on: () => go("drinks") },
     { icon: <Wallet size={20} />, label: "Saldos y movimientos", sub: "Cashback, Avatar Coins y XP", on: () => go("wallet") },
     { icon: <GiftIcon size={20} />, label: "Tragos", sub: `${state.gifts.filter((g) => g.to === state.me && g.status === "pending").length} por responder`, on: () => go("gifts") },
     { icon: <Award size={20} />, label: "Logros", sub: `${me.achievements.length} de ${ACHIEVEMENTS.length}`, on: () => go("achievements") },

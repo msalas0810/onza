@@ -138,6 +138,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-01-09 · ONZA Social: contador personal «Mis drinks» (automático + manual) y compartir la noche
+
+- **Fecha y hora:** 2026-12-01, noche (America/Costa_Rica)
+- **Persona:** msalas0810 (corrigió que se había omitido el contador de drinks al leer «sin rankings por volumen» como «sin registro»)
+- **IA:** Claude Code · claude-sonnet-5-5
+- **Rama y commits:** `claude/peaceful-allen-onhf61` · sin commit al escribir esta entrada
+- **Qué cambió:** el contador personal de drinks, aparte de los rankings. Automático: cada pedido ONZA registra sus bebidas (la comida no cuenta); pago fallido no registra; devolución anula una sola vez y revierte cashback/monedas. Manual (+ Agregar drink): 7 tipos, cantidad libre, bar y fecha opcionales (incluye fechas pasadas), editar y eliminar, sin cashback/monedas/XP. Detección de duplicados y «No lo tomé yo». Pantalla «Mis drinks» (Mi noche e historial por fecha, desglose por origen y alcohol/sin alcohol), tarjeta en Inicio, publicación «Mi noche» en el feed que se recalcula, Drink Story con contador, tarjeta visual externa, contador por salida y opción de mostrar el contador a amigos. Todo lo anterior se conserva.
+- **Archivos clave:** `src/features/preview-social/drinks.ts`, `screen-drinks.tsx`, `store.ts` (acciones `addDrink`, `editDrink`, `deleteDrink`, `excludeLog`, `cancelOrder`, `failOrder`, `shareNight`), `tests/preview-social/drinks.test.ts`, `tests/e2e/social-preview.spec.ts`, `docs/preview-social.md`, `public/demo-products/food.svg`.
+- **Verificado:** `tsc` y `eslint` sin avisos; `vitest` 46/46 en `tests/preview-social`; Playwright 30/30 en `social-preview.spec.ts` (incluye: 5 drinks = 3 ONZA + 2 manuales, alta manual al instante sin tocar monedas, validaciones, fecha pasada y cantidad grande, editar/eliminar, duplicados, pedido con pago fallido y devolución, publicar y ver actualizado, Drink Story); sin errores de consola (se corrigió un `<div>` dentro de `<p>`).
+- **No verificado:** `next build` tras este cambio; Safari de iPhone; lector de pantalla; la tarjeta externa solo copia texto o usa `navigator.share` (no genera imagen descargable). El mensaje del pedido se cortó en «Permitir seleccionar…»: se interpretó como elegir qué mostrar al compartir; si era otra cosa, hay que aclararlo.
+- **Decisiones:** el registro nunca se presenta como consumo verificado; sin XP por registrar (así no se premia la cantidad); un máximo técnico de 9.999 por registro, no comercial; la privacidad es por persona (el contador solo se ve si la persona lo activa o lo publica). La vinculación con el avatar es visual (avatar y nivel en «Mi noche», historial y tarjetas) y no cambia la evolución.
+- **Pendientes / siguiente paso:** revisión legal/ética del contador de alcohol (menores, mensajes de moderación); migración y RLS si se construye de verdad (registros por usuario, privacidad por amigo); imagen real para la tarjeta externa.
+
 ### D-2026-12-01-08 · ONZA Social: preview interactivo aislado en `/preview/social`
 
 - **Fecha y hora:** 2026-12-01, tarde (America/Costa_Rica)

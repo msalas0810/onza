@@ -169,7 +169,8 @@ export function CartSheet({ onClose }: { onClose: () => void }) {
   const me = state.users[state.me];
   const cart = me.cart;
   const [redeem, setRedeem] = useState(false);
-  const [done, setDone] = useState<null | { cash: number; coins: number; xp: boolean; paid: number }>(null);
+  const [done, setDone] = useState<null | { cash: number; coins: number; xp: boolean; paid: number; drinks: number; orderId: string }>(null);
+  const [failed, setFailed] = useState(false);
   const b = cart ? bar(cart.barId) : null;
   const total = cartTotal(me);
   const max = maxRedeem(me);
@@ -177,8 +178,9 @@ export function CartSheet({ onClose }: { onClose: () => void }) {
   const paid = total - use;
   const confirm = () => {
     if (!b) return;
+    const drinks = cart ? cart.lines.reduce((a, l) => a + (product(l.productId)?.drink === false ? 0 : l.qty), 0) : 0;
     dispatch({ t: "placeOrder", redeem: use });
-    setDone({ cash: Math.floor((paid * b.cashbackPct) / 100), coins: Math.floor(paid / 250), xp: me.purchaseXp < PURCHASE_XP_CAP, paid });
+    setDone({ cash: Math.floor((paid * b.cashbackPct) / 100), coins: Math.floor(paid / 250), xp: me.purchaseXp < PURCHASE_XP_CAP, paid, drinks, orderId: "" });
   };
   return (
     <Sheet open onClose={onClose} title="Tu pedido" tall>
@@ -187,6 +189,7 @@ export function CartSheet({ onClose }: { onClose: () => void }) {
           <div className="sp-done-ic"><Check size={30} aria-hidden="true" /></div>
           <h3 className="sp-h2">Pedido simulado confirmado</h3>
           <p className="sp-muted">No se envió a ningún local ni se cobró. Así se acreditaría:</p>
+          <p className="sp-pill sp-pill-violet">{done.drinks > 0 ? `+${done.drinks} ${done.drinks === 1 ? "drink registrado" : "drinks registrados"} · Pedido ONZA` : "La comida no se cuenta como drink"}</p>
           <div className="sp-row sp-wrap sp-center"><Chip kind="cashback" value={`+${num(done.cash)} pts`} /><Chip kind="coins" value={`+${num(done.coins)}`} />{done.xp && <Chip kind="xp" value="+20 XP" />}</div>
           <button className="sp-btn sp-btn-lg" onClick={onClose}>Listo</button>
         </div>
@@ -202,7 +205,9 @@ export function CartSheet({ onClose }: { onClose: () => void }) {
           <label className="sp-switch-row"><input type="checkbox" checked={redeem} disabled={max <= 0} onChange={(e) => setRedeem(e.target.checked)} /><span className="sp-grow"><strong>Usar cashback de {b.name}</strong><span className="sp-muted sp-sm">{max > 0 ? `Hasta ${num(max)} pts (tope ${30}% del pedido, regla del local). Saldo: ${num(me.cashback[b.id] ?? 0)} pts` : "Sin saldo disponible en este bar"}</span></span></label>
           <dl className="sp-sum"><div><dt>Subtotal</dt><dd>{money(total)}</dd></div>{use > 0 && <div><dt>Cashback (1 pt = ₡1)</dt><dd>−{money(use)}</dd></div>}<div className="sp-sum-t"><dt>Total simulado</dt><dd>{money(paid)}</dd></div></dl>
           <p className="sp-muted sp-xs">Ganarías {num(Math.floor((paid * b.cashbackPct) / 100))} pts de cashback ({b.cashbackPct}%), {Math.floor(paid / 250)} Avatar Coins y 20 XP (con tope diario).</p>
+          {failed && <p className="sp-err" role="alert">Pago fallido (simulado): no se registró ningún drink ni se acreditó nada. Podés reintentar.</p>}
           <button className="sp-btn sp-btn-lg" onClick={confirm}>Confirmar pedido (simulado)</button>
+          <button className="sp-btn sp-btn-ghost sp-btn-sm" onClick={() => { dispatch({ t: "failOrder" }); setFailed(true); }}>Simular pago fallido</button>
         </div>
       )}
     </Sheet>

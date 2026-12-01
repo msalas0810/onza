@@ -41,10 +41,20 @@ shoes,sneakers,Tenis,f,/avatar/shoes-sneakers-f.png,,,
 
 `slot` ∈ `hairStyle, hairColor, skin, eyeColor, expression, facial, glasses, hat, top, topColor, pants, pantsColor, shoes, build, accessory, animation, frame`. `base` = `m`, `f` o `both`. Cada PNG se dibuja en un lienzo de 200×340 en el orden de capas del renderizador. Una fila con un `id` nuevo agrega la pieza al editor y, si tiene precio, a la tienda. Cubierto por `tests/preview-social/store.test.ts`.
 
+## Mis drinks (contador personal)
+
+Registro **autodeclarado** de bebidas, separado de cualquier ranking (`src/features/preview-social/drinks.ts`, `screen-drinks.tsx`):
+
+- **Automático:** un pedido ONZA suma sus bebidas (la comida no cuenta) con usuario, bar, producto, cantidad y fecha; origen «Pedido ONZA». Un pago fallido no registra nada; una devolución anula los registros del pedido una sola vez (idempotente) y revierte cashback y monedas. «No lo tomé yo» saca un registro del contador sin tocar el pedido.
+- **Manual (+ Agregar drink):** sin pago ni comprobante; tipo (cerveza, vino, cóctel, shot, licor, sin alcohol, otra), cantidad libre (solo un máximo técnico de 9.999 por registro), bar opcional, fecha y hora (se permiten fechas pasadas, no futuras), salida, compañía, foto y nota. Se edita y se elimina. Origen «Agregado por mí». No genera cashback, monedas, XP ni transacciones.
+- **Duplicados:** al agregar un tipo que ya tiene un pedido ONZA ese día (mismo bar si se indica), se pregunta si es el mismo pedido y, si lo es, no se suma.
+- **Compartir:** Drink Story, publicación del feed o tarjeta visual externa; la persona elige qué mostrar (contador, bebida, lugar, foto, compañía, avatar). Las publicaciones guardan solo qué mostrar y se recalculan con los registros actuales. Cada persona decide si sus amigos ven su contador del día y si aparece en el resumen de una salida.
+- El total se presenta como «drinks registrados», nunca como consumo verificado, y el contador no entra en ningún ranking.
+
 ## Reglas de producto que la maqueta ejemplifica
 
 - Tres saldos separados: **cashback** (1 punto = ₡1, lo fija cada local, canje con tope de 30% del pedido en la maqueta), **Avatar Coins** (solo cosméticos) y **XP** (niveles, rankings; sin valor monetario).
-- El XP por pedido es fijo y tiene tope por sesión; los rankings no usan volumen de alcohol y lo dicen en pantalla.
+- El XP por pedido es fijo y tiene tope por sesión; los rankings no clasifican por volumen de alcohol (el contador personal existe aparte y no puntúa).
 - Un regalo con alcohol exige edad verificada en ambas personas, producto disponible, presencia voluntaria activa y aceptación del destinatario. La UI explica el motivo, pero la regla se vuelve a aplicar en el reductor.
 - El código de entrega solo se activa con check-in del destinatario en ese bar.
 
