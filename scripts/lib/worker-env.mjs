@@ -2,9 +2,14 @@
 const SECRET_KEY = /SERVICE_ROLE|PASSWORD|ENCRYPTION_KEY|SECRET|TOKEN/;
 const LINE = /^export const ([a-z]+) = (\{.*\});$/;
 
+/** Variables que pueden viajar en el bundle: las NEXT_PUBLIC_* y el hash público del commit (lo lee /api/health). */
+export function isPublicWorkerEnvKey(key) {
+  return key.startsWith("NEXT_PUBLIC_") || key === "ONZA_BUILD_COMMIT";
+}
+
 /**
  * OpenNext copia TODOS los valores de `.env*` a `.open-next/cloudflare/next-env.mjs`, que viaja dentro del Worker.
- * Deja solo las NEXT_PUBLIC_*. Si el formato generado cambia, falla en vez de dejar pasar el archivo.
+ * Deja solo las NEXT_PUBLIC_* y ONZA_BUILD_COMMIT. Si el formato generado cambia, falla en vez de dejar pasar el archivo.
  */
 export function publicOnlyNextEnv(source) {
   const lines = source.split("\n").filter(Boolean);
@@ -18,7 +23,7 @@ export function publicOnlyNextEnv(source) {
           "next-env.mjs con formato desconocido: no se puede filtrar",
         );
       const entries = Object.entries(JSON.parse(match[2])).filter(([key]) =>
-        key.startsWith("NEXT_PUBLIC_"),
+        isPublicWorkerEnvKey(key),
       );
       return `export const ${match[1]} = ${JSON.stringify(Object.fromEntries(entries))};\n`;
     })
