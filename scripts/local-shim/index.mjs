@@ -56,6 +56,8 @@ const MIGRATIONS = [
   "202611300047_demo_guard_hardening.sql",
   "202612010053_admin_history.sql",
   "202612010054_venue_duplicate.sql",
+  "202612020055_drinks_outings.sql",
+  "202612020056_drinks_outings_rls.sql",
 ];
 const TABLES = new Set([
   "venues",

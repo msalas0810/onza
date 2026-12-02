@@ -1,56 +1,36 @@
-import Link from "next/link";
-import { Lock, MapPin } from "lucide-react";
 import { ErrorState } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
-import { getBarMap } from "@/features/game/server/game-service";
-import styles from "@/features/game/components/game.module.css";
+import { getBarMap, getPresence } from "@/features/game/server/game-service";
+import { getGifts, getSocialOverview } from "@/features/social/server/social-service";
+import { BarMapView } from "@/features/social-ui/bar-map";
+import { SocialNav } from "@/features/social-ui/nav";
+import { productsByVenue } from "@/features/social-ui/server/data";
+import type { Presence } from "@/features/game/types";
+import "@/features/social-ui/social-ui.css";
 
 export const dynamic = "force-dynamic";
 
-async function load() {
-  try {
-    return { ok: true as const, map: await getBarMap() };
-  } catch (error) {
-    return { ok: false as const, error: errorMessage(error) };
-  }
-}
-
 export default async function Page() {
-  const data = await load();
-  if (!data.ok)
+  let data;
+  try {
+    const [map, overview, products, gifts] = await Promise.all([getBarMap(), getSocialOverview(), productsByVenue().catch(() => ({})), getGifts().catch(() => ({ available: false }))]);
+    const presence: Record<string, Presence> = {};
+    await Promise.all(map.venues.map(async (v) => { try { presence[v.venueId] = await getPresence(v.venueId); } catch { /* sin presencia visible */ } }));
+    data = { map, presence, products, checkedIn: overview.checkin?.venueId ?? null, giftsAvailable: gifts.available };
+  } catch (error) {
     return (
-      <div className="page">
+      <div className="page sx">
         <div className="page-head"><h1>Mapa de bares</h1></div>
-        <ErrorState message={data.error} />
+        <ErrorState message={errorMessage(error)} />
       </div>
     );
-  const { map } = data;
+  }
   return (
-    <div className="page">
-      <div className="page-head"><h1>Mapa de bares</h1></div>
-      <div className="stack">
-        <p className={styles.muted}>
-          Desbloqueaste {map.unlocked} de {map.total}. Un bar se desbloquea con un pedido entregado ahí: una visita verificada, no un check-in.
-        </p>
-        <ul className={styles.grid} style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {map.venues.map((v) => (
-            <li key={v.venueId} className={`${styles.card} ${v.unlocked ? "" : styles.locked}`}>
-              {v.unlocked ? <MapPin size={20} aria-hidden="true" /> : <Lock size={20} aria-hidden="true" />}
-              <h3>{v.unlocked ? v.name : "Bar por descubrir"}</h3>
-              <p className={styles.muted}>{v.zone || "Sin zona"}</p>
-              {v.unlocked ? (
-                <>
-                  <p className={styles.muted}>
-                    {v.visits} {v.visits === 1 ? "visita verificada" : "visitas verificadas"}
-                  </p>
-                  <Link className="btn secondary" href={`/v/${v.slug}`}>Ver el bar</Link>
-                </>
-              ) : (
-                <p className={styles.muted}>Pedí y retirá ahí para desbloquearlo.</p>
-              )}
-            </li>
-          ))}
-        </ul>
+    <div className="page sx">
+      <div className="sx-stack">
+        <SocialNav current="/bares" />
+        <h1 style={{ margin: 0 }}>Mapa de bares</h1>
+        <BarMapView map={data.map} presence={data.presence} products={data.products} checkedIn={data.checkedIn} giftsAvailable={data.giftsAvailable} />
       </div>
     </div>
   );
