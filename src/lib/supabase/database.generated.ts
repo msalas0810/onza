@@ -1467,6 +1467,20 @@ export type Database = {
       };
       platform_venue_duplicate: { Args: { input: Json }; Returns: Json };
       platform_venue_assign_org: { Args: { input: Json }; Returns: Json };
+      drinks_overview: { Args: Record<never, never>; Returns: Json };
+      drinks_add: { Args: { input: Json }; Returns: Json };
+      drinks_edit: { Args: { log: string; input: Json }; Returns: Json };
+      drinks_delete: { Args: { log: string }; Returns: Json };
+      drinks_exclude: {
+        Args: { item: string; excluded: boolean };
+        Returns: Json;
+      };
+      drinks_share: { Args: { share: boolean }; Returns: Json };
+      drinks_friends: { Args: Record<never, never>; Returns: Json };
+      outing_create: { Args: { input: Json }; Returns: Json };
+      outing_rsvp: { Args: { outing: string; status: string }; Returns: Json };
+      outing_vote: { Args: { outing: string; venue: string }; Returns: Json };
+      outings_list: { Args: Record<never, never>; Returns: Json };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

@@ -1,12 +1,13 @@
 import "server-only";
 import { requestUser } from "@/lib/supabase/request-user";
-import { adminDb } from "@/lib/supabase/admin";
-import { assertMockPayments } from "@/features/payments/server/provider";
 import {
   activitySchema,
   socialActionSchema,
   socialOverviewSchema,
+  type DrinksOverview,
   type GiftOverview,
+  type Outing,
+  type SocialAction,
 } from "../types";
 
 /** Todo lo social pasa por funciones de la base que validan cuenta, alcance y vencimiento (202611270027). */
@@ -38,24 +39,17 @@ export async function getGifts() {
 
 /**
  * Regalos. Proponer crea el regalo a nombre de quien envía (la base valida amistad, mayoría de edad, producto y que el local
- * acepte regalos); el pago es SIMULADO, igual que el resto de la app: `assertMockPayments` corta si hubiera pagos reales, y
- * solo el servidor, con la clave de servicio, lo marca como pagado. El navegador nunca marca un pago.
+ * acepte regalos) y queda en `awaiting_payment`: el cobro va integrado al pedido (202611270031), y esa integración no está
+ * hecha. Este servicio NUNCA marca un regalo como pagado.
  */
 async function runGift(command: Extract<ReturnType<typeof socialActionSchema.parse>, { action: `gift_${string}` }>) {
   const client = await db();
   if (command.action === "gift_propose") {
-    assertMockPayments();
     const { data, error } = await client.rpc("gift_propose", {
       input: { recipientId: command.recipientId, venueId: command.venueId, productId: command.productId, message: command.message },
     });
     if (error) throw new Error(error.message);
-    const gift = data as { id: string };
-    const paid = await adminDb().rpc("gift_mark_paid", { gift: gift.id, order_id: null as unknown as string });
-    if (paid.error) {
-      await client.rpc("gift_cancel", { gift: gift.id });
-      throw new Error(paid.error.message);
-    }
-    return { id: gift.id, status: "pending", simulated: true };
+    return data as { id: string; status: string };
   }
   if (command.action === "gift_respond") {
     const { data, error } = await client.rpc("gift_respond", { gift: command.giftId, accept: command.accept });
@@ -67,9 +61,58 @@ async function runGift(command: Extract<ReturnType<typeof socialActionSchema.par
   return data as { id: string; status: string };
 }
 
+export async function getDrinks() {
+  const { data, error } = await (await db()).rpc("drinks_overview");
+  if (error) throw new Error(error.message);
+  return data as DrinksOverview;
+}
+export async function getDrinkFriends() {
+  const { data, error } = await (await db()).rpc("drinks_friends");
+  if (error) throw new Error(error.message);
+  return data as { user_id: string; total: number }[];
+}
+export async function getOutings() {
+  const { data, error } = await (await db()).rpc("outings_list");
+  if (error) throw new Error(error.message);
+  return data as Outing[];
+}
+
+/** Contador de drinks y salidas (202612020055): cada función de la base valida dueño, amistad y datos. */
+async function runDrinksOrOuting(command: SocialAction) {
+  const client = await db();
+  const call = () => {
+    switch (command.action) {
+      case "drinks_add":
+        return client.rpc("drinks_add", { input: command.input });
+      case "drinks_edit":
+        return client.rpc("drinks_edit", { log: command.logId, input: command.input });
+      case "drinks_delete":
+        return client.rpc("drinks_delete", { log: command.logId });
+      case "drinks_exclude":
+        return client.rpc("drinks_exclude", { item: command.itemId, excluded: command.excluded });
+      case "drinks_share":
+        return client.rpc("drinks_share", { share: command.share });
+      case "outing_create":
+        return client.rpc("outing_create", {
+          input: { title: command.title, startsAt: command.startsAt, note: command.note, venueIds: command.venueIds, invitees: command.invitees },
+        });
+      case "outing_rsvp":
+        return client.rpc("outing_rsvp", { outing: command.outingId, status: command.status });
+      case "outing_vote":
+        return client.rpc("outing_vote", { outing: command.outingId, venue: command.venueId });
+      default:
+        throw new Error("INVALID_INPUT");
+    }
+  };
+  const { data, error } = await call();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function runSocialAction(raw: unknown) {
   const command = socialActionSchema.parse(raw);
   if (command.action.startsWith("gift_")) return { gift: await runGift(command as Parameters<typeof runGift>[0]) };
+  if (command.action.startsWith("drinks_") || command.action.startsWith("outing_")) return { result: await runDrinksOrOuting(command) };
   const client = await db();
   const call = () => {
     switch (command.action) {

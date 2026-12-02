@@ -35,13 +35,13 @@ export function GiftSheet({ to, venue, products, available = true, onClose }: { 
       {done ? (
         <div className="sx-stack" style={{ justifyItems: "center", textAlign: "center" }} role="status">
           <Gift size={40} aria-hidden="true" />
-          <h3 style={{ margin: 0 }}>¡Trago enviado!</h3>
-          <p className="sx-muted">@{to.username} recibe el aviso y decide si lo acepta. Si acepta, le damos un código para retirarlo en {venue.name}.</p>
+          <h3 style={{ margin: 0 }}>Regalo creado</h3>
+          <p className="sx-muted">El regalo quedó creado y espera el pago. Cuando el pago de regalos esté integrado al pedido, @{to.username} recibe el aviso y decide si lo acepta.</p>
           <button className="sx-btn sx-btn-lg" onClick={onClose}>Listo</button>
         </div>
       ) : (
         <div className="sx-stack">
-          {!available && <Note tone="warn">Enviar tragos todavía no está activado en ONZA. Cuando el equipo lo active, vas a poder hacerlo desde acá.</Note>}
+          {!available && <Note tone="warn">Enviar tragos todavía no está activado en ONZA: falta integrar el pago al pedido.</Note>}
           <div className="sx-person"><AvatarView card={to} size={44} label={`Avatar de @${to.username}`} /><span className="sx-grow"><strong>@{to.username}</strong><span className="sx-muted sx-sm">En {venue.name}</span></span></div>
           {products.length === 0 ? <Note tone="warn">Este local no tiene bebidas disponibles para regalar ahora.</Note> : (
             <fieldset className="sx-field" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -58,9 +58,9 @@ export function GiftSheet({ to, venue, products, available = true, onClose }: { 
             </fieldset>
           )}
           <label className="sx-field"><span>Dedicatoria (opcional)</span><input className="sx-input" maxLength={140} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="¡Salud!" /></label>
-          <Note>Pago simulado: no se cobra nada. Solo entre amistades mayores de edad y en locales que aceptan regalos.</Note>
+          <Note>Solo entre amistades mayores de edad y en locales que aceptan regalos. El cobro se hace junto con un pedido; todavía no está integrado.</Note>
           {error && <Note tone="danger">{error}</Note>}
-          <button className="sx-btn sx-btn-lg sx-btn-gift" disabled={busy || !product || !available} onClick={send}>{busy ? <><Loader2 size={18} className="sx-spin" aria-hidden="true" />Enviando…</> : `Enviar${product ? ` · ${money(product.price_minor)}` : ""} (pago simulado)`}</button>
+          <button className="sx-btn sx-btn-lg sx-btn-gift" disabled={busy || !product || !available} onClick={send}>{busy ? <><Loader2 size={18} className="sx-spin" aria-hidden="true" />Enviando…</> : `Enviar${product ? ` · ${money(product.price_minor)}` : ""}`}</button>
         </div>
       )}
     </Sheet>

@@ -2,7 +2,7 @@ import "server-only";
 import { serverDb } from "@/lib/supabase/server";
 import { getVenues } from "@/features/catalog/server/queries";
 import { getAvatarMe, getFriendsBoard, getStories, getWallet } from "@/features/game/server/game-service";
-import { getGifts, getSocialOverview } from "@/features/social/server/social-service";
+import { getDrinkFriends, getDrinks, getGifts, getOutings, getSocialOverview } from "@/features/social/server/social-service";
 import type { AvatarCard, Story } from "@/features/game/types";
 import type { GiftOverview } from "@/features/social/types";
 
@@ -38,19 +38,34 @@ const soft = async <T,>(p: Promise<T>, fallback: T) => {
 
 export async function loadAmigos() {
   const [overview, me] = await Promise.all([getSocialOverview(), getAvatarMe()]);
-  const [gifts, stories, board, wallet, venues, products] = await Promise.all([
+  const [gifts, stories, board, wallet, venues, products, drinkFriends, drinks] = await Promise.all([
     soft<GiftOverview>(getGifts(), { available: false, received: [], sent: [] }),
     soft(getStories("friends").then(signStories), [] as StoryWithUrl[]),
     soft(getFriendsBoard("xp"), []),
     soft(getWallet(), null),
     soft(getVenues(), []),
     soft(productsByVenue(), {} as Record<string, ProductOption[]>),
+    soft(getDrinkFriends(), [] as { user_id: string; total: number }[]),
+    soft(getDrinks().then((d) => d.today), null),
   ]);
   const cards: Record<string, AvatarCard> = {};
   for (const e of board) cards[e.avatar.user_id] = e.avatar;
   return {
-    overview, me, gifts, stories, cards, wallet, products,
+    overview, me, gifts, stories, cards, wallet, products, drinks,
+    drinkFriends: Object.fromEntries(drinkFriends.map((d) => [d.user_id, d.total])) as Record<string, number>,
     venues: venues.filter((v) => v.open_state === "open").map((v) => ({ id: v.id, name: v.name, slug: v.slug, zone: v.zone ?? "" })),
   };
 }
 export type AmigosData = Awaited<ReturnType<typeof loadAmigos>>;
+
+export async function loadDrinks() {
+  const [data, me, venues, outings] = await Promise.all([getDrinks(), getAvatarMe(), soft(getVenues(), []), soft(getOutings(), [])]);
+  return { data, me, venues: venues.map((v) => ({ id: v.id, name: v.name })), outings: outings.map((o) => ({ id: o.id, title: o.title })) };
+}
+
+export async function loadOutings() {
+  const [outings, overview, board, venues] = await Promise.all([getOutings(), getSocialOverview(), soft(getFriendsBoard("xp"), []), soft(getVenues(), [])]);
+  const cards = new Map(board.map((e) => [e.avatar.user_id, e.avatar]));
+  const friends: AvatarCard[] = overview.friends.map((f) => cards.get(f.id) ?? { user_id: f.id, username: f.username, level: 1, base: { skin: "tone-2", body: "a" }, equipped: {} });
+  return { outings, friends, venues: venues.map((v) => ({ id: v.id, name: v.name })) };
+}

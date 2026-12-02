@@ -17,7 +17,7 @@ const fallbackCard = (id: string, username: string): AvatarCard => ({ user_id: i
 
 export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string }) {
   const router = useRouter();
-  const { overview, me, gifts, stories, cards, wallet, venues, products } = data;
+  const { overview, me, gifts, stories, cards, wallet, venues, products, drinks, drinkFriends } = data;
   const [msg, setMsg] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
   const [busy, setBusy] = useState("");
   const [handle, setHandle] = useState(invite ? `@${invite.replace(/^@/, "")}` : "");
@@ -58,7 +58,15 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
 
       {msg && <Note tone={msg.tone}>{msg.text}</Note>}
 
-      {(pendingIn.length > 0 || gifts.sent.some((g) => g.status === "pending")) && (
+      {drinks && (
+        <Link className="sx-card sx-row" href="/amigos?vista=drinks" style={{ textDecoration: "none", color: "inherit" }} aria-label={`Mi noche: ${drinks.total} drinks registrados hoy. Abrir Mis drinks`}>
+          <span className="sx-chip-bal" data-kind="xp" style={{ fontSize: 22, padding: "8px 14px" }} aria-hidden="true">{drinks.total}</span>
+          <span className="sx-grow"><strong>Mi noche</strong><span className="sx-muted sx-sm sx-block">{drinks.total === 1 ? "1 drink registrado" : `${drinks.total} drinks registrados`} · {drinks.order} por ONZA · {drinks.manual} agregados por mí</span></span>
+          <span className="sx-btn sx-btn-sm">Agregar</span>
+        </Link>
+      )}
+
+      {(pendingIn.length > 0 || gifts.sent.some((g) => g.status === "pending" || g.status === "awaiting_payment")) && (
         <section className="sx-stack sx-tight" aria-labelledby="gifts-t">
           <h2 id="gifts-t" className="sx-h">Tragos</h2>
           <ul className="sx-list">
@@ -75,8 +83,8 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
                 ) : <span className="sx-pill sx-pill-ok">Aceptado · retiralo en {venueName(g.venue_id)}</span>}
               </li>
             ))}
-            {gifts.sent.filter((g) => g.status === "pending").map((g) => (
-              <li key={g.id} className="sx-person"><Gift size={18} aria-hidden="true" /><span className="sx-grow"><strong>Enviaste un trago a @{g.to?.username}</strong><span className="sx-muted sx-sm">Esperando respuesta · vence {hhmm(g.expires_at)}</span></span>
+            {gifts.sent.filter((g) => g.status === "pending" || g.status === "awaiting_payment").map((g) => (
+              <li key={g.id} className="sx-person"><Gift size={18} aria-hidden="true" /><span className="sx-grow"><strong>Enviaste un trago a @{g.to?.username}</strong><span className="sx-muted sx-sm">{g.status === "awaiting_payment" ? "Pendiente de pago" : "Esperando respuesta"} · vence {hhmm(g.expires_at)}</span></span>
                 <button className="sx-btn sx-btn-ghost sx-btn-sm" disabled={!!busy} onClick={() => act(`c-${g.id}`, { action: "gift_cancel", giftId: g.id }, "Cancelaste el regalo.")}>Cancelar</button></li>
             ))}
           </ul>
@@ -116,7 +124,7 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
               return (
                 <li key={f.id} className="sx-person">
                   <AvatarView card={card} size={44} label={`Avatar de @${f.username}`} />
-                  <span className="sx-grow"><strong>{f.name}</strong><span className="sx-muted sx-sm">@{f.username}{f.venue ? ` · en ${f.venue.name} hasta ${hhmm(f.venue.expiresAt)}` : ""}</span></span>
+                  <span className="sx-grow"><strong>{f.name}</strong><span className="sx-muted sx-sm">@{f.username}{f.venue ? ` · en ${f.venue.name} hasta ${hhmm(f.venue.expiresAt)}` : ""}</span>{drinkFriends[f.id] !== undefined && <span className="sx-xs">Hoy lleva {drinkFriends[f.id] === 1 ? "1 drink registrado" : `${drinkFriends[f.id]} drinks registrados`}</span>}</span>
                   {f.venue && at && <button className="sx-btn sx-btn-sm sx-btn-gift" onClick={() => setGift({ to: card, venue: { id: at.id, name: at.name } })} aria-label={`Enviar un trago a @${f.username}`}><Wine size={16} aria-hidden="true" /></button>}
                   {confirmRemove === f.id ? (
                     <><button className="sx-btn sx-btn-danger sx-btn-sm" disabled={!!busy} onClick={() => { setConfirmRemove(null); act(`r-${f.id}`, { action: "friend_remove", friendId: f.id }, `Quitaste a @${f.username} de tus amistades.`); }}>Quitar</button><button className="sx-btn sx-btn-ghost sx-btn-sm" onClick={() => setConfirmRemove(null)}>No</button></>

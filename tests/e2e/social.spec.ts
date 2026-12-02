@@ -34,7 +34,7 @@ test("Amigos: solicitud, aceptación, «Estoy acá» y regalo con la regla real 
   await a.getByRole("button", { name: "Enviar un trago a @diegor" }).click();
   const sheet = a.getByRole("dialog", { name: "Enviar un trago a @diegor" });
   await expect(sheet.getByText(/todavía no está activado/)).toBeVisible();
-  await expect(sheet.getByRole("button", { name: /pago simulado/ })).toBeDisabled();
+  await expect(sheet.getByRole("button", { name: /^Enviar/ })).toBeDisabled();
 });
 
 test("Juego: nivel, saldos, accesos y logros reales", async ({ page }) => {
@@ -90,4 +90,80 @@ test("Pedidos y Explorar no cambian: sin accesos ni rutas de demo", async ({ pag
   await expect(page.getByRole("link", { name: /ONZA Social/ })).toHaveCount(0);
   const r = await page.goto("/preview/social");
   expect(r?.status()).toBe(404);
+});
+
+test("Mis drinks: agregar, editar, eliminar, fecha pasada y compartir el total con una amistad", async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage();
+  const b = await (await browser.newContext()).newPage();
+  await login(a, "valeria@correo.demo");
+  await login(b, "diego@correo.demo");
+  await a.goto("/amigos?vista=drinks");
+  const night = a.getByRole("region", { name: "Mi noche" });
+  await expect(night).toContainText("0");
+  await a.getByRole("button", { name: "Agregar drink" }).click();
+  let sheet = a.getByRole("dialog", { name: "Agregar drink" });
+  await sheet.getByRole("button", { name: "Vino" }).click();
+  await sheet.getByLabel("Cantidad").fill("3");
+  await sheet.getByRole("button", { name: "Guardar registro" }).click();
+  await expect(night).toContainText("3");
+  await expect(night).toContainText("3 agregados por mí");
+  await a.getByRole("button", { name: /^Editar/ }).first().click();
+  sheet = a.getByRole("dialog", { name: "Editar drink" });
+  await sheet.getByLabel("Cantidad").fill("2");
+  await sheet.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(night).toContainText("2");
+  await a.getByRole("button", { name: "Agregar drink" }).click();
+  sheet = a.getByRole("dialog", { name: "Agregar drink" });
+  await sheet.getByLabel("Fecha").fill("2025-03-14");
+  await sheet.getByLabel("Cantidad").fill("120");
+  await sheet.getByRole("button", { name: "Guardar registro" }).click();
+  await expect(a.getByRole("region", { name: /14/ }).filter({ hasText: "120" })).toContainText("120 drinks registrados");
+  await expect(night).toContainText("2");
+  await a.getByLabel(/Mostrar mi total de hoy/).check();
+  await expect(a.locator(".sx-note[data-tone=ok]")).toContainText("ven tu total de hoy");
+  await b.goto("/amigos");
+  await expect(b.getByText("Hoy lleva 2 drinks registrados")).toBeVisible();
+  await a.getByRole("button", { name: /^Eliminar/ }).first().click();
+  await expect(a.locator(".sx-note[data-tone=ok]")).toContainText("eliminado");
+});
+
+test("Mis drinks: no se aceptan fechas futuras ni cantidades inválidas", async ({ page }) => {
+  await login(page, "tomas@correo.demo");
+  await page.goto("/amigos?vista=drinks");
+  await page.getByRole("button", { name: "Agregar drink" }).click();
+  const sheet = page.getByRole("dialog", { name: "Agregar drink" });
+  await sheet.getByLabel("Cantidad").fill("");
+  await sheet.getByRole("button", { name: "Guardar registro" }).click();
+  await expect(sheet.locator(".sx-note[data-tone=danger]")).toContainText("cantidad entera");
+  await sheet.getByLabel("Cantidad").fill("1");
+  await sheet.getByLabel("Fecha").fill("2999-01-01");
+  await sheet.getByRole("button", { name: "Guardar registro" }).click();
+  await expect(sheet.locator(".sx-note[data-tone=danger]")).toContainText("futuro");
+});
+
+test("Salidas: crear con una amistad, que confirme y vote, y ver sus drinks de la salida", async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage();
+  const b = await (await browser.newContext()).newPage();
+  await login(a, "valeria@correo.demo");
+  await login(b, "diego@correo.demo");
+  await a.goto("/amigos?vista=salidas");
+  await a.getByRole("button", { name: "Nueva salida" }).click();
+  const sheet = a.getByRole("dialog", { name: "Nueva salida" });
+  await sheet.getByRole("button", { name: "Crear e invitar" }).click();
+  await expect(sheet.locator(".sx-note[data-tone=danger]")).toContainText("nombre");
+  await sheet.getByLabel("Nombre").fill("Sábado de prueba");
+  await sheet.getByRole("group").first().getByRole("button").first().click().catch(() => undefined);
+  await sheet.locator("fieldset").first().getByRole("button").first().click();
+  await sheet.getByRole("checkbox", { name: /diegor/ }).check();
+  await sheet.getByRole("button", { name: "Crear e invitar" }).click();
+  await expect(a.getByRole("article", { name: "Sábado de prueba" })).toContainText("2 invitados, 1 confirmados");
+  await b.goto("/amigos?vista=salidas");
+  const card = b.getByRole("article", { name: "Sábado de prueba" });
+  await card.getByRole("button", { name: "Voy" }).click();
+  await expect(b.locator(".sx-note[data-tone=ok]")).toContainText("Confirmaste");
+  await b.getByRole("article", { name: "Sábado de prueba" }).getByRole("button", { name: /votos?/ }).first().click();
+  await expect(b.locator(".sx-note[data-tone=ok]")).toContainText("Votaste");
+  await a.reload();
+  await expect(a.getByRole("article", { name: "Sábado de prueba" })).toContainText("2 invitados, 2 confirmados");
+  await expect(a.getByRole("article", { name: "Sábado de prueba" })).toContainText("1 voto");
 });
