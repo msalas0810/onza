@@ -159,7 +159,7 @@ test("Salidas: crear con una amistad, que confirme y vote, y ver sus drinks de l
   await expect(a.getByRole("article", { name: "Sábado de prueba" })).toContainText("2 invitados, 1 confirmados");
   await b.goto("/amigos?vista=salidas");
   const card = b.getByRole("article", { name: "Sábado de prueba" });
-  await card.getByRole("button", { name: "Voy" }).click();
+  await card.getByRole("button", { name: "Voy", exact: true }).click();
   await expect(b.locator(".sx-note[data-tone=ok]")).toContainText("Confirmaste");
   await b.getByRole("article", { name: "Sábado de prueba" }).getByRole("button", { name: /votos?/ }).first().click();
   await expect(b.locator(".sx-note[data-tone=ok]")).toContainText("Votaste");
