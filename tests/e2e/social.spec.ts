@@ -153,7 +153,6 @@ test("Salidas: crear con una amistad, que confirme y vote, y ver sus drinks de l
   await sheet.getByRole("button", { name: "Crear e invitar" }).click();
   await expect(sheet.locator(".sx-note[data-tone=danger]")).toContainText("nombre");
   await sheet.getByLabel("Nombre").fill("Sábado de prueba");
-  await sheet.getByRole("group").first().getByRole("button").first().click().catch(() => undefined);
   await sheet.locator("fieldset").first().getByRole("button").first().click();
   await sheet.getByRole("checkbox", { name: /diegor/ }).check();
   await sheet.getByRole("button", { name: "Crear e invitar" }).click();
