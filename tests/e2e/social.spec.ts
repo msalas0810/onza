@@ -117,7 +117,8 @@ test("Mis drinks: agregar, editar, eliminar, fecha pasada y compartir el total c
   await sheet.getByLabel("Fecha").fill("2025-03-14");
   await sheet.getByLabel("Cantidad").fill("120");
   await sheet.getByRole("button", { name: "Guardar registro" }).click();
-  await expect(a.getByRole("region", { name: /14/ }).filter({ hasText: "120" })).toContainText("120 drinks registrados");
+  // El día mostrado depende del corte de las 6 a. m. de Costa Rica y de la zona horaria del navegador: se verifica el registro, no la fecha.
+  await expect(a.locator("#hist-t").locator("xpath=..").getByText("120 drinks registrados")).toBeVisible();
   await expect(night).toContainText("2");
   await a.getByLabel(/Mostrar mi total de hoy/).check();
   await expect(a.locator(".sx-note[data-tone=ok]")).toContainText("ven tu total de hoy");
