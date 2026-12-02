@@ -70,5 +70,19 @@ export const socialActionSchema = z.discriminatedUnion("action", [
     accept: z.boolean(),
   }),
   z.object({ action: z.literal("friend_remove"), friendId: z.string().uuid() }),
+  z.object({
+    action: z.literal("gift_propose"),
+    recipientId: z.string().uuid(),
+    venueId: z.string().uuid(),
+    productId: z.string().uuid(),
+    message: z.string().trim().max(140).default(""),
+  }),
+  z.object({ action: z.literal("gift_respond"), giftId: z.string().uuid(), accept: z.boolean() }),
+  z.object({ action: z.literal("gift_cancel"), giftId: z.string().uuid() }),
 ]);
 export type SocialAction = z.infer<typeof socialActionSchema>;
+
+/** Regalos de tragos (202611270031). El código de entrega solo llega una vez, al aceptar. */
+export type GiftPerson = import("@/features/game/types").AvatarCard;
+export type Gift = { id: string; status: "awaiting_payment" | "pending" | "accepted" | "declined" | "canceled" | "expired" | "delivered"; message: string; venue_id: string; product_id: string; expires_at: string; created_at: string; from?: GiftPerson; to?: GiftPerson };
+export type GiftOverview = { available: boolean; received: Gift[]; sent: Gift[] };

@@ -1,7 +1,9 @@
 import { ErrorState } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
 import { getAvatarMe } from "@/features/game/server/game-service";
-import { AvatarEditor } from "@/features/game/components/avatar-editor";
+import { SocialNav } from "@/features/social-ui/nav";
+import { AvatarStudio } from "@/features/social-ui/studio";
+import "@/features/social-ui/social-ui.css";
 
 export const dynamic = "force-dynamic";
 
@@ -11,16 +13,19 @@ export default async function Page() {
     me = await getAvatarMe();
   } catch (error) {
     return (
-      <div className="page">
+      <div className="page sx">
         <div className="page-head"><h1>Mi avatar</h1></div>
         <ErrorState message={errorMessage(error)} />
       </div>
     );
   }
   return (
-    <div className="page">
-      <div className="page-head"><h1>Mi avatar</h1></div>
-      <AvatarEditor me={me} />
+    <div className="page sx">
+      <div className="sx-stack">
+        <SocialNav current="/avatar" />
+        <h1 style={{ margin: 0 }}>Mi avatar</h1>
+        <AvatarStudio me={me} />
+      </div>
     </div>
   );
 }

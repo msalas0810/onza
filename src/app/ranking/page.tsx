@@ -3,8 +3,9 @@ import { ErrorState } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
 import { getVenues } from "@/features/catalog/server/queries";
 import { getFriendsBoard, getVenueBoard } from "@/features/game/server/game-service";
-import { Leaderboard } from "@/features/game/components/leaderboard";
-import styles from "@/features/game/components/game.module.css";
+import { SocialNav } from "@/features/social-ui/nav";
+import { RankList } from "@/features/social-ui/ui";
+import "@/features/social-ui/social-ui.css";
 
 export const dynamic = "force-dynamic";
 const METRICS = [
@@ -25,67 +26,48 @@ async function load(view: "amigos" | "bar", metric: (typeof METRICS)[number]["id
   }
 }
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ vista?: string; metrica?: string; local?: string }>;
-}) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ vista?: string; metrica?: string; local?: string }> }) {
   const { vista, metrica, local } = await searchParams;
   const view = vista === "bar" ? "bar" : "amigos";
   const metric = METRICS.find((m) => m.id === metrica) ?? METRICS[0];
   const data = await load(view, metric.id, local);
   if (!data.ok)
     return (
-      <div className="page">
+      <div className="page sx">
         <div className="page-head"><h1>Ranking</h1></div>
         <ErrorState message={data.error} />
       </div>
     );
   const { venues, venue, friends, board } = data;
+  const mePos = friends.find((e) => e.me)?.rank;
   return (
-    <div className="page">
-      <div className="page-head"><h1>Ranking</h1></div>
-      <div className="stack">
-        <nav className="chips" aria-label="Tipo de ranking">
-          <Link className="chip" href="/ranking?vista=amigos" aria-current={view === "amigos"}>Entre amigos</Link>
-          <Link className="chip" href="/ranking?vista=bar" aria-current={view === "bar"}>Por bar</Link>
+    <div className="page sx">
+      <div className="sx-stack">
+        <SocialNav current="/ranking" />
+        <h1 style={{ margin: 0 }}>Ranking</h1>
+        <nav className="sx-nav" aria-label="Tipo de ranking">
+          <Link className="sx-chip" href="/ranking?vista=amigos" aria-current={view === "amigos"}>Entre amistades</Link>
+          <Link className="sx-chip" href="/ranking?vista=bar" aria-current={view === "bar"}>Por bar</Link>
         </nav>
         {view === "amigos" ? (
-          <section className="stack tight" aria-labelledby="friends-title">
-            <h2 id="friends-title">Entre amigos</h2>
-            <p className={styles.muted}>Solo lo ven las amistades aceptadas entre sí.</p>
-            <nav className="chips" aria-label="Qué se mide">
-              {METRICS.map((m) => (
-                <Link key={m.id} className="chip" href={`/ranking?vista=amigos&metrica=${m.id}`} aria-current={m.id === metric.id}>
-                  {m.label}
-                </Link>
-              ))}
+          <section className="sx-stack sx-tight" aria-labelledby="fr-t">
+            <h2 id="fr-t" className="sx-vh">Entre amistades</h2>
+            <nav className="sx-nav" aria-label="Qué se mide">
+              {METRICS.map((m) => <Link key={m.id} className="sx-chip" href={`/ranking?vista=amigos&metrica=${m.id}`} aria-current={m.id === metric.id}>{m.label}</Link>)}
             </nav>
-            <Leaderboard entries={friends} unit={metric.unit} empty="Agregá amistades para competir con ellas." />
+            {mePos && <div className="sx-card"><strong>Vas #{mePos}</strong> <span className="sx-muted">entre tus amistades</span></div>}
+            <RankList rows={friends.map((e) => ({ id: e.avatar.user_id, me: e.me, value: e.value ?? 0, avatar: e.avatar }))} unit={metric.unit} empty="Agregá amistades para competir con ellas." />
+            <p className="sx-muted sx-xs" style={{ margin: 0 }}>Solo lo ven las amistades aceptadas entre sí. No se clasifica por cantidad de alcohol.</p>
           </section>
         ) : (
-          <section className="stack tight" aria-labelledby="bar-title">
-            <h2 id="bar-title">Por bar</h2>
-            <p className={styles.muted}>
-              Visitas verificadas (pedidos entregados). Solo aparece quien activó «Aparecer en el ranking de cada bar» en su avatar.
-            </p>
-            <nav className="chips" aria-label="Bar">
-              {venues.map((v) => (
-                <Link key={v.id} className="chip" href={`/ranking?vista=bar&local=${v.id}`} aria-current={v.id === venue?.id}>
-                  {v.name}
-                </Link>
-              ))}
+          <section className="sx-stack sx-tight" aria-labelledby="bar-t">
+            <h2 id="bar-t" className="sx-vh">Por bar</h2>
+            <nav className="sx-nav" aria-label="Bar">
+              {venues.map((v) => <Link key={v.id} className="sx-chip" href={`/ranking?vista=bar&local=${v.id}`} aria-current={v.id === venue?.id}>{v.name}</Link>)}
             </nav>
-            {board && (
-              <>
-                {!board.participating && (
-                  <p className={styles.muted}>
-                    No estás participando. <Link href="/avatar">Activalo en tu avatar</Link> para aparecer.
-                  </p>
-                )}
-                <Leaderboard entries={board.entries} unit="visitas" empty="Todavía nadie participa en el ranking de este bar." />
-              </>
-            )}
+            {board && !board.participating && <div className="sx-note">No estás participando. <Link href="/avatar">Activalo en tu avatar</Link> para aparecer.</div>}
+            {board && <RankList rows={board.entries.map((e) => ({ id: e.avatar.user_id, me: e.me, value: e.visits ?? e.value ?? 0, avatar: e.avatar, sub: `${e.visits ?? 0} visitas verificadas` }))} unit="visitas" empty="Todavía nadie participa en el ranking de este bar." />}
+            <p className="sx-muted sx-xs" style={{ margin: 0 }}>Visitas verificadas (pedidos entregados).</p>
           </section>
         )}
       </div>
