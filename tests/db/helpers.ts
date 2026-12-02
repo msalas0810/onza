@@ -54,6 +54,7 @@ export const LATER_MIGRATIONS = [
   "202612010053_admin_history.sql",
   "202612010054_venue_duplicate.sql",
   "202612020055_drinks_outings.sql",
+  "202612020056_drinks_outings_rls.sql",
 ];
 export async function database() {
   const db = new PGlite();
