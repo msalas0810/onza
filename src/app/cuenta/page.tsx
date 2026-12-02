@@ -91,6 +91,16 @@ export default async function Page() {
             </p>
           </section>
         )}
+        <section className="stack tight" aria-label="ONZA Social">
+          <h2>ONZA Social (extra)</h2>
+          <p className="hint">
+            Amigos, tu contador de drinks, historias y rankings. Es un extra aparte de tus pedidos:
+            por ahora funciona con datos de ejemplo y no cambia tus pedidos ni tus puntos.
+          </p>
+          <Link className="link-button" href="/preview/social">
+            Abrir ONZA Social
+          </Link>
+        </section>
         <section className="stack tight">
           <h2>Apariencia</h2>
           <ThemeControl />

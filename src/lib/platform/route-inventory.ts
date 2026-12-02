@@ -47,6 +47,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/$/, cls: "public", gate: "none" },
   { pattern: /^\/equipo\/acceso$/, cls: "public", gate: "none" },
   { pattern: /^\/(acceso|confirmar|recuperar|restablecer|login|onboarding|sesion-activa|policies|design-system)$/, cls: "public", gate: "none" },
+  { pattern: /^\/preview\/social$/, cls: "public", gate: "none", note: "Maqueta interactiva de ONZA Social: solo cliente, datos ficticios en memoria y localStorage; no toca base, pagos ni sesión." },
   { pattern: /^\/v\/[A-Za-z0-9-]+(\/p\/[0-9a-f-]{36})?$/, cls: "public", gate: "none" },
   { pattern: /^\/(cart|checkout|cuenta|settings|amigos|actividad|avatar|bares|historias|juego|ranking|tienda)$/, cls: "public", gate: "session" },
   { pattern: new RegExp(`^/orders(/${UUID})?$`), cls: "public", gate: "session" },
