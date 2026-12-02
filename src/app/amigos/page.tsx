@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { ErrorState } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
 import { getVenues } from "@/features/catalog/server/queries";
@@ -25,8 +27,9 @@ export default async function FriendsPage({
   const data = await load();
   return (
     <div className="page">
-      <div className="page-head">
+      <div className="page-head row between wrap">
         <h1>Amigos</h1>
+        <Link className="btn secondary sm" href="/preview/social"><Sparkles size={16} aria-hidden="true" /> ONZA Social</Link>
       </div>
       {"error" in data ? (
         <ErrorState message={data.error ?? ""} />
