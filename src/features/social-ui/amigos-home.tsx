@@ -28,6 +28,7 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
   const [checkVenue, setCheckVenue] = useState(venues[0]?.id ?? "");
   const [minutes, setMinutes] = useState<(typeof checkinMinutes)[number]>(120);
   const [share, setShare] = useState(true);
+  const [sharing, setSharing] = useState(overview.checkin?.share ?? false);
   const cardOf = (id: string, username: string) => cards[id] ?? fallbackCard(id, username);
 
   const act = async (key: string, body: Record<string, unknown>, ok: string) => {
@@ -35,10 +36,11 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
     setMsg(null);
     const r = await socialApi<{ gift?: { delivery_code?: string; id: string } }>(body);
     setBusy("");
-    if (!r.ok) return setMsg({ tone: "danger", text: r.message });
+    if (!r.ok) { setMsg({ tone: "danger", text: r.message }); return false; }
     if (r.result.gift?.delivery_code) setCodes((c) => ({ ...c, [r.result.gift!.id]: r.result.gift!.delivery_code! }));
     setMsg({ tone: "ok", text: ok });
     router.refresh();
+    return true;
   };
   const venueName = (id: string) => venues.find((v) => v.id === id)?.name ?? "el local";
   const pendingIn = gifts.received.filter((g) => g.status === "pending" || g.status === "accepted");
@@ -101,7 +103,7 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
         {overview.checkin ? (
           <>
             <p style={{ margin: 0 }}><MapPin size={16} aria-hidden="true" /> Estás en <strong>{overview.checkin.venueName}</strong> hasta las {hhmm(overview.checkin.expiresAt)}.</p>
-            <label className="sx-check"><input type="checkbox" checked={overview.checkin.share} disabled={!!busy} onChange={(e) => act("share", { action: "share", share: e.target.checked }, e.target.checked ? "Tus amistades ven dónde estás." : "Dejaste de compartir dónde estás.")} /><span><strong>Mostrar a mis amistades dónde estoy</strong><span className="sx-muted sx-sm sx-block">Nunca tu ubicación exacta, solo el local.</span></span></label>
+            <label className="sx-check"><input type="checkbox" checked={sharing} disabled={!!busy} onChange={async (e) => { const next = e.target.checked; setSharing(next); if (!(await act("share", { action: "share", share: next }, next ? "Tus amistades ven dónde estás." : "Dejaste de compartir dónde estás."))) setSharing(!next); }} /><span><strong>Mostrar a mis amistades dónde estoy</strong><span className="sx-muted sx-sm sx-block">Nunca tu ubicación exacta, solo el local.</span></span></label>
             <button className="sx-btn sx-btn-ghost" disabled={!!busy} onClick={() => act("out", { action: "checkout" }, "Terminaste tu presencia. ¡Buen camino!")}>Ya me fui</button>
           </>
         ) : venues.length === 0 ? <p className="sx-muted" style={{ margin: 0 }}>No hay locales abiertos ahora.</p> : (

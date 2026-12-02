@@ -27,6 +27,7 @@ export function DrinksView({ data, me, venues, outings }: { data: DrinksOverview
   const [edit, setEdit] = useState<DrinkLog | "new" | null>(null);
   const [msg, setMsg] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [share, setShare] = useState(data.share);
   const t = data.today;
   const todayLogs = data.logs.filter((l) => l.day === data.day);
   const history = useMemo(() => {
@@ -38,9 +39,10 @@ export function DrinksView({ data, me, venues, outings }: { data: DrinksOverview
     setBusy(true); setMsg(null);
     const r = await socialApi(body);
     setBusy(false);
-    if (!r.ok) return setMsg({ tone: "danger", text: r.message });
+    if (!r.ok) { setMsg({ tone: "danger", text: r.message }); return false; }
     setMsg({ tone: "ok", text: ok });
     router.refresh();
+    return true;
   };
   const Row = ({ l }: { l: DrinkLog }) => (
     <li className="sx-person" style={l.excluded ? { opacity: 0.6 } : undefined}>
@@ -75,7 +77,7 @@ export function DrinksView({ data, me, venues, outings }: { data: DrinksOverview
       <p className="sx-muted sx-xs" style={{ margin: 0 }}>Son bebidas <strong>registradas</strong>: un pedido no confirma que se haya tomado y lo manual lo anotás vos. No es una medición de consumo, no da puntos y no entra en ningún ranking.</p>
       {msg && <Note tone={msg.tone}>{msg.text}</Note>}
       <button className="sx-btn sx-btn-lg sx-btn-gift" onClick={() => setEdit("new")}><Plus size={18} aria-hidden="true" />Agregar drink</button>
-      <label className="sx-check sx-card"><input type="checkbox" checked={data.share} disabled={busy} onChange={(e) => act({ action: "drinks_share", share: e.target.checked }, e.target.checked ? "Tus amistades ven tu total de hoy." : "Tu contador es privado.")} />
+      <label className="sx-check sx-card"><input type="checkbox" checked={share} disabled={busy} onChange={async (e) => { const next = e.target.checked; setShare(next); if (!(await act({ action: "drinks_share", share: next }, next ? "Tus amistades ven tu total de hoy." : "Tu contador es privado."))) setShare(!next); }} />
         <span><strong>Mostrar mi total de hoy a mis amistades</strong><span className="sx-muted sx-sm sx-block">Solo el número del día, nunca los registros. Apagado por defecto.</span></span></label>
       <section className="sx-stack sx-tight" aria-labelledby="today-t">
         <h2 id="today-t" className="sx-h">Registros de hoy</h2>
