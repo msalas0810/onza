@@ -6,9 +6,11 @@ import { describe, expect, it } from "vitest";
  * cada job empieza con dos espacios y cada paso con «      - ».
  */
 const DIR = ".github/workflows";
+/** Texto de un archivo con finales de línea `\n`: en Windows, git lo deja con `\r\n`. */
+const readText = (path: string) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 const workflows = readdirSync(DIR)
   .filter((f) => f.endsWith(".yml") || f.endsWith(".yaml"))
-  .map((f) => ({ file: f, text: readFileSync(`${DIR}/${f}`, "utf8") }));
+  .map((f) => ({ file: f, text: readText(`${DIR}/${f}`) }));
 
 function jobs(text: string) {
   const body = text.slice(text.indexOf("\njobs:\n") + 7);
