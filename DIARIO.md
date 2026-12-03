@@ -107,7 +107,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-051 | **Credencial expuesta (token personal `sbp_…` de Supabase).** La web ya está limpia: el bundle publicado lleva la clave publicable correcta y ningún patrón de secreto (verificado 2026-12-01), y el flujo de la Preview ya no lee `vars.NEXT_PUBLIC_*` (usa `config/dev-preview.public.json`), así que la variable sobrante del environment es inofensiva. **Siguen pendientes, del dueño:** (1) confirmar que el token está revocado (no se puede comprobar desde la sesión sin usarlo); (2) **borrar los registros de los runs 46545077548 y 46688845091: el 2026-12-01 siguen legibles** y contienen el token; (3) borrar la variable sobrante del environment `branch-preview` | 2026-12-01 |
 | PEN-052 | Mega Admin 2.0: la 053 ya está aplicada en `onza-dev` y las rutas nuevas (`/admin/pedidos`, `/admin/clientes`, `/admin/historial`) responden 404 a cuentas que no son el operador (comprobado con sesiones reales de cliente y barra). **No se abrió la interfaz autenticada como operador en la Preview** (el operador entra solo con Google + TOTP): su recorrido se probó contra el simulador local (D-2026-12-01-04). Faltan los módulos de `docs/negocio/mega-admin-2.md` §5 | 2026-12-01 |
 | PEN-053 | **Cómo publica una sesión que trabaja en otra rama:** la Preview solo se publica desde `claude/serene-bohr-guegup` (decisión de seguridad de la otra sesión, adoptada: el token de Cloudflare es de cuenta y no se puede acotar por Worker, así que un prefijo `claude/**` dejaba publicar a cualquier sesión). Una rama `claude/…` distinta no dispara el despliegue; para verla en la Preview se integra en la rama registrada con un push de avance rápido (`git push origin <sha>:refs/heads/claude/serene-bohr-guegup`), que es lo que se hizo con `main` el 2026-12-01. No hace falta tocar el environment | 2026-12-01 |
-| PEN-054 | E2E `full-demo` (Realtime hacia el cliente, 25 s): intermitente. Mismo código: verde en `3e6ad42` y `872aabe`, rojo y luego verde (reintento) en `614da0b`. No se tocó la prueba; conviene instrumentarla o subir la espera solo si vuelve a fallar | 2026-12-01 |
+| PEN-054 | E2E `full-demo` (Realtime hacia el cliente, 25 s): intermitente. Mismo código: verde en `3e6ad42` y `872aabe`, rojo y luego verde (reintento) en `614da0b`. No se tocó la prueba; conviene instrumentarla o subir la espera solo si vuelve a fallar **2026-12-03:** volvió a fallar en `5727fa4`; se cerró una ventana posible en `use-live-orders` (D-2026-12-03-04), sin demostrar que fuera la causa. | 2026-12-01 |
 | PEN-055 | Datos de prueba de esta tarea en `onza-dev`: cuentas `qa.cliente.preview@onza.test` y `qa.barra.preview@onza.test` (barra en Patio Central; contraseñas aleatorias fuera del repo) y pedidos de prueba en Patio Central (invitado cancelados, cliente entregados). El programa de puntos de Patio Central se activó solo durante la prueba y se restauró (`enabled=false`, 0 %, versión 1); los cambios quedaron en el historial del Mega Admin | 2026-12-01 |
 | PEN-056 | Aplicar **057**, **058** y **059** en `onza-dev` (aditivas). Sin 057 el empleado no ve «Agotados»; sin 058 un «Estoy acá» ya compartido sigue visible a amistades al elegir «Nadie»; sin 059 el cliente no ve el motivo de un rechazo | 2026-12-03 |
 | PEN-057 | `onza-clientes-dev` responde `configuration_required`: el flujo publica en otra cuenta de Cloudflare. Revisar el secreto `CLOUDFLARE_ACCOUNT_ID` del entorno `clientes-dev` de GitHub | 2026-12-03 |
@@ -139,6 +139,15 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-03-04 · El ticket podía quedarse viejo si el canal en vivo tardaba en escuchar la base
+
+- **Fecha:** 2026-12-03, ~10:35 a ~10:49 (America/Costa_Rica). **Persona:** Manu. **IA:** Claude Code · claude-sonnet-5-5.
+- **Síntoma:** en CI de `main` `5727fa4` (solo documentación) volvió a fallar `full-demo`: el cliente no vio «Preparando» en 25 s (PEN-054).
+- **Cambio:** `use-live-orders` consulta una vez más cuando Realtime avisa «Subscribed to PostgreSQL»; antes solo al confirmarse el canal.
+- **Verificado:** en el simulador, demorando 8 s la escucha de la base, sin el cambio el ticket sigue viejo a los 25 s y con el cambio se actualiza. En `onza-dev` ese aviso llega 7–22 ms después de confirmar el canal (3 mediciones, un pedido de invitado cancelado).
+- **No demostrado:** que esa haya sido la causa del fallo de CI. Si PEN-054 reaparece, instrumentar el canal en la prueba.
+
 
 ### D-2026-12-03-03 · Motivo del rechazo, foco al cerrar hojas y entrega preparada de `main`
 
