@@ -23,8 +23,10 @@ async function destination(
   if (role === "mega") return "/admin";
   if (role === "admin") return "/panel";
   const { data } = await db.from("memberships").select("venue_id,role");
-  const mine = (data ?? []).find((row) => row.role !== "onza");
-  return mine ? `/staff/${mine.venue_id}` : "/equipo/locales";
+  const mine = (data ?? []).filter((row) => row.role !== "onza");
+  // Con varios locales la persona elige: ir al primero que devuelva la base podía abrir la barra equivocada.
+  const [only, ...rest] = mine;
+  return only && !rest.length ? `/staff/${only.venue_id}` : "/equipo/locales";
 }
 
 /**
