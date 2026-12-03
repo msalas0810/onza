@@ -38,6 +38,8 @@ El empleado es `jorge@equipo.demo` y la administración `ana@equipo.demo` (Picni
 
 Recorrido principal: tocá dónde estás en el plano de Picnic, pedí, entrá como barra y vas a ver el mismo pin en la tarjeta; aceptá, marcá listo y entregá con el código privado del ticket. Después abrí la administración: la entrada es «Ahora». Amigos y actividad: `/amigos` y `/actividad` (ejemplo simulado en `/actividad?ejemplo=1`).
 
+**Simular una noche cargada** (dos locales, seis clientes a la vez, dos personas de barra en la misma cola, fallos de red y de cobro simulado, y conciliación contra el resumen, el cierre y el CSV): en una terminal `npm run demo:local -- --scenarios`, en otra `npm run test:shift:local`. El resultado queda en `test-results/evidence/busy-shift.json`. CI corre la misma prueba contra un Supabase local real.
+
 Si el comando dice que un puerto está en uso o que ya hay un `next dev` abierto, cerralo (Next permite uno por carpeta) o usá `PORT=3200 SHIM_PORT=54322 npm run demo:local`. El servidor de verificación **no es Supabase**: el canal en vivo solo avisa que hubo cambios (sin RLS), el Storage es mínimo y no hay correo.
 
 ## Otros entornos
