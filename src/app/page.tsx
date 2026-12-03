@@ -3,6 +3,7 @@ import { VenueList } from "@/features/catalog/components/venue-list";
 import Link from "next/link";
 import { Activity } from "lucide-react";
 import { ConfigurationState } from "@/components/ui/configuration-state";
+import { socialEnabled } from "@/lib/social-flag";
 
 export const dynamic = "force-dynamic";
 export default async function Home() {
@@ -23,9 +24,11 @@ export default async function Home() {
     <div className="page wide">
       <div className="page-head row between wrap">
         <h1>Explorar</h1>
-        <Link className="btn secondary sm" href="/actividad">
-          <Activity size={16} aria-hidden="true" /> Actividad
-        </Link>
+        {socialEnabled() && (
+          <Link className="btn secondary sm" href="/actividad">
+            <Activity size={16} aria-hidden="true" /> Actividad
+          </Link>
+        )}
       </div>
       <VenueList venues={venues} />
     </div>

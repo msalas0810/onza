@@ -6,6 +6,7 @@ import { currentPortal, portalServes, PORTAL_HOME } from "@/lib/portal";
 import { demoLoginAllowed } from "@/features/demo/roles";
 import { platformPageDecision } from "@/lib/platform/proxy-gate";
 import { clientIpOf, requestIdOf } from "@/lib/platform/log";
+import { isSocialPath, socialEnabled } from "@/lib/social-flag";
 import {
   accountsRequired,
   decideAccess,
@@ -21,6 +22,11 @@ export async function proxy(request: NextRequest) {
   // Herramientas de prueba: fuera del sandbox no existen (404 real; una página que llama a notFound() ya transmitida respondería 200).
   if (request.nextUrl.pathname === "/interno" && !demoLoginAllowed())
     return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+  // Lo social vive en desarrollo (`dev`): en el servicio de barra su API no existe y un enlace viejo a una página lleva a Explorar.
+  if (!socialEnabled() && isSocialPath(request.nextUrl.pathname))
+    return request.nextUrl.pathname.startsWith("/api/")
+      ? new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } })
+      : NextResponse.redirect(new URL("/", request.url));
   // Portal del despliegue (ONZA_PORTAL): lo que no es de este portal no existe aquí. La raíz lleva al inicio del portal.
   const portal = currentPortal();
   if (portal && request.nextUrl.pathname === "/" && PORTAL_HOME[portal] !== "/")

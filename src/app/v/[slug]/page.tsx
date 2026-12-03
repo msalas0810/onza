@@ -9,6 +9,7 @@ import { getVenueMap, listSpots } from "@/features/delivery/server/queries";
 import { SpotEntry } from "@/features/delivery/components/spot-entry";
 import { offersLocation, type DeliveryMode } from "@/features/delivery/types";
 import { PresenceStrip } from "@/features/game/components/presence-strip";
+import { socialEnabled } from "@/lib/social-flag";
 
 export const dynamic = "force-dynamic";
 export default async function MenuPage({
@@ -39,6 +40,7 @@ export default async function MenuPage({
     );
   }
   const closed = venue.open_state === "closed";
+  const social = socialEnabled();
   return (
     <div className="page menu">
       <div className="row between venue-top">
@@ -47,14 +49,14 @@ export default async function MenuPage({
           Explorar
         </Link>
         {/* Voluntario y aparte del pedido: marcar que estás acá no pide nada ni comparte nada por sí solo. */}
-        {!closed && (
+        {social && !closed && (
           <Link className="btn quiet sm" href={`/amigos?local=${encodeURIComponent(venue.slug)}`}>
             <MapPinCheck size={16} aria-hidden="true" /> Estoy acá
           </Link>
         )}
       </div>
       <VenueHero venue={venue} />
-      <PresenceStrip venueId={venue.id} />
+      {social && <PresenceStrip venueId={venue.id} />}
       {closed ? (
         <Notice
           title="Cerrado"

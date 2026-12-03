@@ -6,6 +6,7 @@
 //   npm run demo:local -- --prod    compilada (más rápida, sin avisos de desarrollo)
 //   npm run demo:local -- --lan     compilada y abierta a la red local, para usar un teléfono y una computadora a la vez
 //   npm run demo:local -- --scenarios  permite simular rechazos y cobros sin respuesta (para `npm run test:shift:local`)
+//   npm run demo:local -- --social     enciende Amigos, Actividad y Juego (apagados en el servicio de barra)
 //   Opcional: PORT=3200 SHIM_PORT=54322, DEMO_HOST=<ip> (con --lan, si la detección elige otra interfaz)
 //
 // NO es Supabase: el canal en vivo solo avisa que hubo cambios, el Storage es mínimo y cualquier contraseña entra. Por eso
@@ -75,6 +76,7 @@ const appEnv = {
   ACCOUNTS_REQUIRED: "true",
   ENABLE_DESIGN_SYSTEM: "true",
   ...(args.has("--scenarios") ? { ENABLE_PAYMENT_SCENARIOS: "true" } : {}),
+  ...(args.has("--social") ? { ONZA_SOCIAL: "true" } : {}),
   // Clave fija SOLO para este demo local con datos ficticios; nunca para un entorno compartido.
   PICKUP_TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
   // Un clic por rol en /interno: el acceso del personal publicado es solo con Google, que no existe en local.

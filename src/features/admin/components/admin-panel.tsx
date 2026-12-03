@@ -100,6 +100,7 @@ export function AdminPanel({
   period,
   tab,
   editId,
+  social = false,
 }: {
   venue: Venue;
   products: Product[];
@@ -110,6 +111,8 @@ export function AdminPanel({
   period: Period;
   tab: AdminTab;
   editId?: string;
+  /** Descubrimiento social encendido en este despliegue (ver social-flag). */
+  social?: boolean;
 }) {
   const [filter, setFilter] = useState("");
   // Estado confirmado por el servidor para cada producto tocado en esta pantalla (antes de que llegue el refresh).
@@ -231,7 +234,7 @@ export function AdminPanel({
         aria-current={tab === id ? "page" : undefined}
       >
         <Icon size={16} aria-hidden="true" className="side-icon" />
-        {adminTabLabels[id]}
+        {id === "fidelizacion" && !social ? "Fidelización" : adminTabLabels[id]}
       </Link>
     );
   };
@@ -902,7 +905,7 @@ export function AdminPanel({
             <TeamPanel venueId={venue.id} venueName={venue.name} />
           )}
           {tab === "fidelizacion" && (
-            <LoyaltyAdmin venueId={venue.id} categories={categories} />
+            <LoyaltyAdmin venueId={venue.id} categories={categories} social={social} />
           )}
         </div>
       </div>

@@ -64,7 +64,9 @@ export function securityHeaders(env: Env = process.env): Header[] {
     // Con `no-referrer` el botón de Google (GSI) no recibe el origen de la página y responde «The given origin is not allowed for
     // the given client ID» aunque el origen esté registrado. Entre sitios solo se envía el origen (nunca ruta ni parámetros).
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+    // Cámara: lector de QR de la barra. Ubicación: «Usar mi ubicación» de Explorar (se queda en el navegador). Con `geolocation=()`
+    // el navegador la negaba siempre, aunque la persona la permitiera.
+    { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self)" },
     // Solo tiene efecto sobre https (los navegadores la ignoran en http local). Sin `preload`: es una decisión de dominio.
     { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
     // El botón de Google abre una ventana emergente que responde por postMessage: `same-origin` la rompería.

@@ -6,6 +6,7 @@ import { DemoSwitcher } from "@/features/demo/components/demo-switcher";
 import { configuredDemoRoles, demoEnabled } from "@/features/demo/server/demo-accounts";
 import { hasTesterPass } from "@/features/demo/server/tester-pass";
 import { currentUserId } from "@/lib/session-user";
+import { socialEnabled } from "@/lib/social-flag";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import "@/styles/globals.css";
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default async function RootLayout({
   const userId = await currentUserId();
   // Herramientas de prueba: solo en el sandbox y solo para quien ya pasó la puerta de testers. El público nunca las ve.
   const testerTools = demoEnabled() && (await hasTesterPass());
+  const social = socialEnabled();
   return (
     <html lang="es-CR" suppressHydrationWarning>
       <head>
@@ -41,9 +43,9 @@ export default async function RootLayout({
         <CartScope userId={userId} />
         <AuthSync userId={userId} />
         <SmoothScroll />
-        <AppHeader />
+        <AppHeader social={social} />
         <main id="main">{children}</main>
-        <CustomerNavigation />
+        <CustomerNavigation social={social} />
         {testerTools && <DemoSwitcher roles={configuredDemoRoles()} />}
       </body>
     </html>

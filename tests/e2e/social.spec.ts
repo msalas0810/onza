@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 
 // Amigos y Juego con datos reales: corre contra el demo local (npm run demo:local → migraciones reales sobre PGlite).
-// Uso: ONZA_APP=http://127.0.0.1:3100 npx playwright test -c playwright.local.config.ts social
+// Uso: `npm run demo:local -- --social` y, en otra terminal, ONZA_APP=http://127.0.0.1:3100 npx playwright test -c playwright.local.config.ts social
 const SHIM = process.env.SHIM_URL ?? "http://127.0.0.1:54321";
 async function login(page: Page, email: string) {
   const cookies: { name: string; value: string }[] = [];
