@@ -1234,6 +1234,7 @@ export type Database = {
       platform_command: { Args: { input: Json }; Returns: Json };
       onza_command: { Args: { input: Json }; Returns: Json };
       bar_availability: { Args: { input: Json }; Returns: Json };
+      order_cancel_note: { Args: { target: string }; Returns: string };
       sweep_orders: { Args: Record<never, never>; Returns: number };
       has_venue_access: {
         Args: { venue: string; admin_only?: boolean };

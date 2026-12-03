@@ -101,6 +101,7 @@ export function AdminPanel({
   tab,
   editId,
   social = false,
+  reasonReachesCustomer = false,
 }: {
   venue: Venue;
   products: Product[];
@@ -113,6 +114,8 @@ export function AdminPanel({
   editId?: string;
   /** Descubrimiento social encendido en este despliegue (ver social-flag). */
   social?: boolean;
+  /** Ver `cancelReasonReady`: si el motivo de una cancelación llega a la persona. */
+  reasonReachesCustomer?: boolean;
 }) {
   const [filter, setFilter] = useState("");
   // Estado confirmado por el servidor para cada producto tocado en esta pantalla (antes de que llegue el refresh).
@@ -545,8 +548,9 @@ export function AdminPanel({
                           onClick={() =>
                             ask({
                               title: `Cancelar #${o.public_code}`,
-                              description:
-                                "Cancelación por soporte. El cliente ve el motivo.",
+                              description: reasonReachesCustomer
+                                ? "Cancelación por soporte. El cliente ve el motivo."
+                                : "Cancelación por soporte. El motivo queda registrado.",
                               min: 3,
                               confirm: "Cancelar pedido",
                               tone: "danger",

@@ -2,7 +2,7 @@ import { StaffShell } from "@/components/ui/staff-shell";
 import { staffGate } from "@/components/ui/staff-gate";
 import { StaffQueue } from "@/features/staff/components/queue";
 import { loadStaffContext } from "@/features/team/server/staff-context";
-import { barAvailabilityReady } from "@/features/staff/server/capabilities";
+import { barAvailabilityReady, cancelReasonReady } from "@/features/staff/server/capabilities";
 
 export const dynamic = "force-dynamic";
 export default async function Page({
@@ -16,6 +16,7 @@ export default async function Page({
   if (gate || !context.ok) return gate;
   // Administración usa el comando de siempre; un empleado necesita la función de la barra (migración 057).
   const canMarkSoldOut = context.person.role !== "bartender" || (await barAvailabilityReady());
+  const reasonReachesCustomer = await cancelReasonReady();
   return (
     <StaffShell
       venue={context.venue}
@@ -28,6 +29,7 @@ export default async function Page({
         role={context.person.role}
         canSwitch={context.venueCount > 1}
         canMarkSoldOut={canMarkSoldOut}
+        reasonReachesCustomer={reasonReachesCustomer}
       />
     </StaffShell>
   );

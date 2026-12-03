@@ -245,5 +245,12 @@ export async function listOrders(
   });
   if (error) throw new Error(await explainDenied(db, error.message));
   if (!Array.isArray(data)) throw new Error("INVALID_RESPONSE");
-  return Promise.all(data.map(enrichOrder));
+  const orders = await Promise.all(data.map(enrichOrder));
+  return orderId ? Promise.all(orders.map((order) => withCancelReason(db, order))) : orders;
+}
+/** Motivo del local en un pedido cancelado. Sin la migración 059 (o si falla) el pedido se muestra igual, sin motivo. */
+async function withCancelReason(db: Awaited<ReturnType<typeof serverDb>>, order: Awaited<ReturnType<typeof enrichOrder>>) {
+  if (order.status !== "canceled") return order;
+  const { data } = await db.rpc("order_cancel_note", { target: order.id });
+  return typeof data === "string" && data ? { ...order, cancel_reason: data } : order;
 }

@@ -4073,3 +4073,13 @@ html.lenis body {
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
 }
+/* Pantallas de 320 px: los botones de ancho completo pueden partir el texto, y «Editar perfil» baja a su renglón. */
+.btn.block {
+  white-space: normal;
+}
+.identity {
+  flex-wrap: wrap;
+}
+.identity > .grow {
+  flex: 1 1 8rem;
+}
