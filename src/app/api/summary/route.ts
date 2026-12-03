@@ -3,6 +3,7 @@ import {
   getVenueSummary,
   getVenueSummaryRange,
 } from "@/features/analytics/server/queries";
+import { getVenueCloseOut } from "@/features/analytics/server/close-out";
 import { errorMessage } from "@/lib/errors";
 import { z } from "zod";
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -13,6 +14,10 @@ export async function GET(request: Request) {
     if (params.has("from")) {
       const from = day.parse(params.get("from"));
       const to = day.parse(params.get("to") ?? from);
+      if (params.get("view") === "close")
+        return NextResponse.json(await getVenueCloseOut(venue, from, to), {
+          headers: { "Cache-Control": "no-store" },
+        });
       const range = await getVenueSummaryRange(venue, from, to);
       if (!range) throw new Error("RESOURCE_NOT_FOUND");
       return NextResponse.json(range, {

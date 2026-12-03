@@ -47,6 +47,7 @@ import { TeamPanel } from "@/features/team/components/team-panel";
 import { LoyaltyAdmin } from "@/features/loyalty/components/loyalty-admin";
 import { DeliveryAdmin } from "@/features/delivery/components/delivery-admin";
 import { NowPanel } from "./now-panel";
+import { OrderWhen } from "./order-when";
 import { spotText, type Spot, type VenueMap } from "@/features/delivery/types";
 import { adminTabGroups, adminTabLabels, type AdminTab } from "../admin-tabs";
 
@@ -456,6 +457,8 @@ export function AdminPanel({
                       {statusLabels[o.status]}
                     </StatusBadge>
                   </div>
+                  <p>{o.items.map((i) => `${i.quantity}× ${i.name_snapshot}`).join(", ")}</p>
+                  <OrderWhen order={o} />
                   <p className="muted t-label">
                     {paymentLabels[o.payment_state]} ·{" "}
                     <Price amount={o.total_minor} />

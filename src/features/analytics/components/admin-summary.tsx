@@ -12,6 +12,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { periodFor, periodLabel, type Period, type PeriodKind } from "../period";
 import { rangeSummarySchema, type RangeSummary } from "../types";
 import { SummaryChart, type ChartMetric } from "./summary-chart";
+import { CloseOut } from "./close-out";
 
 const kinds = [
   { value: "day", label: "Día" },
@@ -175,6 +176,7 @@ export function AdminSummary({
               </span>
             </div>
           </div>
+          <CloseOut venueId={venueId} period={period} revision={revision} />
           <div className="block-card reserve-card">
             <div className="grow">
               <span className="muted t-label">Pendiente de cobro</span>
