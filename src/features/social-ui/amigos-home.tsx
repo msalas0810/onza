@@ -1,13 +1,14 @@
 "use client";
-import { Check, Gift, MapPin, Trash2, UserPlus, Wine, X } from "lucide-react";
+import { Check, Gift, Trash2, UserPlus, Wine, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AvatarView } from "@/features/game/components/avatar-view";
 import type { AvatarCard } from "@/features/game/types";
-import { checkinMinutes, type Gift as GiftT } from "@/features/social/types";
+import type { Gift as GiftT } from "@/features/social/types";
 import { socialApi } from "./api";
 import { GiftSheet } from "./gift-sheet";
+import { PresenceCard } from "./presence-card";
 import type { AmigosData } from "./server/data";
 import { StoryComposerSheet, StoryRow } from "./stories";
 import { Note } from "./ui";
@@ -25,10 +26,6 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
   const [compose, setCompose] = useState(false);
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
-  const [checkVenue, setCheckVenue] = useState(venues[0]?.id ?? "");
-  const [minutes, setMinutes] = useState<(typeof checkinMinutes)[number]>(120);
-  const [share, setShare] = useState(true);
-  const [sharing, setSharing] = useState(overview.checkin?.share ?? false);
   const cardOf = (id: string, username: string) => cards[id] ?? fallbackCard(id, username);
 
   const act = async (key: string, body: Record<string, unknown>, ok: string) => {
@@ -98,23 +95,7 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
         <StoryRow stories={stories} me={me} onAdd={() => setCompose(true)} />
       </section>
 
-      <section className="sx-card sx-stack sx-tight" aria-labelledby="checkin-t">
-        <h2 id="checkin-t" className="sx-h">¿Dónde estás?</h2>
-        {overview.checkin ? (
-          <>
-            <p style={{ margin: 0 }}><MapPin size={16} aria-hidden="true" /> Estás en <strong>{overview.checkin.venueName}</strong> hasta las {hhmm(overview.checkin.expiresAt)}.</p>
-            <label className="sx-check"><input type="checkbox" checked={sharing} disabled={!!busy} onChange={async (e) => { const next = e.target.checked; setSharing(next); if (!(await act("share", { action: "share", share: next }, next ? "Tus amistades ven dónde estás." : "Dejaste de compartir dónde estás."))) setSharing(!next); }} /><span><strong>Mostrar a mis amistades dónde estoy</strong><span className="sx-muted sx-sm sx-block">Nunca tu ubicación exacta, solo el local.</span></span></label>
-            <button className="sx-btn sx-btn-ghost" disabled={!!busy} onClick={() => act("out", { action: "checkout" }, "Terminaste tu presencia. ¡Buen camino!")}>Ya me fui</button>
-          </>
-        ) : venues.length === 0 ? <p className="sx-muted" style={{ margin: 0 }}>No hay locales abiertos ahora.</p> : (
-          <>
-            <label className="sx-field"><span>Local</span><select className="sx-input" value={checkVenue} onChange={(e) => setCheckVenue(e.target.value)}>{venues.map((v) => <option key={v.id} value={v.id}>{v.name}{v.zone ? ` · ${v.zone}` : ""}</option>)}</select></label>
-            <label className="sx-field"><span>Por cuánto tiempo</span><select className="sx-input" value={minutes} onChange={(e) => setMinutes(Number(e.target.value) as (typeof checkinMinutes)[number])}>{checkinMinutes.map((m) => <option key={m} value={m}>{m / 60} {m === 60 ? "hora" : "horas"}</option>)}</select></label>
-            <label className="sx-check"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} /><span>Mostrar a mis amistades dónde estoy</span></label>
-            <button className="sx-btn" disabled={!!busy || !checkVenue} onClick={() => act("in", { action: "checkin", venueId: checkVenue, minutes, share }, "Listo, marcaste que estás acá.")}><MapPin size={16} aria-hidden="true" />Estoy acá</button>
-          </>
-        )}
-      </section>
+      <PresenceCard checkin={overview.checkin} venues={venues} avatarPresence={me.presence} />
 
       <section className="sx-stack sx-tight" aria-labelledby="friends-t">
         <h2 id="friends-t" className="sx-h">Tus amistades ({overview.friends.length})</h2>

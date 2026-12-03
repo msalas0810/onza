@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/amigos", label: "Amigos" },
+  { href: "/actividad", label: "Costa Rica" },
   { href: "/historias", label: "Drink Stories" },
   { href: "/bares", label: "Mapa de bares" },
   { href: "/ranking", label: "Ranking" },

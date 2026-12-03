@@ -1,89 +1,90 @@
 import Link from "next/link";
-import { Activity, ChevronLeft, MapPin } from "lucide-react";
-import { EmptyState, ErrorState } from "@/components/ui/primitives";
-import { errorMessage } from "@/lib/errors";
+import { MapPin } from "lucide-react";
+import { ErrorState } from "@/components/ui/primitives";
+import { getVenues } from "@/features/catalog/server/queries";
+import { getAvatarMe } from "@/features/game/server/game-service";
+import { SocialMap, type MapVenue } from "@/features/social/components/social-map";
 import { getSocialOverview, getVenueActivity } from "@/features/social/server/social-service";
+import { SocialNav } from "@/features/social-ui/nav";
 import { formatClock } from "@/lib/clock";
-import { ActivityMap, projectVenues, type ActivityPoint } from "@/features/social/components/activity-map";
+import { errorMessage } from "@/lib/errors";
+import "@/features/social-ui/social-ui.css";
 
 export const dynamic = "force-dynamic";
 
-async function loadPoints(): Promise<{ points: readonly ActivityPoint[] } | { error: string }> {
+async function load() {
+  const [venues, activity, account] = await Promise.all([
+    getVenues(),
+    // Sin movimiento o sin permiso, el mapa de locales se muestra igual.
+    getVenueActivity().catch(() => []),
+    // Solo cuentas de consumidor: para el equipo o una sesión sin perfil no hay «Estoy acá» ni amistades.
+    Promise.all([getSocialOverview(), getAvatarMe()]).catch(() => null),
+  ]);
+  const level = new Map(activity.map((a) => [a.venueId, a.level]));
+  const map: MapVenue[] = venues.map((v) => ({
+    id: v.id,
+    name: v.name,
+    slug: v.slug,
+    zone: v.zone ?? "",
+    latitude: v.latitude,
+    longitude: v.longitude,
+    open: v.open_state === "open",
+    level: level.get(v.id) ?? 0,
+  }));
+  return { map, overview: account?.[0] ?? null, me: account?.[1] ?? null };
+}
+
+export default async function MapPage({ searchParams }: { searchParams: Promise<{ local?: string }> }) {
+  const { local } = await searchParams;
+  let data: Awaited<ReturnType<typeof load>> | { error: string };
   try {
-    const venues = await getVenueActivity();
-    return { points: projectVenues(venues).map((v) => ({ ...v, id: v.venueId })) };
+    data = await load();
   } catch (error) {
-    return { error: errorMessage(error) };
+    data = { error: errorMessage(error) };
   }
-}
+  const sharing = "error" in data ? [] : (data.overview?.friends ?? []).flatMap((f) => (f.venue ? [{ ...f, venue: f.venue }] : []));
 
-/** Amigos que comparten su local ahora (solo amistades aceptadas: lo decide social_overview en la base). */
-async function loadSharingFriends() {
-  try {
-    return (await getSocialOverview()).friends.flatMap((f) => (f.venue ? [{ ...f, venue: f.venue }] : []));
-  } catch {
-    return null; // la actividad se muestra igual; la sección de amigos queda oculta
-  }
-}
-
-export default async function ActivityPage() {
-  const [result, sharing] = await Promise.all([loadPoints(), loadSharingFriends()]);
   return (
-    <div className="page">
-      <Link className="back" href="/">
-        <ChevronLeft size={16} aria-hidden="true" />
-        Explorar
-      </Link>
-      <div className="page-head">
-        <h1>Actividad</h1>
+    <div className="page sx">
+      <div className="sx-stack">
+        <SocialNav current="/actividad" />
+        <h1 style={{ margin: 0 }}>Costa Rica</h1>
+        {"error" in data ? (
+          <ErrorState message={data.error} />
+        ) : (
+          <>
+            <SocialMap
+              venues={data.map}
+              signedIn={data.overview && data.me ? { checkin: data.overview.checkin, avatarPresence: data.me.presence } : null}
+              initialVenue={local ?? data.overview?.checkin?.venueId ?? null}
+            />
+            {data.overview && (
+              <section className="sx-stack sx-tight" aria-labelledby="friends-here">
+                <h2 id="friends-here" className="sx-h">
+                  Tus amistades
+                </h2>
+                {sharing.length ? (
+                  <ul className="sx-list">
+                    {sharing.map((f) => (
+                      <li className="sx-card" key={f.id}>
+                        <strong>{f.name}</strong> <span className="sx-muted">@{f.username}</span>
+                        <Link className="friend-venue t-label sx-block" href={`/v/${f.venue.slug}`}>
+                          <MapPin size={14} aria-hidden="true" />
+                          {f.venue.name}, hasta las {formatClock(f.venue.expiresAt)}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="sx-muted sx-sm" style={{ margin: 0 }}>
+                    Ninguna amistad comparte su local ahora. <Link href="/amigos">Ir a Amigos</Link>
+                  </p>
+                )}
+              </section>
+            )}
+          </>
+        )}
       </div>
-      <p className="muted activity-lead">
-        Personas que marcaron «Estoy acá» en las últimas horas, sin nombres ni números exactos.
-      </p>
-      {"error" in result ? (
-        <ErrorState message={result.error} />
-      ) : result.points.length ? (
-        <ActivityMap points={result.points} />
-      ) : (
-        <EmptyState
-          title="Todavía no hay actividad visible"
-          icon={Activity}
-          action={
-            <div className="row wrap center">
-              <Link className="btn primary" href="/amigos">
-                Marcar que estoy acá
-              </Link>
-            </div>
-          }
-        >
-          Aparece un local cuando 5 o más personas marcan que están ahí.
-        </EmptyState>
-      )}
-      {sharing && (
-        <section className="block-card" aria-labelledby="friends-here">
-          <h2 id="friends-here">Tus amigos</h2>
-          {sharing.length ? (
-            <ul className="rows">
-              {sharing.map((f) => (
-                <li className="r" key={f.id}>
-                  <span className="grow">
-                    <strong>{f.name}</strong> <span className="muted">@{f.username}</span>
-                    <br />
-                    <Link className="friend-venue t-label" href={`/v/${f.venue.slug}`}>
-                      <MapPin size={14} aria-hidden="true" />
-                      {f.venue.name}, hasta las {formatClock(f.venue.expiresAt)}
-                    </Link>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">
-              Ningún amigo comparte su local ahora. <Link href="/amigos">Ir a Amigos</Link>
-            </p>
-          )}
-        </section>
-      )}
     </div>
   );
 }
