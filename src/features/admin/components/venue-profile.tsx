@@ -1,7 +1,7 @@
 "use client";
 import { newId } from "@/lib/new-id";
 import { useRef, useState } from "react";
-import { ImagePlus, LocateFixed, Trash2 } from "lucide-react";
+import { ImagePlus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button, StatusBadge, TextField } from "@/components/ui/primitives";
 import { VenueCard, coverPosition } from "@/features/catalog/components/venue-card";
@@ -71,8 +71,6 @@ export function VenueProfile({ venue }: { venue: Venue }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [locating, setLocating] = useState(false);
-  const [locationNote, setLocationNote] = useState("");
   const storage = () => browserDb().storage.from(VENUE_IMAGE_BUCKET);
 
   const upload = async (kind: BrandingKind, file: File) => {
@@ -127,33 +125,6 @@ export function VenueProfile({ venue }: { venue: Venue }) {
     }
     setDraft((current) => ({ ...current, [kind]: null }));
     setNotice("Imagen quitada. Guardá el perfil para aplicar el cambio.");
-  };
-
-  /** Solo llena los campos: nada se publica hasta «Guardar perfil». Pensado para usarse estando en el local. */
-  const useCurrentLocation = () => {
-    if (!navigator.geolocation) return setLocationNote("Este navegador no ofrece ubicación. Escribí las coordenadas.");
-    setLocating(true);
-    setLocationNote("");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating(false);
-        if (!(coords.accuracy <= 100)) {
-          setLocationNote("La señal es imprecisa (más de 100 m). Probá junto a una ventana o escribí las coordenadas.");
-          return;
-        }
-        setDraft((current) => ({ ...current, latitude: coords.latitude.toFixed(6), longitude: coords.longitude.toFixed(6) }));
-        setLocationNote(`Coordenadas tomadas con un margen de ${Math.round(coords.accuracy)} m. Guardá el perfil para publicarlas.`);
-      },
-      (failure) => {
-        setLocating(false);
-        setLocationNote(
-          failure.code === 1
-            ? "No diste permiso de ubicación. Podés escribir las coordenadas."
-            : "No pudimos obtener la ubicación. Probá de nuevo o escribí las coordenadas.",
-        );
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    );
   };
 
   const save = async () => {
@@ -371,15 +342,6 @@ export function VenueProfile({ venue }: { venue: Venue }) {
         tenés, dejá ambos campos vacíos; la búsqueda por nombre sigue
         disponible.
       </p>
-      <Button type="button" variant="secondary" size="sm" loading={locating} onClick={useCurrentLocation}>
-        <LocateFixed size={16} aria-hidden="true" />
-        Estoy en el local: usar mi ubicación
-      </Button>
-      {locationNote && (
-        <p role="status" className="muted">
-          {locationNote}
-        </p>
-      )}
       <div className="row">
         <TextField
           label="Latitud"

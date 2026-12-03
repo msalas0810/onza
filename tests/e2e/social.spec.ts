@@ -27,11 +27,8 @@ test("Amigos: solicitud, aceptación, «Estoy acá» y regalo con la regla real 
   await b.goto("/amigos");
   await b.getByRole("button", { name: "Aceptar" }).first().click();
   await expect(note(b)).toContainText("Ahora sos amistad de @valeriac");
-  // Compartir está apagado por defecto: solo se muestra a las amistades si la persona lo elige.
-  await expect(b.getByRole("radio", { name: /^Nadie/ })).toBeChecked();
-  await b.getByRole("radio", { name: /^Mis amistades/ }).check();
   await b.getByRole("button", { name: "Estoy acá" }).click();
-  await expect(b.getByRole("region", { name: "¿Dónde estás?" }).getByText("Listo, tus amistades ven que estás acá.")).toBeVisible();
+  await expect(note(b)).toContainText("marcaste que estás acá");
   await a.reload();
   await expect(a.locator("#friends-t")).toContainText("(1)");
   await a.getByRole("button", { name: "Enviar un trago a @diegor" }).click();

@@ -1,17 +1,20 @@
 "use client";
 import { Check, Lock, MapPin, Wine } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type PointerEvent as RPE } from "react";
 import { AvatarView } from "@/features/game/components/avatar-view";
 import type { AvatarCard, BarMap, Presence } from "@/features/game/types";
+import { socialApi } from "./api";
 import { GiftSheet } from "./gift-sheet";
 import type { ProductOption } from "./server/data";
-import { Meter } from "./ui";
+import { Meter, Note } from "./ui";
 
 const W = 800, H = 600, PAD = 70;
 
 /** Mapa de bares: desbloqueados (visita verificada) y por descubrir, con presencia, check-in y regalos. */
 export function BarMapView({ map, presence, products, checkedIn, giftsAvailable }: { map: BarMap; presence: Record<string, Presence>; products: Record<string, ProductOption[]>; checkedIn: string | null; giftsAvailable: boolean }) {
+  const router = useRouter();
   const pts = useMemo(() => {
     const geo = map.venues.filter((v) => v.latitude !== null && v.longitude !== null);
     const lats = geo.map((v) => v.latitude!), lons = geo.map((v) => v.longitude!);
@@ -27,6 +30,8 @@ export function BarMapView({ map, presence, products, checkedIn, giftsAvailable 
   const [view, setView] = useState({ k: 0.5, x: 0, y: 20 });
   const [anim, setAnim] = useState(true);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
   const [gift, setGift] = useState<AvatarCard | null>(null);
   const venue = map.venues.find((v) => v.venueId === sel);
   const here = sel ? presence[sel] : undefined;
@@ -34,6 +39,14 @@ export function BarMapView({ map, presence, products, checkedIn, giftsAvailable 
   const onDown = (e: RPE) => { drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; setAnim(false); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
   const onMove = (e: RPE) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 5) d.moved = true; setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy })); };
   const onUp = () => { window.setTimeout(() => { drag.current = null; }, 0); setAnim(true); };
+  const checkin = async (venueId: string) => {
+    setBusy(true); setMsg(null);
+    const r = await socialApi({ action: "checkin", venueId, minutes: 120, share: true });
+    setBusy(false);
+    if (!r.ok) return setMsg({ tone: "danger", text: r.message });
+    setMsg({ tone: "ok", text: "Marcaste que estás acá por 2 horas. Tus amistades lo ven." });
+    router.refresh();
+  };
   return (
     <div className="sx-stack">
       <div className="sx-card sx-stack sx-tight"><strong>Desbloqueaste {map.unlocked} de {map.total} bares</strong><Meter value={map.unlocked} max={map.total} label="Bares desbloqueados" /><span className="sx-muted sx-xs">Un bar se desbloquea con un pedido entregado ahí: una visita verificada, no un check-in.</span></div>
@@ -54,13 +67,14 @@ export function BarMapView({ map, presence, products, checkedIn, giftsAvailable 
         </div>
         <div className="sx-map-zoom"><button onClick={() => zoom(1.3)} aria-label="Acercar">+</button><button onClick={() => zoom(1 / 1.3)} aria-label="Alejar">−</button></div>
       </div>
+      {msg && <Note tone={msg.tone}>{msg.text}</Note>}
       {venue ? (
         <article className="sx-card sx-stack sx-tight" aria-label={`Detalle de ${venue.name ?? "bar"}`}>
           <div className="sx-row"><MapPin size={18} aria-hidden="true" /><strong className="sx-grow">{venue.unlocked ? venue.name : "Bar por descubrir"}</strong><span className={`sx-pill ${venue.unlocked ? "sx-pill-ok" : ""}`}>{venue.unlocked ? `${venue.visits} ${venue.visits === 1 ? "visita" : "visitas"}` : "Bloqueado"}</span></div>
           <span className="sx-muted sx-sm">{venue.zone || "Sin zona"}{!venue.unlocked && " · Pedí y retirá ahí para desbloquearlo."}</span>
           <div className="sx-row sx-wrap">
             <Link className="sx-btn sx-btn-ghost sx-btn-sm" href={`/v/${venue.slug}`}>Ver el bar</Link>
-            {checkedIn === venue.venueId ? <span className="sx-pill sx-pill-ok">Estás acá</span> : <Link className="sx-btn sx-btn-sm" href={`/actividad?local=${venue.venueId}#checkin-t`}><MapPin size={14} aria-hidden="true" />Estoy acá</Link>}
+            {checkedIn === venue.venueId ? <span className="sx-pill sx-pill-ok">Estás acá</span> : <button className="sx-btn sx-btn-sm" disabled={busy} onClick={() => checkin(venue.venueId)}><MapPin size={14} aria-hidden="true" />Estoy acá</button>}
           </div>
           {here && (here.people.length > 0 || here.total_active !== null) && (
             <div className="sx-stack sx-tight">

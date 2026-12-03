@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const SECTIONS: Record<string, string> = {
   juego: "el juego",
   amigos: "Amigos",
-  actividad: "el mapa",
+  actividad: "Actividad",
   tienda: "la tienda",
   avatar: "tu avatar",
   ranking: "el ranking",

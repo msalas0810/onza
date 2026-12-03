@@ -3959,7 +3959,70 @@ input[type="radio"] {
   background: var(--onza-bg);
 }
 
-/* ---------- Mapa y amigos (202611270027) ---------- */
+/* ---------- Actividad y amigos (202611270027) ---------- */
+.activity-lead {
+  margin-bottom: var(--onza-space-16);
+}
+.activity {
+  display: grid;
+  gap: var(--onza-space-16);
+  margin: 0 0 var(--onza-space-24);
+}
+.activity-map {
+  width: 100%;
+  height: auto;
+  border-radius: var(--onza-radius-media);
+  border: 1px solid var(--onza-border);
+  background: var(--onza-surface);
+}
+.activity-bg {
+  fill: var(--onza-surface);
+}
+.activity-grid {
+  fill: none;
+  stroke: var(--onza-border);
+  stroke-width: 0.3;
+}
+.heat-core {
+  stop-color: var(--onza-chart);
+  stop-opacity: 0.75;
+}
+.heat-edge {
+  stop-color: var(--onza-chart);
+  stop-opacity: 0;
+}
+.activity-spot circle:first-child {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heat-breathe 3.2s var(--onza-motion-ease) infinite alternate;
+}
+.activity-dot {
+  fill: var(--onza-text);
+}
+@keyframes heat-breathe {
+  to {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-spot circle:first-child {
+    animation: none;
+  }
+}
+.activity-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--onza-chart);
+  flex: none;
+}
+.activity-swatch[data-level="1"] {
+  opacity: 0.4;
+}
+.activity-swatch[data-level="2"] {
+  opacity: 0.7;
+}
 .checkin-now {
   display: flex;
   align-items: center;

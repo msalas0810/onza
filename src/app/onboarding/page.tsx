@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const SECTION: Record<string, string> = {
   "/amigos": "Amigos",
-  "/actividad": "el mapa",
+  "/actividad": "Actividad",
   "/juego": "el juego",
   "/tienda": "la tienda",
   "/avatar": "tu avatar",

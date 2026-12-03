@@ -40,7 +40,3 @@ Particle Wave by Hossain Jahed (@jahed), published at https://21st.dev/@jahed/co
 ## V1 (2026-11-17)
 
 Sin dependencias nuevas. La paleta, los componentes y el movimiento son propios; los íconos son Lucide (ya instalado) y el vasito, el wordmark y la tipografía Inter son los originales. `NumberFlow` y `lucide-animated` se evaluaron y no se adoptaron. Los nombres de los locales reales y sus datos públicos provienen de las fuentes citadas en `fixtures/real-venues.json`; no se incluye ninguna foto ni logo de terceros (`public/demo-venues/real/` está vacío a propósito). Onza no tiene relación comercial ni autorización de esos locales.
-
-## Mapa de Costa Rica (2026-12-03)
-
-`src/features/map/costa-rica.ts` son los contornos de las siete provincias, derivados de Natural Earth 1:10m (admin-1), simplificados para pantalla. Natural Earth está en dominio público (https://www.naturalearthdata.com/about/terms-of-use/); no exige atribución, se deja como referencia de origen. No se usa ningún proveedor de teselas ni clave.
