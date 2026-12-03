@@ -8,6 +8,7 @@ import { defaultAdminTab, isAdminTab, type AdminTab } from "@/features/admin/adm
 import { loadStaffContext } from "@/features/team/server/staff-context";
 import { ConfigurationState } from "@/components/ui/configuration-state";
 import { getVenueMap, listSpots } from "@/features/delivery/server/queries";
+import { socialEnabled } from "@/lib/social-flag";
 
 export const dynamic = "force-dynamic";
 export default async function Page({
@@ -57,6 +58,7 @@ export default async function Page({
         period={data.period}
         tab={current}
         editId={editar}
+        social={socialEnabled()}
       />
     </StaffShell>
   );

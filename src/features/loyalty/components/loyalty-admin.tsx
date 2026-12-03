@@ -37,7 +37,15 @@ type Loaded = {
 const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 /** Cashback del local: programa, reglas por categoría/horario/día, campañas con presupuesto y resumen. 1 punto = ₡1. */
-export function LoyaltyAdmin({ venueId, categories }: { venueId: string; categories: { id: string; label: string }[] }) {
+export function LoyaltyAdmin({
+  venueId,
+  categories,
+  social = false,
+}: {
+  venueId: string;
+  categories: { id: string; label: string }[];
+  social?: boolean;
+}) {
   const [data, setData] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -397,6 +405,7 @@ export function LoyaltyAdmin({ venueId, categories }: { venueId: string; categor
         </Button>
       </section>
 
+      {social && (
       <section aria-labelledby="loy-social" className="stack tight">
         <h2 id="loy-social">Social en tu local</h2>
         <Toggle
@@ -414,6 +423,7 @@ export function LoyaltyAdmin({ venueId, categories }: { venueId: string; categor
           }
         />
       </section>
+      )}
     </div>
   );
 }

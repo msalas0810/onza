@@ -8,6 +8,7 @@ import { currentAccount } from "@/lib/account";
 import { AvatarEditor } from "@/features/account/components/avatar-editor";
 import { ProfileEditor } from "@/features/account/components/profile-editor";
 import { getLoyaltyAccount } from "@/features/loyalty/server/loyalty-service";
+import { socialEnabled } from "@/lib/social-flag";
 
 type Balance = { venueId: string; venueName: string; points: number };
 function balancesOf(value: unknown): Balance[] {
@@ -68,7 +69,7 @@ export default async function Page() {
               </div>
             </dl>
             <Link className="link-button" href="/onboarding?next=%2Fcuenta">
-              Completar perfil para amigos y juego (opcional)
+              {socialEnabled() ? "Completar perfil para amigos y juego (opcional)" : "Completar mi perfil (opcional)"}
             </Link>
           </section>
         )}

@@ -22,8 +22,9 @@ const items = [
     Icon: Compass,
   },
   { href: "/orders", match: /^\/orders/, label: "Pedidos", Icon: Receipt },
-  { href: "/amigos", match: /^\/amigos/, label: "Amigos", Icon: Users },
+  { href: "/amigos", match: /^\/amigos/, label: "Amigos", Icon: Users, social: true },
   {
+    social: true,
     href: "/juego",
     match: /^\/(juego|tienda|avatar|ranking|bares|historias)/,
     label: "Juego",
@@ -37,7 +38,10 @@ const items = [
   },
 ] as const;
 
-export function AppHeader() {
+/** Sin lo social, la barra queda en Explorar, Pedidos y Cuenta. */
+const visible = (social: boolean) => items.filter((item) => social || !("social" in item));
+
+export function AppHeader({ social = false }: { social?: boolean }) {
   const path = usePathname();
   const cart = useCart();
   if (OWN_FRAME.test(path)) return null;
@@ -51,7 +55,7 @@ export function AppHeader() {
         </Link>
         {!focused && (
           <nav className="topnav" aria-label="Principal">
-            {items.map(({ href, match, label }) => (
+            {visible(social).map(({ href, match, label }) => (
               <Link
                 key={href}
                 href={href}
@@ -79,12 +83,12 @@ export function AppHeader() {
   );
 }
 
-export function CustomerNavigation() {
+export function CustomerNavigation({ social = false }: { social?: boolean }) {
   const path = usePathname();
   if (OWN_FRAME.test(path) || FOCUSED.test(path)) return null;
   return (
     <nav className="bnav" aria-label="Principal">
-      {items.map(({ href, match, label, Icon }) => (
+      {visible(social).map(({ href, match, label, Icon }) => (
         <Link
           key={href}
           href={href}

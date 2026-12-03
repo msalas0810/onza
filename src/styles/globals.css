@@ -3447,8 +3447,16 @@ input[type="radio"] {
   border: 1px solid var(--onza-border);
   background: var(--onza-surface-raised);
 }
+/* En teléfono el botón baja a su propia línea antes que apretar el texto en una columna angosta. */
+.spot-here {
+  flex-wrap: wrap;
+}
 .spot-here .grow {
+  flex: 1 1 12rem;
   min-width: 0;
+}
+.spot-here > .btn {
+  margin-inline-start: auto;
 }
 .spot-here strong {
   display: block;

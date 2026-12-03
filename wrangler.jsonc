@@ -34,6 +34,8 @@
       "vars": {
         "ONZA_ENV": "preview",
         // Igual que clientes-dev: invitados que compran sin cuenta (docs/seguridad-acceso.md). DEMO_LOGIN_ENABLED NO va: es solo del sandbox.
+        // Desarrollo compartido: con lo social encendido (ver src/lib/social-flag.ts). `preview` y `production` lo dejan apagado.
+        "ONZA_SOCIAL": "true",
         "GUEST_ORDERS": "true",
         "ACCOUNTS_REQUIRED": "true",
         "DEMO_MODE": "true",
@@ -63,6 +65,7 @@
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-sandbox" }],
       "vars": {
         "ONZA_ENV": "sandbox",
+        "ONZA_SOCIAL": "true",
         "ACCOUNTS_REQUIRED": "true",
         "GUEST_ORDERS": "true",
         "DEMO_MODE": "true",
@@ -79,6 +82,7 @@
       "vars": {
         "ONZA_ENV": "dev",
         "ONZA_PORTAL": "clientes",
+        "ONZA_SOCIAL": "true",
         // Invitados: explorar, pedir y seguir el pedido sin cuenta; premios y juego siguen siendo de cuentas con Google (docs/seguridad-acceso.md).
         "GUEST_ORDERS": "true",
         "ACCOUNTS_REQUIRED": "true",
