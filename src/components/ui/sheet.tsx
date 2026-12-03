@@ -1,7 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 /** Hoja: abajo en móvil, centrada desde 720 px. Base de confirmaciones, formularios cortos y sesión vencida. */
 export function Sheet({
@@ -22,6 +22,8 @@ export function Sheet({
   /** Falso para la sesión vencida: no se cierra con Escape ni tocando fuera. */
   dismissible?: boolean;
 }) {
+  // Las hojas se abren por estado, sin `Dialog.Trigger`: Radix no sabe a dónde devolver el foco y lo dejaba al inicio de la página.
+  const opener = useRef<Element | null>(null);
   return (
     <Dialog.Root
       open={open}
@@ -31,6 +33,16 @@ export function Sheet({
         <Dialog.Overlay className="scrim" />
         <Dialog.Content
           className="sheet"
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(e) => {
+            const from = opener.current;
+            if (from instanceof HTMLElement && from.isConnected) {
+              e.preventDefault();
+              from.focus();
+            }
+          }}
           onEscapeKeyDown={(e) => !dismissible && e.preventDefault()}
           onPointerDownOutside={(e) => !dismissible && e.preventDefault()}
           onInteractOutside={(e) => !dismissible && e.preventDefault()}

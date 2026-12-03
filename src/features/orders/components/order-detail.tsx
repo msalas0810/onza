@@ -349,6 +349,12 @@ export function OrderDetail({ id }: { id: string }) {
         {order.status === "canceled" && (
           <Notice tone="danger" title="Pedido cancelado">
             La barra no continuará este pedido.
+            {order.cancel_reason && (
+              <>
+                {" "}
+                Motivo: <strong>{order.cancel_reason}</strong>
+              </>
+            )}
           </Notice>
         )}
         {["expired", "uncollected"].includes(order.status) && (

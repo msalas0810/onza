@@ -61,6 +61,8 @@ export const orderSchema = z.object({
   claim_id: z.string().nullable(),
   claimed_elsewhere: z.boolean().nullable(),
   encrypted_token: z.string().nullable().optional(),
+  /** Motivo con el que el local lo canceló (migración 059); solo al consultar un pedido. */
+  cancel_reason: z.string().nullable().optional(),
   pickup_token: z.string().optional(),
   qr_data_url: z.string().optional(),
   pickup_code: z.string().optional(),

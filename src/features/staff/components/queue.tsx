@@ -78,12 +78,14 @@ export function StaffQueue({
   role = "bartender",
   canSwitch = false,
   canMarkSoldOut = true,
+  reasonReachesCustomer = false,
 }: {
   venue: Venue;
   role?: "admin" | "bartender" | "onza";
   canSwitch?: boolean;
   /** Falso si la base de un empleado todavía no tiene la migración 057. */
   canMarkSoldOut?: boolean;
+  reasonReachesCustomer?: boolean;
 }) {
   const {
     orders,
@@ -938,7 +940,11 @@ export function StaffQueue({
         title={
           rejecting ? `Rechazar #${rejecting.public_code}` : "Rechazar pedido"
         }
-        description="El cliente ve el motivo."
+        description={
+          reasonReachesCustomer
+            ? "El cliente ve el motivo."
+            : "El motivo queda registrado. Avisale al cliente en la barra."
+        }
         actions={
           <>
             <Button variant="secondary" onClick={() => setRejecting(null)}>

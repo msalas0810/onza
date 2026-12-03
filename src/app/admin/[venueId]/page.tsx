@@ -4,6 +4,7 @@ import { getAdminMenu } from "@/features/catalog/server/queries";
 import { getVenueSummaryRange } from "@/features/analytics/server/queries";
 import { tonight } from "@/features/analytics/period";
 import { AdminPanel } from "@/features/admin/components/admin-panel";
+import { cancelReasonReady } from "@/features/staff/server/capabilities";
 import { defaultAdminTab, isAdminTab, type AdminTab } from "@/features/admin/admin-tabs";
 import { loadStaffContext } from "@/features/team/server/staff-context";
 import { ConfigurationState } from "@/components/ui/configuration-state";
@@ -27,14 +28,15 @@ export default async function Page({
   let data;
   try {
     const period = tonight();
-    const [menu, summary, spots, map] = await Promise.all([
+    const [menu, summary, spots, map, reasonReachesCustomer] = await Promise.all([
       getAdminMenu(venueId),
       getVenueSummaryRange(venueId, period.from, period.to),
       // Una base sin la migración 025 no tiene lugares: el panel sigue funcionando como siempre.
       listSpots(venueId).catch(() => []),
       getVenueMap(venueId).catch(() => null),
+      cancelReasonReady(),
     ]);
-    data = { menu, summary, spots, map, period };
+    data = { menu, summary, spots, map, period, reasonReachesCustomer };
   } catch (error) {
     return (
       <StaffShell venue={context.venue} person={context.person}>
@@ -59,6 +61,7 @@ export default async function Page({
         tab={current}
         editId={editar}
         social={socialEnabled()}
+        reasonReachesCustomer={data.reasonReachesCustomer}
       />
     </StaffShell>
   );
