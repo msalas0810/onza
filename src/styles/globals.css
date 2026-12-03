@@ -4018,5 +4018,12 @@ html.lenis body {
   flex-wrap: wrap;
 }
 .identity > .grow {
-  flex: 1 1 8rem;
+  flex: 1 1 6rem;
+}
+/* Tablet y computadora angosta: los controles de la barra no caben junto al título y «Validar retiro» quedaba solo en una segunda
+   fila. El título toma la suya y los controles comparten la siguiente, en el mismo orden del teclado. */
+@media (min-width: 48rem) and (max-width: 71.99rem) {
+  .board-head > .grow {
+    flex-basis: 100%;
+  }
 }

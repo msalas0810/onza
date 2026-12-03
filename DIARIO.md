@@ -140,6 +140,14 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-03-06 · Dos retrocesos de diseño propios, vistos al comparar antes y después en tres tamaños
+
+- **Fecha:** 2026-12-03, ~12:30 a ~12:46 (America/Costa_Rica). **Persona:** Manu. **IA:** Claude Code · claude-sonnet-5-5. **Rama:** `fix/cabecera-tablet-cuenta`.
+- **Hallado:** con «Agotados», en tablet «Validar retiro» quedaba solo en una segunda fila; y el arreglo para 320 px bajaba «Editar perfil» también a 375–390 px.
+- **Cambio:** entre 768 y 1151 px el título de la barra toma su fila (mismo orden de teclado); en «Cuenta» la columna del nombre reserva 6rem.
+- **Verificado:** medidas en 320–414 px y 768–1180 px; `npm run check` 733/733; 48 capturas nuevas sin desbordes ni errores. Pares antes (`a28fc2e`) y después, 16 pantallas × 3 tamaños, en `onza-capturas-2026-12-03/matriz-tres-tamanos/` (fuera del repo).
+- **No verificado:** cabecera con «Aceptación automática» encendida en tablet; teléfono y tablet físicos. La comprobación con cuentas en la vista previa sigue sin hacerse: no hay `.env.local` ni variables `QA_*` en esta copia.
+
 ### D-2026-12-03-05 · `main` en la vista previa, mapa social en Supabase real y demo sobre puertos ocupados
 
 - **Fecha:** 2026-12-03, ~11:30 a ~11:51 (America/Costa_Rica). **Persona:** Manu. **IA:** Claude Code · claude-sonnet-5-5. **Ramas/PR:** #26 (`dev`) y el de este texto (`main`).
