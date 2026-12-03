@@ -499,6 +499,10 @@ time {
 .btn[aria-busy="true"] {
   cursor: progress;
 }
+/* Con rótulos largos el texto se parte; el ícono no se encoge. */
+.btn > svg {
+  flex-shrink: 0;
+}
 .btn .spin {
   position: absolute;
   width: 20px;
@@ -849,6 +853,11 @@ textarea[aria-invalid="true"] {
   color: var(--onza-warning-text);
   border-bottom: 1px solid var(--onza-border);
   animation: banner-in var(--onza-motion-state) var(--onza-motion-ease);
+}
+/* Aviso dentro del contenido de una página: separado de lo que sigue. */
+.banner.in-page {
+  margin-bottom: var(--onza-space-16);
+  border-radius: var(--onza-radius-control);
 }
 .banner.danger {
   background: var(--onza-danger-soft);

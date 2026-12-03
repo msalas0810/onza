@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -547,7 +548,7 @@ export function AdminPanel({
                                 action: "cancel",
                                 orderId: o.id,
                                 expectedVersion: o.version,
-                                idempotencyKey: crypto.randomUUID(),
+                                idempotencyKey: newId(),
                                 reason,
                               }),
                             })

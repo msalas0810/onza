@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Clock, History, MapPin, ScanLine, Settings2 } from "lucide-react";
@@ -209,7 +210,7 @@ export function StaffQueue({
     setBusy(order.id);
     setNotice("");
     const key = `${order.id}:${action}:${order.version}`;
-    if (!keys.current.has(key)) keys.current.set(key, crypto.randomUUID());
+    if (!keys.current.has(key)) keys.current.set(key, newId());
     try {
       await sendCommand({
         action,

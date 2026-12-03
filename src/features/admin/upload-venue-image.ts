@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { browserDb } from "@/lib/supabase/browser";
 import {
   VENUE_IMAGE_BUCKET,
@@ -23,7 +24,7 @@ export async function uploadVenueImage(
       venueId,
       kind,
       check.extension,
-      crypto.randomUUID(),
+      newId(),
     );
     const bucket = browserDb().storage.from(VENUE_IMAGE_BUCKET);
     const { error } = await bucket.upload(path, file, {

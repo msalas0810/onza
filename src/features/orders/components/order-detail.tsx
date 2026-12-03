@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -121,7 +122,7 @@ export function OrderDetail({ id }: { id: string }) {
     setBusy(true);
     setNotice("");
     try {
-      actionKey.current ??= crypto.randomUUID();
+      actionKey.current ??= newId();
       await sendCommand({
         action,
         orderId: order.id,

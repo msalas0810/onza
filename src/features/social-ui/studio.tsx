@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { Check, Coins, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -140,7 +141,7 @@ export function StoreStudio({ me, store, packages }: { me: AvatarMe; store: Stor
           <>
             <div className="sx-items">
               {packages.packages.map((p) => (
-                <button key={p.code} className="sx-item" style={{ cursor: "pointer", color: "inherit", font: "inherit" }} disabled={!!busy} onClick={() => act(p.code, () => coinsApi({ package: p.code, idempotency: `${p.code}-${crypto.randomUUID()}` }), "Compra simulada acreditada: no se cobró nada.")}>
+                <button key={p.code} className="sx-item" style={{ cursor: "pointer", color: "inherit", font: "inherit" }} disabled={!!busy} onClick={() => act(p.code, () => coinsApi({ package: p.code, idempotency: `${p.code}-${newId()}` }), "Compra simulada acreditada: no se cobró nada.")}>
                   <strong style={{ fontSize: 22 }}>{p.coins + p.bonus_coins}</strong><span className="sx-xs sx-muted">{p.bonus_coins ? `${p.coins} + ${p.bonus_coins} de regalo` : "monedas"}</span><span className="sx-pill">{money(p.price_minor)}</span>
                 </button>
               ))}

@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -392,7 +393,7 @@ export function Checkout({
         }
       }
       allowAnother.current = false;
-      attempt ??= { fingerprint, key: crypto.randomUUID() };
+      attempt ??= { fingerprint, key: newId() };
       localStorage.setItem(attemptKey, JSON.stringify(attempt));
       const order = orderSchema.parse(
         await sendCommand({ ...input, idempotencyKey: attempt.key }),
