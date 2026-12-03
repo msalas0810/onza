@@ -59,6 +59,11 @@ export async function executeCommand(raw: unknown) {
     if (error) throw new Error(error.message);
     return data;
   }
+  if (command.action === "bar_availability") {
+    const { data, error } = await db.rpc("bar_availability", { input });
+    if (error) throw new Error(await explainDenied(db, error.message));
+    return data;
+  }
   if (command.action === "venue_auto_accept") {
     const { data, error } = await db.rpc("venue_auto_accept", { input });
     if (error) throw new Error(await explainDenied(db, error.message));

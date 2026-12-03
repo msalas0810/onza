@@ -61,6 +61,7 @@ const MIGRATIONS = [
   "202612010054_venue_duplicate.sql",
   "202612020055_drinks_outings.sql",
   "202612020056_drinks_outings_rls.sql",
+  "202612030057_bar_availability.sql",
 ];
 const TABLES = new Set([
   "venues",
@@ -399,6 +400,22 @@ export async function startShim({ port = 54321, host = "127.0.0.1", quiet = true
             error_code: "invalid_credentials",
             msg: "Invalid login credentials",
           });
+        return send(res, 200, sessionFor(person));
+      }
+      // Alta por correo sin confirmación (igual que el Supabase local de `supabase/config.toml`).
+      if (url.pathname === "/auth/v1/signup" && req.method === "POST") {
+        const email = String(json.email ?? "").toLowerCase();
+        if (!email || !json.password)
+          return send(res, 400, { code: 400, error_code: "validation_failed", msg: "Anonymous sign-ins are not supported by the shim" });
+        if (await findPerson("email", email))
+          return send(res, 422, { code: 422, error_code: "user_already_exists", msg: "User already registered" });
+        const id = crypto.randomUUID();
+        await serial(() =>
+          db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [id, email]),
+        );
+        const person = { id, email, name: json.data?.full_name ?? email };
+        extra.set(id, person);
+        passwords.set(id, json.password);
         return send(res, 200, sessionFor(person));
       }
       if (url.pathname === "/auth/v1/logout") {

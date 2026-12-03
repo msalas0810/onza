@@ -2719,6 +2719,65 @@ button.link-button {
 .page.operations:has(.pickup-dock) {
   padding-bottom: calc(var(--onza-size-staff-control) + 3rem + env(safe-area-inset-bottom));
 }
+/* ---------- Cierre de caja ---------- */
+.close-status {
+  display: flex;
+  gap: var(--onza-space-8);
+  align-items: flex-start;
+}
+.close-status > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.close-status[data-tone="success"] > svg {
+  color: var(--onza-success-text);
+}
+.close-status[data-tone="warning"] > svg {
+  color: var(--onza-warning-text);
+}
+.close-status[data-tone="danger"] > svg {
+  color: var(--onza-danger-text);
+}
+.close-figures {
+  display: grid;
+  gap: var(--onza-space-4);
+  margin: 0;
+}
+.close-figures > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--onza-space-16);
+}
+.close-figures dt {
+  color: var(--onza-text-muted);
+}
+.close-figures dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.close-figures .total {
+  padding-top: var(--onza-space-8);
+  border-top: 1px solid var(--onza-border);
+  font-weight: 700;
+}
+.close-figures .total dt {
+  color: var(--onza-text);
+}
+.close-issues .sub,
+.slow-list .sub {
+  display: block;
+}
+
+/* Casillas y radios nativos con el color de la marca, no el azul del navegador. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--onza-brand-text);
+}
+.board-actions {
+  display: flex;
+  gap: var(--onza-space-12);
+}
 .board-head .pickup-cta {
   display: none;
 }

@@ -64,6 +64,13 @@ export const commandSchema = z.discriminatedUnion("action", [
     productId: uuid,
     available: z.boolean(),
   }),
+  // La barra solo cambia disponibilidad (migración 057); precios y menú siguen en administración.
+  z.object({
+    action: z.literal("bar_availability"),
+    venueId: uuid,
+    productId: uuid,
+    available: z.boolean(),
+  }),
   z.object({
     action: z.literal("venue_auto_accept"),
     venueId: uuid,

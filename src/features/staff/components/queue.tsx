@@ -2,7 +2,14 @@
 import { newId } from "@/lib/new-id";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Clock, History, MapPin, ScanLine, Settings2 } from "lucide-react";
+import {
+  Clock,
+  History,
+  MapPin,
+  PackageX,
+  ScanLine,
+  Settings2,
+} from "lucide-react";
 import { useLiveOrders } from "@/features/orders/use-live-orders";
 import {
   sendCommand,
@@ -35,6 +42,7 @@ import type React from "react";
 import type { Venue } from "@/features/catalog/server/queries";
 import { placePhrase, spotText } from "@/features/delivery/types";
 import { OrderMapButton } from "@/features/delivery/components/order-map-button";
+import { availabilityCommand, SoldOutSheet, useVenueStock } from "./sold-out";
 
 const lanes = [
   ["queued", "Nuevos"],
@@ -68,10 +76,13 @@ export function StaffQueue({
   venue,
   role = "bartender",
   canSwitch = false,
+  canMarkSoldOut = true,
 }: {
   venue: Venue;
   role?: "admin" | "bartender" | "onza";
   canSwitch?: boolean;
+  /** Falso si la base de un empleado todavía no tiene la migración 057. */
+  canMarkSoldOut?: boolean;
 }) {
   const {
     orders,
@@ -84,6 +95,10 @@ export function StaffQueue({
     clockOffset,
   } = useLiveOrders({ venueId: venue.id });
   const online = useOnline();
+  const stock = useVenueStock(venue.id);
+  const [soldOutSheet, setSoldOutSheet] = useState(false);
+  // Al rechazar por «Sin stock»: productos del pedido que además quedan agotados.
+  const [ranOut, setRanOut] = useState<Set<string>>(new Set());
   const hasNew = orders.some((o) => o.status === "queued");
   // Con pedidos nuevos el reloj avanza cada segundo para la cuenta regresiva; si no, cada 30 s.
   const deviceNow = useNow(hasNew ? 1000 : 30000);
@@ -161,9 +176,7 @@ export function StaffQueue({
 
   // Un pedido que llega a 0:00 se reconcilia en el servidor (vence y libera la reserva) con una consulta nueva.
   const lapsedIds = orders
-    .filter(
-      (o) => o.status === "queued" && Date.parse(o.deadline) - now <= 0,
-    )
+    .filter((o) => o.status === "queued" && Date.parse(o.deadline) - now <= 0)
     .map((o) => o.id)
     .join(",");
   useEffect(() => {
@@ -178,7 +191,9 @@ export function StaffQueue({
     setPickup(true);
   };
   const closePickup = () => {
-    camera.current?.then((media) => media.getTracks().forEach((t) => t.stop())).catch(() => undefined);
+    camera.current
+      ?.then((media) => media.getTracks().forEach((t) => t.stop()))
+      .catch(() => undefined);
     camera.current = null;
     setPickup(false);
     refresh();
@@ -263,10 +278,23 @@ export function StaffQueue({
       return;
     }
     const order = rejecting;
+    const mark = reason === "Sin stock" && canMarkSoldOut ? [...ranOut] : [];
     setRejecting(null);
     setDetail("");
     setReason(rejectReasons[0]);
+    setRanOut(new Set());
+    // Primero se agota (para que no entre otro igual) y después se rechaza. Si agotar falla, el rechazo se hace igual.
+    let markError = "";
+    for (const productId of mark)
+      try {
+        await availabilityCommand(venue.id, productId, false, isAdmin);
+      } catch (e) {
+        if (isSessionError(e)) return setExpired(true);
+        markError = `No quedó marcado como agotado: ${e instanceof Error ? e.message : "revisá la conexión."}`;
+      }
     await act(order, "cancel", text);
+    if (mark.length) await stock.reload();
+    if (markError) setNotice(markError);
   };
   async function toggleSound(next: boolean) {
     if (!next) return setSound(false);
@@ -313,14 +341,20 @@ export function StaffQueue({
   // Zonas con pedidos en curso para entregar en el lugar; con una sola zona (o ninguna) el filtro no aporta.
   const zones = [
     ...new Set(
-      active.filter((o) => o.fulfillment === "location").map((o) => o.spot_area || "Sin zona"),
+      active
+        .filter((o) => o.fulfillment === "location")
+        .map((o) => o.spot_area || "Sin zona"),
     ),
   ].sort((a, b) => a.localeCompare(b, "es"));
   const showZones = active.some((o) => o.fulfillment === "location");
   const inZone = (o: Order) =>
     zone === "all" ||
-    (zone === "bar" ? o.fulfillment !== "location" : o.fulfillment === "location" && (o.spot_area || "Sin zona") === zone);
-  const toBring = orders.filter((o) => o.status === "ready" && o.fulfillment === "location").length;
+    (zone === "bar"
+      ? o.fulfillment !== "location"
+      : o.fulfillment === "location" && (o.spot_area || "Sin zona") === zone);
+  const toBring = orders.filter(
+    (o) => o.status === "ready" && o.fulfillment === "location",
+  ).length;
   const waiting = orders.filter((o) =>
     ["queued", "preparing"].includes(o.status),
   );
@@ -376,14 +410,37 @@ export function StaffQueue({
             Aceptación automática
           </span>
         )}
-        <button
-          type="button"
-          className="btn secondary sm"
-          onClick={() => setSettings(true)}
-        >
-          <Settings2 size={18} aria-hidden="true" />
-          <span>Ajustes</span>
-        </button>
+        <div className="board-actions">
+          {canMarkSoldOut && (
+            <button
+              type="button"
+              className="btn secondary sm"
+              onClick={() => {
+                setSoldOutSheet(true);
+                void stock.reload();
+              }}
+            >
+              <PackageX size={18} aria-hidden="true" />
+              <span>Agotados</span>
+              {stock.soldOut.size > 0 && (
+                <span
+                  className="count-pill"
+                  aria-label={`${stock.soldOut.size} agotados ahora`}
+                >
+                  {stock.soldOut.size}
+                </span>
+              )}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn secondary sm"
+            onClick={() => setSettings(true)}
+          >
+            <Settings2 size={18} aria-hidden="true" />
+            <span>Ajustes</span>
+          </button>
+        </div>
         <Button
           size="lg"
           className="pickup-cta wide-only"
@@ -406,7 +463,12 @@ export function StaffQueue({
         )}
       </div>
       {showZones && (
-        <div className="chips" role="group" aria-label="Qué atiendo" style={{ marginBottom: 12 }}>
+        <div
+          className="chips"
+          role="group"
+          aria-label="Qué atiendo"
+          style={{ marginBottom: 12 }}
+        >
           {[
             ["all", "Todo"],
             ["bar", "Barra"],
@@ -532,7 +594,8 @@ export function StaffQueue({
                           <OrderMapButton order={o} />
                           {o.spot_changed_at && (
                             <span className="muted t-label">
-                              El cliente cambió su lugar a las {clockTime(o.spot_changed_at)}
+                              El cliente cambió su lugar a las{" "}
+                              {clockTime(o.spot_changed_at)}
                             </span>
                           )}
                         </div>
@@ -549,8 +612,11 @@ export function StaffQueue({
                       {o.scheduled_for && (
                         <p className="entered t-label">
                           <strong>Programado para las </strong>
-                          <time dateTime={o.scheduled_for}>{clockTime(o.scheduled_for)}</time>
-                          {Date.parse(o.scheduled_for) > now && " · retiro anticipado"}
+                          <time dateTime={o.scheduled_for}>
+                            {clockTime(o.scheduled_for)}
+                          </time>
+                          {Date.parse(o.scheduled_for) > now &&
+                            " · retiro anticipado"}
                         </p>
                       )}
                       <ul className="items">
@@ -567,12 +633,21 @@ export function StaffQueue({
                             </span>
                             <span className="q">{i.quantity}×</span>{" "}
                             {i.name_snapshot}
+                            {state !== "ready" &&
+                              stock.soldOut.has(i.product_id) && (
+                                <StatusBadge tone="warning">
+                                  Agotado
+                                </StatusBadge>
+                              )}
                           </li>
                         ))}
                       </ul>
                       <div className="by">
                         {(() => {
-                          const units = o.items.reduce((n, i) => n + i.quantity, 0);
+                          const units = o.items.reduce(
+                            (n, i) => n + i.quantity,
+                            0,
+                          );
                           return `${units} ${units === 1 ? "producto" : "productos"}`;
                         })()}
                       </div>
@@ -589,6 +664,7 @@ export function StaffQueue({
                             disabled={disabled}
                             onClick={() => {
                               setReasonError("");
+                              setRanOut(new Set());
                               setRejecting(o);
                             }}
                           >
@@ -704,9 +780,16 @@ export function StaffQueue({
                   {o.fulfillment === "location" && o.spot_label && (
                     <>
                       {" · "}
-                      {o.status === "delivered" ? "Entregado en" : "Era para"} {spotText(o)}
-                      {o.status === "delivered" && o.delivered_at && ` a las ${clockTime(o.delivered_at)}`}
-                      {o.status === "delivered" && o.delivered_by_name && ` · ${o.delivered_by_name}`}
+                      {o.status === "delivered"
+                        ? "Entregado en"
+                        : "Era para"}{" "}
+                      {spotText(o)}
+                      {o.status === "delivered" &&
+                        o.delivered_at &&
+                        ` a las ${clockTime(o.delivered_at)}`}
+                      {o.status === "delivered" &&
+                        o.delivered_by_name &&
+                        ` · ${o.delivered_by_name}`}
                     </>
                   )}
                 </span>
@@ -743,6 +826,15 @@ export function StaffQueue({
           />
         )}
       </Sheet>
+      <SoldOutSheet
+        open={soldOutSheet}
+        onOpenChange={setSoldOutSheet}
+        venueId={venue.id}
+        admin={isAdmin}
+        stock={stock}
+        disabled={!online}
+        onSessionExpired={() => setExpired(true)}
+      />
       <Sheet
         open={settings}
         onOpenChange={setSettings}
@@ -772,11 +864,20 @@ export function StaffQueue({
             disabled={!online || (!autoAccept && !isAdmin)}
             onChange={async (enabled) => {
               try {
-                await sendCommand({ action: "venue_auto_accept", venueId: venue.id, enabled });
+                await sendCommand({
+                  action: "venue_auto_accept",
+                  venueId: venue.id,
+                  enabled,
+                });
                 setAutoAccept(enabled);
               } catch (e) {
                 if (isSessionError(e)) setExpired(true);
-                else setNotice(e instanceof Error ? e.message : "No pudimos cambiar la aceptación automática.");
+                else
+                  setNotice(
+                    e instanceof Error
+                      ? e.message
+                      : "No pudimos cambiar la aceptación automática.",
+                  );
               }
             }}
           />
@@ -859,6 +960,40 @@ export function StaffQueue({
             </label>
           ))}
         </fieldset>
+        {reason === "Sin stock" && canMarkSoldOut && rejecting && (
+          <fieldset
+            className="stack tight"
+            style={{ border: 0, padding: 0, margin: "16px 0 0" }}
+          >
+            <legend
+              className="t-label"
+              style={{ marginBottom: 8, fontWeight: 500 }}
+            >
+              ¿Qué se acabó? (queda agotado en el menú)
+            </legend>
+            {rejecting.items.map((i) => (
+              <label className="toggle" key={i.id}>
+                <input
+                  type="checkbox"
+                  checked={
+                    ranOut.has(i.product_id) || stock.soldOut.has(i.product_id)
+                  }
+                  disabled={stock.soldOut.has(i.product_id)}
+                  onChange={(e) =>
+                    setRanOut((current) => {
+                      const next = new Set(current);
+                      if (e.target.checked) next.add(i.product_id);
+                      else next.delete(i.product_id);
+                      return next;
+                    })
+                  }
+                  style={{ width: 20, height: 20 }}
+                />
+                <span className="grow">{i.name_snapshot}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         <label className="field" style={{ marginTop: 16 }}>
           <span>
             {reason === "Otro motivo" ? "Detalle" : "Detalle (opcional)"}

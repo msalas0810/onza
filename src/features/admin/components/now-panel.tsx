@@ -55,8 +55,15 @@ export function NowPanel({
       (o.payment_state === "captured" && o.status !== "delivered" && o.status !== "canceled") ||
       o.payment_state === "unknown",
   );
+  // El que más lleva esperando, con su código para ubicarlo en la barra.
   const oldest = (list: Order[], at: (o: Order) => string) =>
-    list.length ? Math.max(...list.map((o) => minutesSince(at(o), now))) : 0;
+    list.reduce<{ minutes: number; code: string }>(
+      (worst, o) => {
+        const minutes = minutesSince(at(o), now);
+        return !worst.code || minutes > worst.minutes ? { minutes, code: o.public_code } : worst;
+      },
+      { minutes: 0, code: "" },
+    );
   const waitQueued = oldest(queued, (o) => o.queued_at ?? o.created_at);
   const waitReady = oldest(ready, (o) => o.ready_at ?? o.created_at);
 
@@ -64,17 +71,17 @@ export function NowPanel({
   if (queued.length)
     rows.push({
       key: "queued",
-      tone: waitQueued >= 3 ? "danger" : "warning",
+      tone: waitQueued.minutes >= 3 ? "danger" : "warning",
       text: `${plural(queued.length, "pedido nuevo espera", "pedidos nuevos esperan")} aceptación`,
-      detail: `El más viejo entró hace ${waitQueued} min. Tienen 5 minutos antes de vencer.`,
+      detail: `El más viejo, #${waitQueued.code}, entró hace ${waitQueued.minutes} min. Tienen 5 minutos antes de vencer.`,
       action: { label: "Ir a la barra", href: `/staff/${venue.id}` },
     });
   if (ready.length)
     rows.push({
       key: "ready",
-      tone: waitReady >= 10 ? "danger" : "warning",
+      tone: waitReady.minutes >= 10 ? "danger" : "warning",
       text: `${plural(ready.length, "pedido listo sin entregar", "pedidos listos sin entregar")}`,
-      detail: `${toBring.length ? `${plural(toBring.length, "para llevar al lugar", "para llevar al lugar")} · ` : ""}el más viejo está listo hace ${waitReady} min.`,
+      detail: `El más viejo, #${waitReady.code}, está listo hace ${waitReady.minutes} min.${toBring.length ? ` ${toBring.length} para llevar al lugar.` : ""}`,
       action: { label: "Ir a la barra", href: `/staff/${venue.id}` },
     });
   const slow = slowPreparation(orders, now);

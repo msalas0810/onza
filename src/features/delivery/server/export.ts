@@ -49,8 +49,8 @@ const columns = [
   { key: "items", label: "Productos" },
 ] as const;
 
-/** Pedidos del período para el cierre de caja. Solo administración del local; sin datos de quien pidió. */
-export async function exportVenueOrders(venueId: string, from: string, to: string) {
+/** Filas crudas del período (hasta 93 días y 5001 pedidos). Solo administración del local; la base vuelve a comprobarlo. */
+export async function venueOrderRows(venueId: string, from: string, to: string) {
   const { db } = await requireVenue(venueId, true);
   const { data, error } = await db.rpc("venue_orders_export", {
     venue: venueId,
@@ -58,7 +58,12 @@ export async function exportVenueOrders(venueId: string, from: string, to: strin
     to_day: to,
   });
   if (error) throw new Error(error.message);
-  const all = z.array(rowSchema).parse(data);
+  return z.array(rowSchema).parse(data);
+}
+
+/** Pedidos del período para el cierre de caja. Solo administración del local; sin datos de quien pidió. */
+export async function exportVenueOrders(venueId: string, from: string, to: string) {
+  const all = await venueOrderRows(venueId, from, to);
   const rows = all.slice(0, EXPORT_LIMIT).map((r) => ({
     night: r.business_date,
     code: r.public_code,
