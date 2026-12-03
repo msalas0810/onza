@@ -75,3 +75,18 @@
   color: var(--onza-text-muted);
   font-size: var(--onza-type-caption-size);
 }
+
+/* En pantallas anchas va abajo: arriba a la derecha tapaba «Salir» en las cabeceras del equipo. El menú se abre hacia arriba. */
+@media (min-width: 900px) {
+  .root {
+    top: auto;
+    bottom: var(--onza-space-16);
+    right: var(--onza-space-16);
+  }
+  .toggle {
+    order: 2;
+  }
+  .menu {
+    order: 1;
+  }
+}
