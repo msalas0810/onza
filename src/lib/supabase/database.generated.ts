@@ -1233,6 +1233,7 @@ export type Database = {
       has_platform_access: { Args: Record<never, never>; Returns: boolean };
       platform_command: { Args: { input: Json }; Returns: Json };
       onza_command: { Args: { input: Json }; Returns: Json };
+      bar_availability: { Args: { input: Json }; Returns: Json };
       sweep_orders: { Args: Record<never, never>; Returns: number };
       has_venue_access: {
         Args: { venue: string; admin_only?: boolean };

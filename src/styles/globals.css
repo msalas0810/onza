@@ -2719,6 +2719,15 @@ button.link-button {
 .page.operations:has(.pickup-dock) {
   padding-bottom: calc(var(--onza-size-staff-control) + 3rem + env(safe-area-inset-bottom));
 }
+/* Casillas y radios nativos con el color de la marca, no el azul del navegador. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--onza-brand-text);
+}
+.board-actions {
+  display: flex;
+  gap: var(--onza-space-12);
+}
 .board-head .pickup-cta {
   display: none;
 }
