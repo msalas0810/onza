@@ -16,7 +16,7 @@ import {
   publicOnlyNextEnv,
   secretEntries,
 } from "../lib/worker-env.mjs";
-import { secretsInText } from "../lib/supabase-keys.mjs";
+import { secretShapedSupabaseKey, secretsInText } from "../lib/supabase-keys.mjs";
 import { deployBuildProblems } from "../lib/build-config.mjs";
 
 const FREE_PLAN_KIB = 3 * 1024;
@@ -28,8 +28,17 @@ process.on("exit", () => {
   if (!checked) rmSync(OUT, { recursive: true, force: true });
 });
 
-// Un build que se va a PUBLICAR no sale sin configuración obligatoria: sin Supabase la app muestra SUPABASE_NOT_CONFIGURED.
-// Las variables NEXT_PUBLIC_* se compilan en el JavaScript público, así que una clave con forma de secreto se corta aquí, sin imprimir el valor.
+// Una variable NEXT_PUBLIC_* se compila dentro del JavaScript público. Si la clave «publicable» es en realidad un secreto,
+// se corta antes de compilar (y sin imprimir el valor). Vale para TODO build, se publique o no.
+const publishableShape = secretShapedSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+if (publishableShape) {
+  console.error(
+    `✗ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY contiene un ${publishableShape}: iría al JavaScript público. Revocalo y cargá la clave publicable (sb_publishable_…).`,
+  );
+  process.exit(1);
+}
+
+// Además, un build que se va a PUBLICAR no sale sin configuración obligatoria: sin Supabase la app muestra SUPABASE_NOT_CONFIGURED.
 if (process.env.ONZA_BUILD_TARGET === "deploy") {
   const problems = deployBuildProblems(process.env);
   if (problems.length) {
