@@ -2699,6 +2699,11 @@ button.link-button {
   font: 600 12px/1.4rem var(--onza-font);
   font-variant-numeric: tabular-nums;
 }
+/* Relleno invertido, no solo otro color: se distingue también sin percibir el tono. */
+.board-tabs .n.late {
+  background: var(--onza-warning-text);
+  color: var(--onza-bg);
+}
 .ocard .items li {
   display: flex;
   align-items: center;

@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | **Clientes dev (D-2026-12-02-01):** confirmar la cuenta de Cloudflare de `onza.workers.dev` y el secret `CLOUDFLARE_ACCOUNT_ID` del environment `clientes-dev`. **Manu (lo único que no puede hacer la sesión):** (1) revocar el token `sbp_…` en Supabase → Account → Access Tokens y borrar los registros de los runs 46545077548 y 46688845091 en Actions (PEN-051; el borrado fue denegado por el clasificador de permisos de la sesión); (2) un inicio de sesión real con Google (PEN-046); (3) SMTP propio para altas por correo (PEN-015). **Para desplegar la Preview:** empujar (o integrar con avance rápido) a `claude/serene-bohr-guegup` y esperar `verify` + `deploy`; comprobar con `EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs`. Después: etapa A de `docs/negocio/mega-admin-2.md` §5 y `docs/plan-maestro.md`. **No** desactivar sesiones anónimas ni el registro por correo |
+| Siguiente tarea exacta | **D-2026-12-03-01:** fusionar PR #17 si pasa CI; investigar los 6,2 s hasta la barra; comprobar la Preview de `dev` (`EXPECT_COMMIT=8001983 node scripts/verify/preview.mjs`); aplicar 057 y 058 en `onza-dev` (Manu); la próxima migración es la **059**. Antes: **Clientes dev (D-2026-12-02-01):** confirmar la cuenta de Cloudflare de `onza.workers.dev` y el secret `CLOUDFLARE_ACCOUNT_ID` del environment `clientes-dev`. **Manu (lo único que no puede hacer la sesión):** (1) revocar el token `sbp_…` en Supabase → Account → Access Tokens y borrar los registros de los runs 46545077548 y 46688845091 en Actions (PEN-051; el borrado fue denegado por el clasificador de permisos de la sesión); (2) un inicio de sesión real con Google (PEN-046); (3) SMTP propio para altas por correo (PEN-015). **Para desplegar la Preview:** empujar (o integrar con avance rápido) a `claude/serene-bohr-guegup` y esperar `verify` + `deploy`; comprobar con `EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs`. Después: etapa A de `docs/negocio/mega-admin-2.md` §5 y `docs/plan-maestro.md`. **No** desactivar sesiones anónimas ni el registro por correo |
 
 ### Pendientes abiertos
 
@@ -137,6 +137,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-03-01 · Demo para dueños de bar, rama `dev` y mapa social (sesión cortada por límite de uso)
+
+- **Fecha:** 2026-12-03, ~01:55 a ~03:45 (America/Costa_Rica). **Persona:** Manu. **IA:** Claude Code · claude-sonnet-5-5.
+- **Punto de partida:** `main` = `a28fc2e`; `dev` no existía y se creó desde ahí. Línea base: typecheck, lint y build bien; 707/711 pruebas (4 fallos solo en Windows por CRLF).
+- **En `main`:** PR #12 (`a1d9a5f`, demo local en Windows y teléfono), #13 (`1c4c857`), #14 (`e4aab75`: agotados con **057**, cierre de caja, simulación de noche cargada), #15 (`dae7537`: `ONZA_SOCIAL`, nombres largos, ubicación de Explorar). Nada de esto despliega producción.
+- **En `dev` (`8001983`):** `main` más PR #16: mapa de Costa Rica, «Estoy acá» con visibilidad apagada por defecto y migración **058** («Nadie» oculta también ante amistades).
+- **Abierto:** PR #17 (`fix/demo-barra-local`: `/interno` abría la barra de otro local, selector tapaba «Salir», `docs/demo-cinco-minutos.md`). Rama `test/latencia-barra` (esta entrada y la medición), sin PR.
+- **Verificado:** CI completa de `main` `dae7537` y de los PR #12–#16. Noche cargada contra Supabase local real en CI (run 47069500080): 17 comportamientos, 0 discrepancias; local A cobrado ₡20 000, devuelto ₡5 000, neto ₡15 000; local B ₡7 000; pagos simulados. En la rama del mapa, `npm run check` local: 736/736. Guion de cinco minutos ensayado en `--lan` con teléfono emulado.
+- **Hallazgo sin resolver:** en el simulador local un pedido tardó **6,2 s** en verse en una barra ya abierta (el servidor responde en menos de 0,25 s). Causa no investigada (`src/features/orders/use-live-orders.ts`); no medido así contra Supabase real. La cifra anterior de CI (~4 s) era una cota superior, no latencia.
+- **No verificado:** teléfono físico, cámara, cobros reales; el despliegue de la Preview de `dev` `8001983` (Actions run 47077220602, en curso al cerrar).
+- **Bloqueos:** `onza-demo.vercel.app` sigue con código viejo (Vercel apagado); falta aplicar **057** y **058** en `onza-dev` (sin 057 falla el «Agotados» del empleado; sin 058 un check-in ya compartido sigue visible con «Nadie»); `onza-clientes-dev` responde `configuration_required` (confirmar cuenta de Cloudflare y `CLOUDFLARE_ACCOUNT_ID`).
+
 
 ### D-2026-12-02-01 · Amigos y Juego reemplazados por el diseño nuevo y funcional; «Mis drinks» y salidas (055)
 
