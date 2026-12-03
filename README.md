@@ -26,6 +26,8 @@ npm run demo:local          # servidor de verificación + app en http://127.0.0.
 
 Cualquier contraseña entra. Todo es ficticio y los pagos son simulados.
 
+**Para mostrársela a un dueño de bar** (computadora y teléfono, con guion): [`docs/demo-cinco-minutos.md`](docs/demo-cinco-minutos.md).
+
 | Rol | Entrar en | Cuenta |
 | --- | --- | --- |
 | Cualquiera, con un clic | `/interno` (código `onza-demo-local-2026`) | cliente, empleado o administrador |
@@ -36,7 +38,7 @@ El empleado es `jorge@equipo.demo` y la administración `ana@equipo.demo` (Picni
 
 **Teléfono y computadora a la vez** (misma red Wi-Fi de confianza): `npm run demo:local -- --lan` compila y muestra las direcciones con la IP de esta máquina. Sin https no hay cámara: el retiro se valida escribiendo el código.
 
-Recorrido principal: tocá dónde estás en el plano de Picnic, pedí, entrá como barra y vas a ver el mismo pin en la tarjeta; aceptá, marcá listo y entregá con el código privado del ticket. Después abrí la administración: la entrada es «Ahora». Amigos y actividad: `/amigos` y `/actividad` (ejemplo simulado en `/actividad?ejemplo=1`).
+Recorrido principal: tocá dónde estás en el plano de Picnic, pedí, entrá como barra y vas a ver el mismo pin en la tarjeta; aceptá, marcá listo y entregá con el código privado del ticket. Después abrí la administración: la entrada es «Ahora». Lo social (`/amigos`, el mapa en `/actividad`) se desarrolla en la rama `dev` y se prueba con `npm run demo:local -- --social`.
 
 **Simular una noche cargada** (dos locales, seis clientes a la vez, dos personas de barra en la misma cola, fallos de red y de cobro simulado, y conciliación contra el resumen, el cierre y el CSV): en una terminal `npm run demo:local -- --scenarios`, en otra `npm run test:shift:local`. El resultado queda en `test-results/evidence/busy-shift.json`. CI corre la misma prueba contra un Supabase local real.
 
