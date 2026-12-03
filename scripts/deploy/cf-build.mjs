@@ -1,6 +1,6 @@
 // Build para Cloudflare Workers. Usar SIEMPRE este script (npm run cf:build), nunca `opennextjs-cloudflare build` solo:
 // 1) compila con OpenNext; 2) saca del bundle las variables que no son NEXT_PUBLIC_*; 3) falla si queda algún secreto;
-// 4) mide el Worker comprimido y falla si pasa el tope del plan Free.
+// 4) mide el Worker comprimido y falla si pasa el tope del plan Free; 5) con ONZA_BUILD_TARGET=deploy exige la configuración pública.
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -17,6 +17,7 @@ import {
   secretEntries,
 } from "../lib/worker-env.mjs";
 import { secretShapedSupabaseKey, secretsInText } from "../lib/supabase-keys.mjs";
+import { deployBuildProblems } from "../lib/build-config.mjs";
 
 const FREE_PLAN_KIB = 3 * 1024;
 const OUT = ".open-next";
@@ -28,13 +29,23 @@ process.on("exit", () => {
 });
 
 // Una variable NEXT_PUBLIC_* se compila dentro del JavaScript público. Si la clave «publicable» es en realidad un secreto,
-// se corta antes de compilar (y sin imprimir el valor).
+// se corta antes de compilar (y sin imprimir el valor). Vale para TODO build, se publique o no.
 const publishableShape = secretShapedSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 if (publishableShape) {
   console.error(
     `✗ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY contiene un ${publishableShape}: iría al JavaScript público. Revocalo y cargá la clave publicable (sb_publishable_…).`,
   );
   process.exit(1);
+}
+
+// Además, un build que se va a PUBLICAR no sale sin configuración obligatoria: sin Supabase la app muestra SUPABASE_NOT_CONFIGURED.
+if (process.env.ONZA_BUILD_TARGET === "deploy") {
+  const problems = deployBuildProblems(process.env);
+  if (problems.length) {
+    for (const problem of problems) console.error(`✗ ${problem}`);
+    process.exit(1);
+  }
+  console.log("✓ Configuración obligatoria del despliegue presente (Supabase y commit).");
 }
 
 execFileSync("npx", ["--no-install", "opennextjs-cloudflare", "build"], {

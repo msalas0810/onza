@@ -26,7 +26,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # URL de onza-dev y clave PUBLICABLE desde el archivo versionado (config/dev-preview.public.json), no desde vars.*.
+      # Sin este paso el build sale sin NEXT_PUBLIC_SUPABASE_* y la web muestra SUPABASE_NOT_CONFIGURED (run 46770276022).
+      - run: node scripts/deploy/load-public-env.mjs
+      # Build de despliegue: cf-build exige la configuración pública y el commit (ONZA_BUILD_TARGET=deploy).
       - run: npm run cf:build
+        env:
+          ONZA_BUILD_TARGET: deploy
       - run: npx opennextjs-cloudflare deploy --env clientes-dev
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
