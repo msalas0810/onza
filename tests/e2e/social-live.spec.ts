@@ -31,6 +31,7 @@ async function evidence(page: Page, name: string) {
   const original = page.viewportSize()!;
   for (const [size, viewport] of Object.entries(sizes)) {
     await page.setViewportSize(viewport);
+    await page.evaluate(() => scrollTo(0, 0));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} desborda en ${size}`).toBeLessThanOrEqual(0);
     await page.screenshot({ path: `test-results/evidence/social/${name}-${size}.png`, fullPage: true });
   }
