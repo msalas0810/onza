@@ -1100,8 +1100,14 @@ a.vcard:focus-visible {
 }
 .vhero .id {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--onza-space-16);
   align-items: center;
+}
+/* Con un nombre largo, el estado baja a su propia línea antes que apretar el título. */
+.vhero .id .grow {
+  flex: 1 1 14rem;
+  min-width: 0;
 }
 .vhero .facts {
   display: flex;
@@ -1803,6 +1809,8 @@ a.vcard:focus-visible {
   padding: 0;
 }
 .ocard .items .q {
+  flex: none;
+  white-space: nowrap;
   margin-right: 6px;
   font-variant-numeric: tabular-nums;
 }
@@ -2456,7 +2464,24 @@ input.code-input {
 .ocard-c .thumb img {
   object-fit: cover;
 }
+.ocard-c > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.ocard-c .row.between {
+  flex-wrap: wrap;
+  column-gap: var(--onza-space-8);
+}
+.ocard-c .num {
+  white-space: nowrap;
+}
 .ocard-c h3 {
+  flex: 1 1 8rem;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-size: 1rem;
   font-weight: 600;
 }
@@ -2780,6 +2805,7 @@ input[type="radio"] {
 }
 .board-head .pickup-cta {
   display: none;
+  margin-inline-start: auto;
 }
 @media (min-width: 48rem) {
   .pickup-dock {
