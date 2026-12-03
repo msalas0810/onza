@@ -73,9 +73,9 @@ node scripts/audit/scan-secrets.mjs   # que no se cuelen secretos ni NEXT_PUBLIC
 
 ## Despliegue
 
-Hay dos destinos mientras dura la mudanza. Los dos usan el proyecto Supabase `onza-dev`, con datos de demo y pagos `mock`.
+Hay dos destinos mientras dura la mudanza. Los dos usan el proyecto Supabase `onza-dev`, con datos de demo y pagos `mock`. **Qué falta para publicar `main`:** [`docs/operacion/publicar-main.md`](docs/operacion/publicar-main.md).
 
-- **Vercel (el publicado hoy):** https://onza-demo.vercel.app. Sigue desplegando por su integración con Git: **cada push a `main` despliega a Production**. Sus variables se cambian en el panel de Vercel. No se corta hasta el cambio de dominio.
+- **Vercel:** https://onza-demo.vercel.app. `vercel.json` desactiva el despliegue por Git (`git.deploymentEnabled=false`): un push a `main` ya **no** publica y la URL sirve código anterior.
 - **Cloudflare Workers (nuevo):** Next 16 con [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). Dos entornos en `wrangler.jsonc`: `preview` (worker `onza-preview`) y `production` (worker `onza`).
 
 **Antes de integrar a `main` un cambio con migración:** probala en un entorno aislado (la CI levanta un Supabase completo en cada push a `feat/**`), hacé un respaldo, revisá `npx supabase db push --linked --dry-run` y recién ahí aplicala. `main` no debe adelantarse a la base. Aplicar migraciones remotas y cambiar variables lo decide una persona autorizada.
