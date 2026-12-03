@@ -37,7 +37,7 @@ export async function enterDemoRole(role: DemoRole, code?: string): Promise<stri
 }
 
 /** Los cuatro roles del entorno demo, con un clic cada uno. Solo se renderiza donde el servidor permite el acceso demo. */
-export function DemoLogin({ title = "Probar con un clic" }: { title?: string }) {
+export function DemoLogin({ title = "Probar con un clic", roles }: { title?: string; roles?: DemoRole[] }) {
   const [busy, setBusy] = useState<DemoRole | null>(null);
   const [error, setError] = useState("");
   const [needsCode, setNeedsCode] = useState(false);
@@ -72,7 +72,7 @@ export function DemoLogin({ title = "Probar con un clic" }: { title?: string }) 
           />
         </label>
       )}
-      {DEMO_ROLES.map(({ role, label, hint }) => (
+      {DEMO_ROLES.filter(({ role }) => !roles || roles.includes(role)).map(({ role, label, hint }) => (
         <Button
           key={role}
           type="button"

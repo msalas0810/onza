@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { DemoLogin } from "@/features/demo/components/demo-login";
-import { demoEnabled } from "@/features/demo/server/demo-accounts";
+import { configuredDemoRoles, demoEnabled } from "@/features/demo/server/demo-accounts";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Herramientas internas", robots: { index: false, follow: false } };
@@ -16,7 +16,7 @@ export default function Page() {
       <main className="stack">
         <h1>Herramientas internas</h1>
         <p className="muted">Entrá con una cuenta de prueba para revisar cada rol. Pide el código de tester.</p>
-        <DemoLogin title="Cuentas de prueba" />
+        <DemoLogin title="Cuentas de prueba" roles={configuredDemoRoles()} />
       </main>
     </div>
   );

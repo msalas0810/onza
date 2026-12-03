@@ -1,12 +1,15 @@
 // Servidor de verificación local: las migraciones REALES sobre PGlite detrás de la parte de la API de Supabase que usa la app
 // (REST de tablas, RPC y Auth). Sirve para recorrer la app completa sin red ni proyecto remoto.
 //
-// NO es Supabase: sin Realtime, Storage mínimo (solo venue-images, en memoria), sin contraseñas reales (cualquier contraseña entra) y sin límites de tasa.
+// NO es Supabase: Storage mínimo (solo venue-images, en memoria), sin contraseñas reales (cualquier contraseña entra) y sin
+// límites de tasa. El canal en vivo (realtime.mjs) solo avisa que hubo cambios: no manda filas ni aplica filtros o RLS.
 // Los resultados de una ejecución contra este servidor no sustituyen la verificación contra onza-dev.
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { stableId } from "../lib/real-venues-seed.mjs";
+import { attachRealtime } from "./realtime.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -230,7 +233,7 @@ const userJson = (p) => ({
   created_at: new Date().toISOString(),
 });
 
-export async function startShim({ port = 54321, quiet = true } = {}) {
+export async function startShim({ port = 54321, host = "127.0.0.1", quiet = true } = {}) {
   const db = await createDatabase();
   const passwords = new Map();
   const extra = new Map(); // personas creadas desde la app (alta de equipo)
@@ -301,8 +304,22 @@ export async function startShim({ port = 54321, quiet = true } = {}) {
     });
   };
   const files = new Map();
+  // Huella de pedidos y pagos: cuando cambia después de una petición, se avisa por el canal en vivo.
+  let fingerprint = "";
+  const detectChanges = () =>
+    serial(async () => {
+      const { rows } = await db.query(
+        "select md5(coalesce((select string_agg(o::text, ',' order by o.id) from public.orders o), '') || coalesce((select string_agg(p::text, ',' order by p.id) from private.payments p), '')) as value",
+      );
+      const changed = fingerprint !== "" && rows[0].value !== fingerprint;
+      fingerprint = rows[0].value;
+      if (changed) realtime.notify();
+    }).catch((error) => {
+      if (!quiet) console.error("shim: realtime", error.message);
+    });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://shim");
+    if (req.method !== "GET" && req.method !== "OPTIONS") res.on("finish", () => void detectChanges());
     if (req.method === "OPTIONS") return send(res, 204);
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -508,6 +525,11 @@ export async function startShim({ port = 54321, quiet = true } = {}) {
         return send(res, 200, { ok: true });
       }
       if (url.pathname === "/__fixture/logouts") return send(res, 200, logouts);
+      if (url.pathname === "/__fixture/realtime" && req.method === "POST") {
+        if (!auth.endsWith(SERVICE_KEY)) return send(res, 401, { message: "requiere la clave de servicio del shim" });
+        realtime.setDown(Boolean(json.down));
+        return send(res, 200, { ok: true });
+      }
       return send(res, 404, {
         message: `shim: ${req.method} ${url.pathname} no implementado`,
       });
@@ -516,20 +538,24 @@ export async function startShim({ port = 54321, quiet = true } = {}) {
       return failure(res, error);
     }
   });
-  await new Promise((resolve) => server.listen(port, "127.0.0.1", resolve));
+  const realtime = attachRealtime(server);
+  await detectChanges();
+  await new Promise((resolve) => server.listen(port, host, resolve));
   return {
     url: `http://127.0.0.1:${port}`,
     db,
     close: async () => {
+      realtime.close();
       await new Promise((resolve) => server.close(resolve));
       await db.close();
     },
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL: en Windows `file://C:\...` nunca coincide con import.meta.url y el servidor no arrancaba.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.SHIM_PORT ?? 54321);
-  const shim = await startShim({ port, quiet: false });
+  const shim = await startShim({ port, host: process.env.SHIM_HOST ?? "127.0.0.1", quiet: false });
   console.log(
     `Servidor de verificación local en ${shim.url} (no es Supabase). Ctrl+C para salir.`,
   );
