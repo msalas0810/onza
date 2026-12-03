@@ -147,6 +147,12 @@ export function useLiveOrders({
             { event: "*", schema: "public", table: "orders", filter },
             () => void refetch(),
           )
+          // El canal se confirma antes de que Realtime esté escuchando la base: lo que cambie en el medio no llega como aviso y, con
+          // el canal «conectado», tampoco hay consulta periódica. Al confirmarse la escucha se consulta una vez más.
+          .on("system", {}, (message: { extension?: string; status?: string }) => {
+            if (!closed && message.extension === "postgres_changes" && message.status === "ok")
+              void refetch();
+          })
           .subscribe((status) => {
             if (closed) return;
             setConnection(
