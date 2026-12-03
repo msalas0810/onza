@@ -49,19 +49,31 @@ const HOST = LAN ? (process.env.DEMO_HOST ?? lanAddress()) : "127.0.0.1";
 if (!HOST) fail("No encontré una dirección de red local. Conectate a una red o indicala con DEMO_HOST=<ip>.");
 const BIND = LAN ? "0.0.0.0" : "127.0.0.1";
 
-const free = (port) =>
+const canListen = (port) =>
   new Promise((resolve) => {
     const server = net.createServer().once("error", () => resolve(false));
     server.listen(port, BIND, () => server.close(() => resolve(true)));
   });
+const answers = (port) =>
+  new Promise((resolve) => {
+    const socket = net.connect({ port, host: "127.0.0.1" }, () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once("error", () => resolve(false));
+  });
+// En Windows se puede abrir 0.0.0.0 aunque otro demo ya atienda en 127.0.0.1 (y «localhost» seguiría mostrando el viejo):
+// además de poder abrir el puerto, nadie tiene que estar contestando en él.
+const free = async (port) => !(await answers(port)) && (await canListen(port));
+// La sugerencia repite las opciones usadas y va en la sintaxis de esta terminal.
+const again = `npm run demo:local${args.size ? ` -- ${[...args].join(" ")}` : ""}`;
+const otherPorts = process.platform === "win32" ? `$env:PORT=3200; $env:SHIM_PORT=54322; ${again}` : `PORT=3200 SHIM_PORT=54322 ${again}`;
 for (const [port, what] of [
   [SHIM_PORT, "el servidor de verificación"],
   [APP_PORT, "la app"],
 ])
   if (!(await free(port)))
-    fail(
-      `El puerto ${port} (${what}) ya está en uso: ¿otro demo o \`next dev\` abierto? Cerralo, o elegí otros puertos:\n  PORT=3200 SHIM_PORT=54322 npm run demo:local`,
-    );
+    fail(`El puerto ${port} (${what}) ya está en uso: ¿otro demo o \`next dev\` abierto? Cerralo, o elegí otros puertos:\n  ${otherPorts}`);
 
 const APP = `http://${HOST}:${APP_PORT}`;
 const SHIM = `http://${HOST}:${SHIM_PORT}`;
