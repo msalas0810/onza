@@ -43,4 +43,10 @@ describe("cabeceras de seguridad", () => {
     expect(keys["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(keys["Content-Security-Policy"]).toContain("script-src");
   });
+
+  // «Usar mi ubicación» y el lector de QR dependen de esto; con `()` el navegador los niega aunque la persona los permita.
+  it("cámara y ubicación quedan disponibles solo para la propia app; micrófono para nadie", () => {
+    const policy = securityHeaders(prod).find((h) => h.key === "Permissions-Policy")?.value;
+    expect(policy).toBe("camera=(self), microphone=(), geolocation=(self)");
+  });
 });
