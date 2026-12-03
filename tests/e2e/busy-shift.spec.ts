@@ -236,7 +236,8 @@ test("noche cargada: dos locales, cola compartida, fallos y conciliación", asyn
     for (const key of ["c1", "c2", "c3", "c4"]) {
       await expect(card(barA1, orders[key])).toBeVisible({ timeout: 45_000 });
       await expect(card(barA2, orders[key])).toBeVisible({ timeout: 45_000 });
-      time("pedido_visible_en_ambas_barras_ms", sentAt[key]);
+      // Cota superior, no latencia: entre el envío y esta comprobación pasan los demás pasos de la ráfaga.
+      time("rafaga_visible_en_ambas_barras_cota_superior_ms", sentAt[key]);
     }
     for (const key of ["c5", "c6"]) await expect(card(barB, orders[key])).toBeVisible({ timeout: 45_000 });
     await expect(card(barB, orders.c1)).toHaveCount(0);
@@ -369,7 +370,9 @@ test("noche cargada: dos locales, cola compartida, fallos y conciliación", asyn
   await test.step("desconexión y reconexión", async () => {
     await barA1.context().setOffline(true);
     await createByApi(c6, "sinRed", createInput(A.id, [[A_("Cerveza"), 1]]));
+    // Latencia limpia: del envío del pedido a verlo en una barra ya abierta, sin recargar (incluye el comando en el servidor).
     await expect(card(barA2, orders.sinRed)).toBeVisible({ timeout: 45_000 });
+    time("envio_hasta_verlo_en_barra_abierta_ms", sentAt.sinRed);
     await expect(card(barA1, orders.sinRed)).toHaveCount(0);
     const back = Date.now();
     await barA1.context().setOffline(false);
