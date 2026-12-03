@@ -40,7 +40,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Campo | Valor |
 | --- | --- |
 | Rama vigente de trabajo | Desde 2026-12-03 hay **dos ramas permanentes**: `main` (servicio de barra, estable) y `dev` (lo social: amigos, avatar, mapa; contiene `main`). Cambios del núcleo: PR corto a `main` y después `main` → `dev` (D-2026-12-03-02). Las ramas viejas se archivan como tags `archive/*` |
-| `main` | **2026-12-03:** `2b8b17f` más documentación; migraciones 001–057 y 059 (la 058 está en `dev`). Antes: Versión oficial (`955b352` al cerrar D-2026-12-01-09; antes `8f318e0`). Contiene Workers, juego, Mega Admin 2.0, portales, acceso con invitado, endurecimiento 052 y migraciones 001–053. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
+| `main` | **2026-12-03:** ver `git log`; código verificado en la vista previa: `1540f79` (D-2026-12-03-05); migraciones 001–057 y 059 (la 058 está en `dev`). Antes: Versión oficial (`955b352` al cerrar D-2026-12-01-09; antes `8f318e0`). Contiene Workers, juego, Mega Admin 2.0, portales, acceso con invitado, endurecimiento 052 y migraciones 001–053. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. Faltan aplicar la **057** y la **059** (en `main`) y la **058** (en `dev`). La próxima migración es la **060** |
@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | **D-2026-12-03-03:** (Manu) aplicar 057, 058 y 059 en `onza-dev` (PEN-056); ensayar `docs/demo-cinco-minutos.md` con un teléfono físico; decidir la publicación con `docs/operacion/publicar-main.md`; resolver `onza-clientes-dev` (PEN-057) |
+| Siguiente tarea exacta | **D-2026-12-03-05:** (Manu) aplicar 057, 058 y 059 en `onza-dev` (PEN-056); ensayar `docs/demo-cinco-minutos.md` con un teléfono físico; decidir la publicación con `docs/operacion/publicar-main.md`; resolver `onza-clientes-dev` (PEN-057) |
 
 ### Pendientes abiertos
 
@@ -139,6 +139,15 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-03-05 · `main` en la vista previa, mapa social en Supabase real y demo sobre puertos ocupados
+
+- **Fecha:** 2026-12-03, ~11:30 a ~11:51 (America/Costa_Rica). **Persona:** Manu. **IA:** Claude Code · claude-sonnet-5-5. **Ramas/PR:** #26 (`dev`) y el de este texto (`main`).
+- **`main` contra `onza-dev`:** se publicaron en la vista previa los archivos de `main` `1540f79` (commit temporal `7bb74f8`, sin forzar) y `scripts/verify/preview.mjs` pasó: invitado pide y cancela, Mega Admin 404, sin violaciones de CSP. Ese entorno tiene `ONZA_SOCIAL=true`; las fases con cuenta se omitieron por falta de `QA_*`. Después se volvió a `dev` (`8cdcb83`).
+- **Mapa social en Supabase real desechable (CI de #26, run 47164295565):** nueva `social-live.spec.ts`, 2/2: amistad, ubicación solo al tocar y fuera de toda petición, visibilidad apagada por defecto, «Nadie» (058), sin lectura directa de `venue_checkins`, y sin permiso de ubicación.
+- **Pantallas de `main` `1540f79`:** 16 pantallas × teléfono, tablet y computadora (48 capturas, nombre de local largo): sin desbordes ni errores de consola. Ensayo del guion de cinco minutos completo.
+- **Arreglo:** `demo:local --lan` arrancaba encima de un demo viejo en `127.0.0.1` (Windows lo permite) y `localhost` mostraba el viejo; ahora se detiene y sugiere otros puertos en PowerShell.
+- **No verificado:** sesiones de cliente y barra en entornos alojados, teléfono físico, cámara, sonido, vibración, push y lector de pantalla.
 
 ### D-2026-12-03-04 · El ticket podía quedarse viejo si el canal en vivo tardaba en escuchar la base
 
