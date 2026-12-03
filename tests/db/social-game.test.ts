@@ -23,6 +23,9 @@ async function checkin(db: Db, who: string, share: boolean) {
 const privacy = (db: Db, who: string, presence: string, rank = false) =>
   rpc(db, who, "avatar_privacy_save", { presence, show_in_rankings: rank });
 
+const friendsOf = async (db: Db, who: string) =>
+  (await rpc<{ friends: { venue: unknown }[] }>(db, who, "social_overview")).friends;
+
 const presence = async (db: Db, who: string) =>
   rpc<{ people: { user_id: string }[]; total_active: number | null }>(
     db,
@@ -141,6 +144,10 @@ describe("social: quién está en el bar", () => {
       await privacy(db, ids.customer, "nobody");
       expect((await presence(db, users.friend)).people).toHaveLength(0);
       expect((await presence(db, users.stranger)).people).toHaveLength(0);
+      // «Nadie» vale también para la lista de amistades, no solo para la ficha del bar (058).
+      expect((await friendsOf(db, users.friend)).map((f) => f.venue)).toEqual([null]);
+      await privacy(db, ids.customer, "friends");
+      expect((await friendsOf(db, users.friend))[0]?.venue).not.toBeNull();
     } finally {
       await db.close();
     }

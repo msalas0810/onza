@@ -143,3 +143,36 @@
 .sx-sheet-x { width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 12px; }
 @keyframes sx-up { from { transform: translate(-50%, 40px); opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .sx *, .sx-sheet { animation: none !important; transition: none !important; } }
+
+/* «Estoy acá»: quién te ve */
+.sx .sx-visibility { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-inline-size: 0; }
+.sx .sx-visibility legend { font-size: 13px; font-weight: 650; padding: 0; margin-bottom: 8px; float: left; width: 100%; }
+.sx .sx-visibility legend + * { clear: both; }
+.sx .sx-visibility .sx-check { min-height: 44px; }
+.sx .sx-visibility p { margin: 0; }
+
+/* Mapa de Costa Rica */
+.sx .crmap { display: grid; gap: 8px; }
+.sx .crmap-views { display: flex; gap: 8px; }
+.sx .crmap-views button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sx-line); background: var(--sx-surface); color: var(--sx-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.sx .crmap-views button[aria-pressed="true"] { background: var(--sx-accent-soft); border-color: var(--sx-accent); color: var(--sx-accent); }
+.sx .crmap svg { display: block; width: 100%; aspect-ratio: 1; max-height: 60vh; border-radius: 22px; border: 1px solid var(--sx-line); background: var(--onza-bg); touch-action: manipulation; }
+.sx .crmap-province { fill: var(--sx-surface); stroke: var(--onza-control-border); stroke-width: 1; stroke-linejoin: round; }
+.sx .crmap-place { fill: var(--sx-muted); font-weight: 500; pointer-events: none; }
+.sx .crmap-marker { cursor: pointer; outline: none; }
+.sx .crmap-hit { fill: transparent; }
+.sx .crmap-halo { fill: var(--sx-accent-strong); opacity: .28; }
+.sx .crmap-marker[data-level="2"] .crmap-halo { opacity: .38; }
+.sx .crmap-marker[data-level="3"] .crmap-halo { opacity: .5; }
+.sx .crmap-dot { fill: var(--sx-accent-strong); stroke: var(--onza-bg); stroke-width: 2; }
+.sx .crmap-marker[data-selected="true"] .crmap-dot, .sx .crmap-marker:focus-visible .crmap-dot { stroke: var(--sx-text); stroke-width: 3; }
+.sx .crmap-count { fill: var(--sx-on-accent); font-weight: 700; pointer-events: none; }
+.sx .crmap-name { fill: var(--sx-text); font-weight: 700; paint-order: stroke; stroke: var(--onza-bg); stroke-width: .3em; stroke-linejoin: round; pointer-events: none; }
+.sx .crmap-me { pointer-events: none; } /* el punto propio no debe tapar el toque sobre un local */
+.sx .crmap-scale path { stroke: var(--sx-muted); stroke-width: 2; fill: none; }
+.sx .crmap-scale text { fill: var(--sx-muted); }
+.sx .crmap-me-ring { fill: var(--onza-success-text); opacity: .25; }
+.sx .crmap-me-dot { fill: var(--onza-success-text); stroke: var(--onza-bg); stroke-width: 2; }
+.sx .crmap-credit { margin: 0; font-size: 12px; color: var(--sx-muted); }
+.sx .crmap-row { width: 100%; text-align: start; color: inherit; font: inherit; cursor: pointer; min-height: 56px; }
+.sx .crmap-row[aria-pressed="true"] { border-color: var(--sx-accent); }

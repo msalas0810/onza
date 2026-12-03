@@ -1,7 +1,7 @@
 import { getVenues } from "@/features/catalog/server/queries";
 import { VenueList } from "@/features/catalog/components/venue-list";
 import Link from "next/link";
-import { Activity } from "lucide-react";
+import { Map as MapIcon } from "lucide-react";
 import { ConfigurationState } from "@/components/ui/configuration-state";
 import { socialEnabled } from "@/lib/social-flag";
 
@@ -26,7 +26,7 @@ export default async function Home() {
         <h1>Explorar</h1>
         {socialEnabled() && (
           <Link className="btn secondary sm" href="/actividad">
-            <Activity size={16} aria-hidden="true" /> Actividad
+            <MapIcon size={16} aria-hidden="true" /> Mapa
           </Link>
         )}
       </div>
