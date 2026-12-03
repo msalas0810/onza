@@ -28,14 +28,17 @@ Cualquier contraseña entra. Todo es ficticio y los pagos son simulados.
 
 | Rol | Entrar en | Cuenta |
 | --- | --- | --- |
-| Cliente | `/acceso` | `maria@correo.demo` (también `sofia@`, `tomas@`, `valeria@`, `diego@correo.demo`) |
+| Cualquiera, con un clic | `/interno` (código `onza-demo-local-2026`) | cliente, empleado o administrador |
+| Cliente con correo | `/acceso` | `maria@correo.demo` (también `sofia@`, `tomas@`, `valeria@`, `diego@correo.demo`) |
 | Picnic por QR de mesa | `/v/picnic?spot=50000000-0000-4000-8000-000000000007` | cliente |
-| Barra | `/equipo/acceso` | `jorge@equipo.demo` (Picnic y Mil948) |
-| Administración | `/equipo/acceso` | `ana@equipo.demo` (admin de Picnic y Mil948) |
+
+El empleado es `jorge@equipo.demo` y la administración `ana@equipo.demo` (Picnic y Mil948). Se entra por `/interno`: el acceso publicado del personal es con Google, que no existe en local. Usá un perfil o navegador distinto por rol; comparten cookies.
+
+**Teléfono y computadora a la vez** (misma red Wi-Fi de confianza): `npm run demo:local -- --lan` compila y muestra las direcciones con la IP de esta máquina. Sin https no hay cámara: el retiro se valida escribiendo el código.
 
 Recorrido principal: tocá dónde estás en el plano de Picnic, pedí, entrá como barra y vas a ver el mismo pin en la tarjeta; aceptá, marcá listo y entregá con el código privado del ticket. Después abrí la administración: la entrada es «Ahora». Amigos y actividad: `/amigos` y `/actividad` (ejemplo simulado en `/actividad?ejemplo=1`).
 
-Si el comando dice que un puerto está en uso o que ya hay un `next dev` abierto, cerralo (Next permite uno por carpeta) o usá `PORT=3200 SHIM_PORT=54322 npm run demo:local`. El servidor de verificación **no es Supabase**: sin Realtime (la app refresca por consulta), Storage mínimo y sin correo.
+Si el comando dice que un puerto está en uso o que ya hay un `next dev` abierto, cerralo (Next permite uno por carpeta) o usá `PORT=3200 SHIM_PORT=54322 npm run demo:local`. El servidor de verificación **no es Supabase**: el canal en vivo solo avisa que hubo cambios (sin RLS), el Storage es mínimo y no hay correo.
 
 ## Otros entornos
 

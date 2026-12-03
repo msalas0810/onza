@@ -4,6 +4,7 @@ import { z } from "zod";
 import { browserDb } from "@/lib/supabase/browser";
 import { orderSchema, type Order } from "./types";
 import { errorMessage } from "@/lib/errors";
+import { fallbackDelay } from "./fallback-delay";
 export function useLiveOrders({
   venueId,
   orderId,
@@ -54,7 +55,6 @@ export function useLiveOrders({
           if (channel && db) void db.removeChannel(channel);
           channel = undefined;
           realtimeConnected = false;
-          fallbackAttempts = 4;
           revoked = true;
         }
         if (response.status === 401) setSessionExpired(true);
@@ -96,17 +96,17 @@ export function useLiveOrders({
         }
       }
     };
-    // Realtime is primary. At most four visible-page retries per disconnection;
-    // foreground/online/manual refresh opens a fresh recovery opportunity.
+    // Realtime is primary. While it is down, refetch with the page visible: see fallbackDelay. The loop never gives up,
+    // because a queue that silently stops updating loses orders; only losing access ends it.
     const fallback = () => {
-      if (timer || realtimeConnected || closed || fallbackAttempts >= 4) return;
+      if (timer || realtimeConnected || closed || revoked) return;
       timer = setTimeout(() => {
         timer = undefined;
         if (document.visibilityState === "visible" && navigator.onLine) {
           fallbackAttempts++;
           void refetch().finally(fallback);
         }
-      }, 15000);
+      }, fallbackDelay(fallbackAttempts));
     };
     const resume = () => {
       if (!navigator.onLine) setConnection("Sin conexión");

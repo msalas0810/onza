@@ -19,7 +19,7 @@ const noSubscription = () => () => {};
  * Selector de rol del entorno demo: cambia de cliente a empleado, administrador o Mega Admin sin cerrar sesión a mano.
  * Solo se monta cuando el servidor permite el acceso demo (sandbox o local); en los portales reales no existe.
  */
-export function DemoSwitcher() {
+export function DemoSwitcher({ roles }: { roles?: DemoRole[] }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<DemoRole | null>(null);
   const [error, setError] = useState("");
@@ -54,7 +54,7 @@ export function DemoSwitcher() {
       </button>
       {open && (
         <div id="demo-roles" className={styles.menu} role="group" aria-label="Cambiar de rol">
-          {DEMO_ROLES.map(({ role: value, label, hint }) => (
+          {DEMO_ROLES.filter((entry) => !roles || roles.includes(entry.role)).map(({ role: value, label, hint }) => (
             <button
               key={value}
               type="button"

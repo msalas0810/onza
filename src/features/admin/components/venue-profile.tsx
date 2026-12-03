@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -87,7 +88,7 @@ export function VenueProfile({ venue }: { venue: Venue }) {
         venue.id,
         kind,
         check.extension,
-        crypto.randomUUID(),
+        newId(),
       );
       const { error: uploadError } = await storage().upload(path, file, {
         contentType: check.type,

@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
@@ -91,7 +92,7 @@ export function AvatarEditor({ name, path }: { name: string; path: string | null
       const db = browserDb();
       const { data } = await db.auth.getUser();
       if (!data.user) throw new Error("Tu sesión venció. Volvé a entrar.");
-      const next = `${data.user.id}/avatar-${crypto.randomUUID()}.${check.extension}`;
+      const next = `${data.user.id}/avatar-${newId()}.${check.extension}`;
       const storage = db.storage.from(BUCKET);
       const upload = await storage.upload(next, file, { contentType: check.type, upsert: false });
       if (upload.error) throw new Error("No pudimos subir la foto. Revisá tu conexión e intentá otra vez.");

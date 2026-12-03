@@ -11,6 +11,9 @@ import {
 } from "../../scripts/lib/dev-preview.mjs";
 import { PUBLIC_ENV_FILE, publicEnvProblems } from "../../scripts/deploy/load-public-env.mjs";
 
+/** Texto de un archivo con finales de línea `\n`: en Windows, git lo deja con `\r\n`. */
+const readText = (path: string) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+
 const ok = {
   ref: `refs/heads/${DEV_PREVIEW_BRANCH}`,
   supabaseUrl: ONZA_DEV_SUPABASE_URL,
@@ -75,11 +78,8 @@ describe("vista previa de la rama de desarrollo: reglas de despliegue", () => {
 });
 
 describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
-  const workflow = readFileSync(
-    ".github/workflows/deploy-dev-preview.yml",
-    "utf8",
-  );
-  const wrangler = readFileSync("wrangler.jsonc", "utf8");
+  const workflow = readText(".github/workflows/deploy-dev-preview.yml");
+  const wrangler = readText("wrangler.jsonc");
 
   it("solo se dispara desde la rama autorizada y nunca desde main ni desde un comodín", () => {
     const branches =
@@ -164,7 +164,7 @@ describe("workflow deploy-dev-preview.yml y entorno branch-preview", () => {
 });
 
 describe("configuración pública de la vista previa (sin depender de variables del repositorio)", () => {
-  const workflow = readFileSync(".github/workflows/deploy-dev-preview.yml", "utf8");
+  const workflow = readText(".github/workflows/deploy-dev-preview.yml");
 
   it("el workflow no lee las variables de Supabase del repositorio: GitHub las imprime en un registro público", () => {
     expect(workflow).not.toMatch(/vars\.NEXT_PUBLIC_SUPABASE/);

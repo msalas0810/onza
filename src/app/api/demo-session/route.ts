@@ -71,9 +71,11 @@ export async function POST(request: Request) {
       { status: error.status && error.status >= 500 ? 503 : 401, headers },
     );
   const response = NextResponse.json({ ok: true, role, next: await destination(db, role) }, { headers });
+  // Un sandbox publicado va por https. El demo local abierto a la red va por http, donde el navegador descarta cookies `secure`.
+  const secure = !process.env.APP_ORIGIN?.startsWith("http://");
   // Solo para rotular el selector de roles: no concede nada y el servidor nunca la lee.
   if (!hasPass)
-    response.cookies.set(TESTER_COOKIE, await issuePass(secret), { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: TESTER_TTL_SECONDS });
-  response.cookies.set(DEMO_ROLE_COOKIE, role, { path: "/", sameSite: "lax", secure: true, maxAge: 60 * 60 * 12 });
+    response.cookies.set(TESTER_COOKIE, await issuePass(secret), { path: "/", httpOnly: true, sameSite: "lax", secure, maxAge: TESTER_TTL_SECONDS });
+  response.cookies.set(DEMO_ROLE_COOKIE, role, { path: "/", sameSite: "lax", secure, maxAge: 60 * 60 * 12 });
   return response;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { Flag, Loader2, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -94,7 +95,7 @@ export function StoryComposerSheet({ userId, venues, products, onClose }: { user
     const isVideo = file.type.startsWith("video/");
     if (file.size > (isVideo ? 50 : 10) * 1024 * 1024) return setError(isVideo ? "El video supera los 50 MB." : "La foto supera los 10 MB.");
     setBusy(true);
-    const path = `${userId}/story-${crypto.randomUUID()}.${ext}`;
+    const path = `${userId}/story-${newId()}.${ext}`;
     const up = await browserDb().storage.from("stories").upload(path, file, { contentType: file.type, upsert: false });
     if (up.error) { setBusy(false); return setError("No pudimos subir el archivo. Intentá de nuevo."); }
     const r = await gameApi({ action: "story_create", venueId, productId: productId || null, mediaPath: path, mediaType: isVideo ? "video" : "image", caption, visibility });

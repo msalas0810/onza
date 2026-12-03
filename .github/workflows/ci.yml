@@ -1,7 +1,7 @@
 name: Onza CI
 on:
   push:
-    branches: [main, "feat/**", "fix/**", "review/**", "audit/**"]
+    branches: [main, dev, "feat/**", "fix/**", "review/**", "audit/**"]
   pull_request:
 permissions:
   contents: read

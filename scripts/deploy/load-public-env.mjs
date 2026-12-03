@@ -6,6 +6,7 @@
 // (PEN-051). Un archivo versionado de solo valores públicos no depende de lo que alguien cargue en Settings, y esta guarda rechaza
 // cualquier cosa que no sea la URL de onza-dev y una clave con forma de publicable. No imprime nunca el valor de la clave.
 import { appendFileSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { ONZA_DEV_SUPABASE_URL } from "../lib/dev-preview.mjs";
 import { publishableKeyProblems } from "../lib/supabase-keys.mjs";
 
@@ -22,7 +23,7 @@ export function publicEnvProblems(config) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const config = JSON.parse(readFileSync(PUBLIC_ENV_FILE, "utf8"));
   const problems = publicEnvProblems(config);
   if (problems.length) {

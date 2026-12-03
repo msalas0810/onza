@@ -1,5 +1,5 @@
 import "server-only";
-import { demoLoginAllowed, type DemoRole } from "../roles";
+import { DEMO_ROLES, demoLoginAllowed, type DemoRole } from "../roles";
 
 /** Cuentas demo: solo servidor; las credenciales nunca llegan al navegador.
  * Cualquiera que vea el botón entra sin contraseña (también como administrador y como Mega Admin), así que solo puede existir
@@ -24,4 +24,9 @@ export function demoCredentials(
   const email = process.env[`${PREFIX[role]}_EMAIL`];
   const password = process.env[`${PREFIX[role]}_PASSWORD`];
   return email && password ? { email, password } : null;
+}
+
+/** Roles con cuenta cargada en este entorno: la interfaz no ofrece botones que solo pueden fallar. */
+export function configuredDemoRoles(): DemoRole[] {
+  return DEMO_ROLES.map((entry) => entry.role).filter((role) => demoCredentials(role));
 }
