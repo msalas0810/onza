@@ -69,11 +69,14 @@ describe("claves de Supabase que no pueden llegar al JavaScript público", () =>
 
   it("cf-build corta antes de compilar y escanea el bundle (todo despliegue de Workers pasa por ahí)", () => {
     const source = readFileSync("scripts/deploy/cf-build.mjs", "utf8");
-    const guardAt = source.indexOf(
-      "secretShapedSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)",
-    );
+    // La guarda de forma de secreto corre siempre (también en los workflows sin ONZA_BUILD_TARGET); la de despliegue la suma.
+    const guardAt = source.indexOf("secretShapedSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)");
+    const targetAt = source.indexOf('process.env.ONZA_BUILD_TARGET === "deploy"');
+    const deployGuardAt = source.indexOf("deployBuildProblems(process.env)");
     const buildAt = source.indexOf('"opennextjs-cloudflare", "build"');
     expect(guardAt).toBeGreaterThan(0);
+    expect(guardAt).toBeLessThan(targetAt);
+    expect(deployGuardAt).toBeLessThan(buildAt);
     expect(guardAt).toBeLessThan(buildAt);
     expect(source).toContain("secretsInText(content)");
   });
