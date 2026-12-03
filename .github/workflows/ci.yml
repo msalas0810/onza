@@ -81,5 +81,16 @@ jobs:
           name: noche-cargada
           path: test-results/evidence/
           if-no-files-found: ignore
+      # Solo en `dev`: el mapa social con las reglas reales (amistad, ubicación opcional, quién ve dónde estás) y sus capturas.
+      - run: npm run test:e2e:live -- tests/e2e/social-live.spec.ts
+        env:
+          ACCOUNTS_REQUIRED: "true"
+          ONZA_SOCIAL: "true"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapa-social
+          path: test-results/evidence/
+          if-no-files-found: ignore
       - if: always()
         run: npx supabase stop

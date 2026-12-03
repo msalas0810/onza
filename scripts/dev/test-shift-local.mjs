@@ -1,10 +1,12 @@
-// Corre la simulación de una noche contra el simulador en memoria. Arrancá antes `npm run demo:local -- --scenarios`. No sirve contra bases alojadas: la prueba se niega si la base no es local.
+// Corre contra el simulador en memoria la noche cargada (o la prueba que se pase como primer argumento, por ejemplo la del mapa social). Arrancá antes `npm run demo:local -- --scenarios` (social: `-- --social`). No sirve contra bases alojadas: la prueba se niega si la base no es local.
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { PUBLISHABLE_KEY, SERVICE_KEY } from "../local-shim/index.mjs";
 
 const cli = createRequire(import.meta.url).resolve("@playwright/test/cli");
-const result = spawnSync(process.execPath, [cli, "test", "tests/e2e/busy-shift.spec.ts", ...process.argv.slice(2)], {
+const [first, ...rest] = process.argv.slice(2);
+const args = first?.endsWith(".spec.ts") ? [first, ...rest] : ["tests/e2e/busy-shift.spec.ts", ...process.argv.slice(2)];
+const result = spawnSync(process.execPath, [cli, "test", ...args], {
   stdio: "inherit",
   env: {
     ...process.env,
