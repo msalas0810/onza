@@ -15,6 +15,9 @@ verificación no es Supabase; usalo solo en una red de confianza (el Wi-Fi propi
    más → **Continuar**. (El aviso de que Google no está disponible es normal en el demo local.)
 4. Reiniciar el comando deja todo limpio. Hacelo justo antes de la reunión.
 
+Si dice que un puerto ya está en uso (un demo anterior quedó abierto), en PowerShell:
+`$env:PORT=3200; $env:SHIM_PORT=54322; npm run demo:local -- --lan`. La dirección termina entonces en `:3200`.
+
 Sin https no hay cámara: el retiro se valida escribiendo el código. No muestres sonido ni vibración: no están probados en
 teléfonos físicos.
 

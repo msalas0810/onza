@@ -13,7 +13,10 @@ Comprobado:
 - Contra una base **sin** 057 ni 059 (como la alojada), en el simulador: pedir, rechazar, aceptar, retirar y administrar funcionan sin
   errores. El empleado no ve «Agotados» (administración sí) y la hoja de rechazo no promete que el cliente vea el motivo.
 
-No comprobado: este `main` contra Supabase alojado con sesiones de cliente y barra, ni en un teléfono físico.
+- En la vista previa, contra `onza-dev` (`main` `1540f79`): un invitado pide y cancela; Mega Admin responde 404; sin violaciones de CSP.
+  Ese entorno tiene lo social encendido.
+
+No comprobado: este `main` alojado con sesiones de cliente y barra (faltan las variables `QA_*`), ni en un teléfono físico.
 
 ## Base de datos
 
