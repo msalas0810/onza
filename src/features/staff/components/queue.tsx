@@ -17,6 +17,7 @@ import {
   isSessionError,
 } from "@/features/orders/client-api";
 import type { Order } from "@/features/orders/types";
+import { PREP_WARNING_MIN } from "@/features/admin/attention";
 import {
   Button,
   EmptyState,
@@ -501,19 +502,32 @@ export function StaffQueue({
         }
       >
         <span className="seg-thumb" aria-hidden="true" />
-        {lanes.map(([state, label]) => (
-          <button
-            key={state}
-            role="tab"
-            aria-selected={tab === state}
-            onClick={() => setTab(state)}
-          >
-            {label}
-            <span className="n">
-              {orders.filter((o) => o.status === state && inZone(o)).length}
-            </span>
-          </button>
-        ))}
+        {lanes.map(([state, label]) => {
+          const inLane = orders.filter((o) => o.status === state && inZone(o));
+          // En teléfono y tablet solo se ve una columna: la pestaña avisa que en otra hay pedidos atrasados.
+          const delayed =
+            state === "preparing"
+              ? inLane.filter(
+                  (o) => minutesSince(o.created_at, now) >= PREP_WARNING_MIN,
+                ).length
+              : 0;
+          return (
+            <button
+              key={state}
+              role="tab"
+              aria-selected={tab === state}
+              onClick={() => setTab(state)}
+            >
+              {label}
+              <span className={delayed ? "n late" : "n"}>{inLane.length}</span>
+              {delayed > 0 && (
+                <span className="sr-only">
+                  {delayed === 1 ? "1 atrasado" : `${delayed} atrasados`}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
       {loading && (
         <div
@@ -548,7 +562,7 @@ export function StaffQueue({
                       : o.created_at,
                     now,
                   );
-                  const late = state !== "ready" && minutes >= 10;
+                  const late = state !== "ready" && minutes >= PREP_WARNING_MIN;
                   const failure = cardErrors[o.id];
                   const left =
                     state === "queued" ? Date.parse(o.deadline) - now : 0;
