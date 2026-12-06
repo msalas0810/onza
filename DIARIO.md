@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | **D-2026-12-03-05:** (Manu) aplicar 057, 058 y 059 en `onza-dev` (PEN-056); ensayar `docs/demo-cinco-minutos.md` con un teléfono físico; decidir la publicación con `docs/operacion/publicar-main.md`; resolver `onza-clientes-dev` (PEN-057) |
+| Siguiente tarea exacta | **D-2026-12-06-01:** si Manu la confirma, entrega **R1 «Noche confiable»** del panel del dueño (`docs/negocio/panel-del-dueno.md` §B9: sin migraciones, PR corto a `main`). Responder las preguntas de §B10 (casa del dueño `/admin/<local>` vs `/panel`; qué es Kiopos). Siguen las de D-2026-12-03-05: (Manu) aplicar 057, 058 y 059 en `onza-dev` (PEN-056); ensayar `docs/demo-cinco-minutos.md` con un teléfono físico; decidir la publicación con `docs/operacion/publicar-main.md`; resolver `onza-clientes-dev` (PEN-057). Contexto portable para nuevas sesiones: `context.md` |
 
 ### Pendientes abiertos
 
@@ -139,6 +139,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-06-01 · `context.md` portable y plan del panel del dueño (solo documentos)
+
+- **Fecha y hora:** 2026-12-06, ~15:50 a ~17:20 (America/Costa_Rica)
+- **Persona:** Manu (pidió reconstruir el contexto en un `context.md` y un plan de UI/UX y analítica del panel del dueño; aprobó el plan)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/stoic-carson-tlm3bc` (desde `main` `d794bb8`) · el commit de esta entrada
+- **Qué cambió:** solo documentación. `context.md` (raíz): producto, roles, flujos, identidad, arquitectura, ramas y despliegue, panel actual, trampas de analítica, evidencia por nivel, bloqueos, decisiones, pedidos del fundador vs lo entregado, fuentes faltantes. `docs/negocio/panel-del-dueno.md`: cinco problemas del panel, diseño por momentos (servicio, cierre, planear), recorrido de las 23:45 y del cierre, diccionario de métricas trazado al esquema, wireframes descritos, secuencia R1/R1.5/R2/R3, criterios de aceptación, preguntas y nota de descubrimiento sobre Kiopos. Ningún cambio de código, migración ni despliegue.
+- **Archivos clave:** `context.md`, `docs/negocio/panel-del-dueno.md`, `DIARIO.md`.
+- **Verificado:** recorrido del panel en el demo local (`demo-local.mjs --prod --scenarios`, copia aislada fuera del repo) como administradora de Picnic, en teléfono y computadora: noche tranquila, noche cargada (12 pedidos ficticios, Mojito agotado) y cierre (1 devolución, 2 cancelados, 1 vencido): «Cuadra», cobrado ₡86 000, devuelto ₡10 000, neto ₡76 000, todo simulado. CSV descargado y revisado. Lectura de las migraciones 001–059 y del código del panel. Hallazgos con evidencia: «Ventas netas» (por hora del cobro) y el neto del cierre (por noche del pedido) pueden diferir para la misma noche; «Pendiente de cobro» muestra el saldo actual aunque se mire una noche pasada; `/panel` «Hoy» usa fecha calendario; las incidencias del cierre no enlazan al pedido.
+- **No verificado:** vista previa alojada (faltan `QA_*`), teléfono físico, `/panel/*` con cuenta de empresa, Supabase real. Las capturas y wireframes quedaron fuera del repo (scratchpad efímero).
+- **Decisiones:** primera entrega recomendada R1 sin migraciones; corte de noche 06:00 se mantiene (coincide con Toast y Square); «Cobrado» se rotula como marcado por la barra, nunca como dinero recibido. No se encontró el `context.md` «adjunto» ni ninguna mención de Kiopos en el repo (la web solo muestra HIOPOS, sin confirmar).
+- **Pendientes / siguiente paso:** confirmación de Manu para R1; respuestas de §B10; corregir en otra tarea las referencias rotas de AGENTS.md, del protocolo de este diario y del README (ver `context.md` §13).
 
 ### D-2026-12-03-06 · Dos retrocesos de diseño propios, vistos al comparar antes y después en tres tamaños
 
