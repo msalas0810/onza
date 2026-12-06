@@ -1,4 +1,4 @@
-// Verificación de extremo a extremo de la vista previa publicada (Worker onza-branch-preview), con un navegador real y sesiones reales.
+// Verificación de extremo a extremo de la vista previa publicada (la demo: Worker onza-branch-preview, publicado desde main), con un navegador real y sesiones reales.
 // Es de caja negra: solo habla HTTP con la Preview y con Supabase (onza-dev) como lo haría una persona. No escribe secretos.
 //
 // Uso:
@@ -16,7 +16,7 @@ import { createServerClient } from "@supabase/ssr";
 const BASE = (process.env.BASE ?? "https://onza-branch-preview.onza.workers.dev").replace(/\/$/, "");
 const OUT = process.argv[2] ?? "capturas-preview";
 const SLUG = process.env.QA_VENUE_SLUG ?? "patio-central";
-const { NEXT_PUBLIC_SUPABASE_URL: SUPABASE, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE } = JSON.parse(readFileSync("config/dev-preview.public.json", "utf8"));
+const { NEXT_PUBLIC_SUPABASE_URL: SUPABASE, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE } = JSON.parse(readFileSync("config/demo.public.json", "utf8"));
 mkdirSync(OUT, { recursive: true });
 
 let failures = 0;

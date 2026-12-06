@@ -1,5 +1,5 @@
 // Sube .open-next/assets a Workers KV por la API de Cloudflare (sin imprimir credenciales).
-// Uso: CLOUDFLARE_ACCOUNT_ID=… CF_KV_NAMESPACE_ID=… node scripts/cloudflare-upload-assets.mjs
+// Uso: CLOUDFLARE_ACCOUNT_ID=… CF_KV_NAMESPACE_ID=… node scripts/deploy/upload-assets-kv.mjs (lo llama npm run cf:deploy:demo:session)
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 

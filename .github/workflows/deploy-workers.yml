@@ -1,30 +1,20 @@
-# Despliegue en Cloudflare Workers (la demo vive acá; Vercel está apagado con vercel.json).
-# No corre hasta que el dueño cree la variable de repositorio CLOUDFLARE_DEPLOY_ENABLED=true (ver README «Despliegue»).
-name: Deploy Workers
+# Producción en Cloudflare Workers (Worker `onza`): NUNCA desplegada. La demo estable sale de deploy-demo.yml.
+# Solo a mano (workflow_dispatch) desde main y con la variable CLOUDFLARE_DEPLOY_ENABLED=true. Antes de habilitarla: proyecto de
+# Supabase de producción, DEMO_MODE apagado, pagos acordados y credenciales rotadas (docs/operacion/publicar-main.md).
+name: Deploy production
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-    inputs:
-      target:
-        description: Entorno
-        type: choice
-        options: [preview, production]
-        default: preview
 permissions:
   contents: read
 concurrency:
-  group: deploy-workers-${{ inputs.target || 'preview' }}
+  group: deploy-production
   cancel-in-progress: false
 jobs:
   deploy:
-    # Solo desde main (push o dispatch). Antes un dispatch de `preview` podía salir de cualquier rama.
     if: vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ inputs.target || 'preview' }}
-    env:
-      TARGET: ${{ inputs.target || 'preview' }}
+    environment: production
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,10 +30,8 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      # Único paso con el token. El entorno sale de una lista cerrada, nunca de texto libre.
-      - run: |
-          case "$TARGET" in preview|production) ;; *) echo "entorno no permitido"; exit 1;; esac
-          npx --no-install opennextjs-cloudflare deploy --env "$TARGET"
+      # Único paso con el token.
+      - run: npx --no-install opennextjs-cloudflare deploy --env production
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

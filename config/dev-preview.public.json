@@ -1,5 +1,0 @@
-{
-  "_comentario": "Configuración PÚBLICA de la vista previa de desarrollo (Worker onza-branch-preview, base onza-dev). Ambos valores terminan en el JavaScript que recibe cada navegador: la URL del proyecto y su clave PUBLICABLE. Nunca pongas aquí una clave secreta, service_role ni un token sbp_: scripts/deploy/load-public-env.mjs y cf:build lo rechazan.",
-  "NEXT_PUBLIC_SUPABASE_URL": "https://ukdjuubekpanizcmppod.supabase.co",
-  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_c4Wq3kJMotD9YX5C5GqCOA_LBDGc2G-"
-}
