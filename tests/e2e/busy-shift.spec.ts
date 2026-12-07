@@ -198,9 +198,9 @@ test("noche cargada: dos locales, cola compartida, fallos y conciliación", asyn
     await c1.goto(`/v/${A.slug}`);
     await c1.waitForURL(/\/onboarding\?next=/, { timeout: 30_000 });
     await expect(c1.getByText("Paso 3 de 3")).toBeVisible();
-    await c1.getByLabel("Día").selectOption("5");
-    await c1.getByLabel("Mes").selectOption("5");
-    await c1.getByLabel("Año").selectOption("1995");
+    await c1.getByLabel("Día", { exact: true }).selectOption("5");
+    await c1.getByLabel("Mes", { exact: true }).selectOption("5");
+    await c1.getByLabel("Año", { exact: true }).selectOption("1995");
     await c1.getByRole("checkbox", { name: /acepto las/i }).check();
     await c1.getByRole("button", { name: "Terminar", exact: true }).click();
     await c1.waitForURL(new RegExp(`/v/${A.slug}`), { timeout: 60_000 });
