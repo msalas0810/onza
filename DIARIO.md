@@ -43,12 +43,12 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | **2026-12-07:** `8fce0b8` (#29 + #30) + la PR de D-2026-12-07-03; ver `git log`. Migraciones 001–057, 059 y 060 (la 058 está en `dev`). Publicada y probada en vivo (D-2026-12-07-02 y -03). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`ad54756` el 2026-12-07; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). Guía: `docs/operacion/publicar-main.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01). Falta la **058** (solo `dev`). La próxima migración es la **061** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01), y **058** y **061** (D-2026-12-07-04 y -05). La próxima migración es la **062** |
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
-| Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
+| Amigos y Juego | **Social en cuatro secciones** (D-2026-12-07-04, `c9a0b55`): Amigos, Explorar, Juego y Avatar. Antes: **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Social publicado en **https://onza-clientes-dev.onza.workers.dev** (`d184389`, D-2026-12-07-05): que el dueño lo recorra con su cuenta; probar en iPhone real. Después: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -142,6 +142,55 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-07-05 · `onza-clientes-dev` republicado con Social en una sola entrada; 058 aplicada; Explorar de Social pide cuenta
+
+- **Fecha y hora:** 2026-12-07 (hora no registrada)
+- **Persona:** msalas0810 (autorizó publicar en `onza-clientes-dev` y aplicar la 058)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/social-nav-unica` (PR #34) y `claude/peaceful-allen-onhf61` · `d184389` (código) y el commit de esta entrada. Publicado en `onza-clientes-dev`: `d184389`.
+- **Qué cambió:**
+  - La captura del dueño venía del Worker viejo `onza-clientes-dev`, publicado el 2026-12-02 sin las claves públicas de Supabase (`/api/health`: `configuration_required`, `commit: null`). Por eso «No pudimos continuar» en Juego, con la barra vieja (Amigos y Juego por separado).
+  - Se republicó desde esta rama con `ONZA_SOCIAL=true`, `ONZA_PORTAL=clientes`, pagos mock y los mismos secretos que ya tenía el Worker. Barra superior: Explorar, Pedidos, Social y Cuenta. Dentro de Social: Amigos, Explorar, Juego y Avatar.
+  - `/bares` dejó de ser ruta de compra para invitados: es Explorar dentro de Social y pide cuenta como el resto. Antes el invitado veía el error.
+  - Migración 058 aplicada en `onza-dev`, registrada como `20261207220438` (`presence_nobody_hides_friends`; archivo `202612030058_presence_nobody_hides_friends.sql`). Con «Nadie», las amistades ya no ven en qué bar está la persona.
+- **Cómo se publicó:** el camino de la demo (`cf:deploy:demo:session`) solo admite `main` sin Social, y no se tocó. Se usó una configuración de Wrangler temporal no versionada, con los mismos pasos (cf-build, assets a KV, `wrangler deploy`).
+- **Verificado:**
+  - `GET /api/health` en `onza-clientes-dev`: `configured`, commit `d184389`. Los nombres de los secretos no cambiaron.
+  - Playwright en vivo como invitado: barra principal Explorar | Pedidos | Social | Cuenta; `/amigos`, `/juego`, `/bares`, `/avatar` y `/avatar?vista=tienda` llevan a `/acceso`; sin errores de página.
+  - En `onza-dev`, como una cuenta real de cliente y dentro de una transacción revertida, respondieron sin error: `economy_wallet`, `avatar_me`, `social_bar_map`, `social_leaderboard_friends`, `social_leaderboard_national` (xp y venues), `social_overview`, `story_feed`, `loyalty_account`, `avatar_store` y `coin_packages_list`.
+  - La 058 en la base: la función tiene la regla `presence='nobody'`; anon sin EXECUTE, authenticated con EXECUTE.
+  - `vitest` de access-policy y social-flag: 24/24. `tsc` y `eslint` limpios.
+- **No verificado:** recorrido con sesión de cuenta real en vivo (requiere Google), iPhone real.
+- **Pendientes / siguiente paso:** que el dueño entre con su cuenta en `onza-clientes-dev` y recorra Social. Llevar Social a `main` solo cuando se decida.
+
+### D-2026-12-07-04 · Social en cuatro secciones (Amigos, Explorar, Juego, Avatar) y ranking nacional de Costa Rica (061)
+
+- **Fecha y hora:** 2026-12-07 (hora no registrada)
+- **Persona:** msalas0810 (pedido de rediseño de Social)
+- **IA:** Claude Code · claude-haiku-5-5
+- **Rama y commits:** `claude/social-nav-unica` (PR #34) y `claude/peaceful-allen-onhf61` · `c9a0b55` (código) y el commit de esta entrada
+- **Qué cambió:**
+  - Social tiene una barra inferior de cuatro secciones: Amigos, Explorar, Juego y Avatar. Explorar, Pedidos y Cuenta no cambian.
+  - Juego: ranking con filtros Amigos, Mi bar y Costa Rica; saldos de Avatar Coins, XP y Cashback; logros y bares desbloqueados.
+  - Costa Rica muestra solo a quienes activaron «Aparecer en el ranking de cada bar» (opt-in del avatar). Migración 061 aditiva (`social_leaderboard_national`) con rollback.
+  - Avatar tiene las vistas Mi avatar, Inventario y Tienda, con el saldo de Avatar Coins en el encabezado.
+  - `/ranking` redirige a Juego y `/tienda` a Avatar.
+  - Explorar lista descubiertos y bares por desbloquear junto al mapa real.
+- **Archivos clave:** `src/features/social-ui/nav.tsx`, `src/components/ui/navigation.tsx`, `src/app/juego/page.tsx`, `src/app/avatar/page.tsx`, `src/app/bares/page.tsx`, `supabase/migrations/202612070061_social_national_board.sql`, `tests/e2e/social.spec.ts`.
+- **Verificado:**
+  - `npx tsc --noEmit`: sin errores.
+  - `npx eslint` sobre los archivos cambiados: sin errores (se corrigió JSX dentro de try en `avatar/page.tsx`).
+  - `npx vitest run` con tests/db social-national, social-game y audit-permissions, más tests/platform, lib, social y game: 20 archivos, 185 pruebas, todas en verde.
+  - `tests/e2e/social.spec.ts` contra el demo local (`npm run demo:local -- --social`), viewport 390×844: 9/9 en verde sobre datos limpios.
+  - Capturas móviles de /juego, /juego?ranking=costa-rica, /bares y /avatar: sin errores de consola.
+- **Aplicado en `onza-dev` (2026-12-07, mismo día):** migración 061 registrada como `20261207215757` (`social_national_board`). Su archivo en el repo se llama `202612070061_social_national_board.sql`; el número de versión de la base difiere del nombre del archivo, igual que con la 053. Comprobado: la función existe, es `security definer`, anon no tiene EXECUTE y authenticated sí.
+- **No verificado:**
+  - El ranking Costa Rica con personas reales opt-in (solo se vio el estado vacío).
+  - Safari de iPhone, Google login y la demo pública (la demo estable tiene Social apagado).
+  - La suite e2e no es idempotente: necesita reiniciar el demo local antes de cada corrida.
+- **Decisiones:** Costa Rica usa solo datos de quienes aceptaron aparecer, sin clasificar por alcohol. Las rutas viejas (`/ranking`, `/tienda`) redirigen para no romper enlaces.
+- **Pendientes / siguiente paso:** probar el ranking Costa Rica con datos reales y en iPhone real; decidir si Costa Rica se expone en la demo.
 
 ### D-2026-12-07-03 · Correo verificado probado en vivo con el enlace real, recuperación, y bloqueos exactos de lo que falta
 

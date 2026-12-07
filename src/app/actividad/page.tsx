@@ -5,7 +5,6 @@ import { getVenues } from "@/features/catalog/server/queries";
 import { getAvatarMe } from "@/features/game/server/game-service";
 import { SocialMap, type MapVenue } from "@/features/social/components/social-map";
 import { getSocialOverview, getVenueActivity } from "@/features/social/server/social-service";
-import { SocialNav } from "@/features/social-ui/nav";
 import { formatClock } from "@/lib/clock";
 import { errorMessage } from "@/lib/errors";
 import "@/features/social-ui/social-ui.css";
@@ -47,7 +46,6 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="page sx">
       <div className="sx-stack">
-        <SocialNav current="/actividad" />
         <h1 style={{ margin: 0 }}>Costa Rica</h1>
         {"error" in data ? (
           <ErrorState message={data.error} />

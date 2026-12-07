@@ -126,8 +126,8 @@ describe("política de acceso", () => {
 });
 
 describe("política de acceso con invitados (GUEST_ORDERS=true)", () => {
-  const commerce = ["/", "/v/sala-norte", "/v/sala-norte/p/30000000-0000-4000-8000-000000000001", "/cart", "/checkout", "/orders", "/orders/30000000-0000-4000-8000-000000000001", "/bares"];
-  const identified = ["/cuenta", "/amigos", "/actividad", "/juego", "/tienda", "/avatar", "/ranking", "/historias"];
+  const commerce = ["/", "/v/sala-norte", "/v/sala-norte/p/30000000-0000-4000-8000-000000000001", "/cart", "/checkout", "/orders", "/orders/30000000-0000-4000-8000-000000000001"];
+  const identified = ["/cuenta", "/amigos", "/bares", "/actividad", "/juego", "/tienda", "/avatar", "/ranking", "/historias"];
   const social = identified.filter((p) => p !== "/cuenta");
 
   it("sin ninguna sesión sigue pasando por la pantalla de acceso, que ofrece Google o invitado", () => {

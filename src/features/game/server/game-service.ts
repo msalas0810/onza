@@ -44,6 +44,10 @@ export async function getAvatarMe() {
 export async function getFriendsBoard(metric: "xp" | "venues" | "achievements") {
   return unwrap<LeaderboardEntry[]>(await (await db()).rpc("social_leaderboard_friends", { metric }));
 }
+/** Costa Rica: solo quien activó «Aparecer en el ranking de cada bar» (la misma opción de privacidad). */
+export async function getNationalBoard(metric: "xp" | "venues" | "achievements") {
+  return unwrap<LeaderboardEntry[]>(await (await db()).rpc("social_leaderboard_national", { metric }));
+}
 export async function getVenueBoard(venueId: string) {
   return unwrap<VenueBoard>(await (await db()).rpc("venue_leaderboard", { venue: venueId }));
 }

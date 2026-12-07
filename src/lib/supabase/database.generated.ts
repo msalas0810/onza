@@ -1354,6 +1354,7 @@ export type Database = {
       catalog_import_list: { Args: Record<never, never>; Returns: Json };
       catalog_import_get: { Args: { import: string }; Returns: Json };
       social_leaderboard_friends: { Args: { metric?: string }; Returns: Json };
+      social_leaderboard_national: { Args: { metric?: string }; Returns: Json };
       venue_leaderboard: { Args: { venue: string }; Returns: Json };
       social_bar_map: { Args: Record<never, never>; Returns: Json };
       venue_presence: { Args: { venue: string }; Returns: Json };

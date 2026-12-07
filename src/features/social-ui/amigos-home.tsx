@@ -50,7 +50,7 @@ export function AmigosHome({ data, invite }: { data: AmigosData; invite?: string
           <div><span className="sx-muted sx-sm">Hola</span><h1 style={{ margin: 0, fontSize: 24 }}>{overview.me?.name ?? `@${me.username}`}</h1></div>
           <div className="sx-row sx-wrap">
             <Link className="sx-chip-bal" data-kind="xp" href="/juego">Nivel {wallet?.level ?? me.level}</Link>
-            <Link className="sx-chip-bal" data-kind="coins" href="/tienda">{wallet?.coins ?? 0} Avatar Coins</Link>
+            <Link className="sx-chip-bal" data-kind="coins" href="/avatar?vista=tienda">{wallet?.coins ?? 0} Avatar Coins</Link>
           </div>
         </div>
       </section>
