@@ -58,20 +58,19 @@ Estados de pedido: `pending_authorization, queued, preparing, ready, delivered, 
 
 ## 6. Ramas y despliegue
 
-- **Ramas permanentes (desde 2026-12-03):** `main` = servicio de barra estable (social apagado salvo `ONZA_SOCIAL=true`); `dev` = social (amigos, avatar, mapa), contiene `main`. Cambios del núcleo: PR corto a `main`, después `main` → `dev`. Las ramas `claude/*` de sesión se integran por PR.
+- **Ramas permanentes:** `main` = demo estable, la única que se publica (social apagado); `dev` = desarrollo local y lo social, contiene `main`. Ramas `feat/…`/`fix/…` desde `main` o `dev`; después de cada merge a `main`, PR `main → dev`. Ver `CONTRIBUTING.md`.
 - Clon superficial: la historia local empieza en `8f15892` (2026-11-21); SHAs más viejos del diario no se resuelven aquí.
 
 | Entorno | Desde | Base | Estado |
 |---|---|---|---|
-| `onza-branch-preview.onza.workers.dev` | `deploy-dev-preview.yml` al empujar a **`claude/serene-bohr-guegup`** (única rama autorizada; otras se integran con push de avance rápido) | `onza-dev` | Funciona; `GET /api/health` informa `commit`. Última verificación: `main` `1540f79`, luego vuelta a `dev` |
-| `onza-negocios-dev`, `onza-admin-dev` | despliegue desde sesión | `onza-dev` | Configurados |
-| `onza-clientes-dev` | otra cuenta de Cloudflare | `onza-dev` | `configuration_required` (PEN-057) |
-| `onza-sandbox.onza.workers.dev` | despliegue desde sesión (2026-11-29) | `pedidos` (001–047) | Operativo, un clic por rol con código |
+| **`onza-branch-preview.onza.workers.dev` (demo estable)** | `main`: `deploy-demo.yml` al empujar a `main`, o `npm run cf:deploy:demo:session` desde una sesión (`docs/operacion/publicar-main.md`) | `onza-dev` | Commit publicado en `GET /api/health`. Pagos de demostración |
+| Local | `npm run demo:local` (simulador) o `npm run db:start` (Supabase local con Mailpit) | local | `docs/desarrollo-local.md` |
+| `onza-negocios-dev`, `onza-admin-dev`, `onza-clientes-dev`, `onza-sandbox` | sin camino en el repo | `onza-dev` / `pedidos` | Históricos, no se actualizan; retirar (dueño de la cuenta) |
 | `onza-demo` (Worker viejo) | build de 2026-11-27 con `.env` adentro | `onza-dev` | Riesgoso, sin tocar (PEN-026) |
 | `onza-demo.vercel.app` | Vercel apagado | `onza-dev` | Código viejo; retirar (acción de Manu) |
-| Producción (`onza` Worker) | `deploy-workers.yml`, bloqueado por `CLOUDFLARE_DEPLOY_ENABLED` | — | **Nunca desplegada** |
+| Producción (`onza` Worker) | `deploy-workers.yml`, solo a mano | — | **Nunca desplegada**; bloqueada hasta base, dominio y pagos propios |
 
-- **`onza-dev`:** aplicadas 001–056. Faltan **057, 058 (dev) y 059** (PEN-056). `accounts_required=false`, contraseña del equipo encendida hasta probar Google real (PEN-046/048).
+- **`onza-dev`:** aplicadas 001–057, 059 y 060 (2026-12-07). Falta **058** (solo `dev`). `accounts_required=false`, contraseña del equipo encendida hasta probar Google real (PEN-046/048).
 - **CI** (`.github/workflows/ci.yml`, en `main`, `dev`, `feat/**`, `fix/**`): `npm run check` + E2E de design-system y local-ui; build de Workers; seguridad; integración con Supabase local (pgTAP, `full-demo`, `pickup`, `busy-shift`; en `dev` también `social-live`).
 - Publicar `main`: `docs/operacion/publicar-main.md`.
 
