@@ -1,6 +1,6 @@
-// Envoltorio del worker de OpenNext para los portales de desarrollo: sirve .open-next/assets desde Workers KV.
-// Existe porque la subida nativa de assets de `wrangler deploy` falla detrás del proxy de la sesión de Claude Code (401).
-// Con credenciales normales se usan los entornos *-dev de wrangler.jsonc (binding `assets`) y este archivo no hace falta.
+// Envoltorio del worker de OpenNext para publicar la demo desde una sesión de Claude Code: sirve .open-next/assets desde Workers KV.
+// Existe porque la subida nativa de assets de `wrangler deploy` falla detrás del proxy de la sesión (401).
+// Con credenciales normales (deploy-demo.yml) se usa el entorno `demo` de wrangler.jsonc y este archivo no hace falta.
 import handler from "../.open-next/worker.js";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "../.open-next/worker.js";
 

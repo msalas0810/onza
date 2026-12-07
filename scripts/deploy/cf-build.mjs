@@ -100,7 +100,7 @@ console.log(`✓ Bundle sin secretos (${secrets.length} valores buscados)`);
 const size = gzipKib(
   execFileSync(
     "npx",
-    ["--no-install", "wrangler", "deploy", "--dry-run", "--env", "preview"],
+    ["--no-install", "wrangler", "deploy", "--dry-run", "--env", "demo"],
     { encoding: "utf8" },
   ),
 );

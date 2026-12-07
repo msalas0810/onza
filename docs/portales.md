@@ -34,16 +34,20 @@ Mega Admin y Negocios no tienen contraseñas de Onza ni correos de recuperación
 **Empleados:** se dan de alta únicamente por invitación a su correo desde `/panel/personal`; el alta con contraseña temporal, el cambio de contraseña y `/api/team/password` se eliminaron.
 **Por qué no Google nativo de Supabase:** exige activar el proveedor y fijar las redirecciones en la configuración de autenticación (permiso `project_admin_write`, que el token de este entorno no tiene). Verificar el ID token en el servidor evita ambos pasos y no necesita client secret ni redirecciones.
 
-**Configuración necesaria (única):** un cliente OAuth «Aplicación web» en Google Cloud con estos orígenes JavaScript autorizados y sin URI de redirección: `https://onza-clientes-dev.onza.workers.dev`, `https://onza-negocios-dev.onza.workers.dev`, `https://onza-admin-dev.onza.workers.dev`. Su Client ID (público) va en la variable `GOOGLE_CLIENT_ID` de los tres Workers (`wrangler secret put GOOGLE_CLIENT_ID --env <entorno>`); no hace falta recompilar. Mientras no exista, las pantallas muestran «Acceso con Google no disponible» y `/api/auth/google` responde 503.
+**Configuración necesaria (única):** un cliente OAuth «Aplicación web» en Google Cloud con estos orígenes JavaScript autorizados y sin URI de redirección: `https://onza-clientes-dev.onza.workers.dev`, `https://onza-negocios-dev.onza.workers.dev`, `https://onza-admin-dev.onza.workers.dev`. Hoy el origen que cuenta es el de la demo, `https://onza-branch-preview.onza.workers.dev`. Su Client ID (público) va en el secreto `GOOGLE_CLIENT_ID` del Worker (`wrangler secret put GOOGLE_CLIENT_ID --env <entorno>`); no hace falta recompilar. Mientras no exista, las pantallas muestran «Acceso con Google no disponible» y `/api/auth/google` responde 503.
 
 ## Despliegue
 
-Dos caminos, el mismo código:
+> Los Workers de portales separados (`onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`) quedaron **históricos**: el repo ya no tiene sus entornos ni su camino de publicación, y no se actualizan. La app se publica en un solo Worker, la demo `onza-branch-preview`, desde `main` ([`operacion/publicar-main.md`](operacion/publicar-main.md)). La separación por portal sigue en el código (`ONZA_PORTAL`) para cuando haya dominios propios.
 
-1. **Normal (cuenta con credenciales propias):** entornos `clientes-dev`, `negocios-dev` y `admin-dev` de `wrangler.jsonc`; `npm run cf:build` y `npm run cf:deploy:portales`. Los secretos con `scripts/configure-workers-secrets.mjs --env <entorno> --origin <url>`.
-2. **Desde la sesión de Claude Code (proxy que rompe la subida nativa de assets):** `wrangler.portales.jsonc` + `cloudflare/portales-worker.js` sirven `.open-next/assets` desde Workers KV (`scripts/cloudflare-upload-assets.mjs`). Es lo que publicó las URL de arriba. No hace falta con credenciales normales.
+**Desde una sesión de Claude Code** el proxy rompe la subida nativa de estáticos de wrangler (401). Para ese caso, `npm run cf:deploy:demo:session` usa:
 
-Variables públicas por Worker (en el repo): `ONZA_ENV=dev`, `ONZA_PORTAL`, `ACCOUNTS_REQUIRED=true`, `PAYMENT_PROVIDER=mock`, `REAL_PAYMENTS_ENABLED=false`, `DEMO_MODE` (apagado en admin). Secretos (por `wrangler secret put`, por stdin): `APP_ORIGIN`, `PICKUP_TOKEN_ENCRYPTION_KEY`, `PICKUP_TOKEN_KEY_VERSION`, y `SUPABASE_SERVICE_ROLE_KEY` solo en negocios y admin (la necesitan `/api/team`, la guarda del panel de plataforma y las invitaciones). `scripts/cf-guard.mjs` y `cf-build` impiden empaquetar secretos.
+- `wrangler.session.jsonc` y `cloudflare/session-worker.js`, que sirven `.open-next/assets` desde Workers KV (`scripts/deploy/upload-assets-kv.mjs`, namespace `onza-branch-preview-assets`);
+- el mismo Worker, las mismas variables y la misma guarda previa (`scripts/deploy/assert-demo.mjs`).
+
+Con credenciales normales alcanza con `npm run cf:deploy:demo`.
+
+Variables públicas (en el repo): `ONZA_ENV`, `ACCOUNTS_REQUIRED=true`, `GUEST_ORDERS=true`, `PAYMENT_PROVIDER=mock`, `REAL_PAYMENTS_ENABLED=false`, `DEMO_MODE=true`. Los secretos se cargan con `wrangler secret put` por stdin: `APP_ORIGIN`, `PICKUP_TOKEN_ENCRYPTION_KEY`, `PICKUP_TOKEN_KEY_VERSION`, `SUPABASE_SERVICE_ROLE_KEY` y `GOOGLE_CLIENT_ID`. `scripts/deploy/cf-guard.mjs` y `cf-build` impiden empaquetar secretos.
 
 ## Dominios propios
 
@@ -52,9 +56,9 @@ Pedido: subdominios en Vercel. **No es posible desde este entorno**: Vercel no e
 ## Verificación
 
 - `tests/platform/portal.test.ts`: reparto de rutas entre portales. `tests/auth/*`: verificación del ID token (firma, audiencia, emisor, vigencia, nonce, correo verificado, `alg=none`) y decisión por portal. `tests/db/google-only.test.ts`: la base de datos separa una sesión de Google de cualquier otra.
-- `scripts/verify-google-gates-live.mjs`: contra `onza-dev` con sesiones REALES de Supabase; operador, aislamiento entre negocios y RPC de datos con sesión registrada y no registrada.
-- `scripts/verify-portales.mjs`: sobre las URL públicas, con sesiones reales (la ventana de Google es lo único que se sustituye, con `scripts/lib/real-session.mjs`): accesos permitidos y denegados de los tres portales, aislamiento entre dos negocios, invitaciones, un pedido de punta a punta entre Clientes y Negocios.
-- `scripts/verify-platform-local.mjs`: 33 comprobaciones del panel contra el simulador local.
+- `scripts/verify/google-gates-live.mjs`: contra `onza-dev` con sesiones REALES de Supabase; operador, aislamiento entre negocios y RPC de datos con sesión registrada y no registrada.
+- `scripts/verify/preview.mjs`: sobre la URL de la demo, con un navegador real: commit publicado, puertas del panel de plataforma (404 para quien no es operador), invitado, cliente, barra y pago simulado.
+- `scripts/verify/platform-local.mjs`: 33 comprobaciones del panel contra el simulador local.
 
 ## Límites reales
 

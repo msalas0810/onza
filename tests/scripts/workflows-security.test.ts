@@ -53,7 +53,7 @@ describe("workflows de GitHub Actions", () => {
         }
       }
     }
-    expect(deployJobs).toBeGreaterThanOrEqual(3);
+    expect(deployJobs).toBe(2);
   });
 
   it("producción solo se publica desde main", () => {

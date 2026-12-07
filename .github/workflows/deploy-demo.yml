@@ -1,0 +1,65 @@
+# Demo estable en Cloudflare Workers: cada push a `main` se publica en https://onza-branch-preview.onza.workers.dev.
+# - Worker `onza-branch-preview` (wrangler.jsonc, entorno `demo`): nombre histórico, guarda los secretos de la app.
+# - Siempre contra onza-dev: scripts/deploy/assert-demo.mjs frena si la base, la rama o el Worker no son los esperados.
+# - Primero typecheck, lint, pruebas, build y E2E de navegador; solo si pasan se despliega.
+# - Requiere la variable de repositorio DEV_PREVIEW_DEPLOY_ENABLED=true y que la regla *Deployment branches* del environment
+#   `branch-preview` permita `main` (ver docs/operacion/publicar-main.md). Respaldo desde una sesión: npm run cf:deploy:demo:session.
+name: Deploy demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # Una publicación a la vez: si dos empujes llegan juntos, el segundo espera (no cancela una publicación a medias).
+  group: deploy-demo
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      # Navegador real: diseño en 5 anchos y dos temas, carrito, checkout y tema persistente.
+      - run: npx playwright install --with-deps chrome
+      - run: npm run test:e2e -- tests/e2e/design-system.spec.ts tests/e2e/local-ui.spec.ts
+  deploy:
+    needs: verify
+    # Doble cerrojo: la variable de activación y UNA sola rama (la misma de `on.push.branches`). Un dispatch desde otra rama no llega.
+    if: vars.DEV_PREVIEW_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Environment propio: sus secrets solo existen aquí y su regla de ramas (Settings → Environments) debe permitir solo `main`.
+    # No comparte secrets con `production`.
+    environment: branch-preview
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # URL de onza-dev y clave PUBLICABLE desde un archivo versionado, no desde `vars.*`: GitHub imprime el valor de las variables en la
+      # cabecera de cada paso y este registro es público (PEN-051). El script valida la forma y no imprime la clave.
+      - run: node scripts/deploy/load-public-env.mjs
+      # Rama main, base onza-dev, Worker de la demo y validez de la clave publicable (Supabase debe aceptarla), antes de tocar nada.
+      - run: node scripts/deploy/assert-demo.mjs
+        env:
+          VERIFY_SUPABASE_KEY: "1"
+      # El build corre SIN el token de Cloudflare: el código de la app y sus dependencias nunca lo ven.
+      - run: npm run cf:build
+      # Único paso con el token: publicar el entorno demo y nada más.
+      - run: npx --no-install opennextjs-cloudflare deploy --env demo
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

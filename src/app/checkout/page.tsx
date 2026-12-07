@@ -1,6 +1,7 @@
 import { Checkout } from "@/features/orders/components/checkout";
 import { accountsRequired, guestOrdersAllowed } from "@/lib/access-policy";
 import { serverDb } from "@/lib/supabase/server";
+import { demoPayments } from "@/lib/payment-mode";
 export const dynamic = "force-dynamic";
 
 /**
@@ -23,7 +24,7 @@ export default async function Page() {
   const { member, profiled } = accounts ? await customer() : { member: false, profiled: false };
   return (
     <div className="page">
-      <Checkout accounts={accounts} member={member} profiled={profiled} />
+      <Checkout accounts={accounts} member={member} profiled={profiled} demo={demoPayments()} />
     </div>
   );
 }

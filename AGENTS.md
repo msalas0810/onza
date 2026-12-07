@@ -8,11 +8,11 @@ Al terminar, agregar una entrada nueva en `DIARIO.md` (fecha, persona, IA y mode
 
 ## Documento canónico de producto
 
-Las decisiones vigentes (acceso obligatorio, cuenta personal vs. laboral, dos permisos laborales, onboarding y privacidad, reglas R1–R6) están en la **sección 0 de `Onza-Product-Blueprint-v3.md`**. Ahí manda lo más reciente; donde otro documento (incluido `Onza-UX-v2.md`, `README.md` y `docs/01…`) lo contradiga, es histórico. Los bocetos antiguos (`design/bocetos/`) se retiraron del repo en la limpieza de noviembre de 2026; siguen en el historial de git y archivados fuera del repo. El plan vigente es `docs/plan-v1.md` (fases F1–F7 con estado) y la propuesta visual vigente es `design/maquetas-v1/` con su `GUIA.md`: son maquetas para revisión, no funciones implementadas.
+Las decisiones vigentes (acceso obligatorio, cuenta personal vs. laboral, dos permisos laborales, onboarding y privacidad, reglas R1–R6) están en la **sección 0 de `docs/producto/blueprint.md`**. Ahí manda lo más reciente; donde otro documento lo contradiga, es histórico. Las decisiones que la superaron después están en `context.md` §11 y en `DIARIO.md`. El plan vigente es `docs/plan-maestro.md`. Los bocetos y maquetas antiguos y `docs/plan-v1.md` se retiraron del repo en la limpieza de noviembre de 2026 (`d474420`); lo borrado sigue en el historial de git.
 
 ## Orden de lectura
 
-Después del diario, leer README.md, docs/01-producto-y-diseno.md, docs/02-arquitectura.md, docs/03-bac-y-pagos.md, docs/04-plan-de-construccion.md y docs/05-pruebas-y-demo.md antes de implementar. Si una decisión está resuelta allí, no volver a preguntarla. Resolver detalles rutinarios con esos criterios y documentarlos.
+Después del diario, leer `README.md`, `docs/desarrollo-local.md`, `docs/arquitectura.md`, `docs/pagos-bac.md`, `docs/operacion/publicar-main.md` y `docs/plan-maestro.md` antes de implementar. Si una decisión está resuelta allí, no volver a preguntarla. Resolver detalles rutinarios con esos criterios y documentarlos.
 
 ## Producto
 

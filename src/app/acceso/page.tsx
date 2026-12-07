@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { portalHref } from "@/lib/portal-links";
 import { googleClientId } from "@/lib/auth/google-config";
-import { AuthForm } from "@/features/account/components/auth-form";
+import { AuthForm, type AuthMode } from "@/features/account/components/auth-form";
 import { guestOrdersAllowed, safeNext } from "@/lib/access-policy";
 import { AccessScreen } from "./access-screen";
 import { GuestEntry } from "@/features/account/components/guest-entry";
@@ -30,9 +30,10 @@ function accountSection(destination: string) {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string; cuenta?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; cuenta?: string; modo?: string }>;
 }) {
-  const { next, error, cuenta } = await searchParams;
+  const { next, error, cuenta, modo } = await searchParams;
+  const initialMode: AuthMode = modo === "crear" || modo === "entrar" ? modo : error ? "entrar" : "inicio";
   const destination = safeNext(next);
   const guests = guestOrdersAllowed();
   // Invitado que tocó una sección de cuenta: se le dice cuál y puede volver a explorar (no a esa misma pantalla).
@@ -66,15 +67,19 @@ export default async function Page({
               )}
             </>
           )}
-          <p className={styles.benefit}>Crea tu cuenta y acumula puntos con tus compras</p>
+          <p className={styles.benefit}>Con tu cuenta acumulás puntos y ves tus pedidos en cualquier teléfono</p>
           <AuthForm
             next={destination}
+            initialMode={initialMode}
             googleClientId={googleClientId()}
             appleLogin={appleLoginEnabled()}
             phoneLogin={phoneLoginEnabled()}
-            hideGoogleWhenUnavailable={guests}
           />
-          {guests && <GuestEntry next={guestNext} />}
+          {guests && (
+            <div className={styles.guest}>
+              <GuestEntry next={guestNext} />
+            </div>
+          )}
           <p className={styles.legal}>
             Al continuar aceptás las <Link href="/policies">condiciones</Link> y
             la <Link href="/policies">política de privacidad</Link>.

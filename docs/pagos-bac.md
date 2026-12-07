@@ -8,6 +8,31 @@ La web oficial explica que los manuales, llaves e identificadores se entregan de
 
 No existe evidencia pública revisada de que BAC imponga una carpeta de React, un framework, nombres de variables o una estructura universal de código. Los puntos de control son el modelo comercial admitido, requisitos del sitio, seguridad, protocolo del gateway asignado, pruebas y autorización de producción. La arquitectura de este kit es nuestra propuesta para cumplir y mantener el producto, no una arquitectura certificada por el banco.
 
+## Para cobrar de verdad hace falta
+
+Hoy la demo publicada usa `PAYMENT_PROVIDER=mock` y `REAL_PAYMENTS_ENABLED=false`. El checkout y el detalle del pedido lo dicen en pantalla: «Demostración: Onza no cobra nada». Invitados y cuentas tienen la misma opción (pagar en el local). Para que Onza cobre, en este orden:
+
+1. **Acuerdo comercial escrito con el adquirente** (BAC u otro) que cubra el caso real:
+   - bebidas alcohólicas;
+   - plataforma que cobra en nombre de varios bares, o una afiliación por bar.
+
+   El contrato público de ecommerce lo prohíbe (cláusulas 3.10 y 3.11, ver arriba). Sin esto no se escribe código de pagos reales.
+2. **Manual técnico, sandbox y credenciales de prueba** del gateway asignado. Se entregan después de contratar. No se inventan endpoints, firmas ni webhooks.
+3. **Captura de tarjeta fuera de Onza:** checkout alojado o tokenización del proveedor (alcance PCI DSS SAQ A). Onza nunca recibe, guarda ni registra número de tarjeta, CVV ni vencimiento. `src/lib/audit-log.ts` registra solo una lista permitida de campos, y `tests/lib/audit-log-card-data.test.ts` lo fija.
+4. **Apple Pay o Google Pay** (si se quieren):
+   - Apple Pay: Merchant ID de Apple y verificación del dominio, que exige dominio propio (no `*.workers.dev`);
+   - Google Pay: perfil de comercio;
+   - los dos, con el procesador que los soporte.
+5. **Retención y captura**, confirmadas con el manual:
+   - autorizar al pedir y capturar al retirar, sin duplicar (idempotencia);
+   - en un timeout, consultar el estado antes de reintentar;
+   - anulación y devolución.
+6. **Producción separada:**
+   - proyecto Supabase propio (PEN-016) y dominio propio;
+   - entorno `production` sin `DEMO_MODE`;
+   - secretos del proveedor solo en el servidor;
+   - conciliación demostrada y autorización escrita del banco para salir.
+
 ## Procedimiento documentado por BAC
 
 El glosario distingue autorización, captura y liquidación; esto no confirma su disponibilidad por API para nuestro acuerdo. La sección 9 exige políticas aceptadas en checkout, seguridad y validación de respuestas. Describe redirect y hash para Cardinal; no trasladar ese protocolo a otro gateway. La sección 10.2 prevé manual, pruebas validadas y permiso escrito antes de producción. La 3.13 fija un mes de integración en ese contrato. [B1]
@@ -61,7 +86,7 @@ Una excepción comercial no está concedida por un selector de configuración. `
 
 ## Contrato de pagos
 
-Ver `contracts/payment-provider.ts`. `MockPaymentProvider` simula approved, declined, requires_action, timeout/unknown, captura duplicada, anulación y devolución. No se simula un banco con nombres de APIs reales inventadas.
+Ver `src/features/payments/contracts/payment-provider.ts`. `MockPaymentProvider` simula approved, declined, requires_action, timeout/unknown, captura duplicada, anulación y devolución. No se simula un banco con nombres de APIs reales inventadas.
 
 `BacPaymentProvider` será un adapter server-only. No tendrá implementation funcional ni URLs placeholder que parezcan reales. Debe lanzar ProviderNotConfigured hasta que se definan credenciales, protocolo y gate comercial. El frontend nunca elige merchant ni provider y nunca envía una comisión arbitraria al banco.
 

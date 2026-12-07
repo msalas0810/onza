@@ -91,7 +91,7 @@ function useWakeLock(active: boolean) {
   }, [active]);
 }
 
-export function OrderDetail({ id }: { id: string }) {
+export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean }) {
   const { order, orders, loading, error, connection, refresh, sessionExpired } =
     useLiveOrders({ orderId: id });
   const [notice, setNotice] = useState("");
@@ -425,6 +425,7 @@ export function OrderDetail({ id }: { id: string }) {
         </div>
         <p className="hint">
           {financial}
+          {demo && " · Demostración: Onza no cobra nada."}
         </p>
         {order.payment_state === "unknown" && (
           <Notice tone="danger" title="Resultado pendiente de conciliación">

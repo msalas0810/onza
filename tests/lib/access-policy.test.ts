@@ -145,17 +145,22 @@ describe("política de acceso con invitados (GUEST_ORDERS=true)", () => {
 
   it("el invitado jamás pasa a las áreas del equipo, del negocio o de plataforma por esta política", () => {
     for (const p of ["/staff/20000000-0000-4000-8000-000000000001", "/equipo/locales"]) expect(decideAccess(p, guest, "", true), p).toContain("/equipo/acceso");
-    expect(decideAccess("/onboarding", guest, "", true)).toBe("/acceso");
+    expect(decideAccess("/onboarding", guest, "", true)).toBe("/acceso?next=%2Fonboarding");
   });
 
-  it("una cuenta sin perfil compra y ve su cuenta (puntos); el perfil se pide solo en amigos y juego", () => {
-    for (const p of [...commerce, "/cuenta"]) expect(decideAccess(p, fresh, "", true), p).toBeNull();
-    for (const p of social) expect(decideAccess(p, fresh, "", true), p).toBe(`/onboarding?next=${encodeURIComponent(p)}`);
-    expect(decideAccess("/acceso", fresh, "", true)).toBe("/");
+  it("una cuenta sin perfil retoma el alta antes de seguir (también con invitados); solo su cuenta queda abierta", () => {
+    expect(decideAccess("/cuenta", fresh, "", true)).toBeNull();
+    for (const p of [...commerce, ...social]) expect(decideAccess(p, fresh, "", true), p).toBe(`/onboarding?next=${encodeURIComponent(p)}`);
+    expect(decideAccess("/acceso", fresh, "", true)).toBe("/onboarding?next=%2F");
+  });
+
+  it("el alta pendiente conserva el destino al pasar por el acceso", () => {
+    expect(decideAccess("/acceso", fresh, "?next=%2Fv%2Fpicnic%3Fspot%3D7", true)).toBe(`/onboarding?next=${encodeURIComponent("/v/picnic?spot=7")}`);
+    expect(decideAccess("/onboarding", none, "?next=%2Fv%2Fpicnic")).toBe(`/acceso?next=${encodeURIComponent("/onboarding?next=%2Fv%2Fpicnic")}`);
   });
 
   it("al iniciar sesión vuelve exactamente a la sección de origen, solo dentro del sitio", () => {
-    expect(decideAccess("/acceso", fresh, "?next=%2Forders%2Fabc", true)).toBe("/orders/abc");
+    expect(decideAccess("/acceso", fresh, "?next=%2Forders%2Fabc", true)).toBe("/onboarding?next=%2Forders%2Fabc");
     expect(decideAccess("/acceso", customer, "?next=%2Fv%2Fpatio%3Fspot%3D1", true)).toBe("/v/patio?spot=1");
     expect(decideAccess("/acceso", customer, "?next=%2F%2Fevil.test", true)).toBe("/");
     expect(decideAccess("/onboarding", customer, "?next=%2Famigos", true)).toBe("/amigos");

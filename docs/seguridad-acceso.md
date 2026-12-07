@@ -46,7 +46,7 @@ update private.configuration set staff_password_login=false, platform_mfa_option
 -- update private.configuration set staff_password_login=true, platform_mfa_optional=true where id;
 ```
 
-Después, quitar `CUSTOMER_EMAIL_LOGIN` de `onza-clientes-dev` en `wrangler.portales.jsonc` y republicar. Riesgo residual que la API de gestión no permite cerrar (falta el permiso `project_admin_write`): en Supabase → Authentication → Sign In / Providers, desactivar «Allow anonymous sign-ins» y «Allow new users to sign up». Con `accounts_required=true` los invitados anónimos no pueden hacer nada.
+(`CUSTOMER_EMAIL_LOGIN` ya no existe: el ingreso con correo o @usuario va por `/api/auth/password`, con límites en la base.) Riesgo residual que la API de gestión no permite cerrar (falta el permiso `project_admin_write`): en Supabase → Authentication → Sign In / Providers, desactivar «Allow anonymous sign-ins» y «Allow new users to sign up». Con `accounts_required=true` los invitados anónimos no pueden hacer nada.
 
 ## Sandbox
 
@@ -62,7 +62,7 @@ Resultado de la auditoría previa a activar el despliegue automático de la vist
 | Catálogo de locales no publicados legible por cualquiera | Productos, categorías, mapas y puntos de entrega siguen la regla de `venues_read` (o el personal del local) | ídem |
 | `rls_auto_enable()` ejecutable por anon (linter de Supabase) | Se revoca a los roles de la API; el event trigger sigue funcionando | ídem |
 | CSP sin `script-src` ni `connect-src` | CSP completa: `default-src 'self'`; scripts solo propios y de Google Identity Services; conexiones solo al proyecto Supabase (https y wss) y a Google; marcos solo de Google. Se suman HSTS y `Cross-Origin-Opener-Policy: same-origin-allow-popups` | `src/lib/security-headers.ts`, `tests/lib/security-headers.test.ts` |
-| Workflows que publican con un token de cuenta | Token solo en el paso de publicación (el build corre sin él), cerrojo de rama por job, environment propio por destino (`branch-preview`, `clientes-dev`, `preview`/`production`), `persist-credentials: false`; `deploy-workers` solo desde `main`; la guarda previa verifica rama, base y que el entorno publique `onza-branch-preview` con pagos simulados | `.github/workflows/`, `scripts/lib/dev-preview.mjs`, `tests/scripts/workflows-security.test.ts` |
+| Workflows que publican con un token de cuenta | Token solo en el paso de publicación (el build corre sin él), cerrojo de rama por job, environment propio por destino (`branch-preview` para la demo, `production`), `persist-credentials: false`; `deploy-demo` y `deploy-workers` solo desde `main`; la guarda previa verifica rama, base y que el entorno `demo` publique `onza-branch-preview` con pagos simulados y sin lo social | `.github/workflows/`, `scripts/lib/demo-deploy.mjs`, `tests/scripts/workflows-security.test.ts` |
 
 Lo que sigue abierto y por qué:
 
@@ -73,4 +73,4 @@ Lo que sigue abierto y por qué:
 
 ### Rama única para publicar la vista previa (2026-12-01)
 
-La vista previa (`onza-branch-preview`) solo se publica desde `claude/serene-bohr-guegup`, no desde el prefijo `claude/**`: con el prefijo, cualquier sesión de Claude Code podía publicar con el token de Cloudflare de la cuenta. El cerrojo está en tres sitios que deben coincidir: `on.push.branches` y el `if` del job `deploy` (workflow), `DEV_PREVIEW_BRANCH` (guarda `assert-dev-preview.mjs`, que corta antes de compilar) y la regla *Deployment branches* del environment `branch-preview` (solo ese nombre, sin comodines). Las dos primeras las fijan pruebas automáticas; la tercera es configuración de GitHub y la comprueba una persona.
+La demo (`onza-branch-preview`) solo se publica desde `main`, nunca desde una rama `claude/**`: con un prefijo, cualquier sesión de Claude Code podría publicar con el token de Cloudflare de la cuenta. El cerrojo está en tres sitios que deben coincidir: `on.push.branches` y el `if` del job `deploy` (workflow `deploy-demo.yml`), `DEMO_BRANCH` (guarda `scripts/deploy/assert-demo.mjs`, que corta antes de compilar) y la regla *Deployment branches* del environment `branch-preview` (solo `main`). Las dos primeras las fijan pruebas automáticas (`tests/scripts/demo-deploy.test.ts`); la tercera es configuración de GitHub y la comprueba una persona.

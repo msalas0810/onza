@@ -1,6 +1,6 @@
 # Mega admin (superadministrador) y panel de empresa
 
-> **Actualización 2026-11-28 (D-2026-11-28-03):** el acceso por contraseña y la activación de invitaciones con contraseña descritos abajo se retiraron. El operador, las empresas y el personal entran solo con Google (migraciones 036–038, ver `docs/Onza-Portales.md`). El resto del diseño (operador único, segundo factor, auditoría, aislamiento) sigue vigente.
+> **Actualización 2026-11-28 (D-2026-11-28-03):** el acceso por contraseña y la activación de invitaciones con contraseña descritos abajo se retiraron. El operador, las empresas y el personal entran solo con Google (migraciones 036–038, ver `docs/portales.md`). El resto del diseño (operador único, segundo factor, auditoría, aislamiento) sigue vigente.
 
 
 Estado: implementado y probado **en local**. Rama `feat/mega-admin`. Las migraciones 033–035 **no están aplicadas en ninguna base remota** (no se autorizó) y nada se desplegó.
@@ -16,8 +16,8 @@ Estado: implementado y probado **en local**. Rama `feat/mega-admin`. Las migraci
 | Comprobación de cada petición, registro de denegaciones, inventario de rutas | `src/lib/platform/*`, `src/proxy.ts` |
 | API del panel | `/api/platform-admin/{data,commands}` y, de empresa, `/api/panel/*` |
 | Interfaz | `/admin/*` (plataforma) y `/panel/*` (empresa) |
-| Alta de otro operador (solo por script) | `scripts/platform/add-operator.mjs` |
-| Recorrido con navegador real | `scripts/verify-platform-local.mjs` |
+| Alta de otro operador (solo por script) | `scripts/db/add-operator.mjs` |
+| Recorrido con navegador real | `scripts/verify/platform-local.mjs` |
 
 ### Decisiones sobre lo que ya existía
 
@@ -68,7 +68,7 @@ Países con validación de documento y teléfono: Costa Rica (cédula física, j
 | --- | --- | --- |
 | 1 | Una sola fila de operadores; no se agrega desde la interfaz | `tests/db/platform-operator.test.ts` (fila única, trigger, tabla sin permisos) |
 | 2 | Correo verificado y coincidente (minúsculas); sin verificar se rechaza | idem (mayúsculas, sin verificar, invitado, sin correo, correo cambiado, token con otro correo) |
-| 3 | Cualquier otra cuenta recibe 404 en todas las rutas | `tests/platform/guard.test.ts` (todas las vistas y acciones de la API) y `scripts/verify-platform-local.mjs` (10 rutas × 5 tipos de cuenta en un navegador real, 404 reales) |
+| 3 | Cualquier otra cuenta recibe 404 en todas las rutas | `tests/platform/guard.test.ts` (todas las vistas y acciones de la API) y `scripts/verify/platform-local.mjs` (10 rutas × 5 tipos de cuenta en un navegador real, 404 reales) |
 | 4 | RLS usa la misma función; otra cuenta no lee ni escribe datos globales | `tests/db/organizations.test.ts`, `platform-operator.test.ts` |
 | 5 | Tabla de operadores ilegible e inescribible para la aplicación | idem; `tests/db/audit-permissions.test.ts` |
 | 6 | Si el correo cambia, el acceso se pierde | `platform-operator.test.ts` |
@@ -84,7 +84,7 @@ Países con validación de documento y teléfono: Costa Rica (cédula física, j
 | 16 | Cada migración con reversión probada | `tests/db/platform-rollback.test.ts` (baja, verifica, vuelve a subir; idempotente) |
 | 17 | Funciones nuevas sin ejecución para el rol público | `audit-permissions.test.ts` (ampliada) |
 
-Comandos: `npm run typecheck`, `npm run lint`, `npx vitest run`, y el recorrido con navegador (ver `scripts/verify-platform-local.mjs`).
+Comandos: `npm run typecheck`, `npm run lint`, `npx vitest run`, y el recorrido con navegador (ver `scripts/verify/platform-local.mjs`).
 
 ## 6. Limitaciones y pendientes
 
