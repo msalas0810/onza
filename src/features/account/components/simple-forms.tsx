@@ -38,13 +38,14 @@ export function ResendConfirmation({
           {state}
         </p>
       )}
-      <Link className="link-button" href="/acceso">
+      <Link className="link-button" href={`/acceso?modo=crear&next=${encodeURIComponent(next)}`}>
         Usar otro correo
       </Link>
     </>
   );
 }
-export function RecoverForm() {
+export function RecoverForm({ next = "/" }: { next?: string }) {
+  const back = `/acceso?modo=entrar${next !== "/" ? `&next=${encodeURIComponent(next)}` : ""}`;
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,7 +56,7 @@ export function RecoverForm() {
           Si {email} tiene una cuenta, te enviamos un enlace para crear una
           contraseña nueva.
         </p>
-        <Link className={buttonClass({ variant: "secondary" })} href="/acceso">
+        <Link className={buttonClass({ variant: "secondary" })} href={back}>
           Volver al acceso
         </Link>
       </div>
@@ -67,7 +68,7 @@ export function RecoverForm() {
         e.preventDefault();
         setBusy(true);
         await browserDb().auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth/callback?next=/restablecer`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`/restablecer?next=${encodeURIComponent(next)}`)}`,
         });
         setSent(true);
         setBusy(false);
@@ -84,13 +85,13 @@ export function RecoverForm() {
       <Button type="submit" loading={busy}>
         Enviar enlace
       </Button>
-      <Link className="link-button" href="/acceso">
+      <Link className="link-button" href={back}>
         Volver
       </Link>
     </form>
   );
 }
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ next = "/" }: { next?: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -114,7 +115,7 @@ export function ResetPasswordForm() {
                 ? "La contraseña es muy débil. Usá una más larga y difícil de adivinar."
                 : "No pudimos guardar la contraseña. Si llegaste por un enlace, pedí uno nuevo desde Recuperar contraseña.",
           );
-        router.replace("/");
+        router.replace(next);
         router.refresh();
       }}
     >

@@ -108,10 +108,10 @@ else {
   const context = await newContext();
   const page = await context.newPage();
   await page.goto(`${BASE}/acceso`, { waitUntil: "networkidle" });
-  await page.getByText("Continuar con correo").first().click();
-  await page.locator('input[autocomplete="username"]').fill(customer.email);
-  await page.locator('input[autocomplete="current-password"]').fill(customer.password);
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.getByLabel("Correo o @usuario").fill(customer.email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(customer.password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/acceso"), { timeout: 30000 }).catch(() => undefined);
   check("D · el cliente inicia sesión con correo", !page.url().includes("/acceso"), page.url().replace(BASE, ""));
   await page.goto(`${BASE}/cuenta`, { waitUntil: "networkidle" });

@@ -102,10 +102,13 @@ export function Checkout({
   accounts = false,
   member = false,
   profiled = false,
+  demo = true,
 }: {
   accounts?: boolean;
   member?: boolean;
   profiled?: boolean;
+  /** Pagos de demostración (siempre, mientras no haya proveedor real): se dice en la confirmación. */
+  demo?: boolean;
 }) {
   const cart = useCart();
   const router = useRouter();
@@ -623,7 +626,9 @@ export function Checkout({
         {/* Onza no cobra en línea: una sola indicación compacta, acá en la confirmación. */}
         <p className="no-charge">
           <Lock size={16} aria-hidden="true" />
-          Pagás en el local. No pedimos tarjeta.
+          {demo
+            ? "Demostración: Onza no cobra nada. Pagás en el local con tus medios; no pedimos tarjeta."
+            : "Pagás en el local. No pedimos tarjeta."}
         </p>
         {!profiled && (
           <>
@@ -659,7 +664,7 @@ export function Checkout({
         </p>
         {accounts && !member && (
           <p className="muted t-label">
-            <Link href="/acceso?next=%2Fcheckout">Crea tu cuenta</Link> y acumula puntos con tus compras. Es opcional.
+            <Link href="/acceso?modo=crear&next=%2Fcheckout">Creá tu cuenta</Link> y acumulá puntos con tus compras. Es opcional.
           </p>
         )}
         {activeOrder && (

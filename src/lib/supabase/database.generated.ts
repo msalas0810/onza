@@ -930,8 +930,8 @@ export type Database = {
           user_id: string;
           full_name: string;
           username: string;
-          phone_country: string;
-          phone_e164: string;
+          phone_country: string | null;
+          phone_e164: string | null;
           phone_verified: boolean;
           birth_date: string;
           adult_declared: boolean;
@@ -944,13 +944,15 @@ export type Database = {
           updated_at: string;
           avatar_path: string | null;
           favorite_drink: string | null;
+          first_name: string | null;
+          last_name: string | null;
         };
         Insert: {
           user_id: string;
           full_name: string;
           username: string;
-          phone_country: string;
-          phone_e164: string;
+          phone_country?: string | null;
+          phone_e164?: string | null;
           phone_verified?: boolean;
           birth_date: string;
           adult_declared?: boolean;
@@ -963,13 +965,15 @@ export type Database = {
           updated_at?: string;
           avatar_path?: string | null;
           favorite_drink?: string | null;
+          first_name?: string | null;
+          last_name?: string | null;
         };
         Update: {
           user_id?: string;
           full_name?: string;
           username?: string;
-          phone_country?: string;
-          phone_e164?: string;
+          phone_country?: string | null;
+          phone_e164?: string | null;
           phone_verified?: boolean;
           birth_date?: string;
           adult_declared?: boolean;
@@ -982,6 +986,8 @@ export type Database = {
           updated_at?: string;
           avatar_path?: string | null;
           favorite_drink?: string | null;
+          first_name?: string | null;
+          last_name?: string | null;
         };
         Relationships: [];
       };
@@ -1483,6 +1489,15 @@ export type Database = {
       outing_rsvp: { Args: { outing: string; status: string }; Returns: Json };
       outing_vote: { Args: { outing: string; venue: string }; Returns: Json };
       outings_list: { Args: Record<never, never>; Returns: Json };
+      username_available: { Args: { p_username: string }; Returns: string };
+      login_email_for_username: {
+        Args: { p_username: string };
+        Returns: string | null;
+      };
+      password_login_guard: {
+        Args: { p_identifier_hash: string; p_ip_hash: string; p_kind: string };
+        Returns: string;
+      };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

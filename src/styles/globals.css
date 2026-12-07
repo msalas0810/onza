@@ -177,6 +177,45 @@ time {
 .stack.tight {
   gap: var(--onza-space-8);
 }
+
+/* ---------- Alta en tres pasos (onboarding) ---------- */
+.onboarding-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--onza-space-8);
+}
+.onboarding-progress span {
+  height: 4px;
+  border-radius: var(--onza-radius-pill);
+  background: var(--onza-border);
+  transition: background var(--onza-motion-state) ease;
+}
+.onboarding-progress span[data-state="done"],
+.onboarding-progress span[data-state="current"] {
+  background: var(--onza-brand);
+}
+.onboarding h2:focus {
+  outline: none;
+}
+.onboarding h2:focus-visible {
+  outline: 3px solid var(--onza-focus);
+  outline-offset: 4px;
+}
+.username-status {
+  min-height: 20px;
+  margin: calc(-1 * var(--onza-space-8)) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--onza-space-4);
+  font-size: var(--onza-type-caption-size);
+  color: var(--onza-text-muted);
+}
+.username-status[data-state="available"] {
+  color: var(--onza-success-text);
+}
+.username-status[data-state="taken"] {
+  color: var(--onza-danger-text);
+}
 .stack.loose {
   gap: var(--onza-space-32);
 }
