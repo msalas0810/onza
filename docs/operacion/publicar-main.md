@@ -20,6 +20,8 @@ El nombre del Worker (`onza-branch-preview`) es histórico y se mantiene porque 
      - la variable de repositorio `DEV_PREVIEW_DEPLOY_ENABLED=true`;
      - el environment `branch-preview` con `main` permitido en *Deployment branches*;
      - los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en ese environment.
+
+     **Hoy (7 dic 2026) GitHub lo rechaza:** «Branch "main" is not allowed to deploy to branch-preview due to environment protection rules». Hasta que alguien con permisos agregue `main` en *Settings → Environments → branch-preview → Deployment branches*, se publica con el camino de abajo.
    - **A mano o desde una sesión de Claude Code**, con `main` actualizado y sin cambios locales:
 
      ```sh
@@ -27,6 +29,8 @@ El nombre del Worker (`onza-branch-preview`) es histórico y se mantiene porque 
      npm run cf:deploy:demo           # wrangler con sesión de Cloudflare (npx wrangler login)
      npm run cf:deploy:demo:session   # detrás del proxy de una sesión de Claude Code: estáticos por KV
      ```
+
+     En una sesión de Claude Code no hace falta ningún token: el script pone uno de relleno para wrangler y el proxy inyecta el real.
 
 5. **Comprobar el commit publicado.** `curl -s https://onza-branch-preview.onza.workers.dev/api/health` tiene que devolver `"commit": "<SHA de main>"`. Si no coincide, no se publicó.
 6. **Prueba de humo.** `BASE=https://onza-branch-preview.onza.workers.dev EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs` recorre invitado, cliente, barra, pago simulado y cancelación. Las credenciales de prueba van por entorno (`QA_CUSTOMER_*`, `QA_STAFF_*`), nunca en el repo.
@@ -52,3 +56,5 @@ El nombre del Worker (`onza-branch-preview`) es histórico y se mantiene porque 
   - credenciales expuestas rotadas (PEN-025, PEN-051).
 - AGENTS.md prohíbe lanzar producción con accesos de demo o pagos simulados.
 - `deploy-workers.yml` (production) solo corre a mano y está bloqueado hasta entonces.
+
+**Ramas remotas:** limpieza pendiente con comandos listos en [`ramas.md`](ramas.md).

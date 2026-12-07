@@ -22,6 +22,8 @@ const env = {
   VERIFY_SUPABASE_KEY: "1",
   NODE_USE_ENV_PROXY: "1",
 };
+// Detrás del proxy de la sesión, wrangler no arranca sin un token en el entorno: va uno de relleno y el proxy pone el real.
+if (process.env.HTTPS_PROXY && !env.CLOUDFLARE_API_TOKEN) env.CLOUDFLARE_API_TOKEN = "lo-reemplaza-el-proxy";
 const run = (cmd, args, extra = {}) => execFileSync(cmd, args, { stdio: "inherit", env: { ...env, ...extra } });
 
 run("node", ["scripts/deploy/assert-demo.mjs"]);
@@ -30,12 +32,11 @@ const kv = JSON.parse(
   readFileSync("wrangler.session.jsonc", "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"),
 ).env.demo.kv_namespaces[0].id;
 if (!env.CLOUDFLARE_ACCOUNT_ID) {
-  const res = await fetch("https://api.cloudflare.com/client/v4/accounts", {
-    headers: env.CLOUDFLARE_API_TOKEN ? { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` } : {},
-  });
-  const accounts = (await res.json()).result ?? [];
+  // En un proceso hijo: el fetch de Node solo usa el proxy si NODE_USE_ENV_PROXY estaba puesto al arrancar.
+  const lookup = `fetch("https://api.cloudflare.com/client/v4/accounts",{headers:process.env.CLOUDFLARE_API_TOKEN?{Authorization:"Bearer "+process.env.CLOUDFLARE_API_TOKEN}:{}}).then(r=>r.json()).then(j=>console.log(JSON.stringify((j.result??[]).map(a=>a.id))))`;
+  const accounts = JSON.parse(execFileSync("node", ["-e", lookup], { encoding: "utf8", env }).trim().split("\n").at(-1));
   if (accounts.length !== 1) throw new Error("No se pudo deducir la cuenta de Cloudflare: definí CLOUDFLARE_ACCOUNT_ID.");
-  env.CLOUDFLARE_ACCOUNT_ID = accounts[0].id;
+  env.CLOUDFLARE_ACCOUNT_ID = accounts[0];
 }
 run("node", ["scripts/deploy/upload-assets-kv.mjs"], { CF_KV_NAMESPACE_ID: kv });
 run("npx", ["--no-install", "wrangler", "deploy", "-c", "wrangler.session.jsonc", "--env", "demo"]);
