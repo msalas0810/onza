@@ -15,11 +15,13 @@ import {
   roleLabel,
   type StaffRole,
 } from "@/features/team/server/staff-context";
+import { workingBars } from "@/features/team/staff-entry";
 import { serverDb } from "@/lib/supabase/server";
 import { ConfigurationState } from "@/components/ui/configuration-state";
 import { LogoutButton } from "@/features/account/components/account-actions";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Tus locales · Onza equipo" };
 export default async function Page() {
   const db = await serverDb();
   const {
@@ -35,10 +37,12 @@ export default async function Page() {
   if (state?.kind === "customer") redirect("/sesion-activa?want=equipo");
   if (state?.mustChangePassword) redirect("/equipo/clave");
   const { person } = await personFor(db, user);
-  const { data: memberships, error } = await db
+  const { data: allMemberships, error } = await db
     .from("memberships")
     .select("venue_id,role");
-  const ids = (memberships ?? []).map((m) => m.venue_id);
+  // Solo los locales donde esta persona puede trabajar (Empleado o Administrador); la membresía inerte `onza` no cuenta.
+  const memberships = workingBars(allMemberships);
+  const ids = memberships.map((m) => m.venue_id);
   const { data: venues } = ids.length
     ? await db.from("venues").select("*").in("id", ids).order("name")
     : { data: [] };
@@ -59,7 +63,7 @@ export default async function Page() {
         {venues && venues.length > 0 ? (
           <div className="stack">
             {venues.map((venue) => {
-              const role = (memberships ?? []).find(
+              const role = memberships.find(
                 (m) => m.venue_id === venue.id,
               )?.role as StaffRole;
               const status = venueStatus(venue);
@@ -89,11 +93,9 @@ export default async function Page() {
                     <div className="venue-pick-actions">
                       <Link
                         className={buttonClass({ block: true })}
-                        href={
-                          admin ? `/admin/${venue.id}` : `/staff/${venue.id}`
-                        }
+                        href={`/staff/${venue.id}`}
                       >
-                        {admin ? "Administrar" : "Abrir barra"}
+                        Abrir barra
                       </Link>
                       {admin && (
                         <Link
@@ -101,9 +103,9 @@ export default async function Page() {
                             variant: "secondary",
                             block: true,
                           })}
-                          href={`/staff/${venue.id}`}
+                          href={`/admin/${venue.id}`}
                         >
-                          Abrir barra
+                          Administrar
                         </Link>
                       )}
                     </div>
@@ -116,10 +118,16 @@ export default async function Page() {
           <EmptyState
             icon={Store}
             title="Tu acceso está pendiente"
-            action={<LogoutButton to="/equipo/acceso" label="Salir" />}
+            action={
+              <LogoutButton to="/equipo/acceso" label="Salir y probar con otra cuenta" />
+            }
           >
-            Todavía no tenés locales asignados. Pedile al administrador de tu
-            local que te dé acceso.
+            Todavía no tenés ninguna barra asignada
+            {person.email ? <> con <strong>{person.email}</strong></> : null}.
+            <br />
+            Para trabajar, el administrador de tu local tiene que invitarte
+            desde Administración → Equipo, con este mismo correo. Cuando lo
+            haga, volvé a entrar.
           </EmptyState>
         )}
         {platform && (

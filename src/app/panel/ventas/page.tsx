@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { staffHome } from "@/features/team/server/staff-home";
 import { loadPanel } from "@/lib/platform/panel-session";
 import { PanelShell } from "@/features/platform/components/panel-shell";
 import { CsvButton } from "@/features/platform/components/csv-button";
@@ -12,7 +14,8 @@ const ALLOWED = ["owner", "admin", "ops_manager", "analyst", "venue_manager"];
 export default async function Page({ searchParams }: { searchParams: Promise<{ empresa?: string; local?: string; desde?: string; hasta?: string }> }) {
   const sp = await searchParams;
   const { db, orgs, org, venue } = await loadPanel("/panel/ventas", sp);
-  if (!org) return null;
+  // Personal de un local sin empresa: no hay nada que mostrar acá, va a su espacio en vez de una pantalla en blanco.
+  if (!org) redirect(await staffHome(undefined, "admin"));
   if (!ALLOWED.includes(org.role))
     return <PanelShell active="ventas" orgs={orgs} org={org} venueId={venue?.id}><h1>Ventas y finanzas</h1><p>Su rol no incluye los reportes financieros.</p></PanelShell>;
   const from = sp.desde && DAY.test(sp.desde) ? sp.desde : "";

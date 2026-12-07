@@ -90,3 +90,19 @@
     order: 1;
   }
 }
+
+/* Pantallas angostas: solo el ícono (44×44) para no tapar el nombre, la marca ni «Salir» de las cabeceras. */
+@media (max-width: 640px) {
+  .toggle {
+    width: var(--onza-size-touch-min);
+    justify-content: center;
+    padding: 0;
+  }
+  .toggle > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}

@@ -262,6 +262,7 @@ time {
   color: inherit;
   text-decoration: none;
   flex: none;
+  min-height: var(--onza-size-touch-min);
 }
 .brand img {
   height: 22px;
@@ -1690,6 +1691,22 @@ a.vcard:focus-visible {
   font-size: var(--onza-type-caption-size);
   color: var(--onza-text-muted);
   white-space: nowrap;
+}
+.shdr .who-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--onza-space-8);
+  min-height: var(--onza-size-touch-min);
+  color: inherit;
+  text-decoration: none;
+}
+.shdr .who-switch .who-text {
+  display: grid;
+  min-width: 0;
+}
+.shdr .who-switch svg {
+  flex: none;
+  color: var(--onza-text-muted);
 }
 .shdr .sep {
   width: 1px;

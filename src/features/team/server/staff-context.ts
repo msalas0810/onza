@@ -1,5 +1,6 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
+import { workingBars } from "../staff-entry";
 import { requireVenue } from "@/lib/supabase/guards";
 import { errorCode } from "@/lib/errors";
 import type { Venue } from "@/features/catalog/server/queries";
@@ -52,7 +53,7 @@ export async function personFor(
       email: user.email ?? null,
       role,
     } satisfies StaffPerson,
-    venueCount: memberships?.length ?? 0,
+    venueCount: workingBars(memberships).length,
   };
 }
 
