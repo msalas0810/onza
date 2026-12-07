@@ -1,4 +1,6 @@
-# Entorno demo aislado (sandbox)
+# Entorno demo aislado (sandbox) · histórico
+
+> **Histórico (2026-12-07).** El Worker `onza-sandbox` y su base `pedidos` siguen en la cuenta, pero el repo ya no tiene el entorno `sandbox` ni un camino para publicarlo: no recibe cambios. La demo que se mantiene es https://onza-branch-preview.onza.workers.dev, desde `main` ([`operacion/publicar-main.md`](operacion/publicar-main.md)), y la local es `npm run demo:local` ([`desarrollo-local.md`](desarrollo-local.md)). Retirar `onza-sandbox` lo decide el dueño de la cuenta.
 
 Un solo Worker, una base de Supabase propia y datos ficticios, para probar los cuatro roles con un clic. **Nada de esto toca los
 portales reales ni producción.**

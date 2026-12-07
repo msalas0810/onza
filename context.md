@@ -134,7 +134,7 @@ Nunca verificado: teléfono físico, cámara, sonido, vibración, push, lector d
 
 ## 13. Fuentes faltantes o renombradas
 
-- **Renombrados en `d474420` (2026-11-29):** `Onza-Product-Blueprint-v3.md` → `docs/producto/blueprint.md`; `docs/02-arquitectura.md` → `docs/arquitectura.md`; `docs/03-bac-y-pagos.md` → `docs/pagos-bac.md`; `docs/Onza-Portales.md` → `docs/portales.md`; `docs/Onza-*` de negocio → `docs/negocio/*`; auditoría → `docs/seguridad/auditoria.md`; runbook → `docs/operacion/runbook.md`.
+- **Renombrados en `d474420` (2026-11-29):** `Onza-Product-Blueprint-v3.md` → `docs/producto/blueprint.md`; `docs/02-arquitectura.md` → `docs/arquitectura.md`; `docs/03-bac-y-pagos.md` → `docs/pagos-bac.md`; `docs/portales.md` → `docs/portales.md`; `docs/Onza-*` de negocio → `docs/negocio/*`; auditoría → `docs/seguridad/auditoria.md`; runbook → `docs/operacion/runbook.md`.
 - **Borrados en `d474420`:** `docs/plan-v1.md`, `design/maquetas-v1/`, `docs/implementation-status.md`, `docs/01`, `04`, `05`, `Onza-UX-v2.md`, `docs/Onza-Guia-tecnica.md` (el README lo enlaza), `docs/evidence/`.
 - **Nunca versionado:** `design/bocetos/` (AGENTS.md dice que está en el historial: es incorrecto).
 - **No encontrado:** el `context.md` «adjunto» mencionado en la sesión del 2026-12-06; cualquier mención de Kiopos en el repo.

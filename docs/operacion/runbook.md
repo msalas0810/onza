@@ -1,6 +1,6 @@
 # Onza · Runbook de operación (borrador de la auditoría)
 
-21 de noviembre de 2026 · rama `audit/seguridad-escala`. Breve a propósito: qué mirar, qué hacer y cuándo escalar. Todo lo que dice «medido» sale de `docs/Onza-Auditoria-seguridad-y-escala.md` y de `docs/evidence/audit/`; lo demás son señales a vigilar, no resultados.
+21 de noviembre de 2026 · rama `audit/seguridad-escala`. Breve a propósito: qué mirar, qué hacer y cuándo escalar. Todo lo que dice «medido» sale de `docs/seguridad/auditoria.md` y de `docs/evidence/audit/`; lo demás son señales a vigilar, no resultados.
 
 ## 1. Señales y dónde mirarlas
 

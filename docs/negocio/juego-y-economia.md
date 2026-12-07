@@ -69,7 +69,7 @@ Los archivos gráficos se suben aparte: carpeta pública de la app (`public/avat
 
 - Sin permisos directos de `anon`/`authenticated` sobre ninguna tabla nueva; todo pasa por funciones `security definer` que validan cuenta, rol, edad y saldo.
 - Las funciones internas (`private.*`) no son ejecutables desde el cliente (excepto los predicados de RLS).
-- **Los triggers de economía nunca bloquean un pedido**: ante un error dejan una señal `trigger_error` y el pedido sigue. (El cashback sí es transaccional con el cobro, por diseño: ver `docs/loyalty.md`.)
+- **Los triggers de economía nunca bloquean un pedido**: ante un error dejan una señal `trigger_error` y el pedido sigue. (El cashback sí es transaccional con el cobro, por diseño: ver `docs/negocio/fidelizacion.md`.)
 - Cuentas laborales y de equipo no participan; invitados tampoco.
 
 ## Pantallas
