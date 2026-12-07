@@ -143,6 +143,21 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-07-04 · Perezoso y perezosa como personaje base del avatar (PNG)
+
+- **Fecha y hora:** 2026-12-07 (America/Costa_Rica)
+- **Persona:** Manu (admin.choliempresas)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/elegant-meitner-wk46m1` (desde `dev`, `690574b`) · ver `git log`
+- **Qué cambió:** el avatar ya no dibuja el muñeco provisional: muestra el perezoso (`body = "a"`) o la perezosa (`body = "b"`) según el cuerpo guardado, sin migración (la columna ya aceptaba esos valores). Se recortaron de la hoja «Male & Female Sloth States» 8 PNG transparentes (2 géneros × 4 estados: sober, tipsy, drunk, very-drunk) en `public/avatars/base/`. `AvatarView` acepta `state` (por defecto `sober`; los otros tres quedan listos, sin lógica que los active). El selector «Complexión A/B» pasó a «Perezoso / Perezosa» y se quitó el selector de tono de piel, que no aplica a un sprite fijo (`base.skin` se sigue guardando).
+- **Archivos clave:** `src/features/game/components/avatar-view.tsx`, `avatar-editor.tsx`, `src/features/social-ui/studio.tsx`, `public/avatars/base/*.png`.
+- **Verificado:** `tsc --noEmit` y `eslint` sobre lo tocado sin errores; render real en Chromium de los dos sprites sober sobre fondo oscuro.
+- **No verificado:** pantalla `/avatar` y `/tienda` en el navegador con sesión; `vitest` completo (no terminó en 100 s en la sesión); iPhone.
+- **Decisiones:** la segunda imagen (tienda de accesorios) no se usó como base: sus dos perezosos ya llevan gorra, lentes y bebida pintados. Servirá de referencia cuando se carguen los artículos (PEN-021). Los PNG salen de JPG generados: el recorte deja un borde irregular y algún resto gris bajo el brazo en `male-very-drunk`; conviene reemplazarlos por los originales con transparencia. Las piezas equipadas siguen siendo las formas provisionales de 120×160 y no calzan sobre el nuevo cuerpo hasta tener diseños definitivos.
+- **Pendientes / siguiente paso:** originales con fondo transparente; decidir cuándo usar los estados (¿por tragos de la noche?); ajustar la alineación de las piezas al nuevo base.
+
+---
+
 ### D-2026-12-07-03 · Correo verificado probado en vivo con el enlace real, recuperación, y bloqueos exactos de lo que falta
 
 - **Fecha y hora:** 2026-12-07 08:20 a 09:30 (America/Costa_Rica)
