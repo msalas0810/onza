@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Social en cuatro secciones** (D-2026-12-07-04, `c9a0b55`): Amigos, Explorar, Juego y Avatar. Antes: **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | Social (D-2026-12-07-04): aplicar la migración 061 en `onza-dev` solo con autorización, y probar en iPhone real. Después: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Social (D-2026-12-07-04): la migración 061 ya está en `onza-dev`. Probar el ranking Costa Rica con datos reales y en iPhone real. Después: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -163,13 +163,13 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
   - `npx vitest run` con tests/db social-national, social-game y audit-permissions, más tests/platform, lib, social y game: 20 archivos, 185 pruebas, todas en verde.
   - `tests/e2e/social.spec.ts` contra el demo local (`npm run demo:local -- --social`), viewport 390×844: 9/9 en verde sobre datos limpios.
   - Capturas móviles de /juego, /juego?ranking=costa-rica, /bares y /avatar: sin errores de consola.
+- **Aplicado en `onza-dev` (2026-12-07, mismo día):** migración 061 registrada como `20261207215757` (`social_national_board`). Su archivo en el repo se llama `202612070061_social_national_board.sql`; el número de versión de la base difiere del nombre del archivo, igual que con la 053. Comprobado: la función existe, es `security definer`, anon no tiene EXECUTE y authenticated sí.
 - **No verificado:**
-  - La migración 061 no está aplicada en `onza-dev`.
   - El ranking Costa Rica con personas reales opt-in (solo se vio el estado vacío).
   - Safari de iPhone, Google login y la demo pública (la demo estable tiene Social apagado).
   - La suite e2e no es idempotente: necesita reiniciar el demo local antes de cada corrida.
 - **Decisiones:** Costa Rica usa solo datos de quienes aceptaron aparecer, sin clasificar por alcohol. Las rutas viejas (`/ranking`, `/tienda`) redirigen para no romper enlaces.
-- **Pendientes / siguiente paso:** aplicar la 061 en `onza-dev` tras autorización explícita; probar en iPhone real; decidir si Costa Rica se expone en la demo.
+- **Pendientes / siguiente paso:** probar el ranking Costa Rica con datos reales y en iPhone real; decidir si Costa Rica se expone en la demo.
 
 ### D-2026-12-07-03 · Correo verificado probado en vivo con el enlace real, recuperación, y bloqueos exactos de lo que falta
 
