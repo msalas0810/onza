@@ -24,7 +24,8 @@ export const guestOrdersAllowed = (
   env: Record<string, string | undefined> = process.env,
 ) => env.GUEST_ORDERS === "true";
 
-const COMMERCE = /^\/(v|cart|checkout|orders|bares)(\/|$)|^\/$/;
+/** `/bares` ya no es compra: es Explorar dentro de Social y pide cuenta como el resto (D-2026-12-07-05). */
+const COMMERCE = /^\/(v|cart|checkout|orders)(\/|$)|^\/$/;
 /**
  * Cuenta registrada sin perfil: lo único que puede abrir antes de completar el alta es su cuenta (para cerrar sesión). Todo lo
  * demás la lleva a /onboarding con el destino guardado, y al terminar vuelve ahí (el QR de una mesa incluido).
