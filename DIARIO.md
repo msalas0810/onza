@@ -40,7 +40,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Campo | Valor |
 | --- | --- |
 | Rama vigente de trabajo | **Dos ramas permanentes** (D-2026-12-07-01): `main` = demo estable, la única que se publica; `dev` = desarrollo local y lo social. Ramas `feat/…`/`fix/…` desde `main` (demo) o `dev` (experimental); después de cada merge a `main`, PR `main → dev`. Guía: `CONTRIBUTING.md`, `docs/desarrollo-local.md` |
-| `main` | **2026-12-07:** `ad54756` (PR #29, squash) + la PR de D-2026-12-07-02; ver `git log`. Migraciones 001–057, 059 y 060 (la 058 está en `dev`). Publicada y probada en vivo (D-2026-12-07-02). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
+| `main` | **2026-12-07:** `8fce0b8` (#29 + #30) + la PR de D-2026-12-07-03; ver `git log`. Migraciones 001–057, 059 y 060 (la 058 está en `dev`). Publicada y probada en vivo (D-2026-12-07-02 y -03). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`ad54756` el 2026-12-07; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). Guía: `docs/operacion/publicar-main.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01). Falta la **058** (solo `dev`). La próxima migración es la **061** |
@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | `dev` al día con `main` (PR `main → dev`). Acciones de Manu: PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-015 (SMTP), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -68,7 +68,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-012 | Actividad y amigos: 027 aplicada (D-2026-11-27-05). Falta cargar coordenadas verificadas (Picnic no tiene), elegir proveedor de mapa base si se quieren calles, probar amistad entre dos cuentas en el demo y revisar si el mínimo de 5 personas sube a 10. Ver `docs/Onza-Noche-decisiones.md` §4 | 2026-11-27 |
 | PEN-013 | Decidir sobre las ramas no integradas: `claude/cool-hawking-4i6xag` y `claude/affectionate-fermat-s2u74m` (dos versiones de entrada como invitado; chocan con el acceso obligatorio del blueprint §0), `claude/kind-cannon-4gv720` (fidelización sin interfaz) y `feat/mapa-interactivo` (otro mapa, con editor y zoom). Sus migraciones 025/026 chocan en número con las aplicadas: habría que renumerarlas | 2026-11-27 |
 | PEN-014 | Production no tiene `SUPABASE_SERVICE_ROLE_KEY` (el Preview anterior tampoco): el alta de cuentas del equipo (`/api/team`) no funciona en el demo publicado. Decidir si se carga | 2026-11-27 |
-| PEN-015 | Registro con correo: el alta exige confirmación y el correo integrado de Supabase está en su límite (429 `over_email_send_rate_limit`). Salida inmediata: Dashboard → Authentication → Sign In / Providers → Email → apagar «Confirm email». Salida de lanzamiento: SMTP propio con dominio verificado y volver a encenderlo (la recuperación de contraseña también lo necesita) | 2026-11-27 |
+| PEN-015 | **Correo de Auth sin SMTP propio** (actualizado D-2026-12-07-03). El enlace de confirmación y el de recuperación ya funcionan en vivo con `token_hash`, pero el correo no sale: Supabase sin SMTP solo entrega al equipo (400 `email_address_invalid` para otras direcciones, 429 por límite) y nunca envió una confirmación en `onza-dev`. Arreglo (Dashboard, una persona): *Authentication → Emails → SMTP Settings* con Resend, Postmark o SES y dominio verificado; plantillas *Confirm signup* y *Reset password* con `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup` o `recovery` (ver `docs/operacion/publicar-main.md`). Mientras tanto, nadie fuera del equipo puede crear una cuenta con correo en la demo; Google y el invitado sí funcionan | 2026-11-27 |
 | PEN-016 | Antes de lanzar: acuerdo, menú y precios reales por local (Picnic sigue con menú, mesas y plano inventados); textos legales revisados; rotar o borrar las cuentas `DEMO_*` y los pedidos de prueba; proyecto de producción separado de `onza-dev`; definir cómo se cobra (Onza no cobra) | 2026-11-27 |
 | PEN-017 | Workers con la configuración unificada (`onza-preview` / `onza`): sin desplegar. Faltan secretos, URLs de Auth, medir el CPU por petición con `wrangler tail` (tope Free: 10 ms) y correr los verificadores contra el preview. Si Free no alcanza, decide Manu | 2026-11-27 |
 | PEN-018 | Las cuentas `DEMO_*` tienen contraseñas más débiles que lo que pide `.env.example`. Se resuelve al rotarlas (PEN-025) | 2026-11-27 |
@@ -142,6 +142,55 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-07-03 · Correo verificado probado en vivo con el enlace real, recuperación, y bloqueos exactos de lo que falta
+
+- **Fecha y hora:** 2026-12-07 08:20 a 09:30 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-07-01)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:**
+  - [#31](https://github.com/msalas0810/onza/pull/31) fusionó `main` en `dev` como `f08d2c1` (merge commit, CI verde);
+  - esta entrada va en `claude/stoic-carson-tlm3bc`, reiniciada desde `main` `8fce0b8`, por PR a `main`.
+- **Qué cambió:**
+  - `docs/operacion/publicar-main.md` explica el arreglo exacto del correo de Auth: SMTP propio y plantillas con `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=…`.
+  - Sin cambios de código.
+- **Verificado (en vivo contra `8fce0b8`, Playwright, sesiones separadas):**
+  - **Cómo se armó el enlace:**
+    - El correo no sale (ver No verificado), así que se usó el mismo enlace que llevaría.
+    - Cuenta QA creada por SQL sin confirmar, con su token de confirmación como lo guarda Supabase (`sha224(correo+otp)` en `confirmation_token` y en `auth.one_time_tokens`).
+    - La verificación la hace el propio Supabase (`verifyOtp`) desde `/auth/callback`.
+  - **Alta:**
+    1. Sin confirmar, entrar → 403 `EMAIL_NOT_CONFIRMED` y la pantalla «Revisá tu correo», con el destino de la mesa 7 de Picnic.
+    2. El enlace abierto en otro navegador (como otro dispositivo) confirma y abre `/onboarding?next=/v/picnic?spot=…07`.
+    3. Los tres pasos llevan de vuelta a la mesa 7.
+    4. En la base, `email_confirmed_at` quedó lleno y el token de confirmación consumido (0 restantes).
+    5. El mismo enlace otra vez → `/acceso?error=enlace&next=…`, con el aviso «El enlace venció o ya se usó» y el destino intacto.
+    6. Entrar con el @usuario nuevo → 200.
+  - **Recuperación:**
+    1. El enlace (formato real de `simple-forms.tsx`: `/auth/callback?next=/restablecer?next=…`) abre `/restablecer` con el destino.
+    2. La contraseña nueva se guarda y vuelve a la mesa 7.
+    3. En otro navegador, la contraseña vieja → 401 y la nueva → 200.
+  - **Antes, en esta tarea:** el humo completo (D-2026-12-07-02) se repitió contra `8fce0b8`, todo en verde.
+  - **Evidencia de otros puntos de la tarea:**
+    - **Recuperación de `74d8fca`:** sus tres archivos (`context.md`, `docs/negocio/panel-del-dueno.md`, `DIARIO.md`) están en `main`.
+    - **Lo social en `dev`:**
+      - `dev` tiene la 058 y `main` no;
+      - `src/lib/social-flag.ts` lo apaga salvo `ONZA_SOCIAL=true`;
+      - el `dev` fusionado corrió con `npm run demo:local -- --social --prod`: entrar con @usuario, `/amigos`, `/juego` y `/v/picnic` respondieron 200 sin alertas.
+  - Credenciales y capturas QA: fuera del repo.
+- **No verificado:**
+  - **Que el correo llegue a una bandeja.**
+    - En la historia de `onza-dev` nunca se envió una confirmación (`confirmation_sent_at` vacío en todas las cuentas).
+    - Correos de prueba → 400 `email_address_invalid`; después, 429 `over_email_send_rate_limit`.
+    - Supabase sin SMTP propio solo entrega al equipo. No se usó ningún correo personal.
+    - Arreglo: PEN-015.
+  - **El enlace por defecto de Supabase (`{{ .ConfirmationURL }}`, PKCE)** solo sirve en el mismo navegador. Por eso la plantilla debe usar `token_hash`. La API de administración responde 401 con la credencial de la sesión: la plantilla la cambia una persona.
+  - **Tarjeta o Apple Pay alojados o tokenizados:**
+    - no hay proveedor ni sandbox configurado;
+    - `BacPaymentProvider` responde `PROVIDER_NOT_CONFIGURED` a propósito;
+    - lo que falta está en `docs/pagos-bac.md`: acuerdo con el adquirente que cubra alcohol y plataforma, manual y sandbox, checkout alojado o tokenización (SAQ A), Merchant ID de Apple con dominio propio (PEN-006).
+  - **Ramas:** el proxy de la sesión solo deja empujar la rama de la sesión. Respondió 403 a las etiquetas, a la API `git/refs` y a `--delete`. Comandos listos en `docs/operacion/ramas.md` (PEN-060).
+- **Pendientes / siguiente paso:** acciones de Manu en PEN-015, PEN-059, PEN-060, PEN-046 y PEN-026; después, R1 del panel del dueño.
 
 ### D-2026-12-07-02 · `main` publicada y probada en vivo: cuenta, @usuario, invitado, barra, retiro con QR, dueño y aislamiento
 
