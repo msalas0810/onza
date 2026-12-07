@@ -64,6 +64,7 @@ const MIGRATIONS = [
   "202612030057_bar_availability.sql",
   "202612030058_presence_nobody_hides_friends.sql",
   "202612030059_order_cancel_note.sql",
+  "202612060060_account_login.sql",
 ];
 const TABLES = new Set([
   "venues",
@@ -224,6 +225,8 @@ const sessionFor = (person) => ({
   refresh_token: `r.${person.id}`,
   user: userJson(person),
 });
+// user_metadata que la app guarda con auth.updateUser({ data }) (p. ej. el borrador del alta). En memoria, como Supabase lo mezcla.
+const metadata = new Map();
 const userJson = (p) => ({
   id: p.id,
   aud: "authenticated",
@@ -232,7 +235,7 @@ const userJson = (p) => ({
   email_confirmed_at: new Date().toISOString(),
   is_anonymous: false,
   app_metadata: { provider: "email" },
-  user_metadata: { full_name: p.name },
+  user_metadata: { full_name: p.name, ...metadata.get(p.id) },
   created_at: new Date().toISOString(),
 });
 
@@ -386,6 +389,8 @@ export async function startShim({ port = 54321, host = "127.0.0.1", quiet = true
             });
           passwords.set(person.id, json.password);
         }
+        if (json.data && typeof json.data === "object")
+          metadata.set(person.id, { ...metadata.get(person.id), ...json.data });
         return send(res, 200, userJson(person));
       }
       if (url.pathname === "/auth/v1/token") {

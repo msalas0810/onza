@@ -89,7 +89,7 @@ Manu pidió examinar Onza tal como está, dejar **un solo repo y una sola versi�
    - `scripts/check-kit.py`
    - `design/maquetas-v1/`
    - `docs/evidence/` (18 MB)
-   - `fixtures/demo-data.json`, si el shim deja de usarlo, y `fixtures/real-venues.json` junto con `scripts/seed-real-venues.mjs`
+   - `fixtures/demo-data.json`, si el shim deja de usarlo, y `fixtures/real-venues.json` junto con `scripts/demo/seed-real-venues.mjs`
    - `features/loyalty/components-loyalty-admin.placeholder`
 2. **Mover:**
    - `Onza-Product-Blueprint-v3.md` → `docs/producto/blueprint.md`, actualizando las referencias en `AGENTS.md` y `src/lib/access-policy.ts`.
@@ -156,7 +156,7 @@ Manu pidió examinar Onza tal como está, dejar **un solo repo y una sola versi�
 
 | Rol | Cuenta | Qué demuestra |
 | --- | --- | --- |
-| Mega admin | `mega@onza.test` (operador demo agregado con `scripts/platform/add-operator.mjs`) y la cuenta real del operador con Google | Alta de empresa, local e invitaciones; finanzas; refrescar demo |
+| Mega admin | `mega@onza.test` (operador demo agregado con `scripts/db/add-operator.mjs`) y la cuenta real del operador con Google | Alta de empresa, local e invitaciones; finanzas; refrescar demo |
 | Dueño, «Grupo Picnic» | `dueno.picnic@onza.test` | Panel de empresa con 1 local |
 | Barra Picnic | `barra.picnic@onza.test` | Cola en tiempo real, mapa con pin, entrega con QR |
 | Dueño, «Norte Hospitality» | `dueno.norte@onza.test` | Empresa con 2 locales (Sala Norte y Patio Central) |
@@ -171,7 +171,7 @@ Manu pidió examinar Onza tal como está, dejar **un solo repo y una sola versi�
   - Patio Central, en San Pedro.
   - Club Cero, en Los Yoses, cerrado.
 
-  Cada uno tiene un menú de 8–12 productos con ilustración y precio. Reusar los bloques de `supabase/seed.sql` y `scripts/generate-product-illustrations.mjs`.
+  Cada uno tiene un menú de 8–12 productos con ilustración y precio. Reusar los bloques de `supabase/seed.sql` y `scripts/demo/generate-product-illustrations.mjs`.
 - **Empresas:** 2 organizaciones con `is_demo=true` y los locales asignados. Cierra PEN-029 para los datos demo.
 - **Historial:** pedidos entregados de los últimos 14 días, unos 150 por local con horas pico realistas. Así «Resumen», «Ventas» y «Finanzas» muestran curvas reales. Insertar por las RPC o con SQL directo marcado como demo, nunca saltando los triggers de montos.
 - **Actividad (`npm run demo:refresh`, `scripts/demo/refresh.mjs`):** check-ins de la multitud y los amigos (por 3 h, con compartir encendido para amigos):
@@ -268,7 +268,7 @@ Manu pidió examinar Onza tal como está, dejar **un solo repo y una sola versi�
 
 ## Etapa 9 · Backend, pruebas y CI
 
-- **CI:** que `scripts/configure-local.mjs` encienda `staff_password_login` en la base efímera. Así `tests/e2e/helpers/auth.ts` (`loginStaff`) vuelve a pasar. Borrar `tests/e2e/hosted-ux.spec.ts`, que apunta al preview viejo.
+- **CI:** que `scripts/dev/configure-local.mjs` encienda `staff_password_login` en la base efímera. Así `tests/e2e/helpers/auth.ts` (`loginStaff`) vuelve a pasar. Borrar `tests/e2e/hosted-ux.spec.ts`, que apunta al preview viejo.
 - **Pruebas nuevas:**
   - Migraciones 045 y 046 (flag, guarda de `demo_enabled`, `demo_refresh_activity` solo para el operador, `platform_venue_assign_org`).
   - Enrutador `/inicio`.
@@ -280,7 +280,7 @@ Manu pidió examinar Onza tal como está, dejar **un solo repo y una sola versi�
   2. Social con calor visible y amigos.
   3. Mega admin: crea una empresa, un local y un dueño con contraseña, y ese dueño entra.
   4. Logout desde cada shell.
-- **Revisión:** `/code-review` y `/simplify` sobre el diff de cada etapa, y `npm run audit:secrets` (`scripts/audit/scan-secrets`).
+- **Revisión:** `/code-review` y `/simplify` sobre el diff de cada etapa, y `npm run audit:secrets` (`scripts/audit/scan-secrets.mjs`).
 - **Advisors de Supabase** (security y performance) después de 045 y 046: documentar lo aceptado.
 
 ## Etapa 10 · Despliegue: una URL en Cloudflare

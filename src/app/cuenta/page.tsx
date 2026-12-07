@@ -83,7 +83,7 @@ export default async function Page() {
               </div>
               <div>
                 <dt>Teléfono</dt>
-                <dd>{profile.phone_e164} · privado</dd>
+                <dd>{profile.phone_e164 ? `${profile.phone_e164} · privado` : "Sin teléfono"}</dd>
               </div>
             </dl>
             <p className="hint">

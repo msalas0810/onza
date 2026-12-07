@@ -9,14 +9,15 @@ Documento único de ubicaciones. Si cambia algo de lo que sigue, se cambia acá 
 | Código de la app | `src/` | Next.js |
 | Migraciones SQL y semillas | `supabase/migrations/`, `supabase/seed.sql` | Supabase, pruebas (PGlite), servidor de verificación |
 | Pruebas | `tests/` (unidad e integración, PGlite), `tests/e2e/` (Playwright) | `npm test`, `npm run test:e2e` |
-| Scripts de verificación y medición | `scripts/` (`verify-*.mjs`, `measure-*.mjs`, `local-shim/`) | A mano, contra el servidor de verificación local |
-| Auditoría de seguridad y escala | `scripts/audit/` (Postgres real aislado, concurrencia, migraciones, carga, secretos), `supabase/ops/` (operaciones que NO son migraciones), `docs/Onza-Auditoria-seguridad-y-escala.md`, `docs/Onza-Runbook-operacion.md`, evidencia en `docs/evidence/audit/` | A mano; `scripts/audit/pg.mjs` explica el requisito (Postgres embebido fuera del repo) |
-| Marca | `brand/svg/` (fuente de los SVG), `brand/fonts/` (Inter + licencia) | `scripts/check-kit.py` |
+| Scripts | `scripts/{dev,db,deploy,demo,verify,audit,lib,local-shim}` | `npm run …` (ver `package.json`) |
+| Despliegue | `wrangler.jsonc` (entornos `demo` y `production`), `wrangler.session.jsonc` + `cloudflare/session-worker.js` (desde una sesión de Claude Code, estáticos por KV), `config/demo.public.json`, `.github/workflows/deploy-demo.yml` | Camino único: `docs/operacion/publicar-main.md` |
+| Desarrollo local | `scripts/dev/demo-local.mjs`, `scripts/local-shim/`, `supabase/config.toml` | `docs/desarrollo-local.md` |
+| Auditoría de seguridad y escala | `scripts/audit/` (Postgres real aislado, concurrencia, migraciones, carga, secretos), `supabase/ops/` (operaciones que NO son migraciones), `docs/seguridad/auditoria.md`, `docs/operacion/runbook.md` | A mano; `scripts/audit/pg.mjs` explica el requisito (Postgres embebido fuera del repo) |
+| Marca | `brand/svg/` (fuente de los SVG), `brand/fonts/` (Inter + licencia) | Runtime (copia en `public/brand/`) |
 | Copia pública de marca y fuentes | `public/brand/`, `public/fonts/` | Runtime |
-| Tokens de diseño | `design/tokens.json` → `design/tokens.css` (generado con `scripts/generate-tokens.py`) | Estilos |
-| Maquetas vigentes de diseño | `design/maquetas-v1/` | Revisión de diseño |
-| Documentación vigente | `docs/`, `DIARIO.md`, `Onza-Product-Blueprint-v3.md`, `AGENTS.md`, `CLAUDE.md` | Personas y agentes |
-| Evidencia versionada | `docs/evidence/` | Referencia de verificaciones previas |
+| Tokens de diseño | `design/tokens.json` → `design/tokens.css` (generado con `scripts/dev/generate-tokens.py`) | Estilos |
+| Documentación vigente | `docs/` (producto en `docs/producto/blueprint.md`), `DIARIO.md`, `context.md`, `AGENTS.md`, `CLAUDE.md` | Personas y agentes |
+| Capturas y evidencia de pruebas | Fuera del repo (las genera Playwright en `test-results/`, ignorado) | Se citan en `DIARIO.md` |
 
 ## Videos de acceso (los únicos que carga el runtime)
 
@@ -30,7 +31,7 @@ Un solo MP4 por carga. Ambos tienen el índice (`moov`) al inicio, así que empi
 
 ## Fuera del repo (no se versiona)
 
-Originales de grabación, HTML de mockups aprobados, capturas de referencias de terceros, ZIP y PDF antiguos, transcripciones y capturas privadas. Se archivan en una carpeta local de archivo con un manifiesto de rutas originales, SHA-256 y motivo. Quien lo necesite lo pide al dueño del proyecto; no se suben al repo. Los bocetos antiguos de `design/bocetos/` están en el historial de git (antes del commit de higiene de noviembre de 2026).
+Originales de grabación, HTML de mockups aprobados, capturas de referencias de terceros, ZIP y PDF antiguos, transcripciones y capturas privadas. Se archivan en una carpeta local de archivo con un manifiesto de rutas originales, SHA-256 y motivo. Quien lo necesite lo pide al dueño del proyecto; no se suben al repo. Los bocetos y maquetas antiguos (`design/bocetos/`, `design/maquetas-v1/`) y `docs/evidence/` se retiraron en `d474420`; lo que estuvo versionado sigue en el historial de git.
 
 ## Generados e ignorados
 

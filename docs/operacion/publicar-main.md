@@ -1,56 +1,60 @@
-# Publicar `main`: qué está listo y qué falta
+# Publicar `main` (camino único)
 
-Estado al 2026-12-03. **No se publicó nada en producción.** Este archivo es la entrega preparada para que una persona autorizada
-decida. Verificá cada dato antes de actuar: variables y paneles cambian.
+**URL estable de la demo:** https://onza-branch-preview.onza.workers.dev. Sirve `main` contra la base `onza-dev`, con pagos de demostración (`PAYMENT_PROVIDER=mock`, `REAL_PAYMENTS_ENABLED=false`) y lo social apagado. Es una demo, no producción: no se cobra nada y no hay usuarios reales.
 
-## Qué se publicaría
+El nombre del Worker (`onza-branch-preview`) es histórico y se mantiene porque guarda los secretos de la app. En `wrangler.jsonc` es el entorno `demo`.
 
-El `main` actual: el servicio de barra, con lo social apagado (`ONZA_SOCIAL` sin definir) y pagos `mock`.
+## Pasos
 
-Comprobado:
+1. **PR a `main`** con CI en verde: `checks`, `supabase-integration`, `workers` y `security`.
+2. **Migraciones primero.** Si el PR trae una migración (siempre aditiva, regla R4), se aplica a `onza-dev` **antes** de publicar el código:
+   1. Respaldo de la base.
+   2. `npx supabase db push --linked --dry-run`.
+   3. Aplicar la migración.
+   4. Confirmar con `list_migrations` o `select version from supabase_migrations.schema_migrations`.
 
-- CI completa en cada PR (checks, Supabase local con la noche cargada, build de Workers, seguridad).
-- Contra una base **sin** 057 ni 059 (como la alojada), en el simulador: pedir, rechazar, aceptar, retirar y administrar funcionan sin
-  errores. El empleado no ve «Agotados» (administración sí) y la hoja de rechazo no promete que el cliente vea el motivo.
+   `main` nunca se adelanta a la base.
+3. **Merge** (squash).
+4. **Publicar.** Dos caminos equivalentes; los dos empiezan con `scripts/deploy/assert-demo.mjs`, que frena si no es `main`, si no apunta a `onza-dev` o si los pagos no son simulados.
+   - **GitHub Actions:** `.github/workflows/deploy-demo.yml` corre en cada push a `main`. Necesita:
+     - la variable de repositorio `DEV_PREVIEW_DEPLOY_ENABLED=true`;
+     - el environment `branch-preview` con `main` permitido en *Deployment branches*;
+     - los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en ese environment.
 
-- En la vista previa, contra `onza-dev` (`main` `1540f79`): un invitado pide y cancela; Mega Admin responde 404; sin violaciones de CSP.
-  Ese entorno tiene lo social encendido.
+     **Hoy (7 dic 2026) GitHub lo rechaza:** «Branch "main" is not allowed to deploy to branch-preview due to environment protection rules». Hasta que alguien con permisos agregue `main` en *Settings → Environments → branch-preview → Deployment branches*, se publica con el camino de abajo.
+   - **A mano o desde una sesión de Claude Code**, con `main` actualizado y sin cambios locales:
 
-No comprobado: este `main` alojado con sesiones de cliente y barra (faltan las variables `QA_*`), ni en un teléfono físico.
+     ```sh
+     git switch main && git pull
+     npm run cf:deploy:demo           # wrangler con sesión de Cloudflare (npx wrangler login)
+     npm run cf:deploy:demo:session   # detrás del proxy de una sesión de Claude Code: estáticos por KV
+     ```
 
-## Base de datos
+     En una sesión de Claude Code no hace falta ningún token: el script pone uno de relleno para wrangler y el proxy inyecta el real.
 
-| Migración | Qué habilita | Sin ella |
-| --- | --- | --- |
-| 057 `bar_availability` | El empleado agota y devuelve productos | No se le ofrece |
-| 059 `order_cancel_note` | El cliente lee por qué la barra canceló | No se muestra ni se promete |
-| 058 (solo `dev`) | «Nadie» oculta también ante amistades | Un «Estoy acá» ya compartido sigue visible |
+5. **Comprobar el commit publicado.** `curl -s https://onza-branch-preview.onza.workers.dev/api/health` tiene que devolver `"commit": "<SHA de main>"`. Si no coincide, no se publicó.
+6. **Prueba de humo.** `BASE=https://onza-branch-preview.onza.workers.dev EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs` recorre invitado, cliente, barra, pago simulado y cancelación. Las credenciales de prueba van por entorno (`QA_CUSTOMER_*`, `QA_STAFF_*`), nunca en el repo.
+7. **Sincronizar `dev`:** PR `main → dev` (merge commit) con CI en verde.
 
-Las tres son aditivas (R4): se pueden aplicar antes de publicar y el código anterior sigue funcionando. Antes: respaldo y
-`npx supabase db push --linked --dry-run`. Aplicarlas lo decide una persona autorizada.
+**Volver atrás:** `npx wrangler rollback --env demo` publica la versión anterior del Worker. Las migraciones no se revierten: son aditivas y el código anterior sigue funcionando con ellas.
 
-## Bloqueos exactos
+## Configuración del Worker (una vez, ya hecha)
 
-**Cloudflare Workers** (workflow `Deploy Workers`, hoy se salta en cada push a `main`):
+- **Secretos:**
+  - Se cargan con `node scripts/deploy/configure-workers-secrets.mjs --env demo --origin https://onza-branch-preview.onza.workers.dev`.
+  - El Worker necesita `SUPABASE_SERVICE_ROLE_KEY`, `PICKUP_TOKEN_ENCRYPTION_KEY`, `PICKUP_TOKEN_KEY_VERSION`, `GOOGLE_CLIENT_ID` y `APP_ORIGIN`. Sin `APP_ORIGIN` todos los POST responden 403.
+- **Variables públicas de compilación:** salen de `config/demo.public.json`, con la URL de `onza-dev` y su clave **publicable**. `scripts/deploy/load-public-env.mjs` rechaza claves secretas.
+- **Supabase → Authentication → URL Configuration:** la URL estable tiene que estar en *Redirect URLs* (`https://onza-branch-preview.onza.workers.dev/**`). Sin eso, los enlaces de confirmación y de recuperación caen en la *Site URL*.
 
-1. No existe la variable de repositorio `CLOUDFLARE_DEPLOY_ENABLED=true`. Crearla hace que **cada** push a `main` publique.
-2. No existe la variable `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` que usa su build (sí está `NEXT_PUBLIC_SUPABASE_URL`).
-3. Falta confirmar los secretos de cada Worker (`scripts/deploy/configure-workers-secrets.mjs`; la clave de retiro tiene que ser la
-   misma del despliegue actual o los tickets abiertos no se leen). Ver PEN-017.
+## Qué falta para cobrar o para producción
 
-**Vercel** (`onza-demo.vercel.app`): `vercel.json` desactiva el despliegue por Git, así que sigue sirviendo código anterior
-(`/juego` y `/interno` dan 404; `/design-system` está visible). Según `DIARIO.md`, apunta a una base atrasada (044): publicar el código
-actual ahí exigiría poner esa base al día (045 en adelante), cosa que no revisé. Decidir si se retira o se actualiza.
+- **Pagos reales:** ver «Para cobrar de verdad hace falta» en [`../pagos-bac.md`](../pagos-bac.md).
+- **Producción:**
+  - proyecto Supabase separado de `onza-dev` (PEN-016);
+  - dominio propio;
+  - entorno `production` de `wrangler.jsonc` con `DEMO_MODE` apagado;
+  - credenciales expuestas rotadas (PEN-025, PEN-051).
+- AGENTS.md prohíbe lanzar producción con accesos de demo o pagos simulados.
+- `deploy-workers.yml` (production) solo corre a mano y está bloqueado hasta entonces.
 
-**Antes de usuarios reales**, en cualquiera de los dos: proyecto Supabase de producción separado de `onza-dev` (PEN-016), rotar las
-credenciales expuestas (PEN-025, PEN-051) y acuerdo de pagos (PEN-006). Con pagos `mock` no se cobra.
-
-## Pasos, cuando se autorice (Workers, entorno `preview` primero)
-
-1. Respaldo y aplicar 057 y 059.
-2. Cargar variables y secretos del entorno `preview`.
-3. Ejecutar `Deploy Workers` a mano con `target: preview` (requiere el paso 1 de los bloqueos).
-4. `BASE=<url> EXPECT_COMMIT=<sha> node scripts/verify/preview.mjs`, con las variables `QA_*` para probar cliente y barra.
-5. Recorrer `docs/demo-cinco-minutos.md` en un teléfono y una computadora. Recién entonces, `target: production`.
-
-**Volver atrás:** publicar la versión anterior del Worker (`npx wrangler rollback --env <entorno>`). Las migraciones no se revierten.
+**Ramas remotas:** limpieza pendiente con comandos listos en [`ramas.md`](ramas.md).

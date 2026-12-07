@@ -15,7 +15,7 @@ export function JoinRewards({ next }: { next: string }) {
       </p>
       <Link
         className={buttonClass({ variant: "secondary", size: "sm" })}
-        href={`/acceso?next=${encodeURIComponent(next)}`}
+        href={`/acceso?modo=crear&next=${encodeURIComponent(next)}`}
       >
         Crear cuenta
       </Link>

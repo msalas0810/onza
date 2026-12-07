@@ -19,11 +19,11 @@ Cada migración es aditiva (R4), tiene su reversión probada dos veces (`tests/d
 
 ## Verificación
 - `vitest run`: 80 archivos, todas las pruebas pasan; `tsc` y `eslint` sin errores.
-- En vivo (`scripts/verify-comercial-live.mjs`, sesiones reales en `onza-dev`): de dos pedidos simultáneos por la última unidad solo uno entra; anular devuelve la unidad; un pedido anticipado entra a la cola 15 minutos antes; hora fuera de ventana y local sin la opción se rechazan; el operador con sesión de Google entra a `/onza`, el mismo correo sin sesión de Google y un cliente no.
+- En vivo (`scripts/verify/comercial-live.mjs`, sesiones reales en `onza-dev`): de dos pedidos simultáneos por la última unidad solo uno entra; anular devuelve la unidad; un pedido anticipado entra a la cola 15 minutos antes; hora fuera de ventana y local sin la opción se rechazan; el operador con sesión de Google entra a `/onza`, el mismo correo sin sesión de Google y un cliente no.
 - Los tres Workers se publicaron de nuevo (assets en KV) y las rutas nuevas responden en el portal que les corresponde y 404 en los demás.
 
 ## Pendientes reales
-1. **Google (único paso de Manu):** autorizar los tres orígenes en el cliente OAuth (ver `docs/Onza-Portales.md`).
+1. **Google (único paso de Manu):** autorizar los tres orígenes en el cliente OAuth (ver `docs/portales.md`).
 2. **Pagos reales y conciliación bancaria:** requieren el manual y el acuerdo de BAC. Hoy: mock, reembolso total y conciliación interna (cobrado vs. reembolsado vs. comisión).
 3. **Reembolso parcial:** no existe; solo total.
 4. **Facturación electrónica fiscal (Hacienda):** las facturas de la 040 son internas, sin validez fiscal.

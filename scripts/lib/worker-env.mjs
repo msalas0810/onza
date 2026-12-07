@@ -64,7 +64,7 @@ export function workerSecrets(local, { origin, serviceRole = false }) {
     new URL(origin).origin !== origin
   )
     throw new Error(
-      "--origin debe ser un origen https sin ruta, por ejemplo https://onza-preview.<cuenta>.workers.dev",
+      "--origin debe ser un origen https sin ruta, por ejemplo https://onza-branch-preview.onza.workers.dev",
     );
   const key = local.PICKUP_TOKEN_ENCRYPTION_KEY ?? "";
   if (Buffer.from(key, "base64").length !== 32)
