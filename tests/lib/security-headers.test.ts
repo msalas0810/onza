@@ -49,4 +49,12 @@ describe("cabeceras de seguridad", () => {
     const policy = securityHeaders(prod).find((h) => h.key === "Permissions-Policy")?.value;
     expect(policy).toBe("camera=(self), microphone=(), geolocation=(self)");
   });
+  it("por defecto nadie puede enmarcar la app; las pantallas del Mega Admin solo el mismo origen", () => {
+    const deny = securityHeaders(prod);
+    expect(deny.find((h) => h.key === "X-Frame-Options")?.value).toBe("DENY");
+    expect(directives(contentSecurityPolicy(prod))["frame-ancestors"]).toEqual(["'none'"]);
+    const same = securityHeaders(prod, "same-origin");
+    expect(same.find((h) => h.key === "X-Frame-Options")?.value).toBe("SAMEORIGIN");
+    expect(directives(same.find((h) => h.key === "Content-Security-Policy")!.value)["frame-ancestors"]).toEqual(["'self'"]);
+  });
 });

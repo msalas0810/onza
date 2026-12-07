@@ -34,7 +34,10 @@ export function assetOrigins(value: string | undefined): string[] {
     .filter((origin) => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin));
 }
 
-export function contentSecurityPolicy(env: Env = process.env): string {
+/** Quién puede enmarcar la página. Por defecto nadie; las pantallas del Mega Admin solo las puede enmarcar el mismo origen (vista de revisión). */
+export type FrameMode = "deny" | "same-origin";
+
+export function contentSecurityPolicy(env: Env = process.env, frame: FrameMode = "deny"): string {
   const supabase = supabaseOrigins(env.NEXT_PUBLIC_SUPABASE_URL);
   const dev = env.NODE_ENV !== "production";
   const list = (...items: string[]) => items.filter(Boolean).join(" ");
@@ -50,17 +53,17 @@ export function contentSecurityPolicy(env: Env = process.env): string {
     `media-src 'self' blob: data:`,
     `worker-src 'self' blob:`,
     `manifest-src 'self'`,
-    `frame-ancestors 'none'`,
+    frame === "same-origin" ? `frame-ancestors 'self'` : `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
     `object-src 'none'`,
   ].join("; ");
 }
 
-export function securityHeaders(env: Env = process.env): Header[] {
+export function securityHeaders(env: Env = process.env, frame: FrameMode = "deny"): Header[] {
   return [
     { key: "X-Content-Type-Options", value: "nosniff" },
-    { key: "X-Frame-Options", value: "DENY" },
+    { key: "X-Frame-Options", value: frame === "same-origin" ? "SAMEORIGIN" : "DENY" },
     // Con `no-referrer` el botón de Google (GSI) no recibe el origen de la página y responde «The given origin is not allowed for
     // the given client ID» aunque el origen esté registrado. Entre sitios solo se envía el origen (nunca ruta ni parámetros).
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -71,6 +74,6 @@ export function securityHeaders(env: Env = process.env): Header[] {
     { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
     // El botón de Google abre una ventana emergente que responde por postMessage: `same-origin` la rompería.
     { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-    { key: "Content-Security-Policy", value: contentSecurityPolicy(env) },
+    { key: "Content-Security-Policy", value: contentSecurityPolicy(env, frame) },
   ];
 }

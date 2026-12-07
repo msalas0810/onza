@@ -12,6 +12,11 @@ const config: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders(),
       },
+      // Solo el Mega Admin puede enmarcarse desde el mismo origen (Revisión visual). El resto sigue con DENY.
+      {
+        source: "/admin/:path*",
+        headers: securityHeaders(process.env, "same-origin"),
+      },
     ];
   },
 };

@@ -39,7 +39,7 @@ const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
  * necesariamente «cuenta del equipo» del modelo anterior, así que esta decisión por tipo de cuenta no se les aplica.
  * `/admin/<uuid>` (administrador de un local) NO entra acá: sigue siendo del equipo del local.
  */
-const OWN_GATE = /^\/admin(\/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento|pedidos|clientes|historial|negocios|economia|avatares|moderacion)(\/[A-Za-z0-9-]+)*)?$|^\/panel(\/[A-Za-z0-9_-]+)*$/;
+const OWN_GATE = /^\/admin(\/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento|pedidos|clientes|historial|negocios|economia|avatares|moderacion|revision-ui)(\/[A-Za-z0-9-]+)*)?$|^\/panel(\/[A-Za-z0-9_-]+)*$/;
 
 const ONZA_PAGES = /^\/onza(\/[a-z]+)?$/;
 
