@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Receipt, ShoppingBag, User, Users } from "lucide-react";
+import { SOCIAL_PATH, SOCIAL_TABS } from "@/features/social-ui/nav";
 import { useCart } from "@/features/orders/cart-store";
 import { BrandMark } from "./primitives";
 import { ConnectionBanner } from "./connection-banner";
@@ -85,6 +86,18 @@ export function AppHeader({ social = false }: { social?: boolean }) {
 export function CustomerNavigation({ social = false }: { social?: boolean }) {
   const path = usePathname();
   if (OWN_FRAME.test(path) || FOCUSED.test(path)) return null;
+  // Dentro de Social, la barra inferior es la de sus cuatro secciones. Fuera, la de siempre.
+  if (social && SOCIAL_PATH.test(path))
+    return (
+      <nav className="bnav" aria-label="Social">
+        {SOCIAL_TABS.map(({ href, match, label, Icon }) => (
+          <Link key={href} href={href} aria-current={match.test(path) ? "page" : undefined}>
+            <Icon size={20} aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </nav>
+    );
   return (
     <nav className="bnav" aria-label="Principal">
       {visible(social).map(({ href, match, label, Icon }) => (

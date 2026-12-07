@@ -13,6 +13,8 @@ async function login(page: Page, email: string) {
 }
 const note = (page: Page) => page.locator(".sx-note[data-tone=ok], .sx-note[data-tone=danger]");
 test.describe.configure({ mode: "serial" });
+// Social se usa en el celular: la barra inferior de cuatro secciones solo existe debajo de 1024 px.
+test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 
 test("Amigos: solicitud, aceptación, «Estoy acá» y regalo con la regla real de la base", async ({ browser }) => {
   const a = await (await browser.newContext()).newPage();
@@ -20,9 +22,9 @@ test("Amigos: solicitud, aceptación, «Estoy acá» y regalo con la regla real 
   await login(a, "valeria@correo.demo");
   await login(b, "diego@correo.demo");
   await a.goto("/amigos");
-  await expect(a.getByRole("navigation", { name: "Secciones de Amigos y Juego" })).toBeVisible();
+  await expect(a.getByRole("navigation", { name: "Social" }).getByRole("link", { name: "Explorar" })).toBeVisible();
   await a.getByPlaceholder("@usuario").fill("diegor");
-  await a.getByRole("button", { name: "Enviar" }).click();
+  await a.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(note(a)).toContainText("Solicitud enviada a @diegor");
   await b.goto("/amigos");
   await b.getByRole("button", { name: "Aceptar" }).first().click();
@@ -46,7 +48,8 @@ test("Juego: nivel, saldos, accesos y logros reales", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "@tomasq" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Tus saldos" })).toContainText("Avatar Coins");
   await expect(page.getByRole("region", { name: "Tus saldos" })).toContainText("Cashback");
-  for (const name of ["Mi avatar", "Tienda", "Ranking", "Mapa de bares", "Drink Stories", "Amigos"]) await expect(page.getByRole("navigation", { name: "Accesos" }).getByRole("link", { name })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Social" }).getByRole("link", { name: "Avatar" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Ranking" }).getByRole("link", { name: "Costa Rica" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Logros" })).toBeVisible();
 });
 
@@ -61,7 +64,7 @@ test("Mi avatar: el cambio de base se guarda en la base", async ({ page }) => {
 
 test("Tienda: probar sin comprar y reglas reales de precio, nivel y exclusivos", async ({ page }) => {
   await login(page, "tomas@correo.demo");
-  await page.goto("/tienda");
+  await page.goto("/avatar?vista=tienda");
   const items = page.locator("article.sx-item");
   const exclusive = items.filter({ hasText: "Sombrero exclusivo" });
   await expect(exclusive.getByText(/Exclusivo/)).toBeVisible();
@@ -76,8 +79,12 @@ test("Tienda: probar sin comprar y reglas reales de precio, nivel y exclusivos",
 
 test("Ranking, mapa de bares e historias cargan con datos reales", async ({ page }) => {
   await login(page, "valeria@correo.demo");
-  await page.goto("/ranking");
+  await page.goto("/juego?ranking=amigos");
   await expect(page.getByRole("list", { name: "Clasificación" })).toContainText("Vos");
+  await page.goto("/juego?ranking=costa-rica");
+  await expect(page.getByRole("heading", { name: "Ranking" })).toBeVisible();
+  // Next deja un anunciador de rutas vacío con role=alert: solo cuenta una alerta con texto.
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveCount(0);
   await page.goto("/bares");
   await expect(page.getByText(/Desbloqueaste \d+ de \d+ bares/)).toBeVisible();
   await page.locator(".sx-pin").first().click();

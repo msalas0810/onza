@@ -14,7 +14,7 @@ const BODIES = [["a", "Complexión A"], ["b", "Complexión B"]] as const;
 type Msg = { tone: "ok" | "danger"; text: string } | null;
 
 /** Editor del avatar: base, piezas que ya tenés y privacidad. Vista previa inmediata; la base confirma cada cambio. */
-export function AvatarStudio({ me }: { me: AvatarMe }) {
+export function AvatarStudio({ me, view = "avatar" }: { me: AvatarMe; view?: "avatar" | "inventario" }) {
   const router = useRouter();
   const [base, setBase] = useState(me.base);
   const [equipped, setEquipped] = useState(me.equipped);
@@ -43,15 +43,18 @@ export function AvatarStudio({ me }: { me: AvatarMe }) {
     <div className="sx-stack">
       <div className="sx-hero sx-sticky"><AvatarView card={{ base, equipped }} size={170} label="Vista previa de tu avatar" /></div>
       {msg && <Note tone={msg.tone}>{msg.text}</Note>}
+      {view === "avatar" && (
       <section className="sx-card sx-stack sx-tight" aria-labelledby="base-t">
         <h2 id="base-t" className="sx-h">Base</h2>
         <div className="sx-row sx-wrap" role="group" aria-label="Tono de piel">{SKINS.map(([id, color]) => <button key={id} className="sx-swatch" style={{ background: color }} aria-pressed={base.skin === id} aria-label={`Tono ${id.slice(-1)}`} disabled={busy} onClick={() => changeBase({ ...base, skin: id })} />)}</div>
         <div className="sx-row sx-wrap" role="group" aria-label="Complexión">{BODIES.map(([id, label]) => <button key={id} className="sx-chip" aria-pressed={base.body === id} disabled={busy} onClick={() => changeBase({ ...base, body: id })}>{label}</button>)}</div>
       </section>
+      )}
+      {view === "inventario" && (
       <section className="sx-stack sx-tight" aria-labelledby="items-t">
-        <h2 id="items-t" className="sx-h">Tus piezas</h2>
+        <h2 id="items-t" className="sx-h">Inventario</h2>
         <nav className="sx-nav" aria-label="Categorías">{SLOTS.map((s) => <button key={s} className="sx-chip" aria-pressed={slot === s} onClick={() => setSlot(s)}>{SLOT_LABELS[s]}{me.owned.some((o) => o.category === s) ? "" : " ·"}</button>)}</nav>
-        {owned.length === 0 ? <p className="sx-empty">No tenés piezas de {SLOT_LABELS[slot].toLowerCase()}. Conseguilas en la <a href="/tienda">tienda</a>.</p> : (
+        {owned.length === 0 ? <p className="sx-empty">No tenés piezas de {SLOT_LABELS[slot].toLowerCase()}. <a href="/avatar?vista=tienda">Ir a la tienda</a></p> : (
           <div className="sx-items">
             {equipped[slot] && <button className="sx-item sx-btn-ghost" style={{ cursor: "pointer", color: "inherit", font: "inherit" }} disabled={busy} onClick={() => equip(slot, null)}>Quitar {SLOT_LABELS[slot].toLowerCase()}</button>}
             {owned.map((o) => {
@@ -66,6 +69,8 @@ export function AvatarStudio({ me }: { me: AvatarMe }) {
           </div>
         )}
       </section>
+      )}
+      {view === "avatar" && (
       <section className="sx-card sx-stack sx-tight" aria-labelledby="priv-t">
         <h2 id="priv-t" className="sx-h">Privacidad</h2>
         <label className="sx-field"><span>Quién puede ver que estás en un bar</span>
@@ -74,6 +79,7 @@ export function AvatarStudio({ me }: { me: AvatarMe }) {
           </select></label>
         <label className="sx-check"><input type="checkbox" checked={rankings} disabled={busy} onChange={(e) => { const prev = rankings; setRankings(e.target.checked); run({ action: "privacy", presence, showInRankings: e.target.checked }, "Privacidad guardada.", () => setRankings(prev)); }} /><span><strong>Aparecer en el ranking de cada bar</strong><span className="sx-muted sx-sm sx-block">Si lo apagás, no aparecés en las clasificaciones por local.</span></span></label>
       </section>
+      )}
     </div>
   );
 }

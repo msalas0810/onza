@@ -1,26 +1,15 @@
-import Link from "next/link";
+import { Compass, Gamepad2, Palette, Users } from "lucide-react";
 
-const LINKS = [
-  { href: "/amigos", label: "Amigos" },
-  { href: "/actividad", label: "Costa Rica" },
-  { href: "/historias", label: "Drink Stories" },
-  { href: "/bares", label: "Mapa de bares" },
-  { href: "/ranking", label: "Ranking" },
-  { href: "/juego", label: "Juego" },
-  { href: "/avatar", label: "Mi avatar" },
-  { href: "/tienda", label: "Tienda" },
+/** Las cuatro secciones de Social. Se muestran en la barra inferior mientras se navega dentro de Social. */
+export const SOCIAL_TABS = [
+  { href: "/amigos", label: "Amigos", Icon: Users, match: /^\/(amigos|historias)(\/|$)/ },
+  { href: "/bares", label: "Explorar", Icon: Compass, match: /^\/bares(\/|$)/ },
+  { href: "/juego", label: "Juego", Icon: Gamepad2, match: /^\/(juego|ranking)(\/|$)/ },
+  { href: "/avatar", label: "Avatar", Icon: Palette, match: /^\/(avatar|tienda)(\/|$)/ },
 ] as const;
 
-/** Navegación entre las secciones de Amigos y Juego. */
-export function SocialNav({ current }: { current: (typeof LINKS)[number]["href"] }) {
-  return (
-    <nav className="sx-nav" aria-label="Secciones de Amigos y Juego">
-      {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={l.href === current ? "page" : undefined}>{l.label}</Link>
-      ))}
-    </nav>
-  );
-}
+/** Rutas que pertenecen a Social: aquí la barra inferior cambia a las cuatro secciones. */
+export const SOCIAL_PATH = /^\/(amigos|historias|bares|juego|ranking|avatar|tienda)(\/|$)/;
 
 /** Etapa visual del avatar según el nivel real (sin efecto en reglas ni puntos). */
 export const STAGES = [

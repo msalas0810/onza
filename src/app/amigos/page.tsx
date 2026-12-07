@@ -4,7 +4,6 @@ import { errorMessage } from "@/lib/errors";
 import { ReferralCard } from "@/features/social/components/referral-card";
 import { AmigosHome } from "@/features/social-ui/amigos-home";
 import { DrinksView } from "@/features/social-ui/drinks-view";
-import { SocialNav } from "@/features/social-ui/nav";
 import { OutingsView } from "@/features/social-ui/outings-view";
 import { loadAmigos, loadDrinks, loadOutings } from "@/features/social-ui/server/data";
 import "@/features/social-ui/social-ui.css";
@@ -46,7 +45,6 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="page sx">
       <div className="sx-stack">
-        <SocialNav current="/amigos" />
         <nav className="sx-nav" aria-label="Amigos">
           {VIEWS.map((v) => <Link key={v.id} className="sx-chip" href={v.id === "inicio" ? "/amigos" : `/amigos?vista=${v.id}`} aria-current={v.id === view ? "page" : undefined}>{v.label}</Link>)}
         </nav>
