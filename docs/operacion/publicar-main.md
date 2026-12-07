@@ -44,6 +44,12 @@ El nombre del Worker (`onza-branch-preview`) es histórico y se mantiene porque 
   - Se cargan con `node scripts/deploy/configure-workers-secrets.mjs --env demo --origin https://onza-branch-preview.onza.workers.dev`.
   - El Worker necesita `SUPABASE_SERVICE_ROLE_KEY`, `PICKUP_TOKEN_ENCRYPTION_KEY`, `PICKUP_TOKEN_KEY_VERSION`, `GOOGLE_CLIENT_ID` y `APP_ORIGIN`. Sin `APP_ORIGIN` todos los POST responden 403.
 - **Variables públicas de compilación:** salen de `config/demo.public.json`, con la URL de `onza-dev` y su clave **publicable**. `scripts/deploy/load-public-env.mjs` rechaza claves secretas.
+- **Correo de Auth (pendiente, PEN-015):**
+  - Sin SMTP propio, Supabase solo entrega a direcciones del equipo y con límite por hora: el alta de cualquier otra persona falla con 400 `email_address_invalid` o 429.
+  - Para arreglarlo:
+    1. *Authentication → Emails → SMTP Settings*: un proveedor (Resend, Postmark o SES) con dominio verificado.
+    2. Plantillas *Confirm signup* y *Reset password*: el enlace en formato `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup` (para recuperación, `type=recovery`). `{{ .RedirectTo }}` ya es `<origen>/auth/callback?next=<destino>`, que la app manda en el alta y en la recuperación. Con `token_hash`, el enlace sirve abierto en otro dispositivo; el `{{ .ConfirmationURL }}` por defecto (PKCE) solo sirve en el mismo navegador.
+  - Este formato ya está probado en vivo (D-2026-12-07-03).
 - **Supabase → Authentication → URL Configuration:** la URL estable tiene que estar en *Redirect URLs* (`https://onza-branch-preview.onza.workers.dev/**`). Sin eso, los enlaces de confirmación y de recuperación caen en la *Site URL*.
 
 ## Qué falta para cobrar o para producción
