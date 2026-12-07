@@ -26,7 +26,7 @@ const BUSINESS = new RegExp(
   `^/(panel(/.*)?|api/panel/.*|(admin|staff)/${UUID}(/qr)?|equipo(/.*)?|login|api/(team|summary|export|waitlist|loyalty))$`,
 );
 /** Compartido por los tres: estáticos, salud, retorno de autenticación y las llamadas de pedidos y entrega que usan el cliente y el personal. */
-const SHARED = /^\/(_next|access|brand|fonts|demo-venues|demo-products|__nextjs)(\/|$)|^\/sesion-activa$|^\/(favicon\.ico|manifest\.webmanifest|auth\/callback|api\/health|api\/commands|api\/catalog|api\/orders|api\/delivery|api\/demo-session|api\/auth\/google|api\/auth\/google\/nonce)$/;
+const SHARED = /^\/(_next|access|avatars|brand|fonts|demo-venues|demo-products|__nextjs)(\/|$)|^\/sesion-activa$|^\/(favicon\.ico|manifest\.webmanifest|auth\/callback|api\/health|api\/commands|api\/catalog|api\/orders|api\/delivery|api\/demo-session|api\/auth\/google|api\/auth\/google\/nonce)$/;
 
 /** ¿A qué portal pertenece la ruta? `shared` la sirven todos. Lo no clasificado es del portal de clientes. */
 export function portalOf(path: string): Portal | "shared" {

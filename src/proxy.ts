@@ -130,6 +130,6 @@ function redirect(request: NextRequest, current: NextResponse, target: string) {
 }
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|brand|fonts|demo-venues|demo-products|favicon.ico|manifest.webmanifest).*)",
+    "/((?!_next/static|_next/image|brand|fonts|avatars|demo-venues|demo-products|favicon.ico|manifest.webmanifest).*)",
   ],
 };
