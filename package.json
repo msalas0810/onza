@@ -31,11 +31,9 @@
     "demo:generate-drink-art": "node scripts/demo/generate-product-illustrations.mjs",
     "demo:seed-real-venues": "node --env-file=.env.local scripts/demo/seed-real-venues.mjs",
     "cf:build": "node scripts/deploy/cf-build.mjs",
-    "cf:preview": "npm run cf:build && opennextjs-cloudflare preview --env preview --ip 127.0.0.1 --port 3000",
-    "cf:deploy:preview": "npm run cf:build && opennextjs-cloudflare deploy --env preview",
-    "cf:deploy:branch-preview": "npm run cf:build && opennextjs-cloudflare deploy --env branch-preview",
-    "cf:deploy:branch-preview:session": "npm run cf:build && NODE_USE_ENV_PROXY=1 CF_KV_NAMESPACE_ID=c36c73817c2347a1a94d392bf94a14f7 node scripts/deploy/upload-assets-kv.mjs && wrangler deploy -c wrangler.portales.jsonc --env branch-preview",
-    "cf:deploy:portales": "npm run cf:build && for e in clientes-dev negocios-dev admin-dev; do opennextjs-cloudflare deploy --env $e || exit 1; done",
+    "cf:preview": "npm run cf:build && opennextjs-cloudflare preview --env demo --ip 127.0.0.1 --port 3000",
+    "cf:deploy:demo": "npm run cf:build && opennextjs-cloudflare deploy --env demo",
+    "cf:deploy:demo:session": "node scripts/deploy/deploy-demo-session.mjs",
     "cf:deploy:production": "npm run cf:build && opennextjs-cloudflare deploy --env production"
   },
   "dependencies": {

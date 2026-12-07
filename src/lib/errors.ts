@@ -106,7 +106,12 @@ export const messages: Record<string, string> = {
   ONBOARDING_REQUIRED: "Completá tu perfil para poder pedir.",
   PROFILE_REQUIRED: "Completá tu perfil primero.",
   INVALID_AVATAR: "La foto no es válida. Elegí una imagen JPG, PNG o WebP.",
-  INVALID_NAME: "Ingresá tu nombre (entre 2 y 100 caracteres).",
+  INVALID_NAME: "Ingresá tu nombre y tu apellido.",
+  INVALID_CREDENTIALS: "Usuario o contraseña incorrectos.",
+  TOO_MANY_ATTEMPTS:
+    "Demasiados intentos. Esperá unos minutos o recuperá tu contraseña.",
+  EMAIL_NOT_CONFIRMED:
+    "Confirmá tu correo antes de entrar: revisá tu bandeja (y la de spam).",
   INVALID_USERNAME:
     "Usá de 3 a 20 letras minúsculas, números, punto o guion bajo.",
   USERNAME_TAKEN: "Ese @usuario ya existe. Elegí otro.",

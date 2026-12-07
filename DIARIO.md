@@ -39,16 +39,16 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 
 | Campo | Valor |
 | --- | --- |
-| Rama vigente de trabajo | Desde 2026-12-03 hay **dos ramas permanentes**: `main` (servicio de barra, estable) y `dev` (lo social: amigos, avatar, mapa; contiene `main`). Cambios del núcleo: PR corto a `main` y después `main` → `dev` (D-2026-12-03-02). Las ramas viejas se archivan como tags `archive/*` |
-| `main` | **2026-12-03:** ver `git log`; código verificado en la vista previa: `1540f79` (D-2026-12-03-05); migraciones 001–057 y 059 (la 058 está en `dev`). Antes: Versión oficial (`955b352` al cerrar D-2026-12-01-09; antes `8f318e0`). Contiene Workers, juego, Mega Admin 2.0, portales, acceso con invitado, endurecimiento 052 y migraciones 001–053. **Vercel apagado** con `vercel.json` (`git.deploymentEnabled=false`) hasta retirar el proyecto |
+| Rama vigente de trabajo | **Dos ramas permanentes** (D-2026-12-07-01): `main` = demo estable, la única que se publica; `dev` = desarrollo local y lo social. Ramas `feat/…`/`fix/…` desde `main` (demo) o `dev` (experimental); después de cada merge a `main`, PR `main → dev`. Guía: `CONTRIBUTING.md`, `docs/desarrollo-local.md` |
+| `main` | **2026-12-07:** `ad54756` (PR #29, squash) + la PR de D-2026-12-07-02; ver `git log`. Migraciones 001–057, 059 y 060 (la 058 está en `dev`). Publicada y probada en vivo (D-2026-12-07-02). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
-| Demo desplegada | **Demo aislado `onza-sandbox` operativo**: https://onza-sandbox.onza.workers.dev (base `pedidos` con 001–047, semilla y cuatro cuentas ficticias; un clic por rol). Los tres Workers `onza-*-dev` se republicaron el 2026-11-29 (D-2026-11-29-04) y el Worker `onza-demo` antiguo sigue sin tocar |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. Faltan aplicar la **057** y la **059** (en `main`) y la **058** (en `dev`). La próxima migración es la **060** |
-| Vista previa de la rama de desarrollo | **Funcionando con despliegue automático**: https://onza-branch-preview.onza.workers.dev. La publica GitHub Actions al empujar a `claude/serene-bohr-guegup`, que es la **única** rama autorizada (D-2026-12-01-06). El commit publicado lo informa `GET /api/health` (campo `commit`). Pagos `mock`, base `onza-dev`. La URL de `onza-dev` y la clave publicable salen de `config/dev-preview.public.json` y no de variables de GitHub (PEN-051) |
+| Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`ad54756` el 2026-12-07; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). Guía: `docs/operacion/publicar-main.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01). Falta la **058** (solo `dev`). La próxima migración es la **061** |
+| Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
-| Portales de prueba (dev) | Clientes https://onza-clientes-dev.onza.workers.dev · Negocios https://onza-negocios-dev.onza.workers.dev · Admin https://onza-admin-dev.onza.workers.dev (ver `docs/Onza-Portales.md`) |
-| Siguiente tarea exacta | **D-2026-12-03-05:** (Manu) aplicar 057, 058 y 059 en `onza-dev` (PEN-056); ensayar `docs/demo-cinco-minutos.md` con un teléfono físico; decidir la publicación con `docs/operacion/publicar-main.md`; resolver `onza-clientes-dev` (PEN-057) |
+| Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
+| Siguiente tarea exacta | `dev` al día con `main` (PR `main → dev`). Acciones de Manu: PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-015 (SMTP), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -109,8 +109,11 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-053 | **Cómo publica una sesión que trabaja en otra rama:** la Preview solo se publica desde `claude/serene-bohr-guegup` (decisión de seguridad de la otra sesión, adoptada: el token de Cloudflare es de cuenta y no se puede acotar por Worker, así que un prefijo `claude/**` dejaba publicar a cualquier sesión). Una rama `claude/…` distinta no dispara el despliegue; para verla en la Preview se integra en la rama registrada con un push de avance rápido (`git push origin <sha>:refs/heads/claude/serene-bohr-guegup`), que es lo que se hizo con `main` el 2026-12-01. No hace falta tocar el environment | 2026-12-01 |
 | PEN-054 | E2E `full-demo` (Realtime hacia el cliente, 25 s): intermitente. Mismo código: verde en `3e6ad42` y `872aabe`, rojo y luego verde (reintento) en `614da0b`. No se tocó la prueba; conviene instrumentarla o subir la espera solo si vuelve a fallar **2026-12-03:** volvió a fallar en `5727fa4`; se cerró una ventana posible en `use-live-orders` (D-2026-12-03-04), sin demostrar que fuera la causa. | 2026-12-01 |
 | PEN-055 | Datos de prueba de esta tarea en `onza-dev`: cuentas `qa.cliente.preview@onza.test` y `qa.barra.preview@onza.test` (barra en Patio Central; contraseñas aleatorias fuera del repo) y pedidos de prueba en Patio Central (invitado cancelados, cliente entregados). El programa de puntos de Patio Central se activó solo durante la prueba y se restauró (`enabled=false`, 0 %, versión 1); los cambios quedaron en el historial del Mega Admin | 2026-12-01 |
-| PEN-056 | Aplicar **057**, **058** y **059** en `onza-dev` (aditivas). Sin 057 el empleado no ve «Agotados»; sin 058 un «Estoy acá» ya compartido sigue visible a amistades al elegir «Nadie»; sin 059 el cliente no ve el motivo de un rechazo | 2026-12-03 |
+| PEN-056 | ~~057 y 059~~ aplicadas el 2026-12-07 (D-2026-12-07-01). Falta **058** (solo `dev`). Aplicar **057**, **058** y **059** en `onza-dev` (aditivas). Sin 057 el empleado no ve «Agotados»; sin 058 un «Estoy acá» ya compartido sigue visible a amistades al elegir «Nadie»; sin 059 el cliente no ve el motivo de un rechazo | 2026-12-03 |
 | PEN-057 | `onza-clientes-dev` responde `configuration_required`: el flujo publica en otra cuenta de Cloudflare. Revisar el secreto `CLOUDFLARE_ACCOUNT_ID` del entorno `clientes-dev` de GitHub | 2026-12-03 |
+| PEN-058 | Supabase local (`npm run db:start`) no arranca en el contenedor de las sesiones de Claude Code: Docker Hub responde 429, ECR «Data limit exceeded» y el proxy bloquea los blobs de ghcr. En una máquina propia funciona. Hasta tenerlo, el correo con Mailpit y el invitado no se prueban en la sesión (el simulador no tiene sesiones anónimas) | 2026-12-07 |
+| PEN-059 | `deploy-demo.yml` no puede publicar: GitHub rechaza `main` en el environment `branch-preview` («not allowed to deploy … due to environment protection rules», run 47757468578). Arreglo: Settings → Environments → `branch-preview` → Deployment branches → agregar `main`. Mientras tanto se publica con `npm run cf:deploy:demo:session` | 2026-12-07 |
+| PEN-060 | Limpiar las ramas remotas: archivar 12 con etiquetas `archive/*` y borrar 37, con los comandos de `docs/operacion/ramas.md`. Las sesiones de Claude Code no pueden hacerlo (403 en etiquetas, en `git/refs` y en `--delete`) | 2026-12-07 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -139,6 +142,99 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-07-02 · `main` publicada y probada en vivo: cuenta, @usuario, invitado, barra, retiro con QR, dueño y aislamiento
+
+- **Fecha y hora:** 2026-12-06 23:10 a 2026-12-07 00:30 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-07-01)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** PR #29 fusionada en `main` como `ad54756` (squash, CI verde: `checks`, `supabase-integration`, `workers-build`, `security`). Después, `claude/stoic-carson-tlm3bc` reiniciada desde `main` con el commit de esta entrada (PR corta a `main`)
+- **Qué cambió:**
+  - **`main` publicada** en https://onza-branch-preview.onza.workers.dev con `npm run cf:deploy:demo:session`. `GET /api/health` → `{"status":"configured","payments":"mock_only","commit":"ad54756a589dfed7437de98c6bd049cdb3a0fdf2"}`.
+  - **`deploy-demo.yml` no puede publicar desde `main`:** GitHub rechazó el job con «Branch "main" is not allowed to deploy to branch-preview due to environment protection rules». Se documentó en `docs/operacion/publicar-main.md` y en PEN-059.
+  - **`deploy-demo-session.mjs`** ya no necesita variables extra en una sesión. Buscaba la cuenta con un `fetch` que ignoraba el proxy (`ENOTFOUND`), y wrangler no arrancaba sin token. Ahora la búsqueda corre en un proceso hijo con `NODE_USE_ENV_PROXY=1`, con un token de relleno que el proxy reemplaza.
+  - **Ramas:** inventario de 37 remotas (25 fusionadas en `dev` o `main`, 12 sin fusionar y ninguna con PR abierta). Las sesiones no pueden etiquetar ni borrar: 403 en `git push` de etiquetas, en la API `git/refs` y en `git push --delete`. La guía con comandos listos (archivar con `archive/*` y después borrar) quedó en `docs/operacion/ramas.md` (PEN-060).
+- **Archivos clave:** `scripts/deploy/deploy-demo-session.mjs`, `docs/operacion/publicar-main.md`, `docs/operacion/ramas.md`.
+- **Verificado (en vivo, contra `ad54756`):** humo con Playwright, Chromium y sesiones separadas. El script y las capturas quedan fuera del repo; las credenciales QA, fuera de Git. Corrida final: **todas las comprobaciones en verde**.
+  - **Acceso:** «Crear cuenta» y «Entrar» visibles; Apple «Próximamente»; invitado secundario; el botón de Google se dibuja (iframe de GIS) sin «origin is not allowed».
+  - **Cuenta sin perfil** (`qa.acceso.cliente`, creada por SQL con correo confirmado):
+    - entrar con correo → `/onboarding?next=%2Fv%2Fpicnic`;
+    - disponibilidad del @usuario en vivo;
+    - abandonar y volver retoma en «Paso 3 de 3»;
+    - al terminar vuelve a `/v/picnic`.
+  - **Otro navegador:**
+    - contraseña errónea y usuario inexistente dan el mismo 401 `INVALID_CREDENTIALS` y el mismo texto;
+    - entrar con `@usuario` → 200 y `/cuenta` lo muestra.
+  - **Invitado en Picnic:**
+    - checkout con el aviso de demostración, pedido «Recibido»;
+    - la barra (`qa.barra.picnic`) lo ve en la cola y pulsa «Aceptar»; el invitado ve «Preparando» sin recargar;
+    - el dueño (`qa.dueno.picnic`) ve el pedido en la operación del local;
+    - la barra pulsa «Marcar listo»; el invitado ve «Listo para retirar» con QR;
+    - el QR decodificado (token de 43 caracteres, sin datos personales) lo valida la barra;
+    - cobro simulado `captured`, entrega `delivered`; el mismo QR otra vez → `ALREADY_DELIVERED`;
+    - el invitado ve «Entregado»; `/admin/<picnic>` carga sin alertas.
+  - **Aislamiento:**
+    - otro invitado no recibe el pedido (`/api/orders` → `[]`) ni lo ve en pantalla;
+    - la barra de Picnic no ve la cola de Patio Central;
+    - validar un retiro de otro local → 409.
+  - **Invitado que pasa a cuenta:** entra con `@usuario` en el mismo navegador y el pedido entregado pasa a la cuenta (`/api/orders` → 1).
+  - **Correo de confirmación real:** no se pudo.
+    - `@onza.test` y `@example.com` → 400 `email_address_invalid`. La pantalla dice «Ese correo no es válido».
+    - Después → 429 `over_email_send_rate_limit`. La pantalla dice «se alcanzó el límite de envío de correos».
+    - En `onza-dev`, `confirmation_sent_at` nunca se llenó (0 cuentas); la recuperación sí envió 2.
+    - Hace falta SMTP propio (PEN-015). No se usó ningún correo personal.
+- **No verificado:**
+  - Google con una cuenta real (PEN-046).
+  - Correo de confirmación de punta a punta: en la base alojada falta SMTP (PEN-015); en la sesión no hay Mailpit (PEN-058).
+  - Apple (sin proveedor).
+  - Cámara real leyendo el QR: se decodificó la imagen; la cámara necesita un teléfono (PEN-002).
+- **Pendientes / siguiente paso:**
+  - Sincronizar `dev` con `main` por PR (merge commit; el ensayo local fusionó sin conflictos).
+  - Manu:
+    - permitir `main` en el environment `branch-preview` (PEN-059);
+    - correr `docs/operacion/ramas.md` (PEN-060);
+    - SMTP (PEN-015);
+    - retirar los Workers viejos (PEN-026).
+
+### D-2026-12-07-01 · Un repo con dos ramas, `main` publicada en una URL estable, acceso con @usuario y alta en tres pasos
+
+- **Fecha y hora:** 2026-12-06 ~20:30 a 2026-12-07 (America/Costa_Rica)
+- **Persona:** Manu (pidió consolidar el repo, publicar `main` en Cloudflare y arreglar acceso, alta, onboarding e invitado; aprobó el plan)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/stoic-carson-tlm3bc` · `d6afb29`, `dda3156`, `15d4399`, `6d93fac`, `4fa2b6a` y el commit de esta entrada (PR a `main`, squash)
+- **Qué cambió:**
+  - **Despliegue, un solo camino:** merge a `main` → Worker `onza-branch-preview` (entorno `demo` de wrangler) → https://onza-branch-preview.onza.workers.dev. `deploy-demo.yml` publica solo desde `main`; `npm run cf:deploy:demo:session` hace lo mismo desde una sesión (estáticos por KV, `wrangler.session.jsonc`). Se borraron `deploy-clientes-dev.yml`, los entornos `preview`, `clientes-dev`, `sandbox` y los portales, `scripts/verify/{portales,google-origins}.mjs`. Lo social queda apagado en la demo (vive en `dev`).
+  - **Acceso** (`/acceso`): Google, Apple «Próximamente», **Crear cuenta** (principal) y **Entrar** (secundaria) en formularios separados; «Continuar como invitado» abajo y secundario. Entrar acepta correo **o @usuario**, resuelto en el servidor (`POST /api/auth/password`) con el mismo error para usuario inexistente y contraseña errónea, y límites por identificador e IP. Entrar nunca crea cuentas.
+  - **Alta:** correo + contraseña → correo de confirmación → `/onboarding` en tres pasos (nombre y apellido; @usuario con disponibilidad en vivo; fecha de nacimiento, 18+ y condiciones). El borrador se guarda en la cuenta y se retoma en otro dispositivo; el destino (local/mesa) se conserva a través del correo, de Google y de la recuperación. Teléfono opcional. `/auth/callback` acepta `token_hash` (enlace abierto en otro dispositivo).
+  - **Pagos:** checkout y pedido dicen «Demostración: Onza no cobra nada». `docs/pagos-bac.md` lista qué falta para cobrar de verdad.
+  - **Docs:** `docs/desarrollo-local.md` (nuevo), `docs/operacion/publicar-main.md` reescrito, README/CONTRIBUTING/AGENTS con dos ramas permanentes; enlaces rotos de la limpieza `d474420` corregidos. Investigación con fuentes en `docs/investigacion/acceso-y-checkout.md`.
+  - **Base `onza-dev`:** aplicadas por MCP **057**, **059** y **060** (aditivas; antes del merge, como manda la guía).
+- **Archivos clave:** `supabase/migrations/202612060060_account_login.sql`, `src/app/api/auth/password/route.ts`, `src/lib/auth/password-login.ts`, `src/features/account/components/{auth-form,onboarding-form}.tsx`, `src/features/account/onboarding-draft.ts`, `src/lib/access-policy.ts`, `src/app/auth/callback/route.ts`, `wrangler.jsonc`, `wrangler.session.jsonc`, `.github/workflows/deploy-demo.yml`, `scripts/deploy/{assert-demo,deploy-demo-session}.mjs`, `scripts/local-shim/index.mjs`.
+- **Verificado:**
+  - `npm run typecheck`, `npm run lint` (0 errores, 2 avisos previos) y `npm run build` en verde; vitest **751/751** (incluye `tests/db/account-login.test.ts`, `tests/auth/password-login.test.ts`, `tests/lib/access-policy.test.ts`, `tests/scripts/demo-deploy.test.ts`, `tests/scripts/migration-lists.test.ts`, `tests/lib/audit-log-card-data.test.ts`); `scan-secrets` limpio.
+  - `npm run test:shift:local` contra `demo:local -- --scenarios --prod`: **1 passed** (alta en tres pasos con abandono y retoma en «Paso 3 de 3», entrar con @usuario en otro navegador, dos locales, barra, retiro, dueño, conciliación, aislamiento).
+  - Capturas antes/después a 320×568, 390×844 y 1440×900 (acceso, entrar, error, cargando, crear, cada paso del alta, checkout): sin desbordes. Fuera del repo.
+  - Panel del dueño de Picnic, nueve pestañas en 390 y 1440: cargan sin alertas ni desbordes.
+  - `onza-dev`: `pg_proc` confirma `bar_availability`, `order_cancel_note`, `username_available`, `login_email_for_username` y `password_login_guard`.
+  - El demo local mostró dos fallos reales que se corrigieron: el simulador no cargaba la 060 (entrar con @usuario respondía «No pudimos conectar») y no guardaba `user_metadata` (el alta no se retomaba).
+- **No verificado:**
+  - **Correo con Mailpit e invitado en local:** Supabase local no arranca en el contenedor de la sesión (Docker Hub 429, ECR «Data limit exceeded», proxy bloquea los blobs de ghcr). El simulador no tiene sesiones anónimas. El invitado se prueba en la demo alojada (ver la entrada siguiente).
+  - Google con una cuenta real (PEN-046), Apple (sin proveedor), teléfono físico.
+- **Decisiones:** se conservó el nombre del Worker `onza-branch-preview` porque guarda los secretos; producción sigue bloqueada (AGENTS.md prohíbe lanzar con demo). Workers viejos sin tocar: decisión del dueño de la cuenta. El teléfono dejó de ser obligatorio en el alta (lo pidió la tarea: nombre, apellido, @usuario, fecha y condiciones).
+- **Pendientes / siguiente paso:** publicar `main`, comprobar `/api/health`, humo alojado y `main → dev`; se registran en la entrada siguiente.
+
+### D-2026-12-06-01 · `context.md` portable y plan del panel del dueño (solo documentos)
+
+- **Fecha y hora:** 2026-12-06, ~15:50 a ~17:20 (America/Costa_Rica)
+- **Persona:** Manu (pidió reconstruir el contexto en un `context.md` y un plan de UI/UX y analítica del panel del dueño; aprobó el plan)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/stoic-carson-tlm3bc` (desde `main` `d794bb8`) · el commit de esta entrada
+- **Qué cambió:** solo documentación. `context.md` (raíz): producto, roles, flujos, identidad, arquitectura, ramas y despliegue, panel actual, trampas de analítica, evidencia por nivel, bloqueos, decisiones, pedidos del fundador vs lo entregado, fuentes faltantes. `docs/negocio/panel-del-dueno.md`: cinco problemas del panel, diseño por momentos (servicio, cierre, planear), recorrido de las 23:45 y del cierre, diccionario de métricas trazado al esquema, wireframes descritos, secuencia R1/R1.5/R2/R3, criterios de aceptación, preguntas y nota de descubrimiento sobre Kiopos. Ningún cambio de código, migración ni despliegue.
+- **Archivos clave:** `context.md`, `docs/negocio/panel-del-dueno.md`, `DIARIO.md`.
+- **Verificado:** recorrido del panel en el demo local (`demo-local.mjs --prod --scenarios`, copia aislada fuera del repo) como administradora de Picnic, en teléfono y computadora: noche tranquila, noche cargada (12 pedidos ficticios, Mojito agotado) y cierre (1 devolución, 2 cancelados, 1 vencido): «Cuadra», cobrado ₡86 000, devuelto ₡10 000, neto ₡76 000, todo simulado. CSV descargado y revisado. Lectura de las migraciones 001–059 y del código del panel. Hallazgos con evidencia: «Ventas netas» (por hora del cobro) y el neto del cierre (por noche del pedido) pueden diferir para la misma noche; «Pendiente de cobro» muestra el saldo actual aunque se mire una noche pasada; `/panel` «Hoy» usa fecha calendario; las incidencias del cierre no enlazan al pedido.
+- **No verificado:** vista previa alojada (faltan `QA_*`), teléfono físico, `/panel/*` con cuenta de empresa, Supabase real. Las capturas y wireframes quedaron fuera del repo (scratchpad efímero).
+- **Decisiones:** primera entrega recomendada R1 sin migraciones; corte de noche 06:00 se mantiene (coincide con Toast y Square); «Cobrado» se rotula como marcado por la barra, nunca como dinero recibido. No se encontró el `context.md` «adjunto» ni ninguna mención de Kiopos en el repo (la web solo muestra HIOPOS, sin confirmar).
+- **Pendientes / siguiente paso:** confirmación de Manu para R1; respuestas de §B10; corregir en otra tarea las referencias rotas de AGENTS.md, del protocolo de este diario y del README (ver `context.md` §13).
 
 ### D-2026-12-03-06 · Dos retrocesos de diseño propios, vistos al comparar antes y después en tres tamaños
 

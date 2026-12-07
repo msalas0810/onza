@@ -34,11 +34,14 @@ export function GuestEntry({ next }: { next: string }) {
   }
 
   return (
-    <div className="stack tight">
-      <Button type="button" variant="secondary" block loading={busy} onClick={enter}>
+    <div className="stack tight guest-entry">
+      <Button type="button" variant="quiet" block loading={busy} onClick={enter} aria-describedby="guest-hint">
         <UserRound size={20} aria-hidden="true" />
         Continuar como invitado
       </Button>
+      <p className="guest-hint" id="guest-hint">
+        Pedís y retirás igual. Sin puntos; podés crear la cuenta después y tus pedidos te acompañan.
+      </p>
       {error && (
         <p className="notice error" role="alert">
           {error}

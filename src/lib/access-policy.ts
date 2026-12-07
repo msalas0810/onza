@@ -25,8 +25,11 @@ export const guestOrdersAllowed = (
 ) => env.GUEST_ORDERS === "true";
 
 const COMMERCE = /^\/(v|cart|checkout|orders|bares)(\/|$)|^\/$/;
-/** Con cuenta registrada y sin perfil: comprar y ver la cuenta (puntos, contraseña) no piden datos extra. */
-const NO_PROFILE_OK = /^\/(v|cart|checkout|orders|bares|cuenta)(\/|$)|^\/$/;
+/**
+ * Cuenta registrada sin perfil: lo único que puede abrir antes de completar el alta es su cuenta (para cerrar sesión). Todo lo
+ * demás la lleva a /onboarding con el destino guardado, y al terminar vuelve ahí (el QR de una mesa incluido).
+ */
+const NO_PROFILE_OK = /^\/cuenta(\/|$)/;
 const CUSTOMER = /^\/(v|cart|checkout|orders|cuenta|amigos|actividad|juego|tienda|avatar|ranking|bares|historias)(\/|$)|^\/$/;
 const STAFF = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/(locales|clave)$/;
 const CUSTOMER_ENTRY = /^\/(acceso|confirmar|recuperar)$/;
@@ -68,15 +71,16 @@ export function decideAccess(
   if (path === "/login") return "/equipo/acceso";
   if (OWN_GATE.test(path)) return null;
   if (path === "/onboarding") {
-    if (signedOutCustomer) return "/acceso";
+    // Sin sesión (o como invitado): primero entrar o crear la cuenta, y después volver a completar el alta con su destino.
+    if (signedOutCustomer) return `/acceso?next=${here}`;
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
     return account.onboarded ? afterEntry(search) : null;
   }
   if (CUSTOMER.test(path)) {
     if (guests && account.kind === "guest")
       return COMMERCE.test(path) ? null : `/acceso?next=${here}&cuenta=1`;
-    // Con invitados, una cuenta sin perfil compra y ve su cuenta; el perfil solo se pide al entrar a amigos y juego.
-    if (guests && account.kind === "customer" && !account.onboarded)
+    // Una cuenta sin perfil (recién creada o que abandonó el alta) la retoma antes de seguir; también con invitados.
+    if (account.kind === "customer" && !account.onboarded)
       return NO_PROFILE_OK.test(path) ? null : `/onboarding?next=${here}`;
     if (signedOutCustomer) return `/acceso?next=${here}`;
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
@@ -97,7 +101,9 @@ export function decideAccess(
     if (account.kind === "staff") return "/sesion-activa?want=cliente";
     // Ya con cuenta: vuelve exactamente a la sección de origen (el destino viaja en ?next=).
     if (account.kind === "customer")
-      return account.onboarded || guests ? afterEntry(search) : "/onboarding";
+      return account.onboarded
+        ? afterEntry(search)
+        : `/onboarding?next=${encodeURIComponent(afterEntry(search))}`;
     return null;
   }
   if (path === "/equipo/acceso" && account.kind === "customer")

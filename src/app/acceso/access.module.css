@@ -766,3 +766,113 @@
   color: var(--onza-access-text);
   text-wrap: balance;
 }
+
+/* ---------- Crear cuenta / Entrar / invitado (2026-12-06) ---------- */
+/* Separador «o» entre los proveedores (Google, Apple) y las dos acciones con correo. */
+.actions :global(.auth-choices) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.actions :global(.auth-choices)::before {
+  content: "o";
+  grid-column: 1 / -1;
+  display: block;
+  margin: var(--access-divider-space, var(--onza-space-16)) 0 calc(var(--access-divider-space, var(--onza-space-16)) - 10px);
+  height: 13px;
+  line-height: 13px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--access-divider, var(--onza-text-muted));
+  background:
+    linear-gradient(var(--access-divider-line, var(--onza-border)), var(--access-divider-line, var(--onza-border))) left center / calc(50% - 18px) 1px no-repeat,
+    linear-gradient(var(--access-divider-line, var(--onza-border)), var(--access-divider-line, var(--onza-border))) right center / calc(50% - 18px) 1px no-repeat;
+}
+.videoAccess .actions :global(.auth-choices .btn) {
+  height: var(--access-button-height);
+  min-height: var(--access-button-height);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: var(--access-button-weight);
+}
+.actions :global(.auth-choices .btn.secondary) {
+  background: var(--access-email, var(--onza-surface));
+  border-color: #ffffff3b;
+}
+.actions :global(.auth-back) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--onza-space-8);
+  min-height: var(--onza-size-touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--onza-access-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  justify-self: start;
+  align-self: flex-start;
+}
+.actions :global(.auth-back:focus-visible),
+.actions :global(.email-title:focus-visible) {
+  outline: 3px solid var(--onza-focus);
+  outline-offset: 4px;
+}
+.actions :global(.email-title:focus) {
+  outline: none;
+}
+.actions :global(.password-field) {
+  position: relative;
+}
+.actions :global(.password-field .field input) {
+  padding-right: 52px;
+}
+.actions :global(.password-toggle) {
+  position: absolute;
+  right: 4px;
+  top: 26px;
+  width: var(--onza-size-touch-min);
+  height: var(--onza-size-touch-min);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--onza-radius-control);
+  background: none;
+  color: var(--onza-access-text);
+  cursor: pointer;
+}
+.actions :global(.password-toggle:focus-visible) {
+  outline: 3px solid var(--onza-focus);
+  outline-offset: 0;
+}
+.actions :global(.auth-next-step) {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b9aeab;
+  text-align: center;
+}
+/* Invitado: visible pero secundario, separado de las opciones con cuenta. */
+.guest {
+  margin-top: var(--onza-space-20);
+}
+.guest :global(.btn.quiet) {
+  min-height: var(--onza-size-touch-min);
+  height: auto;
+  background: transparent;
+  border-color: transparent;
+  color: var(--onza-access-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #ffffff59;
+  font-size: 14px;
+}
+.guest :global(.guest-hint) {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: #b9aeab;
+  text-wrap: balance;
+}

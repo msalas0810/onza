@@ -22,7 +22,7 @@ export default async function Page({
           ) : (
             ""
           )}
-          . Abrilo en este dispositivo para seguir.
+          . Abrilo para confirmar tu cuenta; después completás tu perfil en tres pasos y volvés a donde estabas.
         </>
       }
     >

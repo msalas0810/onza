@@ -20,6 +20,7 @@ import {
   newCredentials,
   onboard,
   prepareDisposable,
+  run,
   signedIn,
   transition,
   type Person,
@@ -28,6 +29,7 @@ import {
 
 const A = { id: "20000000-0000-4000-8000-000000000004", slug: "picnic" };
 const B = { id: "20000000-0000-4000-8000-000000000001", slug: "sala-norte" };
+const SHIM = process.env.E2E_SHIM === "true";
 const desktop = { width: 1440, height: 900 };
 
 type Order = {
@@ -175,24 +177,63 @@ test("noche cargada: dos locales, cola compartida, fallos y conciliación", asyn
   contexts.push(c1Context);
   const c1 = await c1Context.newPage();
   watch(c1, "cliente 1");
+  const handle = `n1${Date.now().toString(36)}`;
   await test.step("alta y perfil por la interfaz", async () => {
     const started = Date.now();
     await c1.goto(`/acceso?next=${encodeURIComponent(`/v/${A.slug}`)}`);
-    await c1.locator("summary", { hasText: "Continuar con correo" }).click();
+    await c1.getByRole("button", { name: "Crear cuenta", exact: true }).click();
     await c1.getByLabel("Correo").fill(signup.email);
-    await c1.getByLabel("Contraseña").fill(signup.password);
-    await c1.getByRole("button", { name: "Continuar", exact: true }).click();
+    await c1.getByLabel("Contraseña nueva").fill(signup.password);
+    await c1.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+    // Sin confirmación por correo (Supabase local y simulador) la cuenta abre sesión y pasa directo al alta en tres pasos.
     await c1.waitForURL(/\/onboarding/, { timeout: 60_000 });
-    await c1.getByLabel("Nombre").fill(signup.name);
-    await c1.getByLabel("@usuario").fill(`n1${Date.now().toString(36)}`);
-    await c1.getByLabel("Número de teléfono").fill(`8${String(Date.now()).slice(-7)}`);
-    await c1.getByLabel("Día").selectOption("5");
-    await c1.getByLabel("Mes").selectOption("5");
-    await c1.getByLabel("Año").selectOption("1995");
-    await c1.getByRole("checkbox", { name: /Acepto las/ }).check();
+    await c1.getByLabel("Nombre", { exact: true }).fill("Prueba");
+    await c1.getByLabel("Apellido").fill(`Cliente ${run}`);
     await c1.getByRole("button", { name: "Continuar", exact: true }).click();
+    await c1.getByLabel("@usuario").fill(handle);
+    await expect(c1.getByText(`@${handle} está libre`)).toBeVisible({ timeout: 15_000 });
+    // Abandonar a mitad del alta y volver: retoma en el paso del @usuario con lo escrito.
+    await c1.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(c1.getByText("Paso 3 de 3")).toBeVisible();
+    await c1.goto(`/v/${A.slug}`);
+    await c1.waitForURL(/\/onboarding\?next=/, { timeout: 30_000 });
+    await expect(c1.getByText("Paso 3 de 3")).toBeVisible();
+    await c1.getByLabel("Día", { exact: true }).selectOption("5");
+    await c1.getByLabel("Mes", { exact: true }).selectOption("5");
+    await c1.getByLabel("Año", { exact: true }).selectOption("1995");
+    await c1.getByRole("checkbox", { name: /acepto las/i }).check();
+    await c1.getByRole("button", { name: "Terminar", exact: true }).click();
     await c1.waitForURL(new RegExp(`/v/${A.slug}`), { timeout: 60_000 });
     time("alta_y_perfil_ms", started);
+  });
+
+  await test.step("entrar con @usuario y contraseña en otro navegador", async () => {
+    const other = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark", baseURL: BASE });
+    contexts.push(other);
+    const page = await other.newPage();
+    await page.goto(`/acceso?modo=entrar&next=${encodeURIComponent(`/v/${A.slug}`)}`);
+    await page.getByLabel("Correo o @usuario").fill(`@${handle}`);
+    await page.getByLabel("Contraseña", { exact: true }).fill("otra-incorrecta-1");
+    if (!SHIM) {
+      // Contraseña errónea y usuario inexistente dan el mismo mensaje (el simulador acepta cualquier contraseña).
+      // Cada intento espera su propia respuesta 401: así el segundo mensaje no es el que dejó el primero.
+      const attempt = async () => {
+        const reply = page.waitForResponse((r) => r.url().endsWith("/api/auth/password") && r.request().method() === "POST");
+        await page.getByRole("button", { name: "Entrar", exact: true }).click();
+        const response = await reply;
+        expect(response.status()).toBe(401);
+        expect(((await response.json()) as { error?: string }).error).toBe("INVALID_CREDENTIALS");
+        await expect(page.locator(".notice.error")).toHaveText("Usuario o contraseña incorrectos.");
+      };
+      await attempt();
+      await page.getByLabel("Correo o @usuario").fill("nadie_existe_x");
+      await attempt();
+      await page.getByLabel("Correo o @usuario").fill(`@${handle}`);
+    }
+    await page.getByLabel("Contraseña", { exact: true }).fill(signup.password);
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
+    await page.waitForURL(new RegExp(`/v/${A.slug}`), { timeout: 60_000 });
+    await other.close();
   });
 
   /* ---------- Todos piden a la vez ---------- */

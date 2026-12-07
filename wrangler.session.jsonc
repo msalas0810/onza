@@ -1,0 +1,29 @@
+// Publicar la demo DESDE UNA SESIÓN DE CLAUDE CODE (camino de respaldo; el normal es deploy-demo.yml).
+// Detrás del proxy de la sesión la subida nativa de assets de wrangler falla (401): este archivo sirve .open-next/assets desde
+// Workers KV con cloudflare/session-worker.js. Mismo Worker y mismas variables que el entorno `demo` de wrangler.jsonc
+// (lo comprueba tests/scripts/demo-deploy.test.ts). Sin secretos: el id del namespace KV no lo es.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "onza-sesion-sin-entorno",
+  "main": "cloudflare/session-worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  "env": {
+    "demo": {
+      "name": "onza-branch-preview",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza-branch-preview" }],
+      "kv_namespaces": [{ "binding": "ASSETS_KV", "id": "c36c73817c2347a1a94d392bf94a14f7" }],
+      "vars": {
+        "ONZA_ENV": "preview",
+        "GUEST_ORDERS": "true",
+        "ACCOUNTS_REQUIRED": "true",
+        "DEMO_MODE": "true",
+        "PAYMENT_PROVIDER": "mock",
+        "REAL_PAYMENTS_ENABLED": "false",
+        "ENABLE_PAYMENT_SCENARIOS": "false",
+        "ENABLE_DESIGN_SYSTEM": "false"
+      }
+    }
+  }
+}

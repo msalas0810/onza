@@ -12,9 +12,9 @@ Las páginas de catálogo se renderizan en servidor con caché pública acotada;
 
 | Carpeta | Responsabilidad |
 | --- | --- |
-| `src/app/(customer)/` | Descubrimiento, menú, carrito, checkout, seguimiento |
-| `src/app/(staff)/staff/` | Cola y retiro, con guard de sesión/local |
-| `src/app/(admin)/admin/` | Menú, ventas, configuración |
+| `src/app/` (rutas del cliente) | Descubrimiento, menú, carrito, checkout, seguimiento |
+| `src/app/staff/` | Cola y retiro, con guard de sesión/local |
+| `src/app/admin/` | Menú, ventas, configuración |
 | `src/app/api/` | Entradas HTTP finas; validar, autorizar y llamar servicios |
 | `src/components/ui/` | Primitivas visuales y variantes compartidas |
 | `src/features/catalog/` | Datos y componentes de catálogo |
@@ -130,7 +130,7 @@ Next 16 corre en Workers con `@opennextjs/cloudflare` (flags `nodejs_compat` y `
 
 | Pieza | Cómo corre en Workers |
 | --- | --- |
-| `src/proxy.ts` | Middleware de Node: soporte **experimental** del adaptador. Hace `auth.getUser()` y, según el caso, `rpc("current_account")`. Plan B: `src/middleware.ts` en edge |
+| `src/proxy.ts` | Middleware de Node: soporte **experimental** del adaptador. Hace `auth.getUser()` y, según el caso, `rpc("current_account")`. Plan B: `src/proxy.ts` en edge |
 | Ticket de retiro y QR | Sin cambios: `node:crypto` (AES-256-GCM) y `qrcode.toDataURL` funcionan con `nodejs_compat` |
 | `next/image` | Todas las imágenes son `unoptimized`: no se usa el binding de Images. `src/lib/storage-url.ts` y la CSP no cambian |
 | Headers | Páginas y APIs: `headers()` de `next.config.ts`. Estáticos: `public/_headers` |
@@ -138,7 +138,7 @@ Next 16 corre en Workers con `@opennextjs/cloudflare` (flags `nodejs_compat` y `
 | Origen (CSRF) | Solo `APP_ORIGIN`, uno por entorno |
 | ID de correlación | `cf-ray` |
 | Caché | Sin caché incremental: las páginas son dinámicas |
-| Variables | `scripts/cf-build.mjs` evita que los `.env*` viajen dentro del bundle |
+| Variables | `scripts/deploy/cf-build.mjs` evita que los `.env*` viajen dentro del bundle |
 
 Sin medir: el tiempo de CPU por petición en Cloudflare (el plan Free admite 10 ms).
 

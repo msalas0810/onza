@@ -8,7 +8,7 @@ export type CurrentAccount = {
   profile: {
     full_name: string;
     username: string;
-    phone_e164: string;
+    phone_e164: string | null;
     news_opt_in: boolean;
     offers_opt_in: boolean;
     terms_version: string;
