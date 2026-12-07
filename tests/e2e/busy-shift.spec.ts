@@ -216,11 +216,18 @@ test("noche cargada: dos locales, cola compartida, fallos y conciliación", asyn
     await page.getByLabel("Contraseña", { exact: true }).fill("otra-incorrecta-1");
     if (!SHIM) {
       // Contraseña errónea y usuario inexistente dan el mismo mensaje (el simulador acepta cualquier contraseña).
-      await page.getByRole("button", { name: "Entrar", exact: true }).click();
-      await expect(page.getByRole("alert")).toHaveText("Usuario o contraseña incorrectos.");
+      // Cada intento espera su propia respuesta 401: así el segundo mensaje no es el que dejó el primero.
+      const attempt = async () => {
+        const reply = page.waitForResponse((r) => r.url().endsWith("/api/auth/password") && r.request().method() === "POST");
+        await page.getByRole("button", { name: "Entrar", exact: true }).click();
+        const response = await reply;
+        expect(response.status()).toBe(401);
+        expect(((await response.json()) as { error?: string }).error).toBe("INVALID_CREDENTIALS");
+        await expect(page.locator(".notice.error")).toHaveText("Usuario o contraseña incorrectos.");
+      };
+      await attempt();
       await page.getByLabel("Correo o @usuario").fill("nadie_existe_x");
-      await page.getByRole("button", { name: "Entrar", exact: true }).click();
-      await expect(page.getByRole("alert")).toHaveText("Usuario o contraseña incorrectos.");
+      await attempt();
       await page.getByLabel("Correo o @usuario").fill(`@${handle}`);
     }
     await page.getByLabel("Contraseña", { exact: true }).fill(signup.password);
