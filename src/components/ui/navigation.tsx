@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Gamepad2, Receipt, ShoppingBag, User, Users } from "lucide-react";
+import { Compass, Receipt, ShoppingBag, User, Users } from "lucide-react";
 import { useCart } from "@/features/orders/cart-store";
 import { BrandMark } from "./primitives";
 import { ConnectionBanner } from "./connection-banner";
@@ -22,13 +22,12 @@ const items = [
     Icon: Compass,
   },
   { href: "/orders", match: /^\/orders/, label: "Pedidos", Icon: Receipt },
-  { href: "/amigos", match: /^\/amigos/, label: "Amigos", Icon: Users, social: true },
   {
     social: true,
-    href: "/juego",
-    match: /^\/(juego|tienda|avatar|ranking|bares|historias)/,
-    label: "Juego",
-    Icon: Gamepad2,
+    href: "/amigos",
+    match: /^\/(amigos|juego|tienda|avatar|ranking|bares|historias)(\/|$)/,
+    label: "Social",
+    Icon: Users,
   },
   {
     href: "/cuenta",
