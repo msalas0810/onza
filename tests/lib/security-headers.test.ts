@@ -56,5 +56,7 @@ describe("cabeceras de seguridad", () => {
     const same = securityHeaders(prod, "same-origin");
     expect(same.find((h) => h.key === "X-Frame-Options")?.value).toBe("SAMEORIGIN");
     expect(directives(same.find((h) => h.key === "Content-Security-Policy")!.value)["frame-ancestors"]).toEqual(["'self'"]);
+    expect(directives(same.find((h) => h.key === "Content-Security-Policy")!.value)["frame-src"]).toEqual(["'self'", "https://accounts.google.com"]);
+    expect(directives(contentSecurityPolicy(prod))["frame-src"]).toEqual(["https://accounts.google.com"]);
   });
 });

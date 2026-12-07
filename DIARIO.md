@@ -143,6 +143,27 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-07-03 · Herramienta de revisión: cabecera `frame-src` que bloqueaba el iframe, y prueba real en navegador
+
+- **Fecha y hora:** 2026-12-07, tarde (America/Costa_Rica)
+- **Persona:** msalas0810
+- **IA:** Claude Code (modelo no registrado aquí)
+- **Rama y commits:** `claude/serene-bohr-guegup`, commit de este cierre (ver `git log`). La herramienta llegó a esa rama en `7e7fe42`.
+- **Qué cambió:**
+  - `src/lib/security-headers.ts`: `frame-src` incluye `'self'` solo cuando la página se marca `same-origin` (rutas `/admin/*`). Fuera de `/admin/*` sigue como antes (solo Google). Sin esto, el iframe de `/admin/revision-ui` lo bloqueaba la CSP.
+  - `tests/lib/security-headers.test.ts`: aserciones de `frame-src` en los dos modos.
+- **Verificado:**
+  - `curl -I` contra `npm run demo:local`: `/admin/revision-ui` responde `X-Frame-Options: SAMEORIGIN` y `frame-ancestors 'self'`; `/interno` responde `DENY` y `frame-ancestors 'none'`.
+  - `vitest` de `security-headers` (6 pruebas) y de `review-feedback` (6 pruebas), en verde. `tsc --noEmit` y `eslint` de los dos archivos, sin errores.
+  - Navegador real (Playwright, Chromium, sesión de operador con MFA simulado en el entorno local): la pantalla del Mega Admin carga dentro del iframe; cambio a tableta y a móvil; tema oscuro aplicado al documento del iframe; modo señalar abre el borrador; la observación se guarda, aparece en la lista y sobrevive a recargar; «Generar texto» incluye la observación con su estado; la descarga `.json` funciona. Sin errores de página en consola (salvo avisos de Google, que no aplican aquí).
+  - Recorrido de las 12 pantallas de la lista de revisión: todas cargan con su título.
+- **No verificado:**
+  - Suite completa (`vitest` de todo el repo), `build` y CI de esta rama después del cambio de CSP.
+  - Publicación en Preview: el despliegue sale de `main` y `claude/serene-bohr-guegup` no está en `main`.
+  - Safari de iPhone real.
+  - Cambio de estado (pendiente/corregido/aprobado) y «Quitar» no se probaron en el navegador.
+- **Pendientes / siguiente paso:** decidir cómo llega la herramienta a la Preview (llevar la rama a `main` por PR o cambiar la regla del environment `branch-preview`, PEN-059). Después, rediseñar Economía y campañas y Catálogo de avatares, que siguen con el formato antiguo (formularios planos con campos numéricos sueltos, sin tarjetas; ver capturas de la revisión).
+
 ### D-2026-12-07-02 · `main` publicada y probada en vivo: cuenta, @usuario, invitado, barra, retiro con QR, dueño y aislamiento
 
 - **Fecha y hora:** 2026-12-06 23:10 a 2026-12-07 00:30 (America/Costa_Rica)

@@ -49,7 +49,8 @@ export function contentSecurityPolicy(env: Env = process.env, frame: FrameMode =
     `img-src ${list("'self'", "data:", "blob:", supabase.https, ...assetOrigins(env.AVATAR_ASSET_ORIGINS))}`,
     `font-src 'self' data:`,
     `connect-src ${list("'self'", supabase.https, supabase.wss, GOOGLE_ACCOUNTS)}`,
-    `frame-src ${GOOGLE_ACCOUNTS}`,
+    // 'self' solo en páginas del Mega Admin (revisión visual): iframes del mismo origen.
+    `frame-src ${list(frame === "same-origin" ? "'self'" : "", GOOGLE_ACCOUNTS)}`,
     `media-src 'self' blob: data:`,
     `worker-src 'self' blob:`,
     `manifest-src 'self'`,
