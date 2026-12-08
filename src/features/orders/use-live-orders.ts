@@ -2,7 +2,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { z } from "zod";
 import { browserDb } from "@/lib/supabase/browser";
-import { orderSchema, type Order } from "./types";
+import { type Order } from "./types";
+import { orderSchema } from "./schemas";
 import { errorMessage } from "@/lib/errors";
 import { fallbackDelay } from "./fallback-delay";
 export function useLiveOrders({

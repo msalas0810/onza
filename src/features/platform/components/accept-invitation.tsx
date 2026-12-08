@@ -1,4 +1,5 @@
 "use client";
+import { formatDay } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSignIn } from "@/components/ui/google-sign-in";
@@ -48,7 +49,7 @@ export function AcceptInvitation({ token, googleClientId }: { token: string; goo
         {state === "ready" && info && (
           <div className={styles.stack}>
             <p>Lo invitaron a <strong>{info.organization}</strong> como <strong>{ROLE_LABELS[info.role] ?? info.role}</strong>.</p>
-            <p className={styles.muted}>Entre con la cuenta de Google <strong>{info.email}</strong>. La invitación vence el {new Date(info.expires_at).toLocaleDateString("es-CR")}.</p>
+            <p className={styles.muted}>Entre con la cuenta de Google <strong>{info.email}</strong>. La invitación vence el {formatDay(info.expires_at)}.</p>
             <GoogleSignIn clientId={googleClientId} scope="company" next={`/panel/invitacion/${token}`} onSuccess={acceptAfterGoogle} />
             {error && <div aria-live="polite"><Notice tone="danger" title="No se pudo completar">{error}</Notice></div>}
           </div>

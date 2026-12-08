@@ -1,3 +1,4 @@
+import { formatPercentBps } from "@/lib/format";
 /** Formas de las respuestas de rentabilidad (migración 040). Los importes van en unidades menores (1/100 de colón). */
 export type Plan = { code: "free" | "standard" | "premium"; name: string; monthly_minor: number; commission_bps: number; active: boolean; orgs: number };
 export type BillingOverview = {
@@ -27,7 +28,7 @@ export const PLAN_LABELS: Record<string, string> = { free: "Gratis", standard: "
 export const BILLING_LABELS: Record<string, string> = { trial: "En prueba", active: "Activa", past_due: "Con atraso", canceled: "Cancelada" };
 export const INVOICE_LABELS: Record<string, string> = { draft: "Borrador", issued: "Emitida", paid: "Pagada", void: "Anulada" };
 export const PAYMENT_LABELS: Record<string, string> = { authorized: "Autorizado", captured: "Cobrado", refunded: "Reembolsado", voided: "Anulado", unknown: "Por confirmar", pending: "Pendiente" };
-export const percent = (bps: number | null | undefined) => (bps == null ? "—" : `${(bps / 100).toLocaleString("es-CR", { maximumFractionDigits: 2 })} %`);
+export const percent = formatPercentBps;
 
 /** Informe financiero del negocio y conciliación (migración 041). */
 export type FinanceIssueKind = "entregado_sin_cobro" | "cobrado_sin_entrega" | "cobro_por_confirmar" | "monto_distinto";

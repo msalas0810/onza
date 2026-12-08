@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Activity, ChevronLeft, MapPin } from "lucide-react";
-import { EmptyState, ErrorState } from "@/components/ui/primitives";
+import { EmptyState, ErrorState, ButtonLink } from "@/components/ui/primitives";
 import { errorMessage } from "@/lib/errors";
 import { getSocialOverview, getVenueActivity } from "@/features/social/server/social-service";
 import { formatClock } from "@/lib/clock";
@@ -50,9 +50,9 @@ export default async function ActivityPage() {
           icon={Activity}
           action={
             <div className="row wrap center">
-              <Link className="btn primary" href="/amigos">
+              <ButtonLink href="/amigos">
                 Marcar que estoy acá
-              </Link>
+              </ButtonLink>
             </div>
           }
         >

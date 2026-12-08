@@ -12,7 +12,7 @@ import {
   type Pt,
   type ShapedSpot,
 } from "@/features/delivery/geometry";
-import { mapSchema, spotSchema } from "@/features/delivery/types";
+import { mapSchema, spotSchema } from "@/features/delivery/schemas";
 
 const size = { width: 2000, height: 1000 };
 const rect = (x1: number, y1: number, x2: number, y2: number): Pt[] => [

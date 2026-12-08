@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/components/ui/primitives";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentAccount } from "@/lib/account";
@@ -49,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <h2>Por estado</h2>
       <ul>{Object.entries(s.by_status).map(([k, n]) => <li key={k}>{STATUS_LABELS[k] ?? k}: {n}</li>)}</ul>
       {venue && ["owner", "admin", "venue_manager", "ops_manager", "cashier", "kitchen", "staff"].includes(org.role) && (
-        <p><Link className="btn secondary" href={`/admin/${venue.id}`}>Abrir la operación del local</Link></p>
+        <p><ButtonLink variant="secondary" href={`/admin/${venue.id}`}>Abrir la operación del local</ButtonLink></p>
       )}
     </PanelShell>
   );

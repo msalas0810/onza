@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Notice, TextField } from "@/components/ui/primitives";
+import { Button, Notice, TextField, SelectField } from "@/components/ui/primitives";
 import { ROLE_LABELS, SCOPED_ROLES, type OrgRole } from "../schemas";
 import { usePlatformApi } from "./platform-api";
 import { CopyField } from "./common";
@@ -59,7 +59,7 @@ export function VenuePeople({ venue, staff, orgs }: { venue: { id: string; name:
             <p>No hay empresas activas. <Link href="/admin/nueva-empresa">Cree una empresa</Link>.</p>
           ) : (
             <div className={styles.actions}>
-              <label className="field"><span>Empresa</span><select value={org} onChange={(e) => setOrg(e.target.value)}>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+              <SelectField label="Empresa" value={org} onChange={(e) => setOrg(e.target.value)}>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</SelectField>
               <Button loading={busy} onClick={assign}>Asignar empresa</Button>
             </div>
           )}
@@ -70,9 +70,7 @@ export function VenuePeople({ venue, staff, orgs }: { venue: { id: string; name:
           <p className={styles.muted}>Escriba el correo de la persona. Se crea una invitación de un solo uso para este local; entra con su cuenta de Google. Empresa: <Link href={`/admin/empresas/${venue.organization_id}`}>{venue.organization}</Link>.</p>
           <div className={styles.form}>
             <TextField label="Correo" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <label className="field"><span>Rol en este local</span>
-              <select value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>{SCOPED_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select>
-            </label>
+            <SelectField label="Rol en este local" value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>{SCOPED_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</SelectField>
           </div>
           <div style={{ marginTop: 8 }}><Button loading={busy} disabled={!emailOk} onClick={send}>Crear invitación</Button></div>
           {invite && (

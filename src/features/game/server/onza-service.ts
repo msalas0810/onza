@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { serverDb } from "@/lib/supabase/server";
 import { parseCatalogCsv, MAX_CSV_BYTES } from "../csv/catalog-csv";
-import { jsonSchema } from "../types";
+import { jsonSchema } from "../schemas";
 
 /** Administración de ONZA (megaadministrador). La base comprueba el rol en cada función; esto solo prepara las llamadas. */
 async function db() {

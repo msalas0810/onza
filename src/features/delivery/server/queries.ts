@@ -1,6 +1,7 @@
 import "server-only";
 import { serverDb } from "@/lib/supabase/server";
-import { mapSchema, offersLocation, spotSchema, type DeliveryMode, type Spot, type VenueMap } from "../types";
+import { offersLocation, type DeliveryMode, type Spot, type VenueMap } from "../types";
+import { mapSchema, spotSchema } from "../schemas";
 
 /**
  * Lugares de entrega de un local. La base decide qué se ve: el público solo recibe los habilitados; la administración del

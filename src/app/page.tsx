@@ -1,6 +1,6 @@
+import { ButtonLink } from "@/components/ui/primitives";
 import { getVenues } from "@/features/catalog/server/queries";
 import { VenueList } from "@/features/catalog/components/venue-list";
-import Link from "next/link";
 import { Activity } from "lucide-react";
 import { ConfigurationState } from "@/components/ui/configuration-state";
 import { socialEnabled } from "@/lib/social-flag";
@@ -25,9 +25,9 @@ export default async function Home() {
       <div className="page-head row between wrap">
         <h1>Explorar</h1>
         {socialEnabled() && (
-          <Link className="btn secondary sm" href="/actividad">
+          <ButtonLink variant="secondary" size="sm" href="/actividad">
             <Activity size={16} aria-hidden="true" /> Actividad
-          </Link>
+          </ButtonLink>
         )}
       </div>
       <VenueList venues={venues} />

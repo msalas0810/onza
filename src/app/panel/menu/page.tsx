@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/primitives";
 import { loadPanel } from "@/lib/platform/panel-session";
 import { PanelShell } from "@/features/platform/components/panel-shell";
 import { formatCrc, type MenuView } from "@/features/platform/types";
@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <PanelShell active="menu" orgs={orgs} org={org} venueId={venue.id}>
       <div className={styles.head}>
         <h1>Menú · {venue.name}</h1>
-        {canEdit && <Link className="btn" href={`/admin/${venue.id}?tab=menu`}>Editar menú y precios</Link>}
+        {canEdit && <ButtonLink href={`/admin/${venue.id}?tab=menu`}>Editar menú y precios</ButtonLink>}
       </div>
       {menu.categories.map((c) => (
         <section key={c.id}>

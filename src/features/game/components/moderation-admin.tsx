@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTimeSeconds } from "@/lib/format";
 import { Button, Notice } from "@/components/ui/primitives";
 import type { ReportedStory } from "../server/onza-service";
 import { useOnza } from "./use-onza";
@@ -17,7 +18,7 @@ export function ModerationAdmin({ reports }: { reports: ReportedStory[] }) {
             <li key={r.story_id} className={styles.card}>
               <div className={styles.row}>
                 <strong className={styles.grow}>{r.reports} {r.reports === 1 ? "reporte" : "reportes"} · {r.hidden ? "Oculta" : "Visible"}</strong>
-                <span className={styles.muted}>{new Date(r.created_at).toLocaleString("es-CR")}</span>
+                <span className={styles.muted}>{formatDateTimeSeconds(r.created_at)}</span>
               </div>
               {r.caption && <p>{r.caption}</p>}
               <p className={styles.muted}>Motivos: {r.reasons.join(" · ")}</p>

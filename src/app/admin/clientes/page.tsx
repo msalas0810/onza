@@ -1,3 +1,4 @@
+import { Button, TextField } from "@/components/ui/primitives";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
@@ -24,8 +25,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     <PlatformShell active="clientes" email={email}>
       <div className={styles.head}><h1>Clientes</h1></div>
       <form className={styles.filters} method="get" role="search">
-        <label className="field"><span>Buscar por correo o usuario</span><input name="q" defaultValue={q ?? ""} maxLength={100} /></label>
-        <button className="btn secondary" type="submit">Buscar</button>
+        <TextField label="Buscar por correo o usuario" name="q" defaultValue={q ?? ""} maxLength={100} />
+        <Button variant="secondary" type="submit">Buscar</Button>
       </form>
       {items.length === 200 && <p className={styles.muted}>Se muestran los primeros 200 resultados. Escriba una búsqueda más precisa.</p>}
       <DataTable id="c" columns={columns} rows={rows} exportName="clientes" empty="No hay cuentas con esa búsqueda." />

@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/components/ui/primitives";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { notFound } from "next/navigation";
@@ -55,7 +56,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {v.suspended_at && <p>Suspendido: {v.suspended_reason}</p>}
           <VenueActions venue={v} />
           <nav className={styles.actions} aria-label="Relacionado con el establecimiento">
-            <Link className="btn secondary sm" href={`/admin/pedidos?local=${v.id}`}>Pedidos</Link>
+            <ButtonLink variant="secondary" size="sm" href={`/admin/pedidos?local=${v.id}`}>Pedidos</ButtonLink>
           </nav>
           <h2>Recepción de pedidos</h2>
           <p>{v.open_state === "open" && !v.paused ? "Recibiendo pedidos" : v.paused ? "En pausa" : "Cerrado"} · capacidad {v.capacity} · aceptación automática {v.auto_accept ? "activa" : "apagada"}.</p>

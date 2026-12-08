@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button, Notice, TextField } from "@/components/ui/primitives";
+import { Button, Notice, TextField, ButtonLink } from "@/components/ui/primitives";
 import type { DraftRow, VersionDetail } from "../admin-types";
 import { formatDate } from "../types";
 import { usePlatformApi } from "./platform-api";
@@ -159,8 +158,8 @@ export function DraftsList({ drafts }: { drafts: DraftRow[] }) {
                 <tr key={d.key}>
                   <td>{target?.label ?? d.key}</td><td>{d.title ?? "—"}</td><td>{formatDate(d.updated_at)}</td>
                   <td className={styles.actions}>
-                    {target && <Link className="btn secondary sm" href={target.href}>Continuar</Link>}
-                    <button type="button" className="btn quiet sm" onClick={() => discard(d.key)}>Descartar</button>
+                    {target && <ButtonLink variant="secondary" size="sm" href={target.href}>Continuar</ButtonLink>}
+                    <Button type="button" variant="quiet" size="sm" onClick={() => discard(d.key)}>Descartar</Button>
                   </td>
                 </tr>
               );

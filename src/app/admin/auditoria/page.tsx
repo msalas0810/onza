@@ -1,3 +1,4 @@
+import { Button, TextField, SelectField } from "@/components/ui/primitives";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { formatDate, type AuditRow, type OrgRow } from "@/features/platform/types";
@@ -22,11 +23,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <h1>Auditoría</h1>
       <p className={styles.muted}>Registro de solo inserción de todas las empresas. Nunca incluye contraseñas ni tokens.</p>
       <form className={styles.filters} method="get" role="search">
-        <label className="field"><span>Empresa</span>
-          <select name="empresa" defaultValue={org}><option value="">Todas</option>{orgList.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
-        </label>
-        <label className="field"><span>Acción (empieza con)</span><input name="accion" defaultValue={accion ?? ""} placeholder="venue. · organization. · invitation." maxLength={80} /></label>
-        <button className="btn secondary" type="submit">Filtrar</button>
+        <SelectField label="Empresa" name="empresa" defaultValue={org}><option value="">Todas</option>{orgList.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</SelectField>
+        <TextField label="Acción (empieza con)" name="accion" defaultValue={accion ?? ""} placeholder="venue. · organization. · invitation." maxLength={80} />
+        <Button variant="secondary" type="submit">Filtrar</Button>
       </form>
       <div className={styles.scroll}>
         <table className={styles.table}>
