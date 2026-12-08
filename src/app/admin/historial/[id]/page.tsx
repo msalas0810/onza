@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/components/ui/primitives";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
@@ -29,9 +30,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {v.restored_from && <> · restauración de <Link href={`/admin/historial/${v.restored_from}`}>#{v.restored_from}</Link></>}
       </p>
       <div className={styles.actions}>
-        {v.prev_id && <Link className="btn secondary sm" href={`/admin/historial/${v.prev_id}`}>Versión anterior</Link>}
-        {v.next_id && <Link className="btn secondary sm" href={`/admin/historial/${v.next_id}`}>Versión siguiente</Link>}
-        <Link className="btn quiet sm" href={`/admin/historial?entidad=${encodeURIComponent(v.entity)}&id=${encodeURIComponent(v.entity_id)}`}>Todo el historial de este registro</Link>
+        {v.prev_id && <ButtonLink variant="secondary" size="sm" href={`/admin/historial/${v.prev_id}`}>Versión anterior</ButtonLink>}
+        {v.next_id && <ButtonLink variant="secondary" size="sm" href={`/admin/historial/${v.next_id}`}>Versión siguiente</ButtonLink>}
+        <ButtonLink variant="quiet" size="sm" href={`/admin/historial?entidad=${encodeURIComponent(v.entity)}&id=${encodeURIComponent(v.entity_id)}`}>Todo el historial de este registro</ButtonLink>
       </div>
       <VersionCompare version={v} />
     </PlatformShell>

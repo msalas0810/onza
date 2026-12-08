@@ -1,3 +1,4 @@
+import { formatCrc } from "@/lib/format";
 /** Llamadas del navegador a /api/social. Devuelven el mensaje en español del servidor cuando algo falla. */
 export type Result<T> = { ok: true; result: T } | { ok: false; message: string };
 export async function socialApi<T = unknown>(body: Record<string, unknown>): Promise<Result<T>> {
@@ -11,4 +12,4 @@ export async function socialApi<T = unknown>(body: Record<string, unknown>): Pro
   }
 }
 /** Montos en céntimos (como `price_minor` y el resto de la app). */
-export const money = (minor: number) => `₡${Math.round(minor / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+export const money = formatCrc;

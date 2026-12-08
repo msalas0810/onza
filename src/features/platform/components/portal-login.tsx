@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { GoogleSignIn } from "@/components/ui/google-sign-in";
 import { Button, Notice, TextField } from "@/components/ui/primitives";
+import { OnzaLogo } from "@/components/ui/brand";
 import styles from "./platform.module.css";
 
 /**
@@ -11,7 +12,7 @@ import styles from "./platform.module.css";
  * La autorización la decide el servidor (operador único o correo autorizado por un establecimiento); esta pantalla no concede nada.
  * El operador con segundo factor activo escribe además el código de 6 dígitos justo después de entrar con Google.
  */
-export function PortalLogin({ mode, next, notice, googleClientId, extra }: { mode: "operator" | "company"; next: string; notice?: string; googleClientId: string | null; extra?: React.ReactNode }) {
+export function PortalLogin({ mode, next, notice, googleClientId, extra, title, intro }: { mode: "operator" | "company"; next: string; notice?: string; googleClientId: string | null; extra?: React.ReactNode; title?: string; intro?: string }) {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"google" | "code">("google");
@@ -67,11 +68,13 @@ export function PortalLogin({ mode, next, notice, googleClientId, extra }: { mod
   return (
     <div className={styles.auth}>
       <div className={styles.authBox}>
-        <h1>{mode === "operator" ? "Acceso de plataforma" : "Acceso de empresa"}</h1>
+        <OnzaLogo className={styles.authLogo} />
+        <h1>{title ?? (mode === "operator" ? "Acceso de plataforma" : "Acceso de empresa")}</h1>
         <p className={styles.muted}>
-          {mode === "operator"
-            ? "Entre con la cuenta de Google autorizada para administrar la plataforma."
-            : "Entre con el correo de Google que su empresa autorizó."}
+          {intro ??
+            (mode === "operator"
+              ? "Entre con la cuenta de Google autorizada para administrar la plataforma."
+              : "Entre con el correo de Google que su empresa autorizó.")}
         </p>
         {error && (
           <div aria-live="polite">

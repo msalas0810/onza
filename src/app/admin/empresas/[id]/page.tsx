@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/components/ui/primitives";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
@@ -34,9 +35,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <span className={styles.badge} data-tone={ORG_STATUS[o.status]?.tone}>{ORG_STATUS[o.status]?.label ?? o.status}</span>
       </div>
       <nav className={styles.actions} aria-label="Relacionado con la empresa">
-        <Link className="btn secondary sm" href={`/admin/pedidos?empresa=${o.id}`}>Pedidos</Link>
-        <Link className="btn secondary sm" href={`/admin/finanzas?empresa=${o.id}#transacciones`}>Transacciones</Link>
-        <Link className="btn secondary sm" href={`/admin/historial?entidad=public.organizations&id=${o.id}`}>Historial de cambios</Link>
+        <ButtonLink variant="secondary" size="sm" href={`/admin/pedidos?empresa=${o.id}`}>Pedidos</ButtonLink>
+        <ButtonLink variant="secondary" size="sm" href={`/admin/finanzas?empresa=${o.id}#transacciones`}>Transacciones</ButtonLink>
+        <ButtonLink variant="secondary" size="sm" href={`/admin/historial?entidad=public.organizations&id=${o.id}`}>Historial de cambios</ButtonLink>
       </nav>
       {o.status_reason && <p className={styles.muted}>Motivo: {o.status_reason}</p>}
       <OrgActions org={o} />
@@ -62,7 +63,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </tbody>
         </table>
       </div>
-      <p><Link className="btn secondary" href="/admin/nuevo-establecimiento">Agregar un establecimiento</Link></p>
+      <p><ButtonLink variant="secondary" href="/admin/nuevo-establecimiento">Agregar un establecimiento</ButtonLink></p>
       <h2>Personas</h2>
       <div className={styles.scroll}>
         <table className={styles.table}>

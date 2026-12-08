@@ -1,4 +1,5 @@
 "use client";
+import { formatCrc } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { Copy, Gift } from "lucide-react";
 import { Button, Notice, TextField } from "@/components/ui/primitives";
@@ -8,7 +9,7 @@ type Referral = {
   code: string; referrer_coins: number; referred_coins: number; min_order_minor: number; invited: number; rewarded: number; coins_earned: number;
   applied: { status: "pending" | "rewarded" | "void"; coins: number; by: string | null } | null;
 };
-const crc = (minor: number) => `₡${Math.round(minor / 100).toLocaleString("es-CR")}`;
+const crc = formatCrc;
 
 /** Invitá amigos: tu código, cuántos entraron y qué ganaste; y, si sos nuevo, el código de quien te invitó (una sola vez). */
 export function ReferralCard() {

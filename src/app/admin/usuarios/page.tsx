@@ -1,3 +1,4 @@
+import { Button, TextField } from "@/components/ui/primitives";
 import Link from "next/link";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
@@ -24,8 +25,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       {kind !== "operators" && (
         <form className={styles.filters} method="get" role="search">
           <input type="hidden" name="tipo" value={kind} />
-          <label className="field"><span>Buscar por correo</span><input name="q" defaultValue={q ?? ""} maxLength={100} /></label>
-          <button className="btn secondary" type="submit">Buscar</button>
+          <TextField label="Buscar por correo" name="q" defaultValue={q ?? ""} maxLength={100} />
+          <Button variant="secondary" type="submit">Buscar</Button>
         </form>
       )}
       {kind === "operators" && <p className={styles.muted}>Hay un solo operador permanente. Agregar otro se hace con un script de operación, no desde esta pantalla.</p>}

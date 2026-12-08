@@ -1,3 +1,4 @@
+import { formatDayShort, formatNumber } from "@/lib/format";
 import Link from "next/link";
 import { Award, Map, Palette, ShoppingBag, Sparkles, Trophy, Users } from "lucide-react";
 import { ErrorState } from "@/components/ui/primitives";
@@ -12,8 +13,8 @@ import "@/features/social-ui/social-ui.css";
 export const dynamic = "force-dynamic";
 
 type Cashback = { balances: { venueId: string; venueName: string; points: number }[] };
-const fmt = (n: number) => n.toLocaleString("es-CR");
-const when = (iso: string) => new Date(iso).toLocaleDateString("es-CR", { day: "numeric", month: "short" });
+const fmt = formatNumber;
+const when = formatDayShort;
 
 export default async function Page() {
   let data;

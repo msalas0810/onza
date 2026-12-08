@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { jsonSchema } from "@/features/game/types";
+import { jsonSchema } from "@/features/game/schemas";
 import { ROLES } from "./schemas";
 
 const uuid = z.string().uuid();

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Redo2, Search, Undo2 } from "lucide-react";
-import { Notice } from "@/components/ui/primitives";
+import { Notice, Button } from "@/components/ui/primitives";
 import { NAV_ITEMS } from "../nav";
 import { usePlatformApi } from "./platform-api";
 import { useUndoState } from "./undo-stack";
@@ -161,7 +161,7 @@ function UndoRedo() {
           <Notice tone="warning" title="No se pudo revertir">
             {problem.text}{" "}
             {problem.versionId && <Link href={`/admin/historial/${problem.versionId}`}>Abrir el comparador</Link>}{" "}
-            <button type="button" className="btn quiet sm" onClick={clearProblem}>Cerrar</button>
+            <Button variant="quiet" size="sm" onClick={clearProblem} type="button">Cerrar</Button>
           </Notice>
         </div>
       )}

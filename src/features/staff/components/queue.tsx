@@ -17,7 +17,8 @@ import {
   isSessionError,
 } from "@/features/orders/client-api";
 import type { Order } from "@/features/orders/types";
-import { PREP_WARNING_MIN } from "@/features/admin/attention";
+import { minutesSince, PREP_WARNING_MIN } from "@/features/admin/attention";
+import { useNow } from "@/lib/use-now";
 import {
   Button,
   EmptyState,
@@ -58,20 +59,8 @@ const rejectReasons = [
   "Otro motivo",
 ] as const;
 
-const minutesSince = (iso: string, now: number) =>
-  Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
 const countdown = countdownText;
 const clockTime = formatClock;
-
-/** Reloj para los minutos de espera: se actualiza solo, sin pedir datos nuevos. */
-function useNow(interval = 30000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), interval);
-    return () => clearInterval(timer);
-  }, [interval]);
-  return now;
-}
 
 export function StaffQueue({
   venue,
@@ -415,9 +404,10 @@ export function StaffQueue({
         )}
         <div className="board-actions">
           {canMarkSoldOut && (
-            <button
+            <Button
               type="button"
-              className="btn secondary sm"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setSoldOutSheet(true);
                 void stock.reload();
@@ -433,16 +423,17 @@ export function StaffQueue({
                   {stock.soldOut.size}
                 </span>
               )}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
-            className="btn secondary sm"
+            variant="secondary"
+            size="sm"
             onClick={() => setSettings(true)}
           >
             <Settings2 size={18} aria-hidden="true" />
             <span>Ajustes</span>
-          </button>
+          </Button>
         </div>
         <Button
           size="lg"
@@ -588,7 +579,7 @@ export function StaffQueue({
                             }
                           >
                             <Clock size={16} aria-hidden="true" />
-                            {lapsed ? "Venció" : countdown(left)}
+                            {lapsed ? "Venció" : `Aceptá en ${countdown(left)}`}
                           </span>
                         ) : (
                           <span className={`wait ${late ? "late" : ""}`}>

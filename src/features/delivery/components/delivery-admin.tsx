@@ -1,7 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Copy, Printer, QrCode } from "lucide-react";
 import type { Venue } from "@/features/catalog/server/queries";
 import {
@@ -12,6 +11,7 @@ import {
   StatusBadge,
   TextField,
   Toggle,
+  ButtonLink,
 } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import {
@@ -335,14 +335,14 @@ export function DeliveryAdmin({ venue, spots, map, availableProducts }: Props) {
           <Button variant="secondary" onClick={() => setQrFor("venue")}>
             <QrCode size={18} aria-hidden="true" /> QR del local
           </Button>
-          <Link
-            className="btn secondary"
+          <ButtonLink
+            variant="secondary"
             href={`/admin/${venue.id}/qr`}
             target="_blank"
             aria-disabled={!enabledCount}
           >
             <Printer size={18} aria-hidden="true" /> Imprimir QR de todos los lugares
-          </Link>
+          </ButtonLink>
         </div>
       </section>
 

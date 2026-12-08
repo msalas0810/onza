@@ -4,7 +4,7 @@ import { getVenue, getPublishedMenu } from "@/features/catalog/server/queries";
 import { ProductMenu } from "@/features/catalog/components/product-menu";
 import { VenueHero } from "@/features/catalog/components/venue-hero";
 import { ConfigurationState } from "@/components/ui/configuration-state";
-import { Notice, buttonClass } from "@/components/ui/primitives";
+import { Notice, buttonClass, ButtonLink } from "@/components/ui/primitives";
 import { getVenueMap, listSpots } from "@/features/delivery/server/queries";
 import { SpotEntry } from "@/features/delivery/components/spot-entry";
 import { offersLocation, type DeliveryMode } from "@/features/delivery/types";
@@ -50,9 +50,9 @@ export default async function MenuPage({
         </Link>
         {/* Voluntario y aparte del pedido: marcar que estás acá no pide nada ni comparte nada por sí solo. */}
         {social && !closed && (
-          <Link className="btn quiet sm" href={`/amigos?local=${encodeURIComponent(venue.slug)}`}>
+          <ButtonLink variant="quiet" size="sm" href={`/amigos?local=${encodeURIComponent(venue.slug)}`}>
             <MapPinCheck size={16} aria-hidden="true" /> Estoy acá
-          </Link>
+          </ButtonLink>
         )}
       </div>
       <VenueHero venue={venue} />

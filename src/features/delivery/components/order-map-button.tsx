@@ -4,12 +4,8 @@ import { Map as MapIcon } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { formatClock } from "@/lib/clock";
-import {
-  deliveryOptionsSchema,
-  MAP_NAME_FALLBACK,
-  spotText,
-  type DeliveryOptions,
-} from "../types";
+import { MAP_NAME_FALLBACK, spotText, type DeliveryOptions } from "../types";
+import { deliveryOptionsSchema } from "../schemas";
 import { OrderPinMap } from "./order-pin-map";
 
 type PinOrder = {
