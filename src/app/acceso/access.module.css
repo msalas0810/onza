@@ -494,6 +494,10 @@
   margin: 17px -8px 0;
 }
 .legal a {
+  /* Área táctil de 44 px de alto sin mover el texto: el relleno se compensa con margen negativo. */
+  display: inline-block;
+  padding-block: 16px;
+  margin-block: -16px;
   color: inherit;
   text-underline-offset: 3px;
   text-decoration-color: #ffffff46;

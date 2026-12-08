@@ -1,13 +1,14 @@
 import "server-only";
 import { serverDb } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/access-policy";
+import { staffEntryTarget, type StaffEntryIntent } from "../staff-entry";
 
 /**
  * A dónde va una persona del equipo con sesión: cambio de clave pendiente, el destino pedido (si es del área del equipo),
- * su único local (Empleado → Barra; Administrador → Administración, con «Abrir barra» a mano), o la lista de locales
+ * su único local de trabajo (por la puerta de la barra siempre la Barra; con `intent: "admin"` un Administrador va a Administración), o la lista de locales
  * cuando son varios (o ninguno, donde se explica que el acceso está pendiente).
  */
-export async function staffHome(next?: string) {
+export async function staffHome(next?: string, intent: StaffEntryIntent = "bar") {
   const db = await serverDb();
   const { data: account } = await db.rpc("current_account");
   if ((account as { mustChangePassword?: boolean } | null)?.mustChangePassword)
@@ -17,10 +18,5 @@ export async function staffHome(next?: string) {
   const { data: memberships } = await db
     .from("memberships")
     .select("venue_id,role");
-  const rows = memberships ?? [];
-  if (rows.length === 1 && rows[0].role !== "onza")
-    return rows[0].role === "admin"
-      ? `/admin/${rows[0].venue_id}`
-      : `/staff/${rows[0].venue_id}`;
-  return "/equipo/locales";
+  return staffEntryTarget(memberships, intent);
 }

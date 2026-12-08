@@ -5,6 +5,7 @@ import { loadStaffContext } from "@/features/team/server/staff-context";
 import { barAvailabilityReady, cancelReasonReady } from "@/features/staff/server/capabilities";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Barra · Onza equipo" };
 export default async function Page({
   params,
 }: {

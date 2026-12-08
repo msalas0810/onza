@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Acceso de negocios" };
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-/** Destinos permitidos tras entrar: el panel de empresa, o la barra o administración de un local concreto. */
-const DESTINATION = new RegExp(`^/(panel(/|$)|(staff|admin)/${UUID}(/qr)?$)`);
+/** Destinos permitidos tras entrar: el panel de empresa, la puerta de la barra (`/equipo/acceso`), o la barra o administración de un local concreto. */
+const DESTINATION = new RegExp(`^/(panel(/|$)|equipo/acceso$|(staff|admin)/${UUID}(/qr)?$)`);
 
 /**
  * Única puerta de Negocios (empresas, administradores y empleados de local): solo Google, con el correo que el negocio autorizó.
