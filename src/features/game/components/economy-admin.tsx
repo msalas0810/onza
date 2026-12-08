@@ -1,6 +1,7 @@
 "use client";
+import { formatDateTimeSeconds, formatDay, formatNumber } from "@/lib/format";
 import { useState } from "react";
-import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Notice, TextField, Toggle, SelectField } from "@/components/ui/primitives";
 import type { EconomyOverview } from "../server/onza-service";
 import { useOnza } from "./use-onza";
 import styles from "./game.module.css";
@@ -75,7 +76,7 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
           {Object.entries(STAT_LABELS).map(([key, label]) => (
             <div key={key} className={styles.metric}>
               <span className={styles.muted}>{label}</span>
-              <strong>{key === "revenue_minor" ? Math.round((data.stats[key] ?? 0) / 100).toLocaleString("es-CR") : (data.stats[key] ?? 0).toLocaleString("es-CR")}</strong>
+              <strong>{key === "revenue_minor" ? formatNumber(Math.round((data.stats[key] ?? 0) / 100)) : formatNumber(data.stats[key] ?? 0)}</strong>
             </div>
           ))}
         </div>
@@ -163,7 +164,7 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
               {data.packages.map((p) => (
                 <tr key={p.id}>
                   <td>{p.code}</td><td>{p.name}</td><td className={styles.num}>{p.coins}</td><td className={styles.num}>{p.bonus_coins}</td>
-                  <td className={styles.num}>{(p.price_minor / 100).toLocaleString("es-CR")}</td><td>{p.enabled ? "Sí" : "No"}</td>
+                  <td className={styles.num}>{formatNumber(p.price_minor / 100)}</td><td>{p.enabled ? "Sí" : "No"}</td>
                 </tr>
               ))}
             </tbody>
@@ -194,7 +195,7 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {data.campaigns.map((c) => (
               <li key={c.id} className={styles.entry}>
-                <span className={styles.grow}>{c.name} · ×{c.coin_multiplier} monedas, ×{c.xp_multiplier} XP · {new Date(c.starts_at).toLocaleDateString("es-CR")} – {new Date(c.ends_at).toLocaleDateString("es-CR")}</span>
+                <span className={styles.grow}>{c.name} · ×{c.coin_multiplier} monedas, ×{c.xp_multiplier} XP · {formatDay(c.starts_at)} – {formatDay(c.ends_at)}</span>
                 <Button size="sm" variant="secondary" loading={busy === `camp-${c.id}`} onClick={() => run(`camp-${c.id}`, command("campaign", { id: c.id, enabled: !c.enabled }), c.enabled ? "Campaña pausada." : "Campaña activada.")}>{c.enabled ? "Pausar" : "Activar"}</Button>
               </li>
             ))}
@@ -263,9 +264,7 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
           <TextField label="Código" value={ach.code} onChange={(e) => setAch({ ...ach, code: e.target.value })} hint="minúsculas, números y _" />
           <TextField label="Nombre" value={ach.name} onChange={(e) => setAch({ ...ach, name: e.target.value })} />
           <TextField label="Descripción" value={ach.description} onChange={(e) => setAch({ ...ach, description: e.target.value })} />
-          <label className="field"><span>Se gana con</span>
-            <select value={ach.metric} onChange={(e) => setAch({ ...ach, metric: e.target.value })}>{METRICS.map((m) => <option key={m} value={m}>{METRIC_LABELS[m]}</option>)}</select>
-          </label>
+          <SelectField label="Se gana con" value={ach.metric} onChange={(e) => setAch({ ...ach, metric: e.target.value })}>{METRICS.map((m) => <option key={m} value={m}>{METRIC_LABELS[m]}</option>)}</SelectField>
           <TextField label="Cantidad necesaria" type="number" min={1} value={ach.threshold} onChange={(e) => setAch({ ...ach, threshold: e.target.value })} />
           <TextField label="Monedas" type="number" min={0} value={ach.reward_coins} onChange={(e) => setAch({ ...ach, reward_coins: e.target.value })} />
           <TextField label="XP" type="number" min={0} value={ach.reward_xp} onChange={(e) => setAch({ ...ach, reward_xp: e.target.value })} />
@@ -283,7 +282,7 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
             {data.flags.map((f, i) => (
               <li key={i} className={styles.entry}>
                 <span className={styles.grow}><strong>{f.kind}</strong> · {f.user_id ? `${f.user_id.slice(0, 8)}…` : "sin usuario"} · {JSON.stringify(f.details)}</span>
-                <span className={styles.muted}>{new Date(f.at).toLocaleString("es-CR")}</span>
+                <span className={styles.muted}>{formatDateTimeSeconds(f.at)}</span>
               </li>
             ))}
           </ul>
@@ -296,7 +295,7 @@ export function EconomyAdmin({ data, items }: { data: EconomyOverview; items: { 
           {data.audit.map((a, i) => (
             <li key={i} className={styles.entry}>
               <span className={styles.grow}>{a.action} · {a.entity} · {a.key}</span>
-              <span className={styles.muted}>{new Date(a.at).toLocaleString("es-CR")}</span>
+              <span className={styles.muted}>{formatDateTimeSeconds(a.at)}</span>
             </li>
           ))}
         </ul>

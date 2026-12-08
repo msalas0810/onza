@@ -65,6 +65,7 @@ const MIGRATIONS = [
   "202612030058_presence_nobody_hides_friends.sql",
   "202612030059_order_cancel_note.sql",
   "202612060060_account_login.sql",
+  "202612080062_rls_initplan.sql",
 ];
 const TABLES = new Set([
   "venues",

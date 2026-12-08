@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/components/ui/primitives";
 import Link from "next/link";
 import { formatCrc, ORG_STATUS, type Overview } from "../types";
 import styles from "./platform.module.css";
@@ -27,11 +28,11 @@ export function OverviewView({ data, trashCount = 0 }: { data: Overview; trashCo
       </div>
       <h2>Atajos</h2>
       <nav className={styles.actions} aria-label="Atajos">
-        <Link className="btn" href="/admin/nueva-empresa">+ Nueva empresa</Link>
-        <Link className="btn secondary" href="/admin/negocios?nuevo=local">+ Nuevo local</Link>
-        <Link className="btn secondary" href="/admin/pedidos">Ver pedidos</Link>
-        <Link className="btn secondary" href="/admin/finanzas">Finanzas</Link>
-        <Link className="btn secondary" href="/admin/negocios?tab=papelera">Papelera{trashCount ? ` (${trashCount})` : ""}</Link>
+        <ButtonLink href="/admin/nueva-empresa">+ Nueva empresa</ButtonLink>
+        <ButtonLink variant="secondary" href="/admin/negocios?nuevo=local">+ Nuevo local</ButtonLink>
+        <ButtonLink variant="secondary" href="/admin/pedidos">Ver pedidos</ButtonLink>
+        <ButtonLink variant="secondary" href="/admin/finanzas">Finanzas</ButtonLink>
+        <ButtonLink variant="secondary" href="/admin/negocios?tab=papelera">Papelera{trashCount ? ` (${trashCount})` : ""}</ButtonLink>
       </nav>
       {(data.venues.without_organization > 0 || trashCount > 0) && (
         <>

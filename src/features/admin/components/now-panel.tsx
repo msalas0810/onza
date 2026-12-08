@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Button, Checklist, StatusBadge, type ChecklistItem } from "@/components/ui/primitives";
+import { useState } from "react";
+import { useNow } from "@/lib/use-now";
+import { Button, Checklist, StatusBadge, type ChecklistItem, ButtonLink } from "@/components/ui/primitives";
 import type { Venue } from "@/features/catalog/server/queries";
 import type { Order } from "@/features/orders/types";
 import { minutesSince, PREP_WARNING_MIN, slowPreparation } from "../attention";
@@ -37,12 +37,8 @@ export function NowPanel({
   checklist: ChecklistItem[];
   onResume: () => Promise<boolean>;
 }) {
-  const [now, setNow] = useState(() => Date.now());
+  const now = useNow();
   const [resuming, setResuming] = useState(false);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(timer);
-  }, []);
   const queued = orders.filter((o) => o.status === "queued");
   const preparing = orders.filter((o) => o.status === "preparing");
   const active = orders.filter((o) =>
@@ -175,9 +171,9 @@ export function NowPanel({
                 {row.detail && <div className="sub muted t-label">{row.detail}</div>}
               </div>
               {row.action && (
-                <Link className="btn secondary sm" href={row.action.href}>
+                <ButtonLink variant="secondary" size="sm" href={row.action.href}>
                   {row.action.label}
-                </Link>
+                </ButtonLink>
               )}
             </div>
           ))}

@@ -2,18 +2,8 @@ import "server-only";
 import { requestUser } from "@/lib/supabase/request-user";
 import { adminDb } from "@/lib/supabase/admin";
 import { assertMockPayments } from "@/features/payments/server/provider";
-import {
-  gameActionSchema,
-  type AvatarMe,
-  type BarMap,
-  type CoinPackages,
-  type Presence,
-  type Story,
-  type StoreView,
-  type VenueBoard,
-  type Wallet,
-  type LeaderboardEntry,
-} from "../types";
+import { type AvatarMe, type BarMap, type CoinPackages, type Presence, type Story, type StoreView, type VenueBoard, type Wallet, type LeaderboardEntry } from "../types";
+import { gameActionSchema } from "../schemas";
 
 /** Todo el juego social pasa por funciones de la base que validan cuenta, edad y alcance (migraciones 029–032). */
 async function db() {

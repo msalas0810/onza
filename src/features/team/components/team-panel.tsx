@@ -8,6 +8,7 @@ import {
   Notice,
   SegmentedControl,
   StatusBadge,
+  ButtonLink,
 } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { Users } from "lucide-react";
@@ -129,10 +130,10 @@ export function TeamPanel({
             Empleado opera la barra. Administrador además gestiona el local.
           </p>
         </div>
-        <a className="btn primary sm" href="/panel/personal">
+        <ButtonLink size="sm" href="/panel/personal">
           <Plus size={16} aria-hidden="true" />
           Invitar por correo
-        </a>
+        </ButtonLink>
       </div>
       {notice && (
         <div style={{ marginBottom: 16 }}>

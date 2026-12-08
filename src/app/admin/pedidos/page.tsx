@@ -1,11 +1,11 @@
-import Link from "next/link";
+import { formatNumber } from "@/lib/format";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
 import { CHANNEL_LABELS, ORDER_STATUS_LABELS, ORDER_STATUS_TONES, ORIGIN_LABELS, day, type OrderList } from "@/features/platform/admin-types";
 import { PAYMENT_LABELS } from "@/features/platform/billing-types";
 import { formatCrc } from "@/features/platform/types";
-import { Notice } from "@/components/ui/primitives";
+import { Notice, Button, ButtonLink, TextField } from "@/components/ui/primitives";
 import styles from "@/features/platform/components/platform.module.css";
 
 export const dynamic = "force-dynamic";
@@ -42,17 +42,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     <PlatformShell active="pedidos" email={email}>
       <div className={styles.head}><h1>Pedidos</h1></div>
       <form className={styles.filters} method="get">
-        <label className="field"><span>Desde</span><input type="date" name="desde" defaultValue={day(sp.desde) || list.from} /></label>
-        <label className="field"><span>Hasta</span><input type="date" name="hasta" defaultValue={day(sp.hasta) || list.to} /></label>
-        <label className="field"><span>Código</span><input name="codigo" defaultValue={sp.codigo ?? ""} maxLength={40} /></label>
+        <TextField label="Desde" type="date" name="desde" defaultValue={day(sp.desde) || list.from} />
+        <TextField label="Hasta" type="date" name="hasta" defaultValue={day(sp.hasta) || list.to} />
+        <TextField label="Código" name="codigo" defaultValue={sp.codigo ?? ""} maxLength={40} />
         {input.organizationId && <input type="hidden" name="empresa" value={input.organizationId} />}
         {input.venueId && <input type="hidden" name="local" value={input.venueId} />}
         {input.customerId && <input type="hidden" name="cliente" value={input.customerId} />}
-        <button className="btn secondary" type="submit">Aplicar</button>
-        {scoped && <Link className="btn quiet" href="/admin/pedidos">Quitar el filtro de empresa, local o cliente</Link>}
+        <Button variant="secondary" type="submit">Aplicar</Button>
+        {scoped && <ButtonLink variant="quiet" href="/admin/pedidos">Quitar el filtro de empresa, local o cliente</ButtonLink>}
       </form>
       <div className={styles.kpis}>
-        <div className={styles.kpi}><strong>{list.total.toLocaleString("es-CR")}</strong><span>Pedidos del periodo {list.from} a {list.to}</span></div>
+        <div className={styles.kpi}><strong>{formatNumber(list.total)}</strong><span>Pedidos del periodo {list.from} a {list.to}</span></div>
         <div className={styles.kpi}><strong>{formatCrc(list.sum_total_minor)}</strong><span>Suma de totales (todos los estados)</span></div>
       </div>
       {list.total > list.items.length && <Notice tone="warning" title="Lista recortada">Se muestran los {list.items.length} pedidos más recientes de {list.total}. Acote el periodo para ver el resto.</Notice>}

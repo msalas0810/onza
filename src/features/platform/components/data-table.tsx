@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/primitives";
+import { formatNumber } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Download } from "lucide-react";
@@ -29,7 +31,7 @@ function display(col: Column, v: Cell): string {
   if (v === null || v === undefined || v === "") return "—";
   if (col.type === "money") return formatCrc(Number(v));
   if (col.type === "date") return formatDate(String(v));
-  if (col.type === "number") return Number(v).toLocaleString("es-CR");
+  if (col.type === "number") return formatNumber(Number(v));
   if (typeof v === "boolean") return v ? "Sí" : "No";
   return col.labels?.[String(v)] ?? String(v);
 }
@@ -147,12 +149,12 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
             </select>
           </label>
         ))}
-        <button type="button" className="btn secondary" onClick={exportCsv} disabled={visible.length === 0}><Download size={16} aria-hidden /> Exportar CSV</button>
+        <Button variant="secondary" onClick={exportCsv} disabled={visible.length === 0} type="button"><Download size={16} aria-hidden /> Exportar CSV</Button>
       </div>
       {selectable && bulk && chosen.length > 0 && (
         <div className={styles.bulkBar} role="region" aria-label="Acciones sobre lo seleccionado">
           <strong>{chosen.length} seleccionado{chosen.length === 1 ? "" : "s"}</strong>
-          <div className={styles.actions}>{bulk(chosen, () => setSelected(new Set()))}<button type="button" className="btn quiet sm" onClick={() => setSelected(new Set())}>Quitar selección</button></div>
+          <div className={styles.actions}>{bulk(chosen, () => setSelected(new Set()))}<Button type="button" variant="quiet" size="sm" onClick={() => setSelected(new Set())}>Quitar selección</Button></div>
         </div>
       )}
       <p className={styles.muted} aria-live="polite">{visible.length === rows.length ? `${rows.length} registros` : `${visible.length} de ${rows.length} registros`}</p>
@@ -204,9 +206,9 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
       </div>
       {pages > 1 && (
         <div className={styles.pager}>
-          <button type="button" className="btn secondary sm" disabled={current === 0} onClick={() => setPage(current - 1)}>Anterior</button>
+          <Button type="button" variant="secondary" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>Anterior</Button>
           <span className={styles.muted}>Página {current + 1} de {pages}</span>
-          <button type="button" className="btn secondary sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>Siguiente</button>
+          <Button type="button" variant="secondary" size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>Siguiente</Button>
         </div>
       )}
     </div>

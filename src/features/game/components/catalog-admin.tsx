@@ -1,6 +1,7 @@
 "use client";
+import { formatDateTimeSeconds } from "@/lib/format";
 import { useState } from "react";
-import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Notice, TextField, Toggle, SelectField } from "@/components/ui/primitives";
 import type { CatalogItem, ImportPreview, ImportSummary } from "../server/onza-service";
 import { catalogCsvTemplate, MAX_CSV_BYTES } from "../csv/catalog-csv";
 import { RARITIES, SLOTS } from "../types";
@@ -110,7 +111,7 @@ export function CatalogAdmin({ items, imports }: { items: CatalogItem[]; imports
               <tbody>{imports.map((i) => (
                 <tr key={i.id}><td>{i.filename}</td><td>{i.status === "applied" ? "Aplicada" : i.status === "discarded" ? "Descartada" : "Con vista previa"}</td>
                   <td className={styles.num}>{i.total_rows}</td><td className={styles.num}>{i.created}</td><td className={styles.num}>{i.updated}</td><td className={styles.num}>{i.errors}</td>
-                  <td>{new Date(i.created_at).toLocaleString("es-CR")}</td></tr>
+                  <td>{formatDateTimeSeconds(i.created_at)}</td></tr>
               ))}</tbody>
             </table>
           </div>
@@ -122,10 +123,10 @@ export function CatalogAdmin({ items, imports }: { items: CatalogItem[]; imports
         <div className={styles.form}>
           <TextField label="sku (identificador único)" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
           <TextField label="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <label className="field"><span>Categoría</span><select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{SLOTS.map((s) => <option key={s}>{s}</option>)}</select></label>
+          <SelectField label="Categoría" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{SLOTS.map((s) => <option key={s}>{s}</option>)}</SelectField>
           <TextField label="Precio (monedas)" type="number" min={0} value={form.price_coins} onChange={(e) => setForm({ ...form, price_coins: e.target.value })} />
-          <label className="field"><span>Rareza</span><select value={form.rarity} onChange={(e) => setForm({ ...form, rarity: e.target.value })}>{RARITIES.map((r) => <option key={r}>{r}</option>)}</select></label>
-          <label className="field"><span>Estado</span><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="draft">draft</option><option value="active">active</option><option value="retired">retired</option></select></label>
+          <SelectField label="Rareza" value={form.rarity} onChange={(e) => setForm({ ...form, rarity: e.target.value })}>{RARITIES.map((r) => <option key={r}>{r}</option>)}</SelectField>
+          <SelectField label="Estado" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="draft">draft</option><option value="active">active</option><option value="retired">retired</option></SelectField>
           <TextField label="Nivel mínimo" type="number" min={1} value={form.min_level} onChange={(e) => setForm({ ...form, min_level: e.target.value })} />
           <TextField label="Archivo del diseño (ruta o https)" value={form.asset_ref} onChange={(e) => setForm({ ...form, asset_ref: e.target.value })} />
           <TextField label="Vista previa (ruta o https)" value={form.preview_ref} onChange={(e) => setForm({ ...form, preview_ref: e.target.value })} />
