@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-064 (cuenta del equipo sin locales), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
