@@ -7,6 +7,7 @@ import {
   demoEnabled,
   type DemoRole,
 } from "@/features/demo/server/demo-accounts";
+import { staffEntryTarget } from "@/features/team/staff-entry";
 import { DEMO_ROLE_COOKIE } from "@/features/demo/roles";
 import { TESTER_COOKIE, TESTER_TTL_SECONDS, codeMatches, cookieFrom, issuePass, passIsValid, testerCode } from "@/features/demo/server/tester-pass";
 
@@ -23,10 +24,8 @@ async function destination(
   if (role === "mega") return "/admin";
   if (role === "admin") return "/panel";
   const { data } = await db.from("memberships").select("venue_id,role");
-  const mine = (data ?? []).filter((row) => row.role !== "onza");
-  // Con varios locales la persona elige: ir al primero que devuelva la base podía abrir la barra equivocada.
-  const [only, ...rest] = mine;
-  return only && !rest.length ? `/staff/${only.venue_id}` : "/equipo/locales";
+  // Misma regla que la entrada real del equipo: una barra → directo; varias o ninguna → selector.
+  return staffEntryTarget(data, "bar");
 }
 
 /**

@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { staffHome } from "@/features/team/server/staff-home";
 import { loadPanel } from "@/lib/platform/panel-session";
 import { PanelShell } from "@/features/platform/components/panel-shell";
 import { formatCrc, formatDate, type PanelCustomer } from "@/features/platform/types";
@@ -8,7 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function Page({ searchParams }: { searchParams: Promise<{ empresa?: string; local?: string }> }) {
   const sp = await searchParams;
   const { db, orgs, org, venue } = await loadPanel("/panel/clientes", sp);
-  if (!org) return null;
+  // Personal de un local sin empresa: no hay nada que mostrar acá, va a su espacio en vez de una pantalla en blanco.
+  if (!org) redirect(await staffHome(undefined, "admin"));
   const { data, error } = await db.rpc("org_customers", { input: { organizationId: org.organization_id } });
   if (error) {
     if (error.message.includes("NOT_FOUND")) return <PanelShell active="clientes" orgs={orgs} org={org} venueId={venue?.id}><h1>Clientes</h1><p>Su rol no incluye ver clientes.</p></PanelShell>;

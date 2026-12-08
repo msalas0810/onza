@@ -14,11 +14,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const sp = await searchParams;
   const { db, orgs, org, venue } = await loadPanel("/panel", sp);
   // Los roles operativos (empleado, cocina) no ven el resumen de la empresa: `org_summary` no los admite y daría error.
-  if (org && ["staff", "kitchen"].includes(org.role)) redirect(await staffHome());
+  if (org && ["staff", "kitchen"].includes(org.role)) redirect(await staffHome(undefined, "admin"));
   if (!org) {
     // Empleados y administradores de un local sin empresa entran por la misma puerta: van a su barra o a su administración.
     const { account } = await currentAccount();
-    if (account.kind === "staff") redirect(await staffHome());
+    if (account.kind === "staff") redirect(await staffHome(undefined, "admin"));
   }
   if (!org)
     return (

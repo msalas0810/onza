@@ -10,6 +10,7 @@ import { PrintButton } from "@/features/delivery/components/print-button";
 import { spotText } from "@/features/delivery/types";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "QR del local · Onza equipo" };
 
 /** Hoja para imprimir: el QR del local y el de cada lugar habilitado. Solo codifican direcciones públicas del menú. */
 export default async function Page({

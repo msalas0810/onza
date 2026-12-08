@@ -22,5 +22,6 @@ export default async function Page({
   if (account.kind === "customer") redirect("/sesion-activa?want=equipo");
   const target = safeNext(next, "");
   if (currentPortal() === "admin") redirect("/admin/acceso");
-  redirect(target ? `/panel/acceso?next=${encodeURIComponent(target)}` : "/panel/acceso");
+  // Sin destino pedido, se vuelve a esta misma puerta tras entrar: así la persona cae en la barra (y no en el panel de empresa).
+  redirect(`/panel/acceso?next=${encodeURIComponent(target || "/equipo/acceso")}`);
 }

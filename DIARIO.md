@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | D-2026-12-07-05 (entrada de la barra y pulido) publicada desde `main`; después PR `main → dev`. Antes: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -143,6 +143,23 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-07-05 · Entrada de la barra directa y pulido de navegación, layout y controles (dev)
+
+- **Fecha y hora:** 2026-12-07 (hora no registrada)
+- **Persona:** Manu (pidió la revisión y el pulido)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** PR #36 a `dev` (`claude/sleepy-bardeen-x5jndz`) y, para publicar, `claude/barra-entrada-main` (el mismo cambio desde `main`) · hash en el commit de esta entrada
+- **Qué cambió:**
+  - Por la puerta de la barra (`/equipo/acceso`) una persona con **una sola barra de trabajo** (Empleado o Administrador) entra directo a `/staff/<local>`; con varias, un solo selector con solo sus barras («Abrir barra» principal, «Administrar» secundario); con ninguna, el estado explica cómo conseguir acceso, muestra el correo y ofrece salir. `/panel` y el botón demo de administrador siguen yendo a Administración (destino deliberado). La membresía inerte `onza` ya no cuenta como barra.
+  - Tras entrar con Google, `/equipo/acceso` vuelve a sí misma (antes terminaba en `/panel`).
+  - Cabecera de la barra: con varias barras, «local · persona» es un enlace de 44 px a «Cambiar de local», visible en móvil (antes solo en Ajustes).
+  - Las 6 subpáginas de `/panel/*` ya no quedan en blanco para personal sin empresa: redirigen al espacio del equipo.
+  - `/tienda`: sin desborde horizontal en 390 px. Objetivos táctiles de 44 px en logo de cabecera, chips sociales, chips de saldo y enlaces legales de `/acceso`. Títulos de pestaña propios en barra, administración y selector. En el demo, el selector de rol queda solo con ícono en pantallas angostas.
+- **Archivos clave:** `src/features/team/staff-entry.ts` (nuevo, puro), `staff-home.ts`, `src/app/equipo/{acceso,locales}/page.tsx`, `src/app/panel/*/page.tsx`, `src/components/ui/staff-shell.tsx`, `src/app/api/demo-session/route.ts`, `src/styles/globals.css`, `social-ui.css`, `tests/team/staff-entry.test.ts`.
+- **Verificado:** `tsc --noEmit` limpio; `vitest tests/team/staff-entry.test.ts` 4/4; recorrido real en navegador (Playwright, simulador local compilado, móvil y escritorio): Jorge con 2 barras → selector con 2 y cambio desde la cabecera; Jorge con 1 (quitado de Picnic desde Administración → Equipo) → directo a la barra y sin cambio de local; Jorge con 0 → estado explicado con correo y salida; Ana (admin en 2, empleado en 1) → 3 tarjetas con «Abrir barra» primero; las 6 rutas de `/panel/*` redirigen. Medición de objetivos táctiles en `/acceso`, barra y `/tienda`. `npm run check` (tipos, lint, pruebas, build) terminó con código 0; `/tienda` mide 390 px de ancho tras el arreglo; `scan-secrets` sin hallazgos.
+- **No verificado:** Mega Admin autenticado (solo Google + TOTP; el simulador no tiene operador), invitado anónimo real de Supabase, Supabase alojado, iPhone/Android físicos. Un administrador con una sola barra por la puerta de la barra está cubierto por prueba unitaria, no por navegador. En el demo el ícono de rol sigue tapando parte de la cabecera en móvil (solo sandbox). Mi comprobación automática de «enlace visible» falló por no esperar el render; la captura y el clic lo confirman.
+- **Decisiones:** «flujo del bartender» = `/equipo/acceso`. Sin migraciones ni cambios de RLS: las comprobaciones de rol y local siguen en servidor y base.
+- **Pendientes / siguiente paso:** revisar en un iPhone real; decidir si el selector de rol demo se mueve fuera de la cabecera.
 ### D-2026-12-07-03 · Correo verificado probado en vivo con el enlace real, recuperación, y bloqueos exactos de lo que falta
 
 - **Fecha y hora:** 2026-12-07 08:20 a 09:30 (America/Costa_Rica)

@@ -12,6 +12,7 @@ import { getVenueMap, listSpots } from "@/features/delivery/server/queries";
 import { socialEnabled } from "@/lib/social-flag";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Administración · Onza equipo" };
 export default async function Page({
   params,
   searchParams,
