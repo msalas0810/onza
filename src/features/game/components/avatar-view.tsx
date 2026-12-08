@@ -17,13 +17,20 @@ export function assetUrl(ref: string | null | undefined) {
   return ref.startsWith("https://") ? ref : `/${ref.replace(/^\/+/, "")}`;
 }
 
-const SKIN: Record<string, string> = {
-  "tone-1": "#f1c9a5",
-  "tone-2": "#d9a679",
-  "tone-3": "#b97c52",
-  "tone-4": "#8d5a3b",
-  "tone-5": "#5e3a26",
-};
+/** Estados de embriaguez del personaje base. Hoy solo se muestra `sober`; los demás ya tienen su imagen para cuando el juego los use. */
+export const BASE_STATES = ["sober", "tipsy", "drunk", "very-drunk"] as const;
+export type BaseState = (typeof BASE_STATES)[number];
+
+/** Cuerpo base guardado en `avatar_profiles.base.body`: «a» = perezoso, «b» = perezosa (sin migración; los valores ya existían). */
+export const BASE_BODIES = [
+  { value: "a", label: "Perezoso" },
+  { value: "b", label: "Perezosa" },
+] as const;
+
+/** Imagen del personaje base según el cuerpo guardado y el estado. Un valor desconocido cae al perezoso. */
+export function baseSprite(body: string, state: BaseState = "sober") {
+  return `/avatars/base/${body === "b" ? "female" : "male"}-${state}.png`;
+}
 
 /** Capa de un artículo equipado: imagen definitiva si existe; si no, una forma provisional según la ranura. */
 function Layer({ slot, look }: { slot: Slot; look: Look }) {
@@ -86,9 +93,17 @@ const ORDER: Slot[] = ["background", "effect", "bottom", "shoes", "top", "jacket
  * Avatar provisional. Lee solo la tarjeta pública (base + artículos equipados con sus referencias de diseño): cuando los
  * diseños definitivos entren por CSV, esta vista los muestra sin ningún cambio en la lógica de negocio.
  */
-export function AvatarView({ card, size = 120, label }: { card: Pick<AvatarCard, "base" | "equipped">; size?: number; label?: string }) {
-  const skin = SKIN[card.base.skin] ?? SKIN["tone-1"];
-  const wide = card.base.body === "b" ? 6 : 0;
+export function AvatarView({
+  card,
+  size = 120,
+  label,
+  state = "sober",
+}: {
+  card: Pick<AvatarCard, "base" | "equipped">;
+  size?: number;
+  label?: string;
+  state?: BaseState;
+}) {
   return (
     <svg
       className={styles.avatar}
@@ -100,14 +115,7 @@ export function AvatarView({ card, size = 120, label }: { card: Pick<AvatarCard,
     >
       {card.equipped.background && <Layer slot="background" look={card.equipped.background} />}
       {card.equipped.effect && <Layer slot="effect" look={card.equipped.effect} />}
-      <g>
-        <rect x={42 - wide} y="64" width={36 + wide * 2} height="48" rx="10" fill={skin} />
-        <circle cx="60" cy="44" r="22" fill={skin} />
-        <circle cx="52" cy="44" r="2" fill="#222" />
-        <circle cx="68" cy="44" r="2" fill="#222" />
-        <rect x="44" y="108" width="12" height="34" rx="5" fill={skin} />
-        <rect x="64" y="108" width="12" height="34" rx="5" fill={skin} />
-      </g>
+      <image href={baseSprite(card.base.body, state)} x="0" y="0" width="120" height="160" preserveAspectRatio="xMidYMax meet" />
       {ORDER.filter((s) => s !== "background" && s !== "effect").map((slot) => {
         const look = card.equipped[slot];
         return look ? <Layer key={slot} slot={slot} look={look} /> : null;

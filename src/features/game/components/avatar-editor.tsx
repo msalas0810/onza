@@ -4,14 +4,9 @@ import { useRouter } from "next/navigation";
 import { Button, Notice, SegmentedControl, Toggle } from "@/components/ui/primitives";
 import { SLOT_LABELS, SLOTS, type AvatarMe, type Slot } from "../types";
 import { gameApi } from "../client-api";
-import { AvatarView } from "./avatar-view";
+import { AvatarView, BASE_BODIES } from "./avatar-view";
 import styles from "./game.module.css";
 
-const SKINS = ["tone-1", "tone-2", "tone-3", "tone-4", "tone-5"] as const;
-const BODIES = [
-  { value: "a", label: "Cuerpo A" },
-  { value: "b", label: "Cuerpo B" },
-] as const;
 
 /** Personalización del avatar: cuerpo base, artículos por ranura y privacidad. Cada cambio se guarda al instante en la base. */
 export function AvatarEditor({ me }: { me: AvatarMe }) {
@@ -45,27 +40,13 @@ export function AvatarEditor({ me }: { me: AvatarMe }) {
         </div>
         <div className="stack">
           <section className="stack tight" aria-labelledby="base-title">
-            <h2 id="base-title">Cuerpo</h2>
+            <h2 id="base-title">Personaje</h2>
             <SegmentedControl
-              label="Cuerpo base"
+              label="Personaje base"
               value={me.base.body}
-              options={BODIES}
-              onChange={(body) => save({ action: "base", skin: me.base.skin, body }, "Cuerpo guardado.")}
+              options={BASE_BODIES}
+              onChange={(body) => save({ action: "base", skin: me.base.skin, body }, "Personaje guardado.")}
             />
-            <div className="row" role="group" aria-label="Tono de piel">
-              {SKINS.map((skin) => (
-                <button
-                  key={skin}
-                  type="button"
-                  className="chip"
-                  aria-current={me.base.skin === skin}
-                  disabled={busy}
-                  onClick={() => save({ action: "base", skin, body: me.base.body }, "Tono guardado.")}
-                >
-                  {skin.replace("tone-", "Tono ")}
-                </button>
-              ))}
-            </div>
           </section>
 
           <section className="stack tight" aria-labelledby="slots-title">

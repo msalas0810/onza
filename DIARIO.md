@@ -45,10 +45,10 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`ad54756` el 2026-12-07; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). Guía: `docs/operacion/publicar-main.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
 | Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01). Falta la **058** (solo `dev`). La próxima migración es la **061** |
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
-| Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
+| Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | D-2026-12-07-04 (entrada de la barra y pulido) está en la rama `claude/sleepy-bardeen-x5jndz`, sin PR; revisar en iPhone real. Antes: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | D-2026-12-07-05 (entrada de la barra y pulido) está en el PR #36 hacia `dev`; revisar en iPhone real. Antes: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -143,7 +143,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
-### D-2026-12-07-04 · Entrada de la barra directa y pulido de navegación, layout y controles (dev)
+### D-2026-12-07-05 · Entrada de la barra directa y pulido de navegación, layout y controles (dev)
 
 - **Fecha y hora:** 2026-12-07 (hora no registrada)
 - **Persona:** Manu (pidió la revisión y el pulido)
@@ -160,6 +160,22 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** Mega Admin autenticado (solo Google + TOTP; el simulador no tiene operador), invitado anónimo real de Supabase, Supabase alojado, iPhone/Android físicos. Un administrador con una sola barra por la puerta de la barra está cubierto por prueba unitaria, no por navegador. En el demo el ícono de rol sigue tapando parte de la cabecera en móvil (solo sandbox). Mi comprobación automática de «enlace visible» falló por no esperar el render; la captura y el clic lo confirman.
 - **Decisiones:** «flujo del bartender» = `/equipo/acceso`. Sin migraciones ni cambios de RLS: las comprobaciones de rol y local siguen en servidor y base.
 - **Pendientes / siguiente paso:** revisar en un iPhone real; decidir si el selector de rol demo se mueve fuera de la cabecera.
+### D-2026-12-07-04 · Perezoso y perezosa como personaje base del avatar (PNG)
+
+- **Fecha y hora:** 2026-12-07 (America/Costa_Rica)
+- **Persona:** Manu (admin.choliempresas)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/elegant-meitner-wk46m1` (desde `dev`, `690574b`) · ver `git log`
+- **Qué cambió:** el avatar ya no dibuja el muñeco provisional: muestra el perezoso (`body = "a"`) o la perezosa (`body = "b"`) según el cuerpo guardado, sin migración (la columna ya aceptaba esos valores). Se recortaron de la hoja «Male & Female Sloth States» 8 PNG transparentes (2 géneros × 4 estados: sober, tipsy, drunk, very-drunk) en `public/avatars/base/`. `AvatarView` acepta `state` (por defecto `sober`; los otros tres quedan listos, sin lógica que los active). El selector «Complexión A/B» pasó a «Perezoso / Perezosa» y se quitó el selector de tono de piel, que no aplica a un sprite fijo (`base.skin` se sigue guardando).
+- **Archivos clave:** `src/features/game/components/avatar-view.tsx`, `avatar-editor.tsx`, `src/features/social-ui/studio.tsx`, `public/avatars/base/*.png`.
+- **Verificado:** `tsc --noEmit` y `eslint` sobre lo tocado sin errores; `/avatar` en el simulador (`demo:local -- --social`, sesión `@mariasolis`, 430 px): se ve el perezoso y, al elegir «Perezosa», la perezosa y el cambio se guarda. Al principio la imagen salía rota: el proxy interceptaba `/avatars/…` (404); se agregó `avatars` a las rutas estáticas de `src/proxy.ts`, `src/lib/portal.ts` y `src/lib/platform/route-inventory.ts`.
+- **Verificado después:** `vitest run` completo sobre `7fdb329`: 116 archivos y 756 pruebas pasan, 0 fallidas (590 s; antes se había cortado a los 100 s).
+- **Verificado en `/tienda`** (simulador, `@mariasolis`, 430 px): la vista previa muestra al perezoso; al elegir «Perezosa» en `/avatar` la tienda muestra a la perezosa; «Probar» pone la pieza sobre el personaje (la pieza provisional cae en el pecho, esperado hasta PEN-021). No se probó comprar.
+- **No verificado:** compra en la tienda; iPhone.
+- **Decisiones:** la segunda imagen (tienda de accesorios) no se usó como base: sus dos perezosos ya llevan gorra, lentes y bebida pintados. Servirá de referencia cuando se carguen los artículos (PEN-021). Los PNG salen de JPG generados: el recorte deja un borde irregular y algún resto gris bajo el brazo en `male-very-drunk`; conviene reemplazarlos por los originales con transparencia. Las piezas equipadas siguen siendo las formas provisionales de 120×160 y no calzan sobre el nuevo cuerpo hasta tener diseños definitivos.
+- **Pendientes / siguiente paso:** originales con fondo transparente; decidir cuándo usar los estados (¿por tragos de la noche?); ajustar la alineación de las piezas al nuevo base.
+
+---
 
 ### D-2026-12-07-03 · Correo verificado probado en vivo con el enlace real, recuperación, y bloqueos exactos de lo que falta
 

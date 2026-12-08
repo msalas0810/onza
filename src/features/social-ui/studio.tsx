@@ -4,13 +4,11 @@ import { Check, Coins, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { coinsApi, gameApi } from "@/features/game/client-api";
-import { AvatarView, ItemThumb } from "@/features/game/components/avatar-view";
+import { AvatarView, BASE_BODIES, ItemThumb } from "@/features/game/components/avatar-view";
 import { RARITY_LABELS, SLOT_LABELS, SLOTS, type AvatarCard, type AvatarMe, type CoinPackages, type EquippedItem, type Slot, type StoreView } from "@/features/game/types";
 import { money } from "./api";
 import { Note } from "./ui";
 
-const SKINS = [["tone-1", "#f1c9a5"], ["tone-2", "#d9a679"], ["tone-3", "#b97c52"], ["tone-4", "#8d5a3b"], ["tone-5", "#5e3a26"]] as const;
-const BODIES = [["a", "Complexión A"], ["b", "Complexión B"]] as const;
 type Msg = { tone: "ok" | "danger"; text: string } | null;
 
 /** Editor del avatar: base, piezas que ya tenés y privacidad. Vista previa inmediata; la base confirma cada cambio. */
@@ -45,8 +43,7 @@ export function AvatarStudio({ me }: { me: AvatarMe }) {
       {msg && <Note tone={msg.tone}>{msg.text}</Note>}
       <section className="sx-card sx-stack sx-tight" aria-labelledby="base-t">
         <h2 id="base-t" className="sx-h">Base</h2>
-        <div className="sx-row sx-wrap" role="group" aria-label="Tono de piel">{SKINS.map(([id, color]) => <button key={id} className="sx-swatch" style={{ background: color }} aria-pressed={base.skin === id} aria-label={`Tono ${id.slice(-1)}`} disabled={busy} onClick={() => changeBase({ ...base, skin: id })} />)}</div>
-        <div className="sx-row sx-wrap" role="group" aria-label="Complexión">{BODIES.map(([id, label]) => <button key={id} className="sx-chip" aria-pressed={base.body === id} disabled={busy} onClick={() => changeBase({ ...base, body: id })}>{label}</button>)}</div>
+        <div className="sx-row sx-wrap" role="group" aria-label="Personaje">{BASE_BODIES.map(({ value, label }) => <button key={value} className="sx-chip" aria-pressed={base.body === value} disabled={busy} onClick={() => changeBase({ ...base, body: value })}>{label}</button>)}</div>
       </section>
       <section className="sx-stack sx-tight" aria-labelledby="items-t">
         <h2 id="items-t" className="sx-h">Tus piezas</h2>
