@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | D-2026-12-07-05 (entrada de la barra y pulido) está en el PR #36 hacia `dev`; revisar en iPhone real. Antes: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | D-2026-12-07-05 (entrada de la barra y pulido) publicada desde `main`; después PR `main → dev`. Antes: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -148,7 +148,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Fecha y hora:** 2026-12-07 (hora no registrada)
 - **Persona:** Manu (pidió la revisión y el pulido)
 - **IA:** `Claude Code · claude-sonnet-5-5`
-- **Rama y commits:** `claude/sleepy-bardeen-x5jndz` (desde `origin/dev` `690574b`) · hash en el commit de esta entrada
+- **Rama y commits:** PR #36 a `dev` (`claude/sleepy-bardeen-x5jndz`) y, para publicar, `claude/barra-entrada-main` (el mismo cambio desde `main`) · hash en el commit de esta entrada
 - **Qué cambió:**
   - Por la puerta de la barra (`/equipo/acceso`) una persona con **una sola barra de trabajo** (Empleado o Administrador) entra directo a `/staff/<local>`; con varias, un solo selector con solo sus barras («Abrir barra» principal, «Administrar» secundario); con ninguna, el estado explica cómo conseguir acceso, muestra el correo y ofrece salir. `/panel` y el botón demo de administrador siguen yendo a Administración (destino deliberado). La membresía inerte `onza` ya no cuenta como barra.
   - Tras entrar con Google, `/equipo/acceso` vuelve a sí misma (antes terminaba en `/panel`).
