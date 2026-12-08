@@ -1,7 +1,8 @@
 "use client";
+import { formatCrc, formatPercentBps } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Notice, TextField } from "@/components/ui/primitives";
+import { Button, Notice, TextField, SelectField } from "@/components/ui/primitives";
 import { usePlatformApi } from "./platform-api";
 import { ConfirmAction } from "./common";
 import { BILLING_LABELS, INVOICE_LABELS, PLAN_LABELS, type InvoiceRow, type OrgBilling, type Plan } from "../billing-types";
@@ -104,7 +105,7 @@ export function InvoiceTools({ invoices, defaultPeriod }: { invoices: InvoiceRow
     </div>
   );
 }
-const money = (minor: number) => `₡${Math.round(minor / 100).toLocaleString("es-CR")}`;
+const money = formatCrc;
 
 /** Plan, tarifas propias y estado de cobro de una empresa. Dejar una tarifa en blanco usa la del plan. */
 export function OrgBillingEditor({ billing }: { billing: OrgBilling }) {
@@ -132,11 +133,11 @@ export function OrgBillingEditor({ billing }: { billing: OrgBilling }) {
     <div className={styles.stack}>
       {msg && <div aria-live="polite"><Notice tone={msg.tone === "success" ? "success" : "danger"} title={msg.tone === "success" ? "Listo" : "No se pudo"}>{msg.text}</Notice></div>}
       <p className={styles.muted}>
-        Vigente: {PLAN_LABELS[billing.plan]} · cuota {money(billing.effective_subscription_minor)} al mes · comisión {(billing.effective_commission_bps / 100).toLocaleString("es-CR")} %. Este mes: {billing.month.orders} ventas por {money(billing.month.sales_minor)} y {money(billing.month.commission_minor)} de comisión.
+        Vigente: {PLAN_LABELS[billing.plan]} · cuota {money(billing.effective_subscription_minor)} al mes · comisión {formatPercentBps(billing.effective_commission_bps)}. Este mes: {billing.month.orders} ventas por {money(billing.month.sales_minor)} y {money(billing.month.commission_minor)} de comisión.
       </p>
       <div className={styles.form}>
-        <label className="field"><span>Plan</span><select value={v.plan} onChange={(e) => setV({ ...v, plan: e.target.value as typeof v.plan })}>{Object.entries(PLAN_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label className="field"><span>Estado de cobro</span><select value={v.status} onChange={(e) => setV({ ...v, status: e.target.value as typeof v.status })}>{Object.entries(BILLING_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <SelectField label="Plan" value={v.plan} onChange={(e) => setV({ ...v, plan: e.target.value as typeof v.plan })}>{Object.entries(PLAN_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SelectField>
+        <SelectField label="Estado de cobro" value={v.status} onChange={(e) => setV({ ...v, status: e.target.value as typeof v.status })}>{Object.entries(BILLING_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SelectField>
         <TextField label="Comisión propia (%)" hint="En blanco: usa la del plan." inputMode="decimal" value={v.pct} onChange={(e) => setV({ ...v, pct: e.target.value })} />
         <TextField label="Cuota propia (₡ al mes)" hint="En blanco: usa la del plan." inputMode="numeric" value={v.fee} onChange={(e) => setV({ ...v, fee: e.target.value })} />
         <TextField label="Fin de la prueba" type="date" value={v.trial} onChange={(e) => setV({ ...v, trial: e.target.value })} />

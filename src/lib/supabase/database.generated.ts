@@ -1498,6 +1498,10 @@ export type Database = {
         Args: { p_identifier_hash: string; p_ip_hash: string; p_kind: string };
         Returns: string;
       };
+      staff_password_login_enabled: {
+        Args: Record<never, never>;
+        Returns: boolean;
+      };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

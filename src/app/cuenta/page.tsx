@@ -1,3 +1,4 @@
+import { formatDay, formatNumber } from "@/lib/format";
 import Link from "next/link";
 import { ThemeControl } from "@/components/ui/theme-control";
 import {
@@ -51,7 +52,7 @@ export default async function Page() {
               {balances.map((b) => (
                 <div key={b.venueId}>
                   <dt>{b.venueName}</dt>
-                  <dd>{b.points.toLocaleString("es-CR")} puntos</dd>
+                  <dd>{formatNumber(b.points)} puntos</dd>
                 </div>
               ))}
             </dl>
@@ -113,7 +114,7 @@ export default async function Page() {
           {profile && (
             <p className="hint">
               Aceptadas el{" "}
-              {new Date(profile.terms_accepted_at).toLocaleDateString("es-CR")}{" "}
+              {formatDay(profile.terms_accepted_at)}{" "}
               · versión {profile.terms_version}
             </p>
           )}

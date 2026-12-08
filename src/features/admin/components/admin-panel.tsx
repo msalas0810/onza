@@ -1,4 +1,5 @@
 "use client";
+import { formatClock } from "@/lib/format";
 import { newId } from "@/lib/new-id";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -19,17 +20,7 @@ import type { Product, Venue } from "@/features/catalog/server/queries";
 import type { RangeSummary } from "@/features/analytics/types";
 import type { Period } from "@/features/analytics/period";
 import { AdminSummary } from "@/features/analytics/components/admin-summary";
-import {
-  Button,
-  EmptyState,
-  Notice,
-  Price,
-  SegmentedControl,
-  StatusBadge,
-  TextField,
-  Toggle,
-  type ChecklistItem,
-} from "@/components/ui/primitives";
+import { Button, EmptyState, Notice, Price, SegmentedControl, StatusBadge, TextField, Toggle, type ChecklistItem, ButtonLink } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { ProductEditor } from "./product-editor";
 import { VenueProfile } from "./venue-profile";
@@ -316,9 +307,9 @@ export function AdminPanel({
           <h1 className="t-title">{venue.name}</h1>
           <p className="muted t-label">Administración</p>
         </div>
-        <Link className="btn secondary sm" href={`/staff/${venue.id}`}>
+        <ButtonLink variant="secondary" size="sm" href={`/staff/${venue.id}`}>
           Abrir barra
-        </Link>
+        </ButtonLink>
       </div>
       <div className="admin">
         <nav className="side" aria-label="Administración">
@@ -478,7 +469,7 @@ export function AdminPanel({
                       {o.status === "delivered" && o.delivered_at && (
                         <span className="muted">
                           {" "}
-                          · {new Intl.DateTimeFormat("es-CR", { timeZone: "America/Costa_Rica", hour: "2-digit", minute: "2-digit" }).format(new Date(o.delivered_at))}
+                          · {formatClock(o.delivered_at)}
                           {o.delivered_by_name ? ` · ${o.delivered_by_name}` : ""}
                         </span>
                       )}

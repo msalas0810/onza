@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SLUG_PATTERN, isCountry, validatePhone, validateTaxId } from "./validation";
-import { jsonSchema } from "@/features/game/types";
+import { jsonSchema } from "@/features/game/schemas";
 
 const uuid = z.string().uuid();
 const slug = z.string().min(2).max(60).regex(SLUG_PATTERN, "Use minúsculas, números y guiones.");

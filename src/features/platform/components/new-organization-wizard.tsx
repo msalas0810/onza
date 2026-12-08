@@ -1,6 +1,7 @@
 "use client";
+import { formatDate, formatDay } from "@/lib/format";
 import { useMemo, useState } from "react";
-import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Notice, TextField, Toggle, ButtonLink, SelectField } from "@/components/ui/primitives";
 import { COUNTRIES, isCountry, slugify, validatePhone, validateTaxId, SLUG_PATTERN, type Country } from "../validation";
 import { usePlatformApi } from "./platform-api";
 import { CopyField } from "./common";
@@ -68,10 +69,10 @@ export function NewOrganizationWizard() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.qr} src={created.qr} alt="Código QR del menú" />
         <CopyField label="Enlace de activación para el administrador (se muestra una sola vez)" value={created.inviteUrl} />
-        <p className={styles.muted}>No hay servicio de correo propio: copie el enlace y entréguelo a la persona. Vence el {new Date(created.expires_at).toLocaleDateString("es-CR")}.</p>
+        <p className={styles.muted}>No hay servicio de correo propio: copie el enlace y entréguelo a la persona. Vence el {formatDay(created.expires_at)}.</p>
         <div className={styles.actions}>
-          <a className="btn" href={`/admin/empresas/${created.organization_id}`}>Ver la empresa</a>
-          <a className="btn secondary" href={`/admin/establecimientos/${created.venue_id}`}>Ver el establecimiento</a>
+          <ButtonLink href={`/admin/empresas/${created.organization_id}`}>Ver la empresa</ButtonLink>
+          <ButtonLink variant="secondary" href={`/admin/establecimientos/${created.venue_id}`}>Ver el establecimiento</ButtonLink>
         </div>
       </div>
     );
@@ -80,7 +81,7 @@ export function NewOrganizationWizard() {
     <div className={styles.stack}>
       {draft.pending && (
         <Notice tone="neutral" title="Hay un borrador sin terminar">
-          «{String(draft.pending.payload.org?.name || "Empresa sin nombre")}», guardado el {new Date(draft.pending.updated_at).toLocaleString("es-CR")}.{" "}
+          «{String(draft.pending.payload.org?.name || "Empresa sin nombre")}», guardado el {formatDate(draft.pending.updated_at)}.{" "}
           <span className={styles.actions}>
             <Button type="button" size="sm" onClick={() => {
               const d = draft.take();
@@ -112,22 +113,18 @@ export function NewOrganizationWizard() {
           }} />
           <TextField label="Enlace de la empresa" value={org.slug} onChange={(e) => setOrg({ ...org, slug: e.target.value.toLowerCase(), slugTouched: true })} hint="Solo minúsculas, números y guiones." />
           <TextField label="Razón social" value={org.legal_name} maxLength={160} onChange={(e) => setOrg({ ...org, legal_name: e.target.value })} />
-          <label className="field"><span>País</span>
-            <select value={org.country} onChange={(e) => setOrg({ ...org, country: e.target.value })}>
+          <SelectField label="País" value={org.country} onChange={(e) => setOrg({ ...org, country: e.target.value })}>
               {Object.entries(COUNTRIES).map(([code, c]) => <option key={code} value={code}>{c.name}</option>)}
-            </select>
-          </label>
+            </SelectField>
           <TextField label="Documento de identidad" value={org.tax_id} onChange={(e) => setOrg({ ...org, tax_id: e.target.value })}
             error={org.tax_id && tax && !tax.ok ? tax.message : undefined} hint={tax && tax.ok ? tax.label : "Cédula física o jurídica, DIMEX, RFC, NIT, etc. según el país."} />
           <TextField label="Nombre de contacto" value={org.contact_name} onChange={(e) => setOrg({ ...org, contact_name: e.target.value })} />
           <TextField label="Correo de contacto" type="email" value={org.contact_email} onChange={(e) => setOrg({ ...org, contact_email: e.target.value })} />
           <TextField label={`Teléfono de contacto (${COUNTRIES[country].dial})`} value={org.contact_phone} onChange={(e) => setOrg({ ...org, contact_phone: e.target.value })}
             error={org.contact_phone && phone && !phone.ok ? phone.message : undefined} />
-          <label className="field"><span>Plan (sin cobros)</span>
-            <select value={org.plan} onChange={(e) => setOrg({ ...org, plan: e.target.value })}>
+          <SelectField label="Plan (sin cobros)" value={org.plan} onChange={(e) => setOrg({ ...org, plan: e.target.value })}>
               <option value="free">Gratis</option><option value="standard">Estándar</option><option value="premium">Premium</option>
-            </select>
-          </label>
+            </SelectField>
           <Toggle label="Empresa de demostración" checked={org.is_demo} onChange={(is_demo) => setOrg({ ...org, is_demo })} />
         </div>
       )}

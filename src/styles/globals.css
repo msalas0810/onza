@@ -1691,10 +1691,13 @@ a.vcard:focus-visible {
   font-size: var(--onza-type-caption-size);
   color: var(--onza-text-muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .shdr .who-switch {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: var(--onza-space-8);
   min-height: var(--onza-size-touch-min);
   color: inherit;
@@ -1703,6 +1706,8 @@ a.vcard:focus-visible {
 .shdr .who-switch .who-text {
   display: grid;
   min-width: 0;
+  font-size: inherit;
+  color: inherit;
 }
 .shdr .who-switch svg {
   flex: none;
@@ -4082,4 +4087,93 @@ html.lenis body {
   .board-head > .grow {
     flex-basis: 100%;
   }
+}
+
+/* Contraseña con botón para mostrarla (fuera de /acceso, que la estiliza con sus propios colores). */
+.password-field {
+  position: relative;
+}
+.password-field .field input {
+  padding-right: 52px;
+}
+.password-toggle {
+  position: absolute;
+  right: 4px;
+  top: 26px;
+  width: var(--onza-size-touch-min);
+  height: var(--onza-size-touch-min);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--onza-radius-control);
+  background: none;
+  color: var(--onza-text);
+  cursor: pointer;
+}
+.password-toggle:focus-visible {
+  outline: 3px solid var(--onza-focus);
+  outline-offset: 0;
+}
+/* Acceso del equipo con contraseña (solo demo): debajo de Google, separado por una línea. */
+.staff-password-login {
+  display: grid;
+  gap: var(--onza-space-12);
+  margin-top: var(--onza-space-8);
+}
+.staff-password-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--onza-space-12);
+  margin: 0;
+  color: var(--onza-text-muted);
+  font-size: 0.875rem;
+}
+.staff-password-divider::before,
+.staff-password-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--onza-border);
+}
+
+/* Cierre: cada cifra abre los pedidos que la forman. */
+.close-figure-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--onza-space-4);
+  min-height: var(--onza-size-touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--onza-brand-text);
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.close-figure-button[aria-pressed="true"] {
+  font-weight: 700;
+}
+.close-figure-button[aria-pressed="true"] svg {
+  transform: rotate(90deg);
+}
+.close-figure-button:focus-visible {
+  outline: 3px solid var(--onza-focus);
+  outline-offset: 2px;
+  border-radius: var(--onza-radius-control);
+}
+.close-figures > div {
+  align-items: center;
+}
+.close-orders-panel {
+  padding-top: var(--onza-space-8);
+  border-top: 1px solid var(--onza-border);
+}
+.close-orders .sub,
+.close-order-amounts .sub {
+  display: block;
+}
+.close-order-amounts {
+  text-align: end;
+  white-space: nowrap;
 }

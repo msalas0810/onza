@@ -19,7 +19,7 @@ const confirmPath = (email: string, next: string) =>
   `/confirmar?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`;
 
 /** Contraseña con botón para mostrarla (44×44): en el teléfono evita errores de tipeo sin pedirla dos veces. */
-function PasswordField({
+export function PasswordField({
   label,
   value,
   onChange,

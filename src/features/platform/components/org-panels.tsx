@@ -1,7 +1,8 @@
 "use client";
+import { formatDay } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Notice, TextField, Toggle, SelectField } from "@/components/ui/primitives";
 import { ROLES, ROLE_LABELS, SCOPED_ROLES, type OrgRole } from "../schemas";
 import { usePlatformApi } from "./platform-api";
 import { ConfirmAction, CopyField } from "./common";
@@ -66,9 +67,7 @@ export function OrgEditor({ org }: { org: OrgDetail["organization"] }) {
         <TextField label="Razón social" value={v.legal_name} onChange={(e) => setV({ ...v, legal_name: e.target.value })} />
         <TextField label="Nombre de contacto" value={v.contact_name} onChange={(e) => setV({ ...v, contact_name: e.target.value })} />
         <TextField label="Correo de contacto" type="email" value={v.contact_email} onChange={(e) => setV({ ...v, contact_email: e.target.value })} />
-        <label className="field"><span>Plan (sin cobros)</span>
-          <select value={v.plan} onChange={(e) => setV({ ...v, plan: e.target.value })}><option value="free">Gratis</option><option value="standard">Estándar</option><option value="premium">Premium</option></select>
-        </label>
+        <SelectField label="Plan (sin cobros)" value={v.plan} onChange={(e) => setV({ ...v, plan: e.target.value })}><option value="free">Gratis</option><option value="standard">Estándar</option><option value="premium">Premium</option></SelectField>
         <TextField label="Notas internas" value={v.notes} onChange={(e) => setV({ ...v, notes: e.target.value })} />
       </div>
       <Toggle label="Empresa de demostración" checked={v.is_demo} onChange={(is_demo) => setV({ ...v, is_demo })} />
@@ -107,7 +106,7 @@ export function InvitePanel({ org, venues, invitations }: { org: string; venues:
             {invitations.length === 0 && <tr><td colSpan={5} className={styles.muted}>Sin invitaciones.</td></tr>}
             {invitations.map((i) => (
               <tr key={i.id}>
-                <td>{i.email}</td><td>{ROLE_LABELS[i.role as OrgRole] ?? i.role}</td><td>{STATE[i.state] ?? i.state}</td><td>{new Date(i.expires_at).toLocaleDateString("es-CR")}</td>
+                <td>{i.email}</td><td>{ROLE_LABELS[i.role as OrgRole] ?? i.role}</td><td>{STATE[i.state] ?? i.state}</td><td>{formatDay(i.expires_at)}</td>
                 <td>{i.state === "pending" && (
                   <ConfirmAction label="Revocar" title="Revocar la invitación" description="El enlace deja de funcionar." danger
                     onConfirm={async () => { const r = await api.command({ command: "invitation_revoke", id: i.id }); if (r.ok) router.refresh(); return r.ok ? null : r.message; }} />
@@ -119,9 +118,7 @@ export function InvitePanel({ org, venues, invitations }: { org: string; venues:
       </div>
       <div className={styles.form}>
         <TextField label="Correo de la persona" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
-        <label className="field"><span>Rol</span>
-          <select value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select>
-        </label>
+        <SelectField label="Rol" value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</SelectField>
       </div>
       {role !== "owner" && role !== "admin" && (
         <fieldset className={styles.stack}>

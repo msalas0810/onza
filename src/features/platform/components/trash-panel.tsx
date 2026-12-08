@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Notice } from "@/components/ui/primitives";
+import { Button, Notice, ButtonLink } from "@/components/ui/primitives";
 import type { TrashRow } from "../admin-types";
 import { formatDate } from "../types";
 import { usePlatformApi } from "./platform-api";
@@ -57,7 +56,7 @@ export function TrashPanel({ venues, orgs, deleted }: { venues: TrashVenue[]; or
               <div><strong>{v.name}</strong><br /><span className={styles.muted}>{v.organization ?? "Sin empresa"} · /{v.slug}</span></div>
               <div className={styles.actions}>
                 <Button size="sm" loading={busy === `v${v.id}`} onClick={() => run(`v${v.id}`, () => restoreVenues(api, [{ id: v.id, name: v.name }]))}>Restaurar</Button>
-                <Link className="btn secondary sm" href={`/admin/establecimientos/${v.id}`}>Ver</Link>
+                <ButtonLink variant="secondary" size="sm" href={`/admin/establecimientos/${v.id}`}>Ver</ButtonLink>
               </div>
             </div>
             <div style={{ marginTop: 8 }}>
@@ -83,7 +82,7 @@ export function TrashPanel({ venues, orgs, deleted }: { venues: TrashVenue[]; or
               <div><strong>{o.name}</strong><br /><span className={styles.muted}>/{o.slug} · {o.venues} {o.venues === 1 ? "local" : "locales"}</span></div>
               <div className={styles.actions}>
                 <Button size="sm" loading={busy === `o${o.id}`} onClick={() => run(`o${o.id}`, () => restoreOrgs(api, [{ id: o.id, name: o.name }]))}>Restaurar</Button>
-                <Link className="btn secondary sm" href={`/admin/empresas/${o.id}`}>Ver</Link>
+                <ButtonLink variant="secondary" size="sm" href={`/admin/empresas/${o.id}`}>Ver</ButtonLink>
               </div>
             </div>
             <div style={{ marginTop: 8 }}>
@@ -109,7 +108,7 @@ export function TrashPanel({ venues, orgs, deleted }: { venues: TrashVenue[]; or
               <div><strong>{d.title}</strong><br /><span className={styles.muted}>{d.label} · {formatDate(d.at)} · {d.actor_email ?? "Sistema"}</span></div>
               <div className={styles.actions}>
                 {d.restorable && <Button size="sm" loading={busy === `d${d.id}`} onClick={() => run(`d${d.id}`, () => restoreDeleted(api, { versionId: d.id, title: d.title }))}>Restaurar</Button>}
-                <Link className="btn secondary sm" href={`/admin/historial/${d.id}`}>Ver detalle</Link>
+                <ButtonLink variant="secondary" size="sm" href={`/admin/historial/${d.id}`}>Ver detalle</ButtonLink>
               </div>
             </div>
           </div>

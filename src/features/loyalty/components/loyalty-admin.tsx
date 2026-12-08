@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Notice, TextField, Toggle, SelectField } from "@/components/ui/primitives";
 import { loyaltyApi } from "@/features/game/client-api";
 import styles from "@/features/game/components/game.module.css";
 
@@ -261,25 +261,19 @@ export function LoyaltyAdmin({
         )}
         <div className={styles.form}>
           <TextField label="Nombre" value={rule.name} onChange={(e) => setRule({ ...rule, name: e.target.value })} />
-          <label className="field">
-            <span>Aplica a</span>
-            <select value={rule.kind} onChange={(e) => setRule({ ...rule, kind: e.target.value, scopeId: "" })}>
+          <SelectField label="Aplica a" value={rule.kind} onChange={(e) => setRule({ ...rule, kind: e.target.value, scopeId: "" })}>
               <option value="all">Todo el local</option>
               <option value="category">Una categoría</option>
-            </select>
-          </label>
+            </SelectField>
           {rule.kind === "category" && (
-            <label className="field">
-              <span>Categoría</span>
-              <select value={rule.scopeId} onChange={(e) => setRule({ ...rule, scopeId: e.target.value })}>
+            <SelectField label="Categoría" value={rule.scopeId} onChange={(e) => setRule({ ...rule, scopeId: e.target.value })}>
                 <option value="">Elegí una</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>
                 ))}
-              </select>
-            </label>
+              </SelectField>
           )}
           <TextField label="Porcentaje (%)" type="number" min={0} max={100} step={0.5} value={rule.percent} onChange={(e) => setRule({ ...rule, percent: e.target.value })} />
           <TextField label="Desde la hora (0-23)" type="number" min={0} max={23} value={rule.hourFrom} onChange={(e) => setRule({ ...rule, hourFrom: e.target.value })} />
@@ -368,13 +362,10 @@ export function LoyaltyAdmin({
         )}
         <div className={styles.form}>
           <TextField label="Nombre" value={camp.name} onChange={(e) => setCamp({ ...camp, name: e.target.value })} />
-          <label className="field">
-            <span>Quién financia</span>
-            <select value={camp.funder} onChange={(e) => setCamp({ ...camp, funder: e.target.value })}>
+          <SelectField label="Quién financia" value={camp.funder} onChange={(e) => setCamp({ ...camp, funder: e.target.value })}>
               <option value="venue">El local</option>
               <option value="sponsor">Un patrocinador</option>
-            </select>
-          </label>
+            </SelectField>
           {camp.funder === "sponsor" && (
             <TextField label="Nombre del patrocinador" value={camp.sponsorName} onChange={(e) => setCamp({ ...camp, sponsorName: e.target.value })} />
           )}

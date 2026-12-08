@@ -2,7 +2,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { z } from "zod";
 import { browserDb } from "@/lib/supabase/browser";
-import { orderSchema, type Order } from "./types";
+import { type Order } from "./types";
+import { orderSchema } from "./schemas";
 import { errorMessage } from "@/lib/errors";
 import { fallbackDelay } from "./fallback-delay";
 export function useLiveOrders({
@@ -135,6 +136,10 @@ export function useLiveOrders({
         }
         await refetch();
         if (closed || revoked) return;
+        // El socket debe llevar el token de la sesión antes de unirse: si se une sin él, Realtime evalúa el filtro como anon y
+        // lo rechaza («invalid column for filter»), aunque el canal quede «conectado».
+        await db.realtime.setAuth();
+        if (closed || revoked) return;
         const filter = venueId
           ? `venue_id=eq.${venueId}`
           : orderId
@@ -150,8 +155,14 @@ export function useLiveOrders({
           // El canal se confirma antes de que Realtime esté escuchando la base: lo que cambie en el medio no llega como aviso y, con
           // el canal «conectado», tampoco hay consulta periódica. Al confirmarse la escucha se consulta una vez más.
           .on("system", {}, (message: { extension?: string; status?: string }) => {
-            if (!closed && message.extension === "postgres_changes" && message.status === "ok")
-              void refetch();
+            if (closed || message.extension !== "postgres_changes") return;
+            if (message.status === "ok") void refetch();
+            else if (message.status === "error") {
+              // El canal sigue unido pero sin avisos de la base: tratarlo como caído para que la consulta periódica tome el relevo.
+              realtimeConnected = false;
+              setConnection("Reconectando");
+              fallback();
+            }
           })
           .subscribe((status) => {
             if (closed) return;

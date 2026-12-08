@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Notice } from "@/components/ui/primitives";
+import { Button, Notice, ButtonLink } from "@/components/ui/primitives";
 import { ORG_STATUS, VENUE_STATUS } from "../types";
 import type { TrashRow } from "../admin-types";
 import { DataTable, type Column, type Row } from "./data-table";
@@ -87,8 +87,8 @@ export function NegociosHub({ tab, venues, orgs, trashVenues: tv, trashOrgs: to,
       <div className={styles.head}>
         <h1>Empresas y locales</h1>
         <div className={styles.actions}>
-          <Link className="btn" href="/admin/nueva-empresa">+ Nueva empresa</Link>
-          <button type="button" className="btn secondary" aria-expanded={panel} onClick={() => setPanel((p) => !p)}>+ Nuevo local</button>
+          <ButtonLink href="/admin/nueva-empresa">+ Nueva empresa</ButtonLink>
+          <Button type="button" variant="secondary" aria-expanded={panel} onClick={() => setPanel((p) => !p)}>+ Nuevo local</Button>
         </div>
       </div>
       <nav className={styles.tabs} aria-label="Secciones de Empresas y locales">
@@ -103,7 +103,7 @@ export function NegociosHub({ tab, venues, orgs, trashVenues: tv, trashOrgs: to,
         <section className={styles.card} aria-label="Nuevo local">
           <div className={styles.actions} style={{ justifyContent: "space-between" }}>
             <h2 style={{ margin: 0 }}>Nuevo local</h2>
-            <button type="button" className="btn quiet sm" onClick={() => setPanel(false)}>Cerrar</button>
+            <Button type="button" variant="quiet" size="sm" onClick={() => setPanel(false)}>Cerrar</Button>
           </div>
           {orgOptions.length === 0 ? (
             <p className={styles.muted}>Todavía no hay empresas activas. <Link href="/admin/nueva-empresa">Cree una empresa</Link> y su primer local en un solo paso.</p>
@@ -138,13 +138,13 @@ export function NegociosHub({ tab, venues, orgs, trashVenues: tv, trashOrgs: to,
           <DataTable id="l" columns={venueColumns} rows={venueRows} exportName="locales" empty="No hay locales. Cree el primero con «+ Nuevo local»." selectable
             rowActions={(r) => (
               <>
-                <Link className="btn secondary sm" href={String(r.href)}>Administrar</Link>
-                <button type="button" className="btn secondary sm" disabled={busy} onClick={() => duplicate(String(r.id), String(r.name))}>Duplicar</button>
-                <button type="button" className="btn danger sm" disabled={busy} onClick={() => setPending({ kind: "venues", items: [{ id: String(r.id), name: String(r.name) }] })}>Eliminar</button>
+                <ButtonLink variant="secondary" size="sm" href={String(r.href)}>Administrar</ButtonLink>
+                <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => duplicate(String(r.id), String(r.name))}>Duplicar</Button>
+                <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => setPending({ kind: "venues", items: [{ id: String(r.id), name: String(r.name) }] })}>Eliminar</Button>
               </>
             )}
             bulk={(rows, clear) => (
-              <button type="button" className="btn danger sm" onClick={() => { setPending({ kind: "venues", items: rows.map((r) => ({ id: String(r.id), name: String(r.name) })) }); clear(); }}>Mover a la papelera</button>
+              <Button type="button" variant="danger" size="sm" onClick={() => { setPending({ kind: "venues", items: rows.map((r) => ({ id: String(r.id), name: String(r.name) })) }); clear(); }}>Mover a la papelera</Button>
             )} />
           <p className={styles.muted}>«Eliminar» manda el local a la <Link href="/admin/negocios?tab=papelera">papelera</Link>: no se pierde nada y se recupera con un clic.</p>
         </>
@@ -154,12 +154,12 @@ export function NegociosHub({ tab, venues, orgs, trashVenues: tv, trashOrgs: to,
           <DataTable id="e" columns={orgColumns} rows={orgRows} exportName="empresas" empty="No hay empresas. Cree la primera con «+ Nueva empresa»." selectable
             rowActions={(r) => (
               <>
-                <Link className="btn secondary sm" href={String(r.href)}>Administrar</Link>
-                <button type="button" className="btn danger sm" disabled={busy} onClick={() => setPending({ kind: "orgs", items: [{ id: String(r.id), name: String(r.name) }] })}>Eliminar</button>
+                <ButtonLink variant="secondary" size="sm" href={String(r.href)}>Administrar</ButtonLink>
+                <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => setPending({ kind: "orgs", items: [{ id: String(r.id), name: String(r.name) }] })}>Eliminar</Button>
               </>
             )}
             bulk={(rows, clear) => (
-              <button type="button" className="btn danger sm" onClick={() => { setPending({ kind: "orgs", items: rows.map((r) => ({ id: String(r.id), name: String(r.name) })) }); clear(); }}>Mover a la papelera</button>
+              <Button type="button" variant="danger" size="sm" onClick={() => { setPending({ kind: "orgs", items: rows.map((r) => ({ id: String(r.id), name: String(r.name) })) }); clear(); }}>Mover a la papelera</Button>
             )} />
         </>
       )}

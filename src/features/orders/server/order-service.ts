@@ -9,7 +9,7 @@ import {
   pickupCode,
 } from "@/features/pickup/server/tokens";
 import { assertMockPayments } from "@/features/payments/server/provider";
-import { orderSchema } from "../types";
+import { orderSchema } from "../schemas";
 import QRCode from "qrcode";
 import { accountsRequired, guestOrdersAllowed } from "@/lib/access-policy";
 import { passwordChangePending } from "@/lib/supabase/guards";

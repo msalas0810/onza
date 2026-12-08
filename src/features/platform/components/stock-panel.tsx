@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTimeSeconds } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Notice } from "@/components/ui/primitives";
@@ -100,7 +101,7 @@ export function StockPanel({ products, movements, canEdit }: { products: StockPr
             <tbody>
               {movements.map((m) => (
                 <tr key={m.id}>
-                  <td>{new Date(m.created_at).toLocaleString("es-CR")}</td><td>{m.product}</td><td>{KIND[m.kind]}</td>
+                  <td>{formatDateTimeSeconds(m.created_at)}</td><td>{m.product}</td><td>{KIND[m.kind]}</td>
                   <td>{m.delta > 0 ? `+${m.delta}` : m.delta}</td><td>{m.after}</td><td>{m.order ? `Pedido #${m.order}` : (m.reason ?? "")}</td>
                 </tr>
               ))}

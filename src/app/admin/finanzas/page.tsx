@@ -5,7 +5,7 @@ import { BILLING_LABELS, PAYMENT_LABELS, PLAN_LABELS, percent, type BillingOverv
 import { formatCrc } from "@/features/platform/types";
 import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
 import { ORIGIN_LABELS } from "@/features/platform/admin-types";
-import { Notice } from "@/components/ui/primitives";
+import { Notice, Button, ButtonLink, TextField, SelectField } from "@/components/ui/primitives";
 import Link from "next/link";
 import styles from "@/features/platform/components/platform.module.css";
 
@@ -59,14 +59,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       <h1>Finanzas</h1>
       <p className={styles.muted}>Comisiones por venta, planes, facturas y transacciones de todas las empresas. Periodo: {o.from} a {o.to}. Los importes vienen de pagos simulados mientras los pagos reales estén desactivados.</p>
       <form className={styles.filters} method="get" role="search">
-        <label className="field"><span>Desde</span><input type="date" name="desde" defaultValue={from || o.from} /></label>
-        <label className="field"><span>Hasta</span><input type="date" name="hasta" defaultValue={to || o.to} /></label>
-        <label className="field"><span>Estado del pago</span>
-          <select name="estado" defaultValue={sp.estado ?? ""}><option value="">Todos</option>{Object.entries(PAYMENT_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        </label>
+        <TextField label="Desde" type="date" name="desde" defaultValue={from || o.from} />
+        <TextField label="Hasta" type="date" name="hasta" defaultValue={to || o.to} />
+        <SelectField label="Estado del pago" name="estado" defaultValue={sp.estado ?? ""}><option value="">Todos</option>{Object.entries(PAYMENT_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SelectField>
         {org && <input type="hidden" name="empresa" value={org} />}
-        <button className="btn secondary" type="submit">Aplicar</button>
-        {org && <Link className="btn quiet" href={`/admin/finanzas?desde=${from}&hasta=${to}`}>Todas las empresas</Link>}
+        <Button variant="secondary" type="submit">Aplicar</Button>
+        {org && <ButtonLink variant="quiet" href={`/admin/finanzas?desde=${from}&hasta=${to}`}>Todas las empresas</ButtonLink>}
       </form>
       <Notice tone={real > 0 ? "warning" : "neutral"} title="Operaciones reales, simuladas y por conciliar">
         {real > 0 ? `Hay ${real} transacciones reales en la lista: revise la conciliación.` : "Todas las transacciones de este entorno son simuladas (proveedor de prueba). No hay operaciones reales ni pendientes de conciliar con un proveedor."}{" "}
