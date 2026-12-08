@@ -14,6 +14,7 @@
 .sx .sx-stack { display: grid; gap: 16px; align-content: start; }
 .sx .sx-tight { gap: 8px; }
 .sx .sx-row { display: flex; align-items: center; gap: 10px; }
+.sx .sx-row.sx-wrap > * { min-width: 0; overflow-wrap: anywhere; }
 .sx .sx-wrap { flex-wrap: wrap; }
 .sx .sx-grow { flex: 1; min-width: 0; }
 .sx .sx-muted { color: var(--sx-muted); }
@@ -28,7 +29,7 @@
 /* Navegación entre secciones de Amigos y Juego */
 .sx .sx-nav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .sx .sx-nav::-webkit-scrollbar { display: none; }
-.sx .sx-nav a, .sx .sx-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sx-line); background: var(--sx-surface); color: var(--sx-text); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.sx .sx-nav a, .sx .sx-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--onza-size-touch-min, 44px); padding: 0 14px; border-radius: 999px; border: 1px solid var(--sx-line); background: var(--sx-surface); color: var(--sx-text); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; }
 .sx .sx-nav a[aria-current="page"], .sx .sx-chip[aria-pressed="true"], .sx .sx-chip[aria-current="true"] { background: var(--sx-accent-soft); border-color: var(--sx-accent); color: var(--sx-accent); }
 
 /* Botones */
@@ -52,7 +53,7 @@
 .sx .sx-pill-ok { background: var(--onza-success-soft); color: var(--onza-success-text); border-color: transparent; }
 .sx .sx-pill-warn { background: var(--onza-warning-soft); color: var(--onza-warning-text); border-color: transparent; }
 .sx .sx-pill-accent { background: var(--sx-accent-soft); color: var(--sx-accent); border-color: transparent; }
-.sx .sx-chip-bal { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.sx .sx-chip-bal { display: inline-flex; align-items: center; gap: 6px; min-height: var(--onza-size-touch-min, 44px); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
 .sx .sx-chip-bal[data-kind="coins"] { background: var(--sx-gold-soft); color: var(--sx-gold); }
 .sx .sx-chip-bal[data-kind="xp"] { background: var(--sx-accent-soft); color: var(--sx-accent); }
 .sx .sx-chip-bal[data-kind="cashback"] { background: var(--onza-success-soft); color: var(--onza-success-text); }
@@ -118,7 +119,8 @@
 
 /* Tienda y editor */
 .sx .sx-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.sx .sx-item { display: grid; gap: 6px; padding: 10px; border-radius: 16px; border: 1px solid var(--sx-line); background: var(--sx-surface); }
+.sx .sx-item { min-width: 0; overflow-wrap: anywhere; grid-template-columns: minmax(0, 1fr); display: grid; gap: 6px; padding: 10px; border-radius: 16px; border: 1px solid var(--sx-line); background: var(--sx-surface); }
+.sx .sx-item .sx-pill { white-space: normal; border-radius: 14px; }
 .sx .sx-item[data-on="true"] { border-color: var(--sx-accent); background: var(--sx-accent-soft); }
 .sx .sx-rar { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
 .sx .sx-rar[data-r="rare"] { color: #2f6fd6; } .sx .sx-rar[data-r="epic"] { color: #7a4fd6; } .sx .sx-rar[data-r="legendary"] { color: #c8922a; }
