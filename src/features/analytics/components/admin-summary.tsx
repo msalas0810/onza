@@ -13,6 +13,7 @@ import { periodFor, periodLabel, type Period, type PeriodKind } from "../period"
 import { rangeSummarySchema, type RangeSummary } from "../types";
 import { SummaryChart, type ChartMetric } from "./summary-chart";
 import { CloseOut } from "./close-out";
+import { fetchWithRetry } from "@/lib/fetch-retry";
 
 const kinds = [
   { value: "day", label: "Día" },
@@ -80,7 +81,7 @@ export function AdminSummary({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/summary?venue=${venueId}&from=${period.from}&to=${period.to}`, {
+    fetchWithRetry(`/api/summary?venue=${venueId}&from=${period.from}&to=${period.to}`, {
       signal: controller.signal,
       cache: "no-store",
     })

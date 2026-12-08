@@ -225,6 +225,8 @@ export function AdminPanel({
       <Link
         key={id}
         href={`/admin/${venue.id}?tab=${id}`}
+        // Sin precarga: cada pestaña es un render completo en el Worker y precargarlas todas multiplica la CPU de abrir el panel.
+        prefetch={false}
         aria-current={tab === id ? "page" : undefined}
       >
         <Icon size={16} aria-hidden="true" className="side-icon" />

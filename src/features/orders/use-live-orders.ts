@@ -6,6 +6,7 @@ import { type Order } from "./types";
 import { orderSchema } from "./schemas";
 import { errorMessage } from "@/lib/errors";
 import { fallbackDelay } from "./fallback-delay";
+import { fetchWithRetry } from "@/lib/fetch-retry";
 export function useLiveOrders({
   venueId,
   orderId,
@@ -44,7 +45,7 @@ export function useLiveOrders({
       }
       inFlight = true;
       try {
-        const response = await fetch(
+        const response = await fetchWithRetry(
           `/api/orders${venueId ? `?venue=${venueId}` : orderId ? `?order=${orderId}` : ""}`,
           { cache: "no-store", signal: controller.signal },
         );
