@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-064 (cuenta del equipo sin locales), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -117,6 +117,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-061 | **El Worker de la demo está en el plan gratuito de Cloudflare (10 ms de CPU por solicitud).** Métricas de Workers del 2026-12-08: 33 de 1079 invocaciones con `exceededResources` («Worker exceeded resource limits», 503), con CPU P50 de 10 ms en las cortadas; en las exitosas, P50 de 8,5 ms, P90 de 43 ms y P99 de 284 ms. La API de la cuenta no lista suscripciones. #42 reintenta las lecturas y quita la precarga de pestañas (la noche siguiente: 0 cortes en 1136 invocaciones), pero una navegación cortada sigue mostrando la página de error de Cloudflare. Arreglo: **Workers Paid** en la cuenta dueña de `onza-branch-preview` | 2026-12-08 |
 | PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
+| PEN-064 | **Cuenta del equipo con el acceso revocado:** al recargar, se la trata como cuenta personal («Esta cuenta es personal y no tiene acceso al equipo», con «Continuar a Explorar»), así que podría comprar, contra la regla de cuenta laboral que nunca compra. Además, una cola abierta no se entera de la revocación hasta la próxima consulta (el servidor ya responde 403). Decidir si la cuenta laboral sin locales queda bloqueada y si la cola consulta su acceso cada tanto (D-2026-12-08-02) | 2026-12-08 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -145,6 +146,31 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-08-02 · Bordes de la noche probados en el sitio alojado: reconexión, autoaceptación, pausa, agotado, último producto, acceso revocado y cambio de cuenta
+
+- **Fecha y hora:** 2026-12-08, cierre a las 10:40 (America/Costa_Rica; inicio no registrado)
+- **Persona:** Manu (misma tarea que D-2026-12-08-01)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** esta entrada, por PR a `main`. Sin cambios de código: se probó `17bba24`, el mismo código que sirve la URL oficial.
+- **Qué cambió:** solo el diario (evidencia nueva y PEN-064).
+- **Verificado (sitio alojado `17bba24`, Playwright, sesiones separadas, local La Ronda): 22 de 23 comprobaciones en verde:**
+  - **Reconexión:** la barra se queda sin red; llega un pedido; al volver la red aparece en la cola sin recargar.
+  - **Autoaceptación con cupo 1:** el dueño la enciende. El primer pedido pasa solo a «Preparando» y el segundo espera en «Recibido» con el cupo lleno.
+  - **Pausa:** la barra pausa. Al liberar el cupo, el pedido en espera no se acepta, y el cliente no puede agregar productos. Al reanudar, se acepta solo.
+  - **Agotado:** la barra marca «Paloma» agotada y el cliente la ve «Agotado», sin botón para agregarla.
+  - **Último producto:** el dueño deja 1 unidad de «Soda cítrica». Un cliente la compra y otro ya no puede.
+  - **Acceso revocado:** el dueño quita a la barra desde el equipo y `/api/orders` responde 403 enseguida.
+  - **Cerrar sesión y cambiar de cuenta:** tras «Cerrar sesión» no quedan pedidos privados; la otra cuenta entra en el mismo navegador y no ve los pedidos de la primera.
+  - **Corte de la noche en la base real:** `public.business_date_at` en `onza-dev` da la noche del 8 para 23:45, 00:30 y 05:59 (hora de Costa Rica), y la del 9 para las 06:00.
+  - Al final se cancelaron los pedidos abiertos y se restauró el acceso de `ronda.barra` (fila de `memberships` y de `org_memberships`, que la prueba había quitado) por SQL. La autoaceptación quedó apagada, el local sin pausa y la soda sin control de stock.
+- **No verificado / observado (PEN-064):**
+  - Con el acceso revocado, al recargar, la persona ve «Esta cuenta es personal y no tiene acceso al equipo», con «Usar otra cuenta» y «Continuar a Explorar». El estado se explica, pero la cuenta laboral pasa a tratarse como personal y podría comprar, contra la regla de cuenta laboral que nunca compra (blueprint §0).
+  - Sin recargar, la cola abierta no se entera hasta la próxima consulta: Realtime deja de mandar avisos por RLS, sin mostrar datos nuevos.
+  - Una medianoche real no se esperó en vivo; se usó la función de la base.
+- **Pendientes / siguiente paso:** PEN-064, y los de D-2026-12-08-01.
+
+---
 
 ### D-2026-12-08-01 · Demo de una noche publicada y probada en vivo: barra, cliente, pin de Picnic, cierre del dueño, otro bar y aislamiento
 
