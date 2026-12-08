@@ -23,6 +23,7 @@ import {
 import { statusLabels } from "@/features/orders/types";
 import { formatClock, formatDayShort } from "@/lib/format";
 import type { Period } from "../period";
+import { fetchWithRetry } from "@/lib/fetch-retry";
 
 const responseSchema = z.object({
   report: financeReportSchema,
@@ -167,7 +168,7 @@ export function CloseOut({
   const [filter, setFilter] = useState<CloseFilter | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(
+    fetchWithRetry(
       `/api/summary?venue=${venueId}&from=${period.from}&to=${period.to}&view=close`,
       { signal: controller.signal, cache: "no-store" },
     )
