@@ -40,15 +40,15 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Campo | Valor |
 | --- | --- |
 | Rama vigente de trabajo | **Dos ramas permanentes** (D-2026-12-07-01): `main` = demo estable, la única que se publica; `dev` = desarrollo local y lo social. Ramas `feat/…`/`fix/…` desde `main` (demo) o `dev` (experimental); después de cada merge a `main`, PR `main → dev`. Guía: `CONTRIBUTING.md`, `docs/desarrollo-local.md` |
-| `main` | **2026-12-07:** `8fce0b8` (#29 + #30) + la PR de D-2026-12-07-03; ver `git log`. Migraciones 001–057, 059 y 060 (la 058 está en `dev`). Publicada y probada en vivo (D-2026-12-07-02 y -03). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
+| `main` | **2026-12-08:** `9a89405` (#39, #40, #42) + la PR de cierre de D-2026-12-08-01; ver `git log`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Publicada y probada en vivo: noche completa en verde (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
-| Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`ad54756` el 2026-12-07; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). Guía: `docs/operacion/publicar-main.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01). Falta la **058** (solo `dev`). La **061** (RLS más eficiente, D-2026-12-07-04) está en la rama `claude/friendly-darwin-7l4x7z`, sin aplicar. La próxima migración es la **062** |
+| Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`9a89405` el 2026-12-08; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). **Plan gratuito de Workers:** Cloudflare corta cerca del 3 % de las solicitudes por CPU (PEN-061). Guía: `docs/operacion/publicar-main.md`; guion: `docs/demo-tres-minutos.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
+| Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. La próxima migración es la **063**. En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063 |
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | D-2026-12-07-05 (entrada de la barra y pulido) publicada desde `main`; después PR `main → dev`. Antes: `dev` incluye `main` (#31, `f08d2c1`); repetir `main → dev` después de cada merge a `main`. Acciones de Manu: PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-026 (Workers viejos). Después: **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -114,6 +114,9 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-058 | Supabase local (`npm run db:start`) no arranca en el contenedor de las sesiones de Claude Code: Docker Hub responde 429, ECR «Data limit exceeded» y el proxy bloquea los blobs de ghcr. En una máquina propia funciona. Hasta tenerlo, el correo con Mailpit y el invitado no se prueban en la sesión (el simulador no tiene sesiones anónimas) | 2026-12-07 |
 | PEN-059 | `deploy-demo.yml` no puede publicar: GitHub rechaza `main` en el environment `branch-preview` («not allowed to deploy … due to environment protection rules», run 47757468578). Arreglo: Settings → Environments → `branch-preview` → Deployment branches → agregar `main`. Mientras tanto se publica con `npm run cf:deploy:demo:session` | 2026-12-07 |
 | PEN-060 | Limpiar las ramas remotas: archivar 12 con etiquetas `archive/*` y borrar 37, con los comandos de `docs/operacion/ramas.md`. Las sesiones de Claude Code no pueden hacerlo (403 en etiquetas, en `git/refs` y en `--delete`) | 2026-12-07 |
+| PEN-061 | **El Worker de la demo está en el plan gratuito de Cloudflare (10 ms de CPU por solicitud).** Métricas de Workers del 2026-12-08: 33 de 1079 invocaciones con `exceededResources` («Worker exceeded resource limits», 503), con CPU P50 de 10 ms en las cortadas; en las exitosas, P50 de 8,5 ms, P90 de 43 ms y P99 de 284 ms. La API de la cuenta no lista suscripciones. #42 reintenta las lecturas y quita la precarga de pestañas (la noche siguiente: 0 cortes en 1136 invocaciones), pero una navegación cortada sigue mostrando la página de error de Cloudflare. Arreglo: **Workers Paid** en la cuenta dueña de `onza-branch-preview` | 2026-12-08 |
+| PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
+| PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -142,6 +145,59 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-08-01 · Demo de una noche publicada y probada en vivo: barra, cliente, pin de Picnic, cierre del dueño, otro bar y aislamiento
+
+- **Fecha y hora:** 2026-12-08, cierre a las 10:00 (America/Costa_Rica; inicio no registrado)
+- **Persona:** Manu (objetivo: dejar Onza listo para demostrar una noche completa desde iPhone y Mac)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:**
+  - [#39](https://github.com/msalas0810/onza/pull/39) → `main` `631f317`: contraseña del equipo en la demo, cierre con pedidos detrás de cada cifra, optimización de D-2026-12-07-04 con la migración renumerada a **062**.
+  - [#40](https://github.com/msalas0810/onza/pull/40) → `6a95c23`: Realtime del navegador con el token de la sesión.
+  - [#42](https://github.com/msalas0810/onza/pull/42) → `9a89405`: reintento de lecturas ante cortes del Worker y sin precarga de pestañas.
+  - [#41](https://github.com/msalas0810/onza/pull/41) → `dev` `38ee5ab`: `main` (`6a95c23`) en `dev`, conservando juegos, social, 058 y 061. La #38 quedó superada.
+  - Esta entrada y `docs/demo-tres-minutos.md` van en `claude/cierre-demo-…` por PR a `main`; después, otra PR `main → dev`.
+- **Qué cambió:**
+  - **Barra:** la puerta única `/equipo/acceso` ofrece correo y contraseña mientras `staff_password_login` esté encendido. Con un local entra directo a la cola, también un administrador; con varios, elige. La cola dice «Aceptá en m:ss» y las tres columnas vuelven a partir de 1024 px (en iPad vertical las tarjetas quedaban recortadas).
+  - **Dueño:** en «Cierre de caja», Cobrado, Devuelto y Pendiente de cobro son botones que abren los pedidos que explican cada cifra (código, estado, noche, hora, productos y montos), igual que «Ver los N pedidos por revisar». La nota explica neto = cobrado − devuelto, la noche de 06:00 a 06:00 de Costa Rica y que la devolución cuenta en la noche del pedido. Se quitó la tarjeta duplicada «Pendiente de cobro».
+  - **Realtime:** en el sitio alojado la cola no recibía pedidos sin recargar. El navegador se unía al canal sin token, Realtime evaluaba el filtro como `anon` y lo rechazaba («invalid column for filter venue_id»), y el canal quedaba «conectado» sin consulta periódica. Ahora el socket se autentica antes de suscribirse y un error de `postgres_changes` enciende la consulta periódica.
+  - **Plan gratuito de Workers (PEN-061):** las lecturas de pedidos, resumen y cierre se repiten hasta dos veces ante 502/503/504 (solo GET), y las pestañas del panel ya no se precargan.
+  - **Base:** 062 aplicada en `onza-dev` antes de publicar (comparada con `pg_policies`). Cuentas demo y bar ficticio en PEN-063.
+- **Archivos clave:** `src/features/orders/use-live-orders.ts`, `src/lib/fetch-retry.ts`, `src/features/analytics/{close-out.ts,server/close-out.ts,components/close-out.tsx}`, `src/features/team/components/staff-password-login.tsx`, `src/app/panel/acceso/page.tsx`, `src/features/admin/components/admin-panel.tsx`, `supabase/migrations/202612080062_rls_initplan.sql`, `docs/demo-tres-minutos.md`.
+- **Verificado:**
+  - **CI:** verde en #39, #40, #41 y #42. En #42, `supabase-integration` falló una vez porque Docker no pudo usar el puerto 54324 en el runner; el reintento del job pasó.
+  - **Local (simulador compilado, `npm run demo:local -- --prod`):** `tsc`, eslint y vitest con código 0. Noche completa con Playwright en sesiones separadas; Realtime local simulado.
+  - **Sitio alojado, `9a89405` (`/api/health` con ese commit, pagos `mock_only`), Playwright con navegadores separados (iPad 820, teléfono 390, escritorio 1440): 37/37 comprobaciones en verde:**
+    - la barra de Picnic entra con su contraseña directo a su cola;
+    - el cliente entra con @usuario, pide y ve «Recibido»;
+    - la cola recibe el pedido sin recargar y el cliente ve «Preparando», «Listo para retirar» con QR y código privado distinto del número, y «Entregado», todo sin recargar;
+    - validar con el código, marcar cobrado (simulado) y confirmar la entrega física desde la interfaz;
+    - una segunda barra no puede usar el mismo código;
+    - dos barras aceptan la misma comanda a la vez: una gana y la otra recibe conflicto;
+    - cancelar dos veces con la misma clave es idempotente; una tercera con otra clave da conflicto;
+    - **pin de Picnic:** el pedido guarda el punto tocado en el plano y la API de la barra devuelve exactamente el mismo `map_x`/`map_y`;
+    - el dueño de Picnic llega a la barra por la puerta del equipo, encuentra el pedido dentro de «Cobrado», registra la devolución y lo ve en «Devuelto»;
+    - aislamiento: el dueño de Patio no lee el cierre de Picnic ni le devuelve pedidos (servidor), no lista sus pedidos y en `/admin/<picnic>` ve «Ya no tenés acceso a este local» sin datos;
+    - **otro bar en paralelo:** la barra de La Ronda entra directo, recibe sin recargar el primer pedido de otro cliente y lo acepta; el cliente lo ve «Preparando». Esa barra no lista pedidos de Picnic y el dueño de La Ronda no lee el cierre de Picnic;
+    - el acceso de `patio.barra` respondió 200.
+  - **Cloudflare:** en la ventana de esa corrida, 1136 invocaciones exitosas y ninguna `exceededResources`.
+  - **Fuentes primarias:** Toast (Sales Summary: un reembolso resta en el día en que se emite) y Square (reporte de cierre del día: ventas netas = brutas − devoluciones y descuentos). Onza usa la noche del pedido, una decisión abierta que el guion menciona.
+  - Pedidos abiertos de prueba cancelados al final como «Limpieza de pruebas de la demo».
+- **No verificado:**
+  - **iPhone físico:** cámara, aviso sonoro, vibración y safe area (PEN-002). Toda la evidencia es Playwright: emulación local y navegador contra el sitio alojado.
+  - **Correo recibido** (PEN-015) y **Google real** (PEN-046), sin cambios desde D-2026-12-07-03. Apple sigue en «Próximamente».
+  - **Mega Admin autenticado:** exige Google + TOTP del operador único. El bar ficticio se creó por SQL y no desde su interfaz; el operador demo acotado no existe (PEN-062).
+  - **Medianoche en vivo:** la regla de 06:00 a 06:00 está fija en SQL (`business_date`) y cubierta por `tests/orders/night.test.ts` (23:45 y 00:30 en la misma noche; 06:00 abre la siguiente); no se esperó una medianoche real. La moneda (CRC), la zona horaria y el corte no se configuran por local.
+  - Autoaceptación con pausa, capacidad y stock, y último producto, no se repitieron en el sitio alojado esta vez.
+  - La captura del pin del lado de la barra quedó tapada por el diálogo de retiro de un paso anterior; la igualdad del punto se comprobó por API.
+  - **Ramas:** no se intentó de nuevo; sigue PEN-060.
+- **Decisiones:**
+  - La migración de la optimización se renumeró de 061 a 062, porque la 061 de `dev` ya estaba aplicada en `onza-dev`.
+  - El reintento es solo para lecturas: un comando de pedido o pago nunca se repite a ciegas.
+  - El force-push a la rama de la sesión fue rechazado; cada arreglo fue en una rama nueva `claude/…`.
+- **Pendientes / siguiente paso:** PEN-061 (Workers Paid), PEN-062, PEN-002 en un iPhone real, y las acciones de Manu en PEN-015, PEN-059, PEN-060, PEN-046 y PEN-026.
+
+---
 
 ### D-2026-12-07-05 · Entrada de la barra directa y pulido de navegación, layout y controles (dev)
 
