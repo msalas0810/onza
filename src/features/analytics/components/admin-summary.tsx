@@ -177,15 +177,6 @@ export function AdminSummary({
             </div>
           </div>
           <CloseOut venueId={venueId} period={period} revision={revision} />
-          <div className="block-card reserve-card">
-            <div className="grow">
-              <span className="muted t-label">Pendiente de cobro</span>
-              <strong className="num">
-                <Price amount={summary.reserved_now_minor} />
-              </strong>
-            </div>
-            <p className="hint">Pedidos abiertos. No son ventas hasta marcarlos como cobrados.</p>
-          </div>
           <div className="block-card stack">
             <div className="row between wrap">
               <h3>{metric === "orders" ? "Pedidos por hora de entrada" : "Ventas netas por hora de cobro"}</h3>

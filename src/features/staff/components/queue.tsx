@@ -579,7 +579,7 @@ export function StaffQueue({
                             }
                           >
                             <Clock size={16} aria-hidden="true" />
-                            {lapsed ? "Venció" : countdown(left)}
+                            {lapsed ? "Venció" : `${countdown(left)} para aceptar`}
                           </span>
                         ) : (
                           <span className={`wait ${late ? "late" : ""}`}>
