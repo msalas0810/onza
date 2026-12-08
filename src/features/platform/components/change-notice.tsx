@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { ButtonLink, Button } from "@/components/ui/primitives";
 import { dismissNotice, useNotice, useUndoState } from "./undo-stack";
 import { useHistoryActions } from "./use-history-actions";
 import styles from "./platform.module.css";
@@ -18,10 +18,10 @@ export function ChangeNotice() {
     <div className={styles.changeBar} data-tone={notice.tone} role="status" aria-live="polite">
       <span className={styles.changeText}>{notice.text}</span>
       <div className={styles.actions}>
-        {canUndo && <button type="button" className="btn sm" disabled={busy} onClick={() => run("undo")}>Deshacer</button>}
-        {notice.link && <Link className="btn secondary sm" href={notice.link.href}>{notice.link.label}</Link>}
-        {notice.trash && <Link className="btn secondary sm" href="/admin/negocios?tab=papelera">Ver papelera</Link>}
-        <button type="button" className="btn quiet sm" onClick={dismissNotice}>Cerrar</button>
+        {canUndo && <Button type="button" size="sm" disabled={busy} onClick={() => run("undo")}>Deshacer</Button>}
+        {notice.link && <ButtonLink variant="secondary" size="sm" href={notice.link.href}>{notice.link.label}</ButtonLink>}
+        {notice.trash && <ButtonLink variant="secondary" size="sm" href="/admin/negocios?tab=papelera">Ver papelera</ButtonLink>}
+        <Button variant="quiet" size="sm" onClick={dismissNotice} type="button">Cerrar</Button>
       </div>
     </div>
   );

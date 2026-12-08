@@ -40,8 +40,8 @@ export type StaffList = {
   invitations: { id: string; email: string; role: string; venue_ids: string[] | null; expires_at: string; state: string }[];
 };
 
-export const formatCrc = (minor: number) => `₡${Math.round(minor / 100).toLocaleString("es-CR")}`;
-export const formatDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString("es-CR", { dateStyle: "short", timeStyle: "short" }) : "—");
+// Formato compartido con toda la app (hora de Costa Rica, Intl cacheado).
+export { formatCrc, formatDate } from "@/lib/format";
 export const ORG_STATUS: Record<string, { label: string; tone: "ok" | "warn" | "bad" }> = {
   active: { label: "Activa", tone: "ok" },
   suspended: { label: "Suspendida", tone: "warn" },

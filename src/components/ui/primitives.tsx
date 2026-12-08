@@ -1,3 +1,4 @@
+import { formatCrc } from "@/lib/format";
 import Image from "next/image";
 import Link from "next/link";
 import { OnzaLogo } from "./brand";
@@ -6,6 +7,7 @@ import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  SelectHTMLAttributes,
 } from "react";
 import {
   AlertCircle,
@@ -60,6 +62,18 @@ export function Button({
     </button>
   );
 }
+/** Enlace con aspecto de botón: el mismo patrón visual que `Button`, para navegar. */
+export function ButtonLink({
+  variant,
+  size,
+  block,
+  className,
+  ...props
+}: React.ComponentProps<typeof Link> & ButtonLook) {
+  return (
+    <Link {...props} className={buttonClass({ variant, size, block, className })} />
+  );
+}
 export function IconButton({
   label,
   children,
@@ -101,6 +115,34 @@ export function TextField({
     </label>
   );
 }
+/** Lista desplegable con etiqueta: el mismo patrón que `TextField` (etiqueta, ayuda, error). */
+export function SelectField({
+  label,
+  error,
+  hint,
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & {
+  label: string;
+  error?: string;
+  hint?: string;
+}) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <select {...props} aria-invalid={!!error}>
+        {children}
+      </select>
+      {hint && !error && <span className="hint">{hint}</span>}
+      {error && (
+        <span role="alert" className="field-error">
+          <AlertCircle size={16} aria-hidden="true" />
+          {error}
+        </span>
+      )}
+    </label>
+  );
+}
 export function StatusBadge({
   children,
   tone = "neutral",
@@ -121,11 +163,7 @@ export function StatusBadge({
 export function Price({ amount }: { amount: number }) {
   return (
     <span className="money">
-      {new Intl.NumberFormat("es-CR", {
-        style: "currency",
-        currency: "CRC",
-        maximumFractionDigits: 0,
-      }).format(amount / 100)}
+      {formatCrc(amount)}
     </span>
   );
 }

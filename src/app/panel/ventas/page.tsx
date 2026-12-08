@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { staffHome } from "@/features/team/server/staff-home";
+import { Button, TextField } from "@/components/ui/primitives";
+import { formatNumber } from "@/lib/format";
 import { loadPanel } from "@/lib/platform/panel-session";
 import { PanelShell } from "@/features/platform/components/panel-shell";
 import { CsvButton } from "@/features/platform/components/csv-button";
@@ -39,9 +41,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <form className={styles.filters} method="get" role="search">
         <input type="hidden" name="empresa" value={org.organization_id} />
         {venue && <input type="hidden" name="local" value={venue.id} />}
-        <label className="field"><span>Desde</span><input type="date" name="desde" defaultValue={from || r.from} /></label>
-        <label className="field"><span>Hasta</span><input type="date" name="hasta" defaultValue={to || r.to} /></label>
-        <button className="btn secondary" type="submit">Aplicar</button>
+        <TextField label="Desde" type="date" name="desde" defaultValue={from || r.from} />
+        <TextField label="Hasta" type="date" name="hasta" defaultValue={to || r.to} />
+        <Button variant="secondary" type="submit">Aplicar</Button>
       </form>
       <div className={styles.kpis}>{kpis.map(([k, v]) => <div key={k} className={styles.kpi}><strong>{v}</strong><span>{k}</span></div>)}</div>
 
@@ -103,7 +105,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       </div>
 
       <h2>Puntos y recompensas</h2>
-      <p>Otorgados {r.loyalty.earned.toLocaleString("es-CR")} · canjeados {r.loyalty.redeemed.toLocaleString("es-CR")} · revertidos {r.loyalty.reversed.toLocaleString("es-CR")} · vencidos {r.loyalty.expired.toLocaleString("es-CR")}.</p>
+      <p>Otorgados {formatNumber(r.loyalty.earned)} · canjeados {formatNumber(r.loyalty.redeemed)} · revertidos {formatNumber(r.loyalty.reversed)} · vencidos {formatNumber(r.loyalty.expired)}.</p>
 
       {b && (
         <>

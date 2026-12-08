@@ -5,20 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bell, ChevronLeft, Lock, MapPin, RefreshCw } from "lucide-react";
 import { useLiveOrders } from "../use-live-orders";
-import {
-  statusLabels,
-  orderStatusLabel,
-  paymentLabels,
-  orderSchema,
-  type Order,
-} from "../types";
-import {
-  Button,
-  Price,
-  ErrorState,
-  Notice,
-  StatusBadge,
-} from "@/components/ui/primitives";
+import { statusLabels, orderStatusLabel, paymentLabels, type Order } from "../types";
+import { orderSchema } from "../schemas";
+import { Button, Price, ErrorState, Notice, StatusBadge, ButtonLink } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { sendCommand, CommandError, isSessionError } from "../client-api";
 import { ReadySound } from "@/features/notifications/ready-sound";
@@ -30,14 +19,8 @@ import { EnjoyMoment } from "./enjoy";
 import { describeChoice, LocationPicker } from "@/features/delivery/components/location-picker";
 import { OrderPinMap } from "@/features/delivery/components/order-pin-map";
 import { writeLocationPreference, type LocationPref } from "@/features/delivery/spot-preference";
-import {
-  deliveryOptionsSchema,
-  offersLocation,
-  placePhrase,
-  spotText,
-  yourSpot,
-  type DeliveryOptions,
-} from "@/features/delivery/types";
+import { offersLocation, placePhrase, spotText, yourSpot, type DeliveryOptions } from "@/features/delivery/types";
+import { deliveryOptionsSchema } from "@/features/delivery/schemas";
 
 /** «¡Disfrutá!» una sola vez por pedido, y solo cerca de la entrega: en el historial queda el comprobante. */
 function useEnjoyOnce(order: Order | undefined) {
@@ -210,9 +193,9 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
   if (!order)
     return (
       <ErrorState message="No encontramos este pedido en tu cuenta.">
-        <Link className="btn secondary" href="/orders">
+        <ButtonLink variant="secondary" href="/orders">
           Mis pedidos
-        </Link>
+        </ButtonLink>
       </ErrorState>
     );
   const financial =

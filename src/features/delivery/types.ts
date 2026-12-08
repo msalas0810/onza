@@ -1,24 +1,10 @@
-import { z } from "zod";
+import type { z } from "zod";
+import type { deliveryOptionsSchema, mapSchema, spotSchema } from "./schemas";
 import { MAP_POINT_LABEL } from "./geometry";
 
 /** Cómo entrega un local: solo en la barra (lo de siempre), el cliente elige, o solo en su lugar. */
 export type DeliveryMode = "bar" | "both" | "location";
 
-const pointTuple = z.tuple([z.number(), z.number()]);
-export const shapeSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("circle"), x: z.number(), y: z.number(), r: z.number() }),
-  z.object({ kind: z.literal("polygon"), points: z.array(pointTuple) }),
-]);
-export const spotSchema = z.object({
-  id: z.string(),
-  venue_id: z.string(),
-  label: z.string(),
-  area: z.string(),
-  position: z.number(),
-  enabled: z.boolean(),
-  /** Dónde está el lugar sobre el mapa; nulo si solo existe en la lista. */
-  shape: shapeSchema.nullable().optional(),
-});
 export type Spot = z.infer<typeof spotSchema>;
 
 export const offersLocation = (mode: DeliveryMode | undefined) =>
@@ -43,14 +29,6 @@ export function groupSpots(spots: Spot[]) {
 
 export const MAP_NAME_FALLBACK = MAP_POINT_LABEL;
 
-/** El mapa vigente de un local: imagen, medidas y área de servicio (polígonos 0..1; vacía = toda la imagen). */
-export const mapSchema = z.object({
-  id: z.string(),
-  imageUrl: z.string(),
-  width: z.number(),
-  height: z.number(),
-  serviceArea: z.array(z.object({ points: z.array(pointTuple) })),
-});
 export type VenueMap = z.infer<typeof mapSchema>;
 
 /** «Mesa 4 · Terraza»: el lugar tal como lo ve quien lo pidió y quien lo lleva. Un punto sin mesa ni zona: «punto en el mapa». */
@@ -82,12 +60,4 @@ export function placePhrase(
 /** El artículo concuerda con la palabra que eligió el local: «tu mesa», «tu zona», «tu puesto». */
 export const yourSpot = (noun: string) => `tu ${noun.trim().toLowerCase()}`;
 
-export const deliveryOptionsSchema = z.object({
-  mode: z.enum(["bar", "both", "location"]),
-  noun: z.string(),
-  pickupLabel: z.string(),
-  spots: z.array(spotSchema),
-  /** Mapa vigente del local, o null si el cliente elige de la lista. */
-  map: mapSchema.nullable().optional(),
-});
 export type DeliveryOptions = z.infer<typeof deliveryOptionsSchema>;

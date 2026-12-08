@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, Hourglass } from "lucide-react";
 import { z } from "zod";
-import { Price, StatusBadge } from "@/components/ui/primitives";
+import { Notice, Price, StatusBadge } from "@/components/ui/primitives";
 import { closeState, financeReportSchema, issueLabels, openOrders, SLOW_MIN_ORDERS } from "../close-out";
 import type { Period } from "../period";
 
@@ -47,9 +47,9 @@ export function CloseOut({ venueId, period, revision }: { venueId: string; perio
 
   if (failed)
     return (
-      <p className="notice warning" role="status">
+      <Notice tone="warning">
         No pudimos calcular el cierre de este período. El resto del resumen sigue disponible.
-      </p>
+      </Notice>
     );
   if (!data) return <div className="sk" style={{ height: 180 }} aria-label="Calculando el cierre" aria-busy="true" />;
 

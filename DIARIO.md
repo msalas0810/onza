@@ -43,7 +43,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | **2026-12-07:** `8fce0b8` (#29 + #30) + la PR de D-2026-12-07-03; ver `git log`. Migraciones 001–057, 059 y 060 (la 058 está en `dev`). Publicada y probada en vivo (D-2026-12-07-02 y -03). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`ad54756` el 2026-12-07; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). Guía: `docs/operacion/publicar-main.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
-| Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01). Falta la **058** (solo `dev`). La próxima migración es la **061** |
+| Backend | Supabase alojado `onza-dev`. Aplicadas **001–056** (056 = RLS de las tablas de la 055; 055 = Mis drinks y salidas, 2026-12-02; 054 = duplicar local) (053 = historial del Mega Admin, registrada como `202612010053` con el SQL idéntico al archivo; comprobado el 2026-12-01: columnas, índices, políticas, RLS, triggers y funciones de `public` y `private` iguales a las del repo, salvo `rls_auto_enable`, función de la plataforma Supabase). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`), pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); `platform_mfa_optional` está **apagado y retirado** por 052: el Mega Admin necesita TOTP para lo sensible. **2026-12-07:** aplicadas también **057**, **059** y **060** (D-2026-12-07-01). Falta la **058** (solo `dev`). La **061** (RLS más eficiente, D-2026-12-07-04) está en la rama `claude/friendly-darwin-7l4x7z`, sin aplicar. La próxima migración es la **062** |
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
@@ -160,6 +160,45 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** Mega Admin autenticado (solo Google + TOTP; el simulador no tiene operador), invitado anónimo real de Supabase, Supabase alojado, iPhone/Android físicos. Un administrador con una sola barra por la puerta de la barra está cubierto por prueba unitaria, no por navegador. En el demo el ícono de rol sigue tapando parte de la cabecera en móvil (solo sandbox). Mi comprobación automática de «enlace visible» falló por no esperar el render; la captura y el clic lo confirman.
 - **Decisiones:** «flujo del bartender» = `/equipo/acceso`. Sin migraciones ni cambios de RLS: las comprobaciones de rol y local siguen en servidor y base.
 - **Pendientes / siguiente paso:** revisar en un iPhone real; decidir si el selector de rol demo se mueve fuera de la cabecera.
+
+---
+
+### D-2026-12-07-04 · Optimización completa: la mitad de JavaScript por pantalla, componentes compartidos, hora de Costa Rica y RLS más eficiente
+
+- **Fecha y hora:** 2026-12-07 ~19:00 a 21:30 (America/Costa_Rica)
+- **Persona:** Manu (pidió revisar todas las pantallas, botones y contenedores, el diseño, la lógica y el backend, investigar competidores y tendencias, y optimizar la app)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/friendly-darwin-7l4x7z` (desde `main` `1a09684`) · `9ab75c9` y el commit de esta entrada. Sin PR (no se pidió).
+- **Qué cambió:**
+  - **Peso:** GSAP + Lenis se cargan solo con mouse o trackpad y después de hidratar (en teléfono nunca). `AuthSync` carga el cliente de Supabase en un momento ocioso. Los esquemas zod de pedidos, entrega y juego pasaron a `schemas.ts`: importar una etiqueta ya no arrastra zod al menú del local.
+  - **Formato único** (`src/lib/format.ts`): colones, números y fechas con `Intl` cacheado y siempre en hora de Costa Rica. Corrige dos fallos: las páginas del servidor mostraban la hora en UTC (6 h adelantada en Workers) y lo social escribía `₡4.500` mientras el resto decía `₡4 500`.
+  - **Componentes:** `ButtonLink` y `SelectField` nuevos en `primitives.tsx`. 64 botones y enlaces con clases sueltas, 12 campos, 21 listas desplegables y 3 avisos escritos a mano pasaron a las primitivas. Cuatro enlaces internos con `<a>` recargaban la página entera.
+  - **Reloj compartido** (`src/lib/use-now.ts`): un temporizador por pantalla en vez de uno por pedido en el panel del local; se borraron tres copias de `useNow`/`minutesSince`.
+  - **Migración 061** (`202612080061_rls_initplan.sql`): cinco políticas RLS con `(select auth.uid())`, que el asesor de Supabase marcó como evaluadas fila por fila. Mismo significado. **En el repo, sin aplicar en `onza-dev`.**
+  - Informe con medición, investigación de competidores (Toast, Sunday, me&u, Dines, Starbucks) y recomendaciones: `docs/investigacion/optimizacion-2026-12.md`.
+- **Archivos clave:** `src/components/motion/smooth-scroll.tsx`, `src/components/ui/auth-sync.tsx`, `src/components/ui/primitives.tsx`, `src/lib/format.ts`, `src/lib/use-now.ts`, `src/features/{orders,delivery,game}/schemas.ts`, `supabase/migrations/202612080061_rls_initplan.sql`, `docs/investigacion/optimizacion-2026-12.md`.
+- **Verificado:**
+  - `tsc --noEmit` y `eslint src tests`: sin errores ni avisos.
+  - `vitest run`: 117 archivos, 754 pruebas en verde (antes de agregar la prueba de la 061). Después: `tests/db/rls-initplan.test.ts`, `tests/db/rls.test.ts`, `tests/lib/format.test.ts` y `tests/scripts` (listas de migraciones) en verde.
+  - `next build` en verde. **Medición** (JS inicial por pantalla, gzip, desde los manifiestos del build): promedio de 67 pantallas **152 → 76 KB**; menú del local 190 → 44 KB; portada 140 → 25 KB; checkout 197 → 149 KB; cola de la barra 203 → 155 KB.
+  - Simulador (`npm run demo:local -- --prod`, Playwright): emulando iPhone 13, entrar con `maria@correo.demo`, menú de Picnic con la mesa 7 (precios `₡5 000`), Pedidos y Cuenta, sin errores de consola. En teléfono no se descarga Lenis ni el GSAP real; en escritorio sí (la clase `lenis` aparece en `<html>`).
+  - `npm run test:shift:local` contra `demo:local -- --scenarios --prod`: la noche completa (alta en tres pasos, dos locales, barra, retiro con QR, dueño, aislamiento) **pasó** (1 passed, 39 s).
+  - Asesores de Supabase (`onza-dev`, solo lectura): rendimiento y seguridad; resumen en el informe §2 y §4.
+- **No verificado:**
+  - La 061 contra Supabase alojado (solo PGlite) y su efecto medido en la base real.
+  - iPhone físico (PEN-002): que el scroll se sienta igual sin Lenis en el toque (Lenis nunca suavizó el toque, así que no debería cambiar).
+  - Las pantallas de lo social (`/amigos`, `/juego`) en navegador: están apagadas en `main`; solo se comprobó que compilan y que `money` ahora usa el formato común.
+  - E2E de Playwright de la CI (`npm run test:e2e`): no se corrió completo en la sesión.
+- **Decisiones:**
+  - Lenis se mantiene en escritorio (D-2026-11-30-06): se cambió cuándo se carga, no la decisión.
+  - No se agregaron los 43 índices de llaves foráneas que lista el asesor: casi todos son tablas de registro o borrados raros, y cada índice encarece las escrituras. Los de las consultas calientes ya existen.
+  - No se tocó el sistema visual propio de lo social (`sx-*`): vive en `dev` y chocaría con esa rama. Se recomienda unificarlo allá.
+  - No se agregaron funciones nuevas (repetir ronda, propina, dividir cuenta): quedan como recomendación porque AGENTS pide construir solo el MVP descrito.
+- **Pendientes / siguiente paso:**
+  - Manu: decidir si se aplica la **061** en `onza-dev` (aditiva; la guía pide aplicarla antes de fusionar a `main`) y si se abre la PR de esta rama.
+  - Después de fusionar: PR `main → dev`, y en `dev` unificar `social-ui` con las primitivas.
+  - Producto: decidir sobre «Repetir ronda» (informe §4).
+
 ### D-2026-12-07-03 · Correo verificado probado en vivo con el enlace real, recuperación, y bloqueos exactos de lo que falta
 
 - **Fecha y hora:** 2026-12-07 08:20 a 09:30 (America/Costa_Rica)

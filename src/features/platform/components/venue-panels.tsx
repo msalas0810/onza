@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Notice, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Notice, TextField, Toggle, ButtonLink, SelectField } from "@/components/ui/primitives";
 import { SLUG_PATTERN, slugify } from "../validation";
 import { usePlatformApi } from "./platform-api";
 import { ConfirmAction } from "./common";
@@ -147,15 +147,13 @@ export function NewVenueForm({ organizations, onDone }: { organizations: { id: s
     return (
       <div className={styles.stack}>
         <Notice tone="success" title="Establecimiento creado">Quedó en borrador. Publíquelo cuando esté listo.</Notice>
-        <a className="btn" href={`/admin/establecimientos/${done.id}`}>Ver el establecimiento</a>
+        <ButtonLink href={`/admin/establecimientos/${done.id}`}>Ver el establecimiento</ButtonLink>
       </div>
     );
   return (
     <div className={styles.stack}>
       <div className={styles.form}>
-        <label className="field"><span>Empresa</span>
-          <select value={org} onChange={(e) => setOrg(e.target.value)}>{organizations.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
-        </label>
+        <SelectField label="Empresa" value={org} onChange={(e) => setOrg(e.target.value)}>{organizations.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</SelectField>
         <TextField label="Nombre del establecimiento" value={name} onChange={(e) => { setName(e.target.value); if (!touched) setSlug(slugify(e.target.value)); }} />
         <TextField label="Enlace del menú" value={slug} onChange={(e) => { setSlug(e.target.value.toLowerCase()); setTouched(true); }} hint={`/v/${slug || "…"}`} />
         <TextField label="Zona" value={zone} onChange={(e) => setZone(e.target.value)} />

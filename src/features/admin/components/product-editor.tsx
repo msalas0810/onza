@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button, TextField } from "@/components/ui/primitives";
+import { Button, Notice, TextField } from "@/components/ui/primitives";
 import { sendCommand } from "@/features/orders/client-api";
 import type { Product } from "@/features/catalog/server/queries";
 import { ProductImage } from "@/features/catalog/components/product-image";
@@ -158,34 +158,28 @@ export function ProductEditor({
             src={shownImage}
           />
           <div className="stack">
-            <label className="field">
-              <span>Imagen del trago</span>
-              <input
-                type="file"
-                accept={VENUE_IMAGE_ACCEPT}
-                disabled={busy}
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!file) return;
-                  setError("");
-                  setBusy(true);
-                  const result = await uploadVenueImage(
-                    venueId,
-                    "product",
-                    file,
-                  );
-                  setBusy(false);
-                  if (!result.ok) {
-                    setError(result.message);
-                    return;
-                  }
-                  if (pending) await removeVenueImages([pending]);
-                  setPending(result.path);
-                  setImage(result.url);
-                }}
-              />
-            </label>
+            <TextField
+              label="Imagen del trago"
+              type="file"
+              accept={VENUE_IMAGE_ACCEPT}
+              disabled={busy}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                setError("");
+                setBusy(true);
+                const result = await uploadVenueImage(venueId, "product", file);
+                setBusy(false);
+                if (!result.ok) {
+                  setError(result.message);
+                  return;
+                }
+                if (pending) await removeVenueImages([pending]);
+                setPending(result.path);
+                setImage(result.url);
+              }}
+            />
             <p className="muted">
               JPG, PNG o WebP, máximo 2 MB. Recomendado vertical 4:5, por
               ejemplo 800 × 1000 px, con fondo claro.
@@ -217,9 +211,7 @@ export function ProductEditor({
         </p>
       </div>
       {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
+        <Notice tone="danger">{error}</Notice>
       )}
       <Button type="submit" loading={busy}>
         Guardar producto

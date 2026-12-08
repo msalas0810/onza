@@ -3,7 +3,7 @@ import { newId } from "@/lib/new-id";
 import { useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Button, StatusBadge, TextField } from "@/components/ui/primitives";
+import { Button, Notice, StatusBadge, TextField } from "@/components/ui/primitives";
 import { VenueCard, coverPosition } from "@/features/catalog/components/venue-card";
 import { VenueMark } from "@/features/catalog/components/venue-parts";
 import type { Venue } from "@/features/catalog/server/queries";
@@ -363,9 +363,7 @@ export function VenueProfile({ venue }: { venue: Venue }) {
         />
       </div>
       {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
+        <Notice tone="danger">{error}</Notice>
       )}
       {notice && (
         <p role="status" className="muted">

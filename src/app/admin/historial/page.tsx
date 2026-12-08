@@ -1,3 +1,4 @@
+import { Button, ButtonLink, TextField, SelectField } from "@/components/ui/primitives";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
@@ -45,21 +46,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <>
         <form className={styles.filters} method="get" role="search">
           <input type="hidden" name="tab" value="cambios" />
-          <label className="field"><span>Tipo de registro</span>
-            <select name="entidad" defaultValue={sp.entidad ?? ""}>
+          <SelectField label="Tipo de registro" name="entidad" defaultValue={sp.entidad ?? ""}>
               <option value="">Todos</option>
               {list.entities.map((e) => <option key={e.entity} value={e.entity}>{e.label}</option>)}
-            </select>
-          </label>
-          <label className="field"><span>Buscar (registro, persona o motivo)</span><input name="q" defaultValue={sp.q ?? ""} maxLength={100} /></label>
+            </SelectField>
+          <TextField label="Buscar (registro, persona o motivo)" name="q" defaultValue={sp.q ?? ""} maxLength={100} />
           {sp.id && <input type="hidden" name="id" value={sp.id} />}
-          <button className="btn secondary" type="submit">Filtrar</button>
-          {(sp.id || sp.entidad || sp.q) && <Link className="btn quiet" href={base("cambios")}>Ver todo</Link>}
+          <Button variant="secondary" type="submit">Filtrar</Button>
+          {(sp.id || sp.entidad || sp.q) && <ButtonLink variant="quiet" href={base("cambios")}>Ver todo</ButtonLink>}
         </form>
         {sp.id && <p className={styles.muted}>Mostrando solo el historial de un registro.</p>}
         <DataTable id="h" columns={changeColumns} rows={rows} exportName="historial" empty="Todavía no hay cambios registrados con esos filtros." />
         {oldest && list.items.length === 300 && (
-          <p><Link className="btn secondary sm" href={`${base("cambios")}&antes=${oldest}${sp.entidad ? `&entidad=${sp.entidad}` : ""}${sp.id ? `&id=${sp.id}` : ""}`}>Ver cambios anteriores</Link></p>
+          <p><ButtonLink variant="secondary" size="sm" href={`${base("cambios")}&antes=${oldest}${sp.entidad ? `&entidad=${sp.entidad}` : ""}${sp.id ? `&id=${sp.id}` : ""}`}>Ver cambios anteriores</ButtonLink></p>
         )}
       </>
     );

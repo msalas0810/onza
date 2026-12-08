@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/primitives";
 import { notFound } from "next/navigation";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
@@ -57,7 +57,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <dt>Último</dt><dd>{formatDate(d.orders.last_at)}</dd>
             <dt>Locales</dt><dd>{d.venues.map((v) => `${v.venue} (${v.orders})`).join(", ") || "—"}</dd>
           </dl>
-          <Link className="btn secondary sm" href={`/admin/pedidos?cliente=${id}`}>Ver en Pedidos</Link>
+          <ButtonLink variant="secondary" size="sm" href={`/admin/pedidos?cliente=${id}`}>Ver en Pedidos</ButtonLink>
         </section>
       </div>
       <h2>Pedidos del último año</h2>

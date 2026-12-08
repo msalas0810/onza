@@ -1,7 +1,8 @@
 "use client";
+import { formatDay } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Notice, TextField } from "@/components/ui/primitives";
+import { Button, Notice, TextField, SelectField } from "@/components/ui/primitives";
 import { ROLES, ROLE_LABELS, SCOPED_ROLES, type OrgRole } from "../schemas";
 import type { StaffList } from "../types";
 import { ConfirmAction, CopyField } from "./common";
@@ -74,9 +75,7 @@ export function StaffPanel({ organizationId, role, venues, staff, canGrantAdmin 
         <div className={styles.card}>
           <div className={styles.stack}>
             <strong>Cambiar rol y locales</strong>
-            <label className="field"><span>Rol</span>
-              <select value={edit.role} onChange={(e) => setEdit({ ...edit, role: e.target.value as OrgRole })}>{roles.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select>
-            </label>
+            <SelectField label="Rol" value={edit.role} onChange={(e) => setEdit({ ...edit, role: e.target.value as OrgRole })}>{roles.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</SelectField>
             {edit.role !== "owner" && edit.role !== "admin" && (
               <fieldset className={styles.stack}>
                 <legend className={styles.muted}>Locales {SCOPED_ROLES.includes(edit.role) ? "(al menos uno)" : "(vacío = todos)"}</legend>
@@ -105,7 +104,7 @@ export function StaffPanel({ organizationId, role, venues, staff, canGrantAdmin 
             {staff.invitations.length === 0 && <tr><td colSpan={5} className={styles.muted}>No hay invitaciones pendientes.</td></tr>}
             {staff.invitations.map((i) => (
               <tr key={i.id}>
-                <td>{i.email}</td><td>{ROLE_LABELS[i.role as OrgRole] ?? i.role}</td><td>{scopeText(i.venue_ids)}</td><td>{new Date(i.expires_at).toLocaleDateString("es-CR")}{i.state === "expired" && " (vencida)"}</td>
+                <td>{i.email}</td><td>{ROLE_LABELS[i.role as OrgRole] ?? i.role}</td><td>{scopeText(i.venue_ids)}</td><td>{formatDay(i.expires_at)}{i.state === "expired" && " (vencida)"}</td>
                 <td>
                   <div className={styles.actions}>
                     <Button size="sm" variant="secondary" onClick={async () => { setMsg(null); const r = await panelCommand<{ inviteUrl: string }>({ command: "invitation_resend", id: i.id }); if (r.ok) { setLink(r.result.inviteUrl); router.refresh(); } else setMsg({ tone: "danger", text: r.message }); }}>Reenviar</Button>
@@ -121,9 +120,7 @@ export function StaffPanel({ organizationId, role, venues, staff, canGrantAdmin 
       <h2>Invitar a una persona</h2>
       <div className={styles.form}>
         <TextField label="Correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
-        <label className="field"><span>Rol</span>
-          <select value={newRole} onChange={(e) => setNewRole(e.target.value as OrgRole)}>{roles.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select>
-        </label>
+        <SelectField label="Rol" value={newRole} onChange={(e) => setNewRole(e.target.value as OrgRole)}>{roles.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</SelectField>
       </div>
       {newRole !== "owner" && newRole !== "admin" && (
         <fieldset className={styles.stack}>

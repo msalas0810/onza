@@ -1,4 +1,5 @@
 "use client";
+import { formatNumber } from "@/lib/format";
 import { newId } from "@/lib/new-id";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -23,7 +24,8 @@ import {
   buttonClass,
 } from "@/components/ui/primitives";
 import { sendCommand, CommandError, isSessionError } from "../client-api";
-import { orderSchema, statusLabels, type Order } from "../types";
+import { statusLabels, type Order } from "../types";
+import { orderSchema } from "../schemas";
 import { SessionExpiredSheet } from "./session-expired-sheet";
 import { JoinRewards } from "@/features/account/components/join-rewards";
 import {
@@ -43,14 +45,8 @@ import {
   writeLocationPreference,
   type LocationPref,
 } from "@/features/delivery/spot-preference";
-import {
-  deliveryOptionsSchema,
-  offersBar,
-  offersLocation,
-  spotText,
-  yourSpot,
-  type DeliveryOptions,
-} from "@/features/delivery/types";
+import { offersBar, offersLocation, spotText, yourSpot, type DeliveryOptions } from "@/features/delivery/types";
+import { deliveryOptionsSchema } from "@/features/delivery/schemas";
 
 /** Rechazos en los que el servidor no creó nada: el intento se puede descartar sin riesgo de duplicar. */
 const DEFINITIVE = [
@@ -600,7 +596,7 @@ export function Checkout({
         {rewards && rewards.max_points > 0 && (
           <div className="stack tight" aria-label="Usar mis puntos">
             <label className="field">
-              <span>Usar mis puntos: tenés {rewards.balance.toLocaleString("es-CR")}, hasta {rewards.max_points.toLocaleString("es-CR")} en este pedido (cada punto vale ₡1)</span>
+              <span>Usar mis puntos: tenés {formatNumber(rewards.balance)}, hasta {formatNumber(rewards.max_points)} en este pedido (cada punto vale ₡1)</span>
               <input
                 type="range"
                 min={0}
@@ -613,7 +609,7 @@ export function Checkout({
             </label>
             {points > 0 && (
               <div className="total-row">
-                <span>Puntos usados ({points.toLocaleString("es-CR")})</span>
+                <span>Puntos usados ({formatNumber(points)})</span>
                 <span>−<Price amount={points * 100} /></span>
               </div>
             )}
