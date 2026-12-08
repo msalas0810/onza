@@ -1806,7 +1806,7 @@ a.vcard:focus-visible {
 .board .col[hidden] {
   display: none;
 }
-@media (min-width: 48rem) {
+@media (min-width: 1024px) {
   .board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
@@ -1825,7 +1825,7 @@ a.vcard:focus-visible {
   }
 }
 /* Con muchos pedidos, cada columna desplaza por separado en escritorio y la cabecera de la barra queda a la vista. */
-@media (min-width: 48rem) {
+@media (min-width: 1024px) {
   .board .col-scroll {
     max-height: calc(100dvh - 260px);
     overflow-y: auto;
