@@ -147,6 +147,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
+
+- **Fecha y hora:** 2026-12-09 (hora no registrada)
+- **Persona:** Manu
+- **IA:** Claude Code, Sonnet 5.5
+- **Rama y commits:** `claude/laughing-darwin-tgl89s`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** en `/admin/establecimientos/<id>?tab=personal` (White Lotus), «Crear invitación» daba «Ya hay una invitación pendiente para ese correo», la tabla decía «Sin personal asignado» y no había forma de ver ni reenviar esa invitación desde ahí. El enlace solo se muestra al crearla (la base guarda su hash) y Onza no tiene SMTP propio (PEN-015), así que «no llega nada» es esperado: el enlace se entrega copiándolo.
+  - **Arreglo:** la pestaña Personal del local lista las invitaciones pendientes que alcanzan ese local (sin lista de locales = todos), con «Nuevo enlace» (revoca la pendiente y crea otra igual por 7 días, mostrando el enlace nuevo) y «Revocar». Cambios en `venue-people.tsx` y en `admin/establecimientos/[id]/page.tsx` (lee `platform_org_get`). Sin migración: usa los comandos `invitation_revoke` e `invitation_create` que ya existían.
+  - **Límite conocido:** «Nuevo enlace» son dos llamadas (revocar y crear). Si la segunda falla, la anterior ya quedó revocada y la pantalla lo dice.
+- **Verificado:** `npx tsc --noEmit` y `eslint` sobre `src/features/platform` y `src/app/admin` sin errores.
+- **No verificado:** el flujo en navegador o en el sitio alojado (no está publicado; ver "Estado actual" para publicar `main`); que Alberto abra el enlace y acepte con Google.
+
 ### D-2026-12-09-01 · Invitaciones: el correo se escribe dos veces
 
 - **Fecha y hora:** 2026-12-09 (hora no registrada)
