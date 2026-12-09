@@ -40,7 +40,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Campo | Valor |
 | --- | --- |
 | Rama vigente de trabajo | **Dos ramas permanentes** (D-2026-12-07-01): `main` = demo estable, la única que se publica; `dev` = desarrollo local y lo social. Ramas `feat/…`/`fix/…` desde `main` (demo) o `dev` (experimental); después de cada merge a `main`, PR `main → dev`. Guía: `CONTRIBUTING.md`, `docs/desarrollo-local.md` |
-| `main` | **2026-12-08:** hasta #49 (pantalla de error con `retry`, D-2026-12-08-04); el SHA exacto, en `git log` y en `GET /api/health`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Noche completa en verde en el sitio alojado (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
+| `main` | **2026-12-09:** hasta #53 (invitaciones con correo confirmado y pendientes visibles en el local, D-2026-12-09-01 y -02), publicado como `d57dcb9` (comprobado en `GET /api/health`). Antes, **2026-12-08:** hasta #49 (pantalla de error con `retry`, D-2026-12-08-04); el SHA exacto, en `git log` y en `GET /api/health`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Noche completa en verde en el sitio alojado (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). **Plan gratuito de Workers:** Cloudflare corta cerca del 3 % de las solicitudes por CPU (PEN-061); desde #49 la pantalla de error reintenta sola una vez. Guía: `docs/operacion/publicar-main.md`; guion: `docs/demo-tres-minutos.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
 | Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. La próxima migración es la **063**. En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063 |
@@ -146,6 +146,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-09-03 · Publicación de #53 y sincronización con `dev`
+
+- **Fecha y hora:** 2026-12-09 (hora no registrada)
+- **Persona:** Manu
+- **IA:** Claude Code, Sonnet 5.5
+- **Rama y commits:** `claude/diario-publicacion-53`; ver `git log`. Código publicado: `d57dcb9` (squash de #53).
+- **Qué cambió:**
+  - #53 fusionado a `main` (squash) con CI en verde (`checks`, `supabase-integration`, `workers-build`, `security`).
+  - Publicado con `npm run cf:deploy:demo:session` desde una rama local `main` en `d57dcb9`; no hubo migraciones. `GET /api/health` devolvió `"commit": "d57dcb9c…"`, `payments: mock_only`.
+  - PR `main → dev` abierto para sincronizar (paso 7 de `docs/operacion/publicar-main.md`).
+- **Verificado:** el commit publicado coincide con `main` (health). CI del PR #53 en verde.
+- **No verificado:** la prueba de humo `scripts/verify/preview.mjs`; la pantalla «Invitaciones pendientes» en el sitio alojado; que Alberto (White Lotus) abra el enlace nuevo y acepte con Google. Sigue sin correo propio (PEN-015): el enlace se copia y se entrega a mano.
 
 ### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
 
