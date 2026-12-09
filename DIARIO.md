@@ -40,15 +40,15 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Campo | Valor |
 | --- | --- |
 | Rama vigente de trabajo | **Dos ramas permanentes** (D-2026-12-07-01): `main` = demo estable, la única que se publica; `dev` = desarrollo local y lo social. Ramas `feat/…`/`fix/…` desde `main` (demo) o `dev` (experimental); después de cada merge a `main`, PR `main → dev`. Guía: `CONTRIBUTING.md`, `docs/desarrollo-local.md` |
-| `main` | **2026-12-08:** `9a89405` (#39, #40, #42) + la PR de cierre de D-2026-12-08-01; ver `git log`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Publicada y probada en vivo: noche completa en verde (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
+| `main` | **2026-12-08:** hasta #49 (pantalla de error con `retry`, D-2026-12-08-04); el SHA exacto, en `git log` y en `GET /api/health`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Noche completa en verde en el sitio alojado (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
-| Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (`9a89405` el 2026-12-08; el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). **Plan gratuito de Workers:** Cloudflare corta cerca del 3 % de las solicitudes por CPU (PEN-061). Guía: `docs/operacion/publicar-main.md`; guion: `docs/demo-tres-minutos.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
+| Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). **Plan gratuito de Workers:** Cloudflare corta cerca del 3 % de las solicitudes por CPU (PEN-061); desde #49 la pantalla de error reintenta sola una vez. Guía: `docs/operacion/publicar-main.md`; guion: `docs/demo-tres-minutos.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
 | Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. La próxima migración es la **063**. En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063 |
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Demo de una noche lista en `main` y `dev` sincronizada (D-2026-12-08-01 a -04). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -146,6 +146,26 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-08-04 · La pantalla de error reintenta sola una vez y «Volver a cargar» pide los datos de nuevo
+
+- **Fecha y hora:** 2026-12-08 20:19 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-08-01)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** `claude/error-retry-1796782775`, por PR a `main`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** en el sitio alojado (`c9221ad`), parte de las cargas sin sesión de `/equipo/acceso` y del panel del dueño mostraban «No pudimos cargar esta pantalla», con React #441 en la consola.
+  - **Diagnóstico:** el HTML de `/equipo/acceso` siempre trae bien su redirección (16 de 16 en local con workerd y en el sitio alojado). Los eventos `[error]` de Observability que solo traen la pila (`requestUser` → página) acompañan a cada carga, también a las buenas; no son la falla. En la misma hora, Observability registra «Worker exceeded CPU time limit» en `/equipo/acceso`, `/panel/acceso`, `/acceso` y `/api/orders`: un stream cortado por CPU llega a medias y cae en el límite de error (PEN-061). Con menos carga, 26 de 26 cargas salieron bien.
+  - **Defecto propio:** el botón «Volver a cargar» llamaba a `reset()`, que vuelve a dibujar sin pedir los datos al servidor y, tras un stream cortado, repite el error. Ahora usa `retry()` (Next 16.3+), que sí los pide.
+  - **Reintento automático:** el límite de error reintenta una sola vez a los 600 ms. Si vuelve a fallar dentro de 20 s, el error queda en pantalla con su botón, sin bucles.
+- **Archivos clave:** `src/app/error.tsx`.
+- **Verificado:**
+  - `next dev`, con una página temporal que falla en la primera petición (borrada antes del commit):
+    - con un fallo pasajero, muestra el error, hace una petición `?_rsc=` y aparece la página buena;
+    - con un fallo permanente, hace un solo reintento y el error queda visible.
+  - `eslint` y `tsc --noEmit` sin errores; `vitest run tests/lib` en verde.
+- **No verificado:** un corte real por CPU en el Worker no se puede provocar a voluntad; el arreglo de fondo sigue siendo PEN-061. iPhone físico (PEN-002).
+- **Pendientes / siguiente paso:** PEN-061 (Workers Paid). El resto, igual que en D-2026-12-08-01.
 
 ### D-2026-12-08-03 · PEN-064 resuelto: las cuentas demo del equipo no tenían su fila de `staff_accounts`
 
