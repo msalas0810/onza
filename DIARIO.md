@@ -147,6 +147,26 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-08-04 · La pantalla de error reintenta sola una vez y «Volver a cargar» pide los datos de nuevo
+
+- **Fecha y hora:** 2026-12-08 20:19 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-08-01)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** `claude/error-retry-1796782775`, por PR a `main`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** en el sitio alojado (`c9221ad`), parte de las cargas sin sesión de `/equipo/acceso` y del panel del dueño mostraban «No pudimos cargar esta pantalla», con React #441 en la consola.
+  - **Diagnóstico:** el HTML de `/equipo/acceso` siempre trae bien su redirección (16 de 16 en local con workerd y en el sitio alojado). Los eventos `[error]` de Observability que solo traen la pila (`requestUser` → página) acompañan a cada carga, también a las buenas; no son la falla. En la misma hora, Observability registra «Worker exceeded CPU time limit» en `/equipo/acceso`, `/panel/acceso`, `/acceso` y `/api/orders`: un stream cortado por CPU llega a medias y cae en el límite de error (PEN-061). Con menos carga, 26 de 26 cargas salieron bien.
+  - **Defecto propio:** el botón «Volver a cargar» llamaba a `reset()`, que vuelve a dibujar sin pedir los datos al servidor y, tras un stream cortado, repite el error. Ahora usa `retry()` (Next 16.3+), que sí los pide.
+  - **Reintento automático:** el límite de error reintenta una sola vez a los 600 ms. Si vuelve a fallar dentro de 20 s, el error queda en pantalla con su botón, sin bucles.
+- **Archivos clave:** `src/app/error.tsx`.
+- **Verificado:**
+  - `next dev`, con una página temporal que falla en la primera petición (borrada antes del commit):
+    - con un fallo pasajero, muestra el error, hace una petición `?_rsc=` y aparece la página buena;
+    - con un fallo permanente, hace un solo reintento y el error queda visible.
+  - `eslint` y `tsc --noEmit` sin errores; `vitest run tests/lib` en verde.
+- **No verificado:** un corte real por CPU en el Worker no se puede provocar a voluntad; el arreglo de fondo sigue siendo PEN-061. iPhone físico (PEN-002).
+- **Pendientes / siguiente paso:** PEN-061 (Workers Paid). El resto, igual que en D-2026-12-08-01.
+
 ### D-2026-12-08-03 · PEN-064 resuelto: las cuentas demo del equipo no tenían su fila de `staff_accounts`
 
 - **Fecha y hora:** 2026-12-08 19:05 (America/Costa_Rica)
