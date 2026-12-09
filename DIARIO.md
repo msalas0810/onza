@@ -147,6 +147,14 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-09-01 · Clientes del Mega Admin: suspender, reactivar y eliminar cuentas, una por una o en lote
+
+- **Fecha:** 2026-12-09 · **Persona:** Manu (pedido) · **IA:** Claude Code, `claude-sonnet-5-5` · **Rama:** `claude/wonderful-ride-qzpjs2` · **Commits:** ver `git log` de la rama.
+- **Qué cambió:** `/admin/clientes` ahora usa `CustomersTable` (nuevo, `src/features/platform/components/customers-table.tsx`) con acciones por fila y en lote. Reutiliza el comando `user` que ya existía (operador verificado, segundo factor, auditoría); no se tocó backend ni SQL.
+- **Verificado:** `npx tsc --noEmit` sin errores.
+- **No verificado:** no probé la pantalla en el navegador ni el borrado contra Supabase.
+- **Pendiente (pedido «borrar en todo el Mega Admin»):** pedidos, pagos, historias, catálogo de avatares y facturas no tienen borrado. Borrar pedidos toca ~15 tablas con FK (pagos, eventos, tokens de retiro, economía, facturación) y exige una RPC nueva (migración 063) con pruebas contra la base; no se improvisó.
+
 ### D-2026-12-08-04 · La pantalla de error reintenta sola una vez y «Volver a cargar» pide los datos de nuevo
 
 - **Fecha y hora:** 2026-12-08 20:19 (America/Costa_Rica)
