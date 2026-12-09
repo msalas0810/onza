@@ -147,6 +147,32 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
+
+- **Fecha y hora:** 2026-12-09 (hora no registrada)
+- **Persona:** Manu
+- **IA:** Claude Code, Sonnet 5.5
+- **Rama y commits:** `claude/laughing-darwin-tgl89s`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** en `/admin/establecimientos/<id>?tab=personal` (White Lotus), «Crear invitación» daba «Ya hay una invitación pendiente para ese correo», la tabla decía «Sin personal asignado» y no había forma de ver ni reenviar esa invitación desde ahí. El enlace solo se muestra al crearla (la base guarda su hash) y Onza no tiene SMTP propio (PEN-015), así que «no llega nada» es esperado: el enlace se entrega copiándolo.
+  - **Arreglo:** la pestaña Personal del local lista las invitaciones pendientes que alcanzan ese local (sin lista de locales = todos), con «Nuevo enlace» (revoca la pendiente y crea otra igual por 7 días, mostrando el enlace nuevo) y «Revocar». Cambios en `venue-people.tsx` y en `admin/establecimientos/[id]/page.tsx` (lee `platform_org_get`). Sin migración: usa los comandos `invitation_revoke` e `invitation_create` que ya existían.
+  - **Límite conocido:** «Nuevo enlace» son dos llamadas (revocar y crear). Si la segunda falla, la anterior ya quedó revocada y la pantalla lo dice.
+- **Verificado:** `npx tsc --noEmit` y `eslint` sobre `src/features/platform` y `src/app/admin` sin errores.
+- **No verificado:** el flujo en navegador o en el sitio alojado (no está publicado; ver "Estado actual" para publicar `main`); que Alberto abra el enlace y acepte con Google.
+
+### D-2026-12-09-01 · Invitaciones: el correo se escribe dos veces
+
+- **Fecha y hora:** 2026-12-09 (hora no registrada)
+- **Persona:** Manu
+- **IA:** Claude Code, Sonnet 5.5
+- **Rama y commits:** `claude/laughing-darwin-tgl89s`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** `alberto.solis@bluevalley.ed.cr` no podía entrar a `/panel/acceso` («no está autorizada por ningún establecimiento»). La invitación a White Lotus estaba guardada como `albberto.solis@…` (typo). El acceso de empresa exige membresía o invitación pendiente al correo exacto (`business_login_allowed`).
+  - **Arreglo de datos (sin migración):** `UPDATE` directo del correo de esa invitación pendiente en `onza-dev`; `business_login_allowed` pasó a `true`. Es un cambio de datos, no de esquema.
+  - **Prevención:** componente `EmailPair` (`common.tsx`): correo + «Repita el correo» (no admite pegar; compara sin mayúsculas ni espacios). Se usa en los cuatro formularios que crean invitaciones: `InvitePanel`, `StaffPanel`, `VenuePeople` y el asistente de empresa nueva. El botón queda deshabilitado mientras no coincidan. Solo cliente: el servidor no cambió.
+- **Verificado:** `npx tsc --noEmit` sin errores; `eslint` sobre `src/features/platform/components` sin avisos tras quitar imports sin uso; consulta a `business_login_allowed` con el correo corregido devolvió `true`.
+- **No verificado:** el inicio de sesión de Alberto con Google; los formularios en navegador (sin captura ni prueba de interfaz); no hay prueba automatizada del componente.
+
 ### D-2026-12-08-04 · La pantalla de error reintenta sola una vez y «Volver a cargar» pide los datos de nuevo
 
 - **Fecha y hora:** 2026-12-08 20:19 (America/Costa_Rica)
