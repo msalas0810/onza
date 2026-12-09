@@ -164,6 +164,10 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
     - con un fallo pasajero, muestra el error, hace una petición `?_rsc=` y aparece la página buena;
     - con un fallo permanente, hace un solo reintento y el error queda visible.
   - `eslint` y `tsc --noEmit` sin errores; `vitest run tests/lib` en verde.
+- **Verificado en el sitio alojado después del merge** (`b398482`, publicado con `npm run cf:deploy:demo:session`, `GET /api/health` con ese commit y `mock_only`):
+  - noche completa (Playwright, sesiones separadas): 37 de 37 en verde;
+  - 26 de 26 cargas sin sesión de `/equipo/acceso` llegan a `/panel/acceso` sin la pantalla de error (sobre `c9221ad`, antes del merge);
+  - capturas «después» de 38 pantallas (teléfono, iPad y escritorio, por rol), sin pantalla de error. Las dos de Mega Admin dan 404 a propósito: la cuenta demo no es operadora de plataforma (PEN-062).
 - **No verificado:** un corte real por CPU en el Worker no se puede provocar a voluntad; el arreglo de fondo sigue siendo PEN-061. iPhone físico (PEN-002).
 - **Pendientes / siguiente paso:** PEN-061 (Workers Paid). El resto, igual que en D-2026-12-08-01.
 
