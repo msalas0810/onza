@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-064 (cuenta del equipo sin locales), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Demo de una noche lista en `main` `9a89405` y `dev` sincronizada (D-2026-12-08-01). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -117,7 +117,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-061 | **El Worker de la demo está en el plan gratuito de Cloudflare (10 ms de CPU por solicitud).** Métricas de Workers del 2026-12-08: 33 de 1079 invocaciones con `exceededResources` («Worker exceeded resource limits», 503), con CPU P50 de 10 ms en las cortadas; en las exitosas, P50 de 8,5 ms, P90 de 43 ms y P99 de 284 ms. La API de la cuenta no lista suscripciones. #42 reintenta las lecturas y quita la precarga de pestañas (la noche siguiente: 0 cortes en 1136 invocaciones), pero una navegación cortada sigue mostrando la página de error de Cloudflare. Arreglo: **Workers Paid** en la cuenta dueña de `onza-branch-preview` | 2026-12-08 |
 | PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
-| PEN-064 | **Cuenta del equipo con el acceso revocado:** al recargar, se la trata como cuenta personal («Esta cuenta es personal y no tiene acceso al equipo», con «Continuar a Explorar»), así que podría comprar, contra la regla de cuenta laboral que nunca compra. Además, una cola abierta no se entera de la revocación hasta la próxima consulta (el servidor ya responde 403). Decidir si la cuenta laboral sin locales queda bloqueada y si la cola consulta su acceso cada tanto (D-2026-12-08-02) | 2026-12-08 |
+| PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -146,6 +146,26 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-08-03 · PEN-064 resuelto: las cuentas demo del equipo no tenían su fila de `staff_accounts`
+
+- **Fecha y hora:** 2026-12-08 19:05 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-08-01)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** esta entrada, por PR a `main`. Sin cambios de código.
+- **Qué cambió:**
+  - **Causa:** `current_account` trata una cuenta como del equipo si tiene locales o una fila en `public.staff_accounts`, y esa fila la crea `team_attach` al dar de alta a alguien desde el equipo. Las siete cuentas demo del equipo de PEN-063 se habían creado por SQL sin ella; al quitarles el último local, pasaban a ser «personales».
+  - **Arreglo en datos:** se insertó la fila (`must_change_password=false`) para `picnic.barra`, `picnic.barra2`, `picnic.dueno`, `patio.barra`, `patio.dueno`, `ronda.barra` y `ronda.dueno`. El flujo real no tenía el defecto.
+- **Verificado (sitio alojado `95dff63`, Playwright, La Ronda):** 6 de 6 en verde:
+  - el dueño quita el acceso a la barra y el servidor responde 403;
+  - con la cola abierta, al volver a la pestaña la barra ve «Ya no tenés acceso a este local»;
+  - al recargar sigue siendo cuenta del equipo: la misma pantalla con «Ver mis locales», sin «cuenta personal» ni «Continuar a Explorar».
+
+  Después se restauró el acceso de `ronda.barra` (`memberships` y `org_memberships`) y su entrada respondió bien.
+- **No verificado:** con la pestaña siempre visible y sin ningún pedido nuevo, la cola no se entera sola de la revocación hasta que vuelve a consultar. El servidor ya la bloquea y Realtime no le manda nada.
+- **Pendientes / siguiente paso:** los de D-2026-12-08-01.
+
+---
 
 ### D-2026-12-08-02 · Bordes de la noche probados en el sitio alojado: reconexión, autoaceptación, pausa, agotado, último producto, acceso revocado y cambio de cuenta
 
