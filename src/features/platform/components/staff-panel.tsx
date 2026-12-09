@@ -2,10 +2,10 @@
 import { formatDay } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Notice, TextField, SelectField } from "@/components/ui/primitives";
+import { Button, Notice, SelectField } from "@/components/ui/primitives";
 import { ROLES, ROLE_LABELS, SCOPED_ROLES, type OrgRole } from "../schemas";
 import type { StaffList } from "../types";
-import { ConfirmAction, CopyField } from "./common";
+import { ConfirmAction, CopyField, EmailPair, sameEmail } from "./common";
 import styles from "./platform.module.css";
 
 async function panelCommand<T = unknown>(body: Record<string, unknown>): Promise<{ ok: true; result: T } | { ok: false; message: string }> {
@@ -22,6 +22,7 @@ async function panelCommand<T = unknown>(body: Record<string, unknown>): Promise
 export function StaffPanel({ organizationId, role, venues, staff, canGrantAdmin }: { organizationId: string; role: string; venues: { id: string; name: string }[]; staff: StaffList; canGrantAdmin: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [newRole, setNewRole] = useState<OrgRole>("staff");
   const [picked, setPicked] = useState<string[]>([]);
   const [link, setLink] = useState("");
@@ -39,7 +40,7 @@ export function StaffPanel({ organizationId, role, venues, staff, canGrantAdmin 
     setLink("");
     const r = await panelCommand<{ inviteUrl: string }>({ command: "invitation_create", organizationId, email, role: newRole, venueIds: scoped || picked.length ? picked : undefined });
     setBusy(false);
-    if (r.ok) { setLink(r.result.inviteUrl); setEmail(""); router.refresh(); } else setMsg({ tone: "danger", text: r.message });
+    if (r.ok) { setLink(r.result.inviteUrl); setEmail(""); setConfirm(""); router.refresh(); } else setMsg({ tone: "danger", text: r.message });
   }
   const run = (body: Record<string, unknown>, ok: string) => async () => {
     const r = await panelCommand(body);
@@ -119,7 +120,7 @@ export function StaffPanel({ organizationId, role, venues, staff, canGrantAdmin 
       {link && <CopyField label="Enlace de activación (se muestra una sola vez)" value={link} />}
       <h2>Invitar a una persona</h2>
       <div className={styles.form}>
-        <TextField label="Correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+        <EmailPair label="Correo" value={email} onChange={setEmail} confirm={confirm} onConfirmChange={setConfirm} />
         <SelectField label="Rol" value={newRole} onChange={(e) => setNewRole(e.target.value as OrgRole)}>{roles.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</SelectField>
       </div>
       {newRole !== "owner" && newRole !== "admin" && (
@@ -132,7 +133,7 @@ export function StaffPanel({ organizationId, role, venues, staff, canGrantAdmin 
           ))}
         </fieldset>
       )}
-      <div><Button loading={busy} disabled={!email || (scoped && picked.length === 0)} onClick={invite}>Crear invitación</Button></div>
+      <div><Button loading={busy} disabled={!email || !sameEmail(email, confirm) || (scoped && picked.length === 0)} onClick={invite}>Crear invitación</Button></div>
       <p className={styles.muted}>No hay servicio de correo propio: copie el enlace y entréguelo a la persona. Sirve una sola vez y vence a los 7 días. Su rol actual es {ROLE_LABELS[role as OrgRole] ?? role}.</p>
     </div>
   );

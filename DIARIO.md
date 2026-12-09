@@ -147,6 +147,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-09-01 · Invitaciones: el correo se escribe dos veces
+
+- **Fecha y hora:** 2026-12-09 (hora no registrada)
+- **Persona:** Manu
+- **IA:** Claude Code, Sonnet 5.5
+- **Rama y commits:** `claude/laughing-darwin-tgl89s`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** `alberto.solis@bluevalley.ed.cr` no podía entrar a `/panel/acceso` («no está autorizada por ningún establecimiento»). La invitación a White Lotus estaba guardada como `albberto.solis@…` (typo). El acceso de empresa exige membresía o invitación pendiente al correo exacto (`business_login_allowed`).
+  - **Arreglo de datos (sin migración):** `UPDATE` directo del correo de esa invitación pendiente en `onza-dev`; `business_login_allowed` pasó a `true`. Es un cambio de datos, no de esquema.
+  - **Prevención:** componente `EmailPair` (`common.tsx`): correo + «Repita el correo» (no admite pegar; compara sin mayúsculas ni espacios). Se usa en los cuatro formularios que crean invitaciones: `InvitePanel`, `StaffPanel`, `VenuePeople` y el asistente de empresa nueva. El botón queda deshabilitado mientras no coincidan. Solo cliente: el servidor no cambió.
+- **Verificado:** `npx tsc --noEmit` sin errores; `eslint` sobre `src/features/platform/components` sin avisos tras quitar imports sin uso; consulta a `business_login_allowed` con el correo corregido devolvió `true`.
+- **No verificado:** el inicio de sesión de Alberto con Google; los formularios en navegador (sin captura ni prueba de interfaz); no hay prueba automatizada del componente.
+
 ### D-2026-12-08-04 · La pantalla de error reintenta sola una vez y «Volver a cargar» pide los datos de nuevo
 
 - **Fecha y hora:** 2026-12-08 20:19 (America/Costa_Rica)

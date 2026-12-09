@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Notice, TextField, SelectField } from "@/components/ui/primitives";
+import { Button, Notice, SelectField } from "@/components/ui/primitives";
 import { ROLE_LABELS, SCOPED_ROLES, type OrgRole } from "../schemas";
 import { usePlatformApi } from "./platform-api";
-import { CopyField } from "./common";
+import { CopyField, EmailPair, sameEmail } from "./common";
 import { notify } from "./undo-stack";
 import styles from "./platform.module.css";
 
@@ -19,12 +19,13 @@ export function VenuePeople({ venue, staff, orgs }: { venue: { id: string; name:
   const api = usePlatformApi();
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [role, setRole] = useState<OrgRole>("staff");
   const [org, setOrg] = useState(orgs[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [invite, setInvite] = useState<{ url: string; email: string } | null>(null);
-  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && sameEmail(email, confirm);
 
   async function assign() {
     setBusy(true);
@@ -45,6 +46,7 @@ export function VenuePeople({ venue, staff, orgs }: { venue: { id: string; name:
     if (!r.ok) return setError(r.message);
     setInvite({ url: r.result.inviteUrl, email: email.trim() });
     setEmail("");
+    setConfirm("");
     notify(`Invitación creada para ${email.trim()}. Copie el enlace: solo se muestra una vez.`);
   }
 
@@ -69,7 +71,7 @@ export function VenuePeople({ venue, staff, orgs }: { venue: { id: string; name:
           <h3 style={{ marginTop: 0 }}>Agregar personal</h3>
           <p className={styles.muted}>Escriba el correo de la persona. Se crea una invitación de un solo uso para este local; entra con su cuenta de Google. Empresa: <Link href={`/admin/empresas/${venue.organization_id}`}>{venue.organization}</Link>.</p>
           <div className={styles.form}>
-            <TextField label="Correo" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <EmailPair label="Correo" value={email} onChange={setEmail} confirm={confirm} onConfirmChange={setConfirm} />
             <SelectField label="Rol en este local" value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>{SCOPED_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</SelectField>
           </div>
           <div style={{ marginTop: 8 }}><Button loading={busy} disabled={!emailOk} onClick={send}>Crear invitación</Button></div>

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Button, Notice, TextField, Toggle, ButtonLink, SelectField } from "@/components/ui/primitives";
 import { COUNTRIES, isCountry, slugify, validatePhone, validateTaxId, SLUG_PATTERN, type Country } from "../validation";
 import { usePlatformApi } from "./platform-api";
-import { CopyField } from "./common";
+import { CopyField, EmailPair, sameEmail } from "./common";
 import { useDraft } from "./use-draft";
 import styles from "./platform.module.css";
 
@@ -18,6 +18,7 @@ export function NewOrganizationWizard() {
   const [org, setOrg] = useState({ name: "", slug: "", slugTouched: false, legal_name: "", tax_id: "", country: "CR" as string, contact_name: "", contact_email: "", contact_phone: "", plan: "free", is_demo: false, notes: "" });
   const [venue, setVenue] = useState({ name: "", slug: "", slugTouched: false, zone: "" });
   const [owner, setOwner] = useState("");
+  const [ownerConfirm, setOwnerConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Created | null>(null);
@@ -38,7 +39,7 @@ export function NewOrganizationWizard() {
       org.contact_email && !emailOk(org.contact_email) ? "El correo de contacto no es válido." : "",
     ].filter(Boolean),
     [venue.name.trim().length < 2 ? "Escriba el nombre del establecimiento." : "", !SLUG_PATTERN.test(venue.slug) ? "El enlace del menú usa minúsculas, números y guiones." : ""].filter(Boolean),
-    [!emailOk(owner) ? "Escriba el correo de la persona administradora." : ""].filter(Boolean),
+    [!emailOk(owner) ? "Escriba el correo de la persona administradora." : !sameEmail(owner, ownerConfirm) ? "Repita el correo de la persona administradora: los dos deben coincidir." : ""].filter(Boolean),
     [],
   ];
 
@@ -140,7 +141,7 @@ export function NewOrganizationWizard() {
       )}
       {step === 2 && (
         <div className={styles.stack}>
-          <TextField label="Correo de la persona administradora" type="email" value={owner} onChange={(e) => setOwner(e.target.value)} autoComplete="off" />
+          <EmailPair label="Correo de la persona administradora" value={owner} onChange={setOwner} confirm={ownerConfirm} onConfirmChange={setOwnerConfirm} />
           <p className={styles.muted}>Recibirá un enlace de activación de un solo uso, válido por 7 días, y definirá su propia contraseña. Será la propietaria de la empresa.</p>
         </div>
       )}
