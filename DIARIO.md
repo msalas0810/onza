@@ -147,6 +147,20 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-10-01 · Auditoría funcional y técnica frente a un POS best-in-class (sin cambios de código)
+
+- **Fecha y hora:** 2026-12-10 (America/Costa_Rica, hora no registrada en la sesión)
+- **Persona:** solicitud del dueño del repo (auditoría pedida en el mensaje de la sesión)
+- **IA:** Claude Code · claude-haiku-5-5
+- **Rama y commits:** `claude/jolly-planck-2ibnoq` · `d57dcb9` (base); sin commit de esta sesión
+- **Qué cambió:** se crearon seis entregables de auditoría en la raíz (`ONZA_POS_AUDIT.md`, `ONZA_POS_MASTER_CHECKLIST.csv` con 133 funcionalidades, `ONZA_POS_GAP_ANALYSIS.md`, `ONZA_POS_ARCHITECTURE_CURRENT.md`, `ONZA_POS_ROADMAP.md`, `ONZA_POS_READINESS_REPORT.md`). No se tocó código, migraciones ni datos.
+- **Archivos clave:** `src/features/payments/server/provider.ts`, `src/features/orders/server/order-service.ts`, `supabase/migrations/202611290039_inventory.sql`, `supabase/migrations/202611210021_audit_hardening.sql`, `src/features/analytics/close-out.ts`.
+- **Verificado:** lectura de código y búsquedas por palabra clave; consultas de solo lectura a Supabase (`list_migrations`; `allow_scenarios=false`, 1 local, 0 pedidos, 0 filas de stock). Resultado: el repo tiene 60 archivos de migración y `onza-dev` tiene 63 versiones; 4 aplicadas no tienen archivo en el repo.
+- **No verificado:** ninguna prueba funcional, unitaria o E2E se ejecutó; no se revisó la interfaz desplegada; no hay proyecto de producción; no se revisaron advisors de Supabase.
+- **Decisiones:** ninguna funcionalidad se clasifica como OPERATIVA porque no hubo pruebas en esta sesión. La matriz pondera por prioridad y no deja que los módulos sociales compensen caja, pagos, facturación, inventario ni continuidad.
+- **Pendientes / siguiente paso:** (1) resolver la contradicción entre el diario (varios locales y 2 pedidos de prueba en PEN-063) y la base consultada (1 local, 0 pedidos); (2) recuperar y versionar las 4 migraciones ausentes del repo; (3) ejecutar `supabase/tests/rls.test.sql` y `scripts/audit/concurrency.mjs` y registrar el resultado; (4) decidir si se commitean los seis archivos en la rama.
+
+
 ### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
 
 - **Fecha y hora:** 2026-12-09 (hora no registrada)
