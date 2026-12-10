@@ -48,6 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
+| Reset de `onza-dev` (2026-12-10) | Base vaciada: solo el Mega Admin; respaldo en el esquema `backup_reset_20261210` (D-2026-12-10-01). Los pendientes PEN-016/055/063 sobre cuentas y datos demo quedan resueltos en la base |
 | Siguiente tarea exacta | Demo de una noche lista en `main` y `dev` sincronizada (D-2026-12-08-01 a -04). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
@@ -146,6 +147,20 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-10-01 · Reset de datos de `onza-dev`: solo queda el Mega Admin
+
+- **Fecha y hora:** 2026-12-10 (hora no registrada)
+- **Persona:** Manu (dueño), pedido directo
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/inspiring-einstein-r8hyb3` · solo este diario (el reset fue en la base, sin cambios de código)
+- **Qué cambió:** en `onza-dev` (`ukdjuubekpanizcmppod`) se vaciaron los datos de negocio y de prueba con `TRUNCATE` en una transacción (con `session_replication_role=replica` para saltar los triggers de solo-anexar). Quedó 1 usuario de Auth (`admin.choliempresas@gmail.com`, con su identidad, TOTP verificado, perfil y fila de `platform_operators`). Se borraron 149 usuarios de `auth.users` (anónimos, `@onza.test` y cuentas de correo que parecían de personas del equipo) con sus identidades, sesiones y factores. Se conservaron: esquema, migraciones (64 en `supabase_migrations`), funciones, triggers, RLS, `private.configuration`, `private.plans`, y los catálogos globales `levels`, `achievements`, `avatar_items`, `economy_event_rules`, `economy_settings`.
+- **Respaldo:** esquema `backup_reset_20261210` en la misma base (96 tablas, 7.461 filas, conteos comprobados contra el original antes de borrar; sin permisos para `anon`/`authenticated`). Restaurar = `insert … select` desde esas tablas (auth incluido). Contiene correos y datos de prueba: **borrarlo con `drop schema backup_reset_20261210 cascade` cuando Manu confirme que no lo necesita.**
+- **Filas borradas (principales):** orders 785, order_items 791, payments 785, payment_operations 1.572, payment_commissions 724, order_events 215, xp_ledger 196, coin_ledger 193, commands 168, venue_checkins 90, user_achievements 92, policy_acceptances 77, pickup_tokens 77, profiles 54, products 37, memberships 21, categories 18, org_memberships 15, venues 7, organizations 5 (3 ficticias y 2 empresas creadas a mano: «Crazy monkey» y «White Lotus»), staff_accounts 7, friendships 6, y el resto de tablas de `public`/`private` (detalle en el informe de la sesión).
+- **Verificado:** auth.users=1, identities=1, mfa_factors=1 (totp verified), operador `super_admin`; todas las tablas de negocio en 0; 0 FK sin validar; 0 triggers deshabilitados; todas las tablas `public` con RLS; el código y `git status` no cambiaron.
+- **No verificado:** inicio de sesión real del admin con Google + TOTP (requiere su dispositivo; **en `auth.identities` solo existe el proveedor `email`, no hay identidad de Google**); la interfaz autenticada de los dashboards; la Preview después del reset; crear datos nuevos desde los módulos (no se crearon datos persistentes a propósito).
+- **Decisiones:** `demo_enabled` y `staff_password_login` quedan como estaban (apagarlos puede cortar el acceso del equipo; la 052 ya exige TOTP al operador). No hay seed automático contra el remoto: `supabase/seed.sql` solo corre con `db reset` local o CI. Los 8 PNG de demo de `storage` (`venue-images/2000…0001` y `…0002`) **no se borraron**: Supabase bloquea el borrado por SQL y no hay llave de servicio disponible en la sesión; hay que borrarlos con la API de Storage.
+- **Pendientes / siguiente paso:** borrar los 8 PNG; decidir cuándo borrar el esquema de respaldo; probar el login del admin; si hace falta un local para operar, crearlo desde `/admin`.
 
 ### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
 
