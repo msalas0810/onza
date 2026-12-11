@@ -1,7 +1,8 @@
 import { formatNumber } from "@/lib/format";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
-import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
+import type { Column, Row } from "@/features/platform/components/data-table";
+import { OrdersTable } from "@/features/platform/components/orders-table";
 import { CHANNEL_LABELS, ORDER_STATUS_LABELS, ORDER_STATUS_TONES, ORIGIN_LABELS, day, type OrderList } from "@/features/platform/admin-types";
 import { PAYMENT_LABELS } from "@/features/platform/billing-types";
 import { formatCrc } from "@/features/platform/types";
@@ -36,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const { data, error } = await db.rpc("platform_orders_list", { input });
   if (error) throw new Error(error.message);
   const list = data as unknown as OrderList;
-  const rows: Row[] = list.items.map((o) => ({ ...o, href: `/admin/pedidos/${o.id}`, code: `#${o.code}` }));
+  const rows: Row[] = list.items.map((o) => ({ ...o, href: `/admin/pedidos/${o.id}`, code: `#${o.code}`, raw_code: o.code }));
   const scoped = Boolean(input.organizationId || input.venueId || input.customerId);
   return (
     <PlatformShell active="pedidos" email={email}>
@@ -56,8 +57,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         <div className={styles.kpi}><strong>{formatCrc(list.sum_total_minor)}</strong><span>Suma de totales (todos los estados)</span></div>
       </div>
       {list.total > list.items.length && <Notice tone="warning" title="Lista recortada">Se muestran los {list.items.length} pedidos más recientes de {list.total}. Acote el periodo para ver el resto.</Notice>}
-      <p className={styles.muted}>Mientras los pagos reales estén desactivados, todos los cobros son simulados (proveedor de prueba). Cancelaciones y reembolsos se hacen desde el panel del local, que valida el estado en el servidor.</p>
-      <DataTable id="p" columns={columns} rows={rows} exportName="pedidos" empty="No hay pedidos con esos filtros." />
+      <p className={styles.muted}>Mientras los pagos reales estén desactivados, todos los cobros son simulados (proveedor de prueba). Cancelaciones y reembolsos se hacen desde el panel del local. «Eliminar» borra el pedido por completo, con segundo factor, y queda en la auditoría.</p>
+      <OrdersTable columns={columns} rows={rows} />
     </PlatformShell>
   );
 }

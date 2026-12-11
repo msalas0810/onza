@@ -4240,3 +4240,7 @@ html.lenis body {
   text-align: end;
   white-space: nowrap;
 }
+
+/* Indicador discreto del modo administrativo (Mega Admin dentro de un negocio). */
+.opmode { display: flex; gap: var(--onza-space-16, 16px); align-items: center; justify-content: space-between; padding: 6px var(--onza-space-16, 16px); font-size: 0.8125rem; background: var(--onza-surface-2, #1c1c1f); border-bottom: 1px solid var(--onza-border, #333); color: var(--onza-text-muted, #b5b5bd); }
+.opmode a { color: inherit; text-decoration: underline; min-height: 24px; }

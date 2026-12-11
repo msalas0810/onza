@@ -1,7 +1,8 @@
 import { Button, TextField } from "@/components/ui/primitives";
 import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
-import { DataTable, type Column, type Row } from "@/features/platform/components/data-table";
+import type { Column, Row } from "@/features/platform/components/data-table";
+import { CustomersTable } from "@/features/platform/components/customers-table";
 import type { UserRow } from "@/features/platform/types";
 import styles from "@/features/platform/components/platform.module.css";
 
@@ -29,8 +30,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <Button variant="secondary" type="submit">Buscar</Button>
       </form>
       {items.length === 200 && <p className={styles.muted}>Se muestran los primeros 200 resultados. Escriba una búsqueda más precisa.</p>}
-      <DataTable id="c" columns={columns} rows={rows} exportName="clientes" empty="No hay cuentas con esa búsqueda." />
-      <p className={styles.muted}>La suspensión y el borrado de una cuenta se hacen desde Usuarios y permisos, con segundo factor. El teléfono se muestra enmascarado.</p>
+      <CustomersTable columns={columns} rows={rows} />
+      <p className={styles.muted}>Suspender, reactivar y eliminar piden segundo factor y quedan en la auditoría. El teléfono se muestra enmascarado.</p>
     </PlatformShell>
   );
 }
