@@ -43,6 +43,12 @@ function exportValue(col: Column, v: Cell): string {
   if (typeof v === "boolean") return v ? "sí" : "no";
   return col.labels?.[String(v)] ?? String(v);
 }
+/** Un correo largo se parte solo después de «@» o de un punto (en el teléfono la ficha es angosta), no en medio de una palabra. */
+const EMAIL = /^[^\s@]+@[^\s@]+$/;
+function breakable(text: string): ReactNode {
+  if (!EMAIL.test(text)) return text;
+  return text.split(/(?<=[@.])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>);
+}
 const csvCell = (s: string) => {
   // Evita la inyección de fórmulas al abrir el archivo en una hoja de cálculo.
   const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
@@ -206,7 +212,7 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
                 {columns.map((c, ci) => {
                   const text = display(c, r[c.key]);
                   const href = c.hrefKey ? r[c.hrefKey] : null;
-                  const content = c.type === "badge" ? <span className={styles.badge} data-tone={c.toneOf?.(String(r[c.key])) ?? c.tones?.[String(r[c.key])]}>{text}</span> : text;
+                  const content = c.type === "badge" ? <span className={styles.badge} data-tone={c.toneOf?.(String(r[c.key])) ?? c.tones?.[String(r[c.key])]}>{text}</span> : breakable(text);
                   return (
                     <td key={c.key} data-label={c.label} data-primary={ci === 0 || undefined} className={c.type === "number" || c.type === "money" ? styles.num : undefined}>
                       {typeof href === "string" && href ? <Link href={href}>{content}</Link> : content}
