@@ -43,7 +43,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | **2026-12-08:** hasta #49 (pantalla de error con `retry`, D-2026-12-08-04); el SHA exacto, en `git log` y en `GET /api/health`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Noche completa en verde en el sitio alojado (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). **Plan gratuito de Workers:** Cloudflare corta cerca del 3 % de las solicitudes por CPU (PEN-061); desde #49 la pantalla de error reintenta sola una vez. Guía: `docs/operacion/publicar-main.md`; guion: `docs/demo-tres-minutos.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
-| Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. La próxima migración es la **063**. En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063 |
+| Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. La 063 (borrado de pedidos, rama de trabajo, ya aplicada en `onza-dev`) existe; la 064 y la 065 (administrar negocio, ya aplicadas en `onza-dev`) existen; la próxima es la **066**. En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063 |
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
@@ -146,6 +146,83 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-11-01 · Administrar negocio: el Mega Admin entra a las vistas del propietario (migraciones 064 y 065)
+
+- **Fecha:** 2026-12-11 · **Persona:** Manu (pedido) · **IA:** Claude Code, `claude-sonnet-5-5` · **Rama:** `claude/wonderful-ride-qzpjs2` · **Commits:** ver `git log`.
+- **Qué cambió:** botón **Administrar negocio** en *Empresas y locales*; el operador usa `/panel` y `/admin/<local>` sin cambiar de cuenta. 064: `org_role`/`org_scope`/`org_venue_access`/`org_my` con rama de operador (solo `is_platform_operator()`), disparador `operator_change_audit` en membresías, puntos de entrega, planos, ajustes sociales y stock. 065: `team_attach` reconoce al operador. Franja «Modo administrativo» + «Volver al Mega Admin». Matriz y guardia de paridad (`owner-parity.ts` + prueba). Documento: `docs/operacion/administrar-negocio.md`.
+- **Aplicado en `onza-dev`:** 064 (más un ajuste que quitó dos disparadores redundantes) y 065, antes de publicar código. Próxima migración: **066**.
+- **Corrige a D-2026-12-09-02:** la 063 no estaba en las listas de migraciones (`scripts/local-shim`, `generate-db-types`, `tests/db/helpers.ts`) ni en la prueba de reversión; ya está.
+- **Verificado:** `vitest` completo 774/774 (incluye 5 pruebas nuevas de operador: alcance de propietario, aislamiento de otras cuentas y empresas, bitácora, alta de personal; y la guardia de paridad), `tsc` y `eslint` sin errores. En `onza-dev`, con claims de operador simulados en transacciones revertidas: `org_my` lista como propietario, `org_summary`/`org_menu`/`org_staff_list` responden, un propietario real sigue viendo solo lo suyo, una cuenta sin membresía recibe `NOT_FOUND`, y la bitácora guarda antes/después.
+- **No verificado:** el recorrido en navegador con sesión real de operador (Google + TOTP); el estado del despliegue se anota abajo si se llegó a publicar.
+
+### D-2026-12-09-02 · Migración 063: borrado total de pedidos desde el Mega Admin
+
+- **Fecha:** 2026-12-09 · **Persona:** Manu (pedido) · **IA:** Claude Code, `claude-sonnet-5-5` · **Rama:** `claude/wonderful-ride-qzpjs2` · **Commits:** ver `git log`.
+- **Qué cambió:** migración `202612090063_platform_order_delete.sql` (+ rollback): `private.order_purge(uuid)` y `public.platform_order_delete(jsonb)` (operador + segundo factor, exige escribir el código del pedido, audita `order.delete`). Comando `order_delete` en la API; `/admin/pedidos` con «Eliminar» por fila y en lote; botón en la ficha del pedido.
+- **Qué borra:** pedido, artículos, eventos, avisos, ticket de retiro, aceptaciones, pago y sus operaciones/comisiones, premios, comandos y los asientos de puntos del pedido (con sus asignaciones). Los movimientos de inventario se conservan sin vínculo al pedido; **el stock no se repone**. Regalos, referidos y lista de espera pierden solo el vínculo. Se rechaza (`REAL_PAYMENT_PROTECTED`) si el pago no es `mock`.
+- **Por qué los puntos se borran y no se desvinculan:** la restricción `loyalty_ledger_check2` exige `order_id` en los asientos `earn` (lo descubrió la prueba). Para borrar los puntos se apagan y vuelven a encender, dentro de la misma transacción, los triggers append-only.
+- **Aplicado en `onza-dev`** con dos migraciones: `platform_order_delete` y `platform_order_delete_fix_ledger` (corrige `order_purge`); el archivo del repo ya trae la versión final. Próxima migración: **064**.
+- **Verificado:** `tsc` y `eslint` sin errores. `order_purge` probado sobre un pedido real de `onza-dev` en una transacción forzada a revertir: pedido 785→784, asiento de puntos 3→2, sin artículos, triggers encendidos; nada quedó borrado.
+- **No verificado:** el flujo completo desde la pantalla (segundo factor, `platform_order_delete` con sesión de operador) ni el efecto de borrar un pedido con puntos ya consumidos por otros pedidos. No está publicado en la demo.
+
+### D-2026-12-09-01 · Clientes del Mega Admin: suspender, reactivar y eliminar cuentas, una por una o en lote
+
+- **Fecha:** 2026-12-09 · **Persona:** Manu (pedido) · **IA:** Claude Code, `claude-sonnet-5-5` · **Rama:** `claude/wonderful-ride-qzpjs2` · **Commits:** ver `git log` de la rama.
+- **Qué cambió:** `/admin/clientes` ahora usa `CustomersTable` (nuevo, `src/features/platform/components/customers-table.tsx`) con acciones por fila y en lote. Reutiliza el comando `user` que ya existía (operador verificado, segundo factor, auditoría); no se tocó backend ni SQL.
+- **Verificado:** `npx tsc --noEmit` sin errores.
+- **No verificado:** no probé la pantalla en el navegador ni el borrado contra Supabase.
+- **Pendiente (pedido «borrar en todo el Mega Admin»):** pedidos, pagos, historias, catálogo de avatares y facturas no tienen borrado. Borrar pedidos toca ~15 tablas con FK (pagos, eventos, tokens de retiro, economía, facturación) y exige una RPC nueva (migración 063) con pruebas contra la base; no se improvisó.
+
+### D-2026-12-11-02 · Escáner de QR en navegadores sin `BarcodeDetector`: lectura con jsQR y menú de bebidas de White Lotus
+
+- **Fecha y hora:** 2026-12-11 (hora no registrada)
+- **Persona:** no registrado
+- **IA:** Claude Code · claude-haiku-5-5 (configurado; modelo que sirvió no confirmado)
+- **Rama y commits:** `claude/local-publish-main-sync-kwmeff` · `a700533` (menú de bebidas, SQL en `supabase/ops/`); el commit del escáner queda con el siguiente hash (ver `git log`).
+- **Qué cambió:**
+  - **Síntoma:** en el navegador del teléfono el escáner de «Validar retiro» (barra) mostraba «Este navegador no lee QR». La lectura dependía solo de `BarcodeDetector`, que Safari de iPhone y varios navegadores embebidos no traen.
+  - **Arreglo:** `src/features/pickup/qr-reader.ts` usa `BarcodeDetector` si existe; si no, lee cada cuadro con jsQR 1.4.0 (cargado con import dinámico). El panel ya no bloquea el escáner por falta de detector: solo lo hace si no hay cámara (`getUserMedia`), y el mensaje dice que abra el enlace en Safari o Chrome.
+  - **Datos:** `supabase/ops/white-lotus-bebidas.sql` (aplicado en `onza-dev`): 15 bebidas en 4 categorías con precios de prueba.
+- **Archivos clave:** `src/features/pickup/qr-reader.ts`, `src/features/pickup/components/pickup-panel.tsx`, `tests/pickup/qr-reader.test.ts`, `tests/e2e/pickup.spec.ts`, `package.json`, `package-lock.json`.
+- **Verificado:**
+  - `npx tsc --noEmit` sin errores; `eslint` sin errores sobre los archivos tocados.
+  - `npx vitest run tests/pickup tests/security`: 7 archivos, 12 pruebas en verde. Incluye la decodificación de un QR real `onza:…` con jsQR y un cuadro sin QR que devuelve `null`.
+  - `/api/catalog?venue=1f9e8a1d-…` responde 200 con las 15 bebidas.
+- **No verificado:**
+  - El escáner en un iPhone o Android físico, ni en el navegador de una app embebida. Playwright no prueba la cámara real del teléfono (AGENTS.md exige probar en Safari de iPhone antes de prometerlo). Es la prueba que falta: PEN-002.
+  - La prueba e2e de «Validar retiro» (`tests/e2e/pickup.spec.ts`) solo corre con `E2E_LIVE=true`; no se corrió.
+  - La suite completa de `vitest` no terminó en el tiempo disponible (las pruebas de base de datos son pesadas); se corrieron solo `tests/pickup` y `tests/security`.
+  - `next build` no se corrió.
+  - Los precios del menú son de prueba y no los confirmó el local (PEN-016).
+- **Decisiones:** jsQR (Apache-2.0, sin dependencias, pura JS) en vez de un lector de otro tipo, por tamaño y porque decodifica sobre canvas en cualquier navegador. Cargado con import dinámico para no sumar peso a la pantalla de barra cuando el navegador ya trae `BarcodeDetector`. Se prefirió no mostrar «no lee QR» como salida final: solo se usa el ingreso manual cuando no hay cámara o el permiso se niega.
+- **Pendientes / siguiente paso:** probar el escáner en iPhone (Safari y una app embebida) y en Android (Chrome); si falla en Safari, revisar el permiso de cámara del sitio. Correr `next build` y la suite completa en CI. Actualizar «Estado actual» del diario con esta entrada.
+
+### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
+
+- **Fecha y hora:** 2026-12-09 (hora no registrada)
+- **Persona:** Manu
+- **IA:** Claude Code, Sonnet 5.5
+- **Rama y commits:** `claude/laughing-darwin-tgl89s`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** en `/admin/establecimientos/<id>?tab=personal` (White Lotus), «Crear invitación» daba «Ya hay una invitación pendiente para ese correo», la tabla decía «Sin personal asignado» y no había forma de ver ni reenviar esa invitación desde ahí. El enlace solo se muestra al crearla (la base guarda su hash) y Onza no tiene SMTP propio (PEN-015), así que «no llega nada» es esperado: el enlace se entrega copiándolo.
+  - **Arreglo:** la pestaña Personal del local lista las invitaciones pendientes que alcanzan ese local (sin lista de locales = todos), con «Nuevo enlace» (revoca la pendiente y crea otra igual por 7 días, mostrando el enlace nuevo) y «Revocar». Cambios en `venue-people.tsx` y en `admin/establecimientos/[id]/page.tsx` (lee `platform_org_get`). Sin migración: usa los comandos `invitation_revoke` e `invitation_create` que ya existían.
+  - **Límite conocido:** «Nuevo enlace» son dos llamadas (revocar y crear). Si la segunda falla, la anterior ya quedó revocada y la pantalla lo dice.
+- **Verificado:** `npx tsc --noEmit` y `eslint` sobre `src/features/platform` y `src/app/admin` sin errores.
+- **No verificado:** el flujo en navegador o en el sitio alojado (no está publicado; ver "Estado actual" para publicar `main`); que Alberto abra el enlace y acepte con Google.
+
+### D-2026-12-09-01 · Invitaciones: el correo se escribe dos veces
+
+- **Fecha y hora:** 2026-12-09 (hora no registrada)
+- **Persona:** Manu
+- **IA:** Claude Code, Sonnet 5.5
+- **Rama y commits:** `claude/laughing-darwin-tgl89s`; ver `git log`.
+- **Qué cambió:**
+  - **Síntoma:** `alberto.solis@bluevalley.ed.cr` no podía entrar a `/panel/acceso` («no está autorizada por ningún establecimiento»). La invitación a White Lotus estaba guardada como `albberto.solis@…` (typo). El acceso de empresa exige membresía o invitación pendiente al correo exacto (`business_login_allowed`).
+  - **Arreglo de datos (sin migración):** `UPDATE` directo del correo de esa invitación pendiente en `onza-dev`; `business_login_allowed` pasó a `true`. Es un cambio de datos, no de esquema.
+  - **Prevención:** componente `EmailPair` (`common.tsx`): correo + «Repita el correo» (no admite pegar; compara sin mayúsculas ni espacios). Se usa en los cuatro formularios que crean invitaciones: `InvitePanel`, `StaffPanel`, `VenuePeople` y el asistente de empresa nueva. El botón queda deshabilitado mientras no coincidan. Solo cliente: el servidor no cambió.
+- **Verificado:** `npx tsc --noEmit` sin errores; `eslint` sobre `src/features/platform/components` sin avisos tras quitar imports sin uso; consulta a `business_login_allowed` con el correo corregido devolvió `true`.
+- **No verificado:** el inicio de sesión de Alberto con Google; los formularios en navegador (sin captura ni prueba de interfaz); no hay prueba automatizada del componente.
 
 ### D-2026-12-08-04 · La pantalla de error reintenta sola una vez y «Volver a cargar» pide los datos de nuevo
 

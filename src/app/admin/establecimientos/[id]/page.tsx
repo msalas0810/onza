@@ -8,7 +8,7 @@ import { VenueActions, VenueEditor } from "@/features/platform/components/venue-
 import { VenuePeople } from "@/features/platform/components/venue-people";
 import { BackLink } from "@/features/platform/components/back-link";
 import { OP_LABELS, type VersionRow } from "@/features/platform/admin-types";
-import { VENUE_STATUS, formatCrc, formatDate, type MenuView, type OrgRow, type VenueDetail } from "@/features/platform/types";
+import { VENUE_STATUS, formatCrc, formatDate, type MenuView, type OrgDetail, type OrgRow, type VenueDetail } from "@/features/platform/types";
 import styles from "@/features/platform/components/platform.module.css";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +32,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const v = d.venue;
   // Solo se piden cuando la pestaña los usa.
   const orgs = tab === "personal" && !d.organization ? ((await db.rpc("platform_orgs_list", { input: { status: "active", limit: 200 } })).data as unknown as { items: OrgRow[] } | null)?.items ?? [] : [];
+  // Invitaciones pendientes que alcanzan a este local (sin lista de locales = todos): el enlace solo se ve al crearla, así que hay que poder renovarla.
+  const pending =
+    tab === "personal" && d.organization
+      ? (((await db.rpc("platform_org_get", { p_id: d.organization.id })).data as unknown as OrgDetail | null)?.invitations ?? []).filter(
+          (i) => i.state === "pending" && (!i.venue_ids || i.venue_ids.includes(id)),
+        )
+      : [];
   const versions = tab === "historial" ? ((await db.rpc("platform_versions_list", { input: { entity: "public.venues", entityId: id, limit: 15 } })).data as unknown as { items: VersionRow[] } | null)?.items ?? [] : [];
   const link = `${process.env.APP_ORIGIN ?? ""}${d.menu_link}`;
   const qr = tab === "qr" ? await QRCode.toDataURL(link, { width: 480, margin: 2, errorCorrectionLevel: "M" }) : "";
@@ -69,7 +76,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </>
       )}
       {tab === "personal" && (
-        <VenuePeople venue={{ id: v.id, name: v.name, organization_id: d.organization?.id ?? null, organization: d.organization?.name ?? null }} staff={d.staff} orgs={orgs.map((o) => ({ id: o.id, name: o.name }))} />
+        <VenuePeople venue={{ id: v.id, name: v.name, organization_id: d.organization?.id ?? null, organization: d.organization?.name ?? null }} staff={d.staff} invitations={pending} orgs={orgs.map((o) => ({ id: o.id, name: o.name }))} />
       )}
       {tab === "menu" && (
         <>
