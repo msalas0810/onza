@@ -1211,6 +1211,7 @@ a.vcard:hover .name {
   border-radius: var(--onza-radius-strip);
   background: var(--onza-surface);
   box-shadow: inset var(--onza-layout-band-width) 0 0 var(--onza-age-warm);
+  margin-block-end: var(--onza-space-16);
 }
 .readiness[data-ready] {
   box-shadow: inset var(--onza-layout-band-width) 0 0 var(--onza-success-text);
