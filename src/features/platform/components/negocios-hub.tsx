@@ -23,9 +23,9 @@ const venueColumns: Column[] = [
   { key: "name", label: "Local", hrefKey: "href", subKey: "path" },
   { key: "organization", label: "Empresa", hrefKey: "org_href", filter: true },
   { key: "state", label: "Estado", type: "badge", labels: { ...VENUE_STATUS, suspended: "Suspendido" }, tones: { published: "ok", suspended: "warn" }, filter: true },
+  { key: "gaps", label: "Para operar", type: "badge", filter: true, toneOf: (value) => (value === "Listo" ? "ok" : "warn") },
   { key: "directory", label: "Directorio", filter: true },
   { key: "reception", label: "Recepción", filter: true },
-  { key: "gaps", label: "Para operar", type: "badge", filter: true, toneOf: (value) => (value === "Listo" ? "ok" : "warn") },
   { key: "orders", label: "Pedidos", hrefKey: "orders_href" },
 ];
 const orgColumns: Column[] = [
