@@ -166,3 +166,27 @@ describe("POS · pantalla de cocina", () => {
     } finally { await db.close(); }
   });
 });
+
+describe("POS · mesa pagada", () => {
+  it("conserva su mesa en el historial y la cocina, y la mesa queda libre para otra cuenta", async () => {
+    const db = await database();
+    try {
+      const [sp] = await owner<{ id: string }>(db, `insert into public.delivery_spots(venue_id,label) values('${ids.venue}','Mesa 9') returning id`);
+      await asAdmin(db);
+      const t = await call<{ id: string }>(db, "pos_terminal_save", { venueId: ids.venue, name: "Caja 1" });
+      await asBartender(db);
+      const s = await call<{ id: string }>(db, "pos_session_open", { terminalId: t.id, openingFloatMinor: 0 });
+      const c = await call<Check>(db, "pos_check_open", { venueId: ids.venue, kind: "table", spotId: sp.id, idempotencyKey: key("open") });
+      const added = await call<Check>(db, "pos_check_add", { checkId: c.id, items: [{ productId: PALOMA, quantity: 1 }], idempotencyKey: key("add") });
+      await call(db, "pos_check_send", { checkId: c.id });
+      await call(db, "pos_check_pay", { checkId: c.id, sessionId: s.id, idempotencyKey: key("pay"), tenders: [{ method: "cash", amountMinor: added.totalMinor }] });
+      const paid = await call<{ status: string; spotLabel: string }>(db, "pos_check_get", { checkId: c.id });
+      expect(paid).toMatchObject({ status: "paid", spotLabel: "Mesa 9" });
+      const kds = await call<{ tickets: { table: string }[] }>(db, "pos_kds_board", { venueId: ids.venue });
+      expect(kds.tickets[0].table).toBe("Mesa 9");
+      const board = await call<{ spots: { id: string; checkId: string | null }[] }>(db, "pos_board", { venueId: ids.venue });
+      expect(board.spots.find((x) => x.id === sp.id)?.checkId).toBeNull();
+      await expect(call(db, "pos_check_open", { venueId: ids.venue, kind: "table", spotId: sp.id, idempotencyKey: key("open") })).resolves.toBeTruthy();
+    } finally { await db.close(); }
+  });
+});

@@ -93,7 +93,7 @@ export function KdsBoard({ initial }: { initial: Board }) {
                           <strong>{l.quantity}× {l.name}</strong>
                           {l.modifiers.length > 0 && <span className="muted t-label"> {l.modifiers.map((m) => m.name).join(", ")}</span>}
                           {l.note && <p className={styles.ticketNote}>{l.note}</p>}
-                          <span className="t-label"><StatusBadge tone={TONE[l.status]}>{STATUS_LABEL[l.status]}</StatusBadge>{!station && <span className="muted"> · {l.station}</span>}{l.seat ? <span className="muted"> · asiento {l.seat}</span> : null}</span>
+                          <div className={styles.ticketMeta}><StatusBadge plain tone={TONE[l.status]}>{STATUS_LABEL[l.status]}</StatusBadge>{!station && <span className="muted t-label">{l.station}</span>}{l.seat ? <span className="muted t-label">asiento {l.seat}</span> : null}</div>
                         </div>
                         {next && <Button size="sm" variant={next.to === "ready" ? "primary" : "secondary"} loading={busy === l.id} onClick={() => bump([l.id], next.to)}>{next.label}</Button>}
                       </li>

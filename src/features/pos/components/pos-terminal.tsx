@@ -29,7 +29,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
   const venueId = board.venue.id;
   const storageKey = `onza.pos.terminal.${venueId}`;
   const storedTerminal = useStored(storageKey);
-  const terminalId = initial.terminals.some((t) => t.id === storedTerminal) ? storedTerminal : initial.terminals.find((t) => t.kind === "register" || t.kind === "handheld")?.id ?? "";
+  const terminalId = board.terminals.some((t) => t.id === storedTerminal) ? storedTerminal : board.terminals.find((t) => t.kind === "register" || t.kind === "handheld")?.id ?? "";
   const favKey = `onza.pos.fav.${venueId}`;
   const storedFav = useStored(favKey);
   const [check, setCheck] = useState<PosCheck | null>(null);
@@ -163,8 +163,11 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
     return (
       <div className="page narrow">
         <EmptyState title="Este local todavía no tiene caja"
-          action={canManage ? <Link className={buttonClass({})} href={`/panel/caja?local=${venueId}`}>Configurar la caja</Link> : undefined}>
-          {canManage ? "Creá una terminal de tipo caja en el panel para empezar a vender." : "Pedile a gerencia que configure una terminal de caja."}
+          action={canManage ? (
+            <Button loading={busy} onClick={() => run({ command: "terminal_save", venueId, name: "Caja 1", kind: "register" }, "Crear caja", () => { setBanner({ tone: "success", text: "Caja 1 creada." }); void refreshBoard(); })}>Crear «Caja 1»</Button>
+          ) : undefined}>
+          {canManage ? "Creá la primera caja para empezar a vender. Más cajas, comanderas e impresoras se agregan desde el panel de empresa." : "Pedile a gerencia que configure una terminal de caja."}
+          {error && <span role="alert"> {error}</span>}
         </EmptyState>
       </div>
     );

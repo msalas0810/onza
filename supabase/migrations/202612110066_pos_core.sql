@@ -1045,7 +1045,6 @@ begin
   status=case when paid_minor+total_amt>=total_minor then 'paid' else status end,
   closed_at=case when paid_minor+total_amt>=total_minor then now() else closed_at end,
   closed_by=case when paid_minor+total_amt>=total_minor then auth.uid() else closed_by end,
-  spot_id=case when paid_minor+total_amt>=total_minor then null else spot_id end,
   version=version+1,updated_at=now()
  where id=c.id;
  perform private.pos_audit('pos.check_pay','pos_check',c.id,c.venue_id,jsonb_build_object('amount_minor',total_amt,'tip_minor',total_tip,'tenders',jsonb_array_length(input->'tenders'),'session',s.id),input->'meta');

@@ -279,3 +279,5 @@
 .ticketLines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--onza-space-12); }
 .ticketLines > li { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--onza-space-12); }
 .ticketNote { margin: var(--onza-space-4) 0; font-weight: 600; }
+.ticketMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--onza-space-8); margin-top: var(--onza-space-4); }
+.ticketLines > li > div { display: grid; gap: var(--onza-space-4); min-width: 0; }
