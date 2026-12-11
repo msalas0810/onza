@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, Notice, TextField, Toggle, SelectField } from "@/components/ui/primitives";
 import { ROLES, ROLE_LABELS, SCOPED_ROLES, type OrgRole } from "../schemas";
 import { usePlatformApi } from "./platform-api";
-import { ConfirmAction, CopyField } from "./common";
+import { ConfirmAction, CopyField, EmailPair, sameEmail } from "./common";
 import { restoreOrgs, trashOrgs } from "./negocios-actions";
 import type { OrgDetail } from "../types";
 import styles from "./platform.module.css";
@@ -82,6 +82,7 @@ export function InvitePanel({ org, venues, invitations }: { org: string; venues:
   const api = usePlatformApi();
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [role, setRole] = useState<OrgRole>("admin");
   const [picked, setPicked] = useState<string[]>([]);
   const [link, setLink] = useState("");
@@ -94,7 +95,7 @@ export function InvitePanel({ org, venues, invitations }: { org: string; venues:
     setLink("");
     const r = await api.command<{ inviteUrl: string }>({ command: "invitation_create", organizationId: org, email, role, venueIds: scoped || picked.length ? picked : undefined });
     setBusy(false);
-    if (r.ok) { setLink(r.result.inviteUrl); setEmail(""); router.refresh(); } else setError(r.message);
+    if (r.ok) { setLink(r.result.inviteUrl); setEmail(""); setConfirm(""); router.refresh(); } else setError(r.message);
   }
   const STATE: Record<string, string> = { pending: "Pendiente", expired: "Vencida", accepted: "Aceptada", revoked: "Revocada" };
   return (
@@ -117,7 +118,7 @@ export function InvitePanel({ org, venues, invitations }: { org: string; venues:
         </table>
       </div>
       <div className={styles.form}>
-        <TextField label="Correo de la persona" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+        <EmailPair label="Correo de la persona" value={email} onChange={setEmail} confirm={confirm} onConfirmChange={setConfirm} />
         <SelectField label="Rol" value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</SelectField>
       </div>
       {role !== "owner" && role !== "admin" && (
@@ -132,7 +133,7 @@ export function InvitePanel({ org, venues, invitations }: { org: string; venues:
       )}
       {error && <Notice tone="danger" title="No se pudo invitar">{error}</Notice>}
       {link && <CopyField label="Enlace de activación (se muestra una sola vez)" value={link} />}
-      <div><Button loading={busy} disabled={!email || (scoped && picked.length === 0)} onClick={create}>Crear invitación</Button></div>
+      <div><Button loading={busy} disabled={!email || !sameEmail(email, confirm) || (scoped && picked.length === 0)} onClick={create}>Crear invitación</Button></div>
       <p className={styles.muted}>No hay servicio de correo propio: copie el enlace y entréguelo a la persona. Vence a los 7 días y sirve una sola vez.</p>
     </div>
   );
