@@ -1002,12 +1002,14 @@ a.vcard:hover .name {
 }
 .buy-row {
   display: flex;
+  flex-wrap: wrap; /* a 320 px el botón baja a su propia línea en vez de partir «Agregar» */
   align-items: stretch;
   gap: var(--onza-space-12);
 }
 .buy-row > .btn {
-  flex: 1;
+  flex: 1 1 11rem;
   min-width: 0;
+  white-space: nowrap;
 }
 
 /* ---------- Pedido: el código manda; el estado va debajo, nunca lo parte ---------- */
@@ -1109,6 +1111,9 @@ a.vcard:hover .name {
   color: var(--onza-ink);
   text-decoration-style: dotted;
   align-items: center;
+}
+.close-figures .close-figure-button .muted {
+  white-space: nowrap; /* «· 5 pedidos» baja entero, nunca partido */
 }
 .close-figures .total {
   margin-top: var(--onza-space-12);
@@ -1258,4 +1263,40 @@ a.vcard:hover .name {
   margin-top: var(--onza-space-12);
   padding: var(--onza-space-4) var(--onza-space-8);
   margin-inline: calc(-1 * var(--onza-space-8));
+}
+
+/* ---------- Pantallas angostas (320 px): ninguna palabra se parte; lo que no cabe baja a su línea ---------- */
+.seg button,
+.segmented button {
+  white-space: nowrap;
+}
+.now-row > .grow {
+  flex: 1 1 12rem; /* el aviso conserva su ancho; «Ir a la barra» baja debajo en vez de estrecharlo */
+}
+.close-figures dt {
+  flex: 0 1 auto; /* la etiqueta se ajusta en sus espacios; el monto no baja de línea */
+  min-width: min-content;
+}
+.close-figures .close-figure-button {
+  flex-wrap: wrap; /* etiqueta, cuenta y flecha bajan de a una, nunca partidas */
+  row-gap: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: start;
+}
+.close-figures dd {
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .seg button,
+  .segmented button {
+    padding-inline: var(--onza-space-8);
+  }
+  .now-strip dt {
+    letter-spacing: 0.06em;
+    font-size: 0.6875rem;
+  }
+  .now-strip > div > a {
+    padding: var(--onza-space-12);
+  }
 }

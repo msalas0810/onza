@@ -189,3 +189,27 @@ export async function transitionOrder(staffPage, order, action, reason) {
     ...(reason ? { reason } : {}),
   });
 }
+
+/** Palabras de 4+ letras que ocupan dos renglones: el navegador las partió a la fuerza porque no cabían enteras. */
+export const brokenWords = (page) =>
+  page.evaluate(() => {
+    const found = new Set();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const el = node.parentElement;
+      if (!el || el.closest("script, style, noscript, [aria-hidden='true'], .sr-only, .dock-unit")) continue;
+      const frame = el.getBoundingClientRect();
+      if (frame.width < 4 || frame.height < 4 || getComputedStyle(el).visibility === "hidden") continue;
+      for (const m of node.textContent.matchAll(/\S{4,}/g)) {
+        const range = document.createRange();
+        range.setStart(node, m.index);
+        range.setEnd(node, m.index + m[0].length);
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+        if (rects.length < 2) continue;
+        const tops = rects.map((r) => r.top);
+        if (Math.max(...tops) - Math.min(...tops) > rects[0].height * 0.6) found.add(m[0]);
+      }
+    }
+    return [...found];
+  });
