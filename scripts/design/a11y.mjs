@@ -9,7 +9,7 @@
  *
  *   node scripts/design/a11y.mjs        (contra el simulador local, APP_URL opcional)
  */
-import { VENUES, createCustomer, cookiesFor, enterRole, launch, prepareNight, products, seedNight, brokenWords } from "./lib.mjs";
+import { OPERATOR, VENUES, adminCreate, createCustomer, cookiesFor, enterRole, launch, prepareNight, products, seedNight, brokenWords } from "./lib.mjs";
 
 const APP = process.env.APP_URL ?? "http://127.0.0.1:3100";
 const failures = [];
@@ -87,6 +87,28 @@ await staffPage.close();
 
 const owner = await enterRole(browser, "admin");
 for (const path of [`/admin/${VENUES.picnic.id}?tab=ahora`, `/admin/${VENUES.picnic.id}?tab=resumen`, `/admin/${VENUES.picnic.id}?tab=pedidos&estado=queued`]) await (await visit(owner.context, path, [320, 390])).close();
+
+// Mega Admin en el teléfono: las tablas son fichas (sin desplazarse de lado) y los filtros se pliegan detrás de un botón de 44 px.
+await adminCreate(OPERATOR, "clave-larga-de-prueba-1");
+const operator = await browser.newContext({ baseURL: APP, hasTouch: true, isMobile: true });
+await operator.addCookies(await cookiesFor(OPERATOR));
+for (const path of ["/admin/negocios", "/admin/clientes", "/admin/finanzas"]) await (await visit(operator, path, [320, 390])).close();
+const hub = await operator.newPage();
+for (const width of [320, 390]) {
+  await hub.setViewportSize({ width, height: 800 });
+  await hub.goto("/admin/negocios", { waitUntil: "domcontentloaded" });
+  await hub.waitForTimeout(700);
+  const toggle = hub.getByRole("button", { name: /Filtrar y ordenar/ });
+  const toggleBox = await toggle.boundingBox();
+  check(`Mega Admin a ${width}px: «Filtrar y ordenar» mide al menos 44 px`, !!toggleBox && toggleBox.height >= 43.5, JSON.stringify(toggleBox));
+  const stateFilter = hub.locator("[role=search] label", { hasText: /^Estado/ });
+  check(`Mega Admin a ${width}px: los filtros empiezan plegados`, (await stateFilter.count()) === 1 && !(await stateFilter.isVisible()));
+  const wrapScroll = await hub.evaluate(() => { const w = document.querySelector("table")?.parentElement; return w ? w.scrollWidth - w.clientWidth : 0; });
+  check(`Mega Admin a ${width}px: la lista de locales no se desplaza de lado`, wrapScroll <= 1, `${wrapScroll}px`);
+  await toggle.click();
+  check(`Mega Admin a ${width}px: al abrir se ven los filtros y «aria-expanded» cambia`, (await stateFilter.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "true");
+}
+await hub.close();
 
 await browser.close();
 console.log(failures.length ? `\n${failures.length} comprobación(es) con falla` : "\nTodo en orden");
