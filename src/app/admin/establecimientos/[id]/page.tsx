@@ -1,4 +1,5 @@
-import { ButtonLink } from "@/components/ui/primitives";
+import { ButtonLink, Checklist } from "@/components/ui/primitives";
+import { venueReadiness } from "@/features/platform/readiness";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { notFound } from "next/navigation";
@@ -42,12 +43,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const versions = tab === "historial" ? ((await db.rpc("platform_versions_list", { input: { entity: "public.venues", entityId: id, limit: 15 } })).data as unknown as { items: VersionRow[] } | null)?.items ?? [] : [];
   const link = `${process.env.APP_ORIGIN ?? ""}${d.menu_link}`;
   const qr = tab === "qr" ? await QRCode.toDataURL(link, { width: 480, margin: 2, errorCorrectionLevel: "M" }) : "";
+  const readiness = tab === "resumen" ? venueReadiness({ detail: d, menu }) : null;
   const max = Math.max(1, ...d.activity_30d.map((a) => a.orders));
   return (
     <PlatformShell active="negocios" email={email} trail={[{ label: "Locales", href: "/admin/negocios" }, { label: v.name }]}>
       <BackLink href={v.publication_status === "archived" ? "/admin/negocios?tab=papelera" : "/admin/negocios"}>Volver a Empresas y locales</BackLink>
       <div className={styles.head}>
-        <h1>{v.name}</h1>
+        <h1 className="title-dot">{v.name}</h1>
         <span className={styles.badge} data-tone={v.suspended_at ? "warn" : v.publication_status === "published" ? "ok" : undefined}>
           {v.suspended_at ? "Suspendido" : (VENUE_STATUS[v.publication_status] ?? v.publication_status)}
         </span>
@@ -61,7 +63,28 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {tab === "resumen" && (
         <>
           {v.suspended_at && <p>Suspendido: {v.suspended_reason}</p>}
-          <VenueActions venue={v} />
+          {readiness && v.publication_status !== "archived" && (
+            <section className="readiness" aria-labelledby="readiness-title" data-ready={readiness.ready || undefined}>
+              <div className="readiness-head">
+                <h2 id="readiness-title">{readiness.ready ? "Listo para operar" : "Para operar"}</h2>
+                <p className="readiness-count" aria-label={`${readiness.done} de ${readiness.total} listos`}>
+                  <span className="num">{readiness.done}</span>
+                  <span className="of"> / {readiness.total}</span>
+                </p>
+              </div>
+              {readiness.ready ? (
+                <details className="readiness-detail">
+                  <summary>Ver el detalle</summary>
+                  <Checklist items={readiness.items} />
+                </details>
+              ) : (
+                <Checklist items={readiness.items} />
+              )}
+            </section>
+          )}
+          <div id="acciones">
+            <VenueActions venue={v} />
+          </div>
           <nav className={styles.actions} aria-label="Relacionado con el establecimiento">
             <ButtonLink variant="secondary" size="sm" href={`/admin/pedidos?local=${v.id}`}>Pedidos</ButtonLink>
           </nav>
@@ -71,7 +94,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className={styles.bars} role="img" aria-label={`Pedidos por día, máximo ${max}`}>
             {d.activity_30d.map((a) => <span key={a.day} title={`${a.day}: ${a.orders}`} style={{ height: `${Math.max(3, (a.orders / max) * 100)}%` }} />)}
           </div>
-          <h2>Datos, horarios y servicio</h2>
+          <h2 id="datos">Datos, horarios y servicio</h2>
           <VenueEditor venue={v} />
         </>
       )}

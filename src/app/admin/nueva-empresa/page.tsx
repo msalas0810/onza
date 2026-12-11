@@ -8,7 +8,7 @@ export default async function Page() {
   const { email } = await requirePlatformPage("/admin/nueva-empresa");
   return (
     <PlatformShell active="negocios" email={email}>
-      <h1>Nueva empresa</h1>
+      <h1 className="title-dot">Nueva empresa</h1>
       <NewOrganizationWizard />
     </PlatformShell>
   );

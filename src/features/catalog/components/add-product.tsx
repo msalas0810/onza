@@ -4,9 +4,11 @@ import dynamic from "next/dynamic";
 const VenueChangeDialog = dynamic(() => import("./venue-change-dialog"), {
   ssr: false,
 });
+import { Plus } from "lucide-react";
 import type { Product, Venue } from "../server/queries";
 import {
   Button,
+  Price,
   QuantityStepper,
   StatusBadge,
 } from "@/components/ui/primitives";
@@ -67,7 +69,7 @@ export function AddProduct({
   );
   return (
     <>
-      <div className={detail ? "stack" : undefined}>
+      <div className={detail ? "buy-row" : undefined}>
         {detail && !inCart && !unavailable && (
           <QuantityStepper
             value={quantity}
@@ -91,7 +93,20 @@ export function AddProduct({
             }
             onClick={() => add()}
           >
-            Agregar
+            {detail ? (
+              <>
+                Agregar
+                <span aria-hidden="true">
+                  {" "}
+                  · <Price amount={product.price_minor * quantity} />
+                </span>
+              </>
+            ) : (
+              <>
+                <Plus size={24} strokeWidth={2} aria-hidden="true" />
+                <span className="sr-only">Agregar</span>
+              </>
+            )}
           </Button>
         )}
         <span role="status" className="sr-only">

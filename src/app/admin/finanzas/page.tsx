@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
   const real = transactions.items.filter((t) => t.origin === "real").length;
   return (
     <PlatformShell active="finanzas" email={email}>
-      <h1>Finanzas</h1>
+      <h1 className="title-dot">Finanzas</h1>
       <p className={styles.muted}>Comisiones por venta, planes, facturas y transacciones de todas las empresas. Periodo: {o.from} a {o.to}. Los importes vienen de pagos simulados mientras los pagos reales estén desactivados.</p>
       <form className={styles.filters} method="get" role="search">
         <TextField label="Desde" type="date" name="desde" defaultValue={from || o.from} />

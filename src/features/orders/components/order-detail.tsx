@@ -215,9 +215,10 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
       <ReconnectingBanner show={/Reconect/.test(connection)} />
       <div className="page-head">
         <p className="eyebrow">{order.venue.name}</p>
-        <div className="row between">
+        <div className="order-title">
           <h1 className="t-title num">#{order.public_code}</h1>
-          <StatusBadge tone={tone(order.status)}>
+          {/* Listo: manda el bloque grande de abajo; la insignia sigue (contrato con las pruebas) pero en voz baja. */}
+          <StatusBadge tone={ready ? "neutral" : tone(order.status)}>
             {orderStatusLabel(order)}
           </StatusBadge>
         </div>
@@ -353,7 +354,7 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
               venueName={order.venue.name}
               where={
                 toLocation
-                  ? `${spotText(order)}${order.delivered_at ? ` a las ${formatClock(order.delivered_at)}` : ""}`
+                  ? `${spotText(order)}${order.delivered_at ? ` a las ${formatClock(order.delivered_at).replace(/\.$/, "")}` : ""}`
                   : undefined
               }
               menuHref={
@@ -366,10 +367,10 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
             <Notice tone="success" title="Entregado · comprobante">
               {toLocation
                 ? order.delivered_at
-                  ? `Entregado en ${spotText(order)} a las ${formatClock(order.delivered_at)}.`
+                  ? `Entregado en ${spotText(order)} a las ${formatClock(order.delivered_at).replace(/\.$/, "")}.`
                   : `Entregado en ${spotText(order)}.`
                 : order.delivered_at
-                  ? `Retirado a las ${formatClock(order.delivered_at)}.`
+                  ? `Retirado a las ${formatClock(order.delivered_at).replace(/\.$/, "")}.`
                   : "Pedido retirado."}
             </Notice>
           ))}

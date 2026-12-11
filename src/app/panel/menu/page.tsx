@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   // Personal de un local sin empresa: no hay nada que mostrar acá, va a su espacio en vez de una pantalla en blanco.
   if (!org) redirect(await staffHome(undefined, "admin"));
   if (!venue)
-    return <PanelShell active="menu" orgs={orgs} org={org}><h1>Menú</h1><p>Elija un local en la barra lateral para ver su menú.</p></PanelShell>;
+    return <PanelShell active="menu" orgs={orgs} org={org}><h1 className="title-dot">Menú</h1><p>Elija un local en la barra lateral para ver su menú.</p></PanelShell>;
   const { data, error } = await db.rpc("org_menu", { p_venue: venue.id });
   if (error) throw new Error(error.message);
   const menu = data as unknown as MenuView;
@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   return (
     <PanelShell active="menu" orgs={orgs} org={org} venueId={venue.id}>
       <div className={styles.head}>
-        <h1>Menú · {venue.name}</h1>
+        <h1 className="title-dot">Menú · {venue.name}</h1>
         {canEdit && <ButtonLink href={`/admin/${venue.id}?tab=menu`}>Editar menú y precios</ButtonLink>}
       </div>
       {menu.categories.map((c) => (

@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const rows: Row[] = items.map((u) => ({ id: u.user_id ?? null, email: u.email, name: u.name ?? null, username: u.username ?? null, since: u.since ?? null, href: u.user_id ? `/admin/clientes/${u.user_id}` : null }));
   return (
     <PlatformShell active="clientes" email={email}>
-      <div className={styles.head}><h1>Clientes</h1></div>
+      <div className={styles.head}><h1 className="title-dot">Clientes</h1></div>
       <form className={styles.filters} method="get" role="search">
         <TextField label="Buscar por correo o usuario" name="q" defaultValue={q ?? ""} maxLength={100} />
         <Button variant="secondary" type="submit">Buscar</Button>

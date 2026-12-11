@@ -24,16 +24,16 @@ def outputs():
         css += f'  --onza-layout-{key}: {value};\n'
     for key, values in tokens['type'].items():
         for field, value in values.items():
-            unit = 'px' if field in ['size', 'line'] else ''
+            unit = 'px' if field in ['size', 'line'] and isinstance(value, (int, float)) else ''
             css += f'  --onza-type-{key}-{field}: {value}{unit};\n'
     for key, value in tokens['motion'].items():
-        unit = 'ms' if key != 'ease' else ''
+        unit = 'ms' if isinstance(value, (int, float)) else ''
         css += f'  --onza-motion-{key}: {value}{unit};\n'
     css += '  --onza-font: "InterVariable", ' + tokens['font']['fallback'] + ';\n  color-scheme: light;\n}\n'
     css += '@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]):not([data-theme="dark"]) {\n' + rules('dark') + '\n  color-scheme: dark;\n  }\n}\n'
     css += ':root[data-theme="dark"] {\n' + rules('dark') + '\n  color-scheme: dark;\n}\n'
     css += ':root[data-theme="light"] { color-scheme: light; }\n'
-    css += '@media (prefers-reduced-motion: reduce) {\n :root { --onza-motion-press: 0ms; --onza-motion-state: 0ms; --onza-motion-sheet: 0ms; --onza-motion-confirm: 0ms; --onza-motion-celebrate: 0ms; }\n}\n'
+    css += '@media (prefers-reduced-motion: reduce) {\n :root { --onza-motion-press: 0ms; --onza-motion-state: 0ms; --onza-motion-sheet: 0ms; --onza-motion-confirm: 0ms; --onza-motion-celebrate: 0ms; --onza-motion-pop: 0ms; --onza-motion-print: 0ms; }\n}\n'
     def luminance(value):
         rgb = [int(value[i:i+2], 16) / 255 for i in [1, 3, 5]]
         linear = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in rgb]
@@ -64,4 +64,4 @@ if __name__ == '__main__':
                 raise SystemExit(f'Out of date: {filename}; run python3 scripts/dev/generate-tokens.py')
         else:
             path.write_text(content)
-    print('Tokens/CSS synchronized; 42 contrast pairs pass. This is not an application accessibility audit.')
+    print('Tokens/CSS synchronized; contrast pairs pass. This is not an application accessibility audit.')

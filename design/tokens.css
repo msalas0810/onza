@@ -1,4 +1,4 @@
-/* Generated from tokens.json. Update JSON and run python3 scripts/generate-tokens.py. */
+/* Generated from tokens.json. Update JSON and run python3 scripts/dev/generate-tokens.py. */
 :root {
   --onza-bg: #F4F1ED;
   --onza-surface: #EAE6E0;
@@ -21,6 +21,13 @@
   --onza-scrim: #0D0D0E7A;
   --onza-mark: #741F2C;
   --onza-chart: #A43849;
+  --onza-dot: #741F2C;
+  --onza-leader: #8A847D80;
+  --onza-age-calm: #8A847D;
+  --onza-age-warm: #B07A12;
+  --onza-age-late: #A3283A;
+  --onza-paper: #FBFAF8;
+  --onza-ink: #0D0D0E;
   --onza-access-bg: #0D0D0E;
   --onza-access-text: #F4F1ED;
   --onza-access-accent: #741F2C;
@@ -46,10 +53,16 @@
   --onza-space-40: 40px;
   --onza-space-48: 48px;
   --onza-space-64: 64px;
-  --onza-radius-control: 12px;
-  --onza-radius-media: 16px;
-  --onza-radius-sheet: 24px;
+  --onza-space-2: 2px;
+  --onza-space-6: 6px;
+  --onza-space-56: 56px;
+  --onza-space-80: 80px;
+  --onza-radius-control: 10px;
+  --onza-radius-media: 14px;
+  --onza-radius-sheet: 20px;
   --onza-radius-pill: 999px;
+  --onza-radius-strip: 10px;
+  --onza-radius-chip: 999px;
   --onza-size-touch-min: 44px;
   --onza-size-control: 48px;
   --onza-size-staff-control: 56px;
@@ -67,6 +80,15 @@
   --onza-layout-glass-blur: 14px;
   --onza-layout-elevation-1: 0 1px 2px #0D0D0E14, 0 4px 16px #0D0D0E0F;
   --onza-layout-elevation-2: 0 2px 6px #0D0D0E1F, 0 12px 32px #0D0D0E1A;
+  --onza-layout-hero-size: clamp(2.75rem, 15vw, 4rem);
+  --onza-layout-hero-line: 0.95;
+  --onza-layout-hero-tracking: -0.045em;
+  --onza-layout-numeral-hero: clamp(5rem, 28vw, 7.5rem);
+  --onza-layout-eyebrow-tracking: 0.14em;
+  --onza-layout-title-tracking: -0.03em;
+  --onza-layout-leader-width: 2px;
+  --onza-layout-band-width: 6px;
+  --onza-layout-notch: 8px;
   --onza-type-display-size: 32px;
   --onza-type-display-line: 38px;
   --onza-type-display-weight: 600;
@@ -88,20 +110,30 @@
   --onza-type-staff-order-size: 18px;
   --onza-type-staff-order-line: 24px;
   --onza-type-staff-order-weight: 600;
+  --onza-type-numeral-size: 40px;
+  --onza-type-numeral-line: 40px;
+  --onza-type-numeral-weight: 600;
+  --onza-type-eyebrow-size: 11px;
+  --onza-type-eyebrow-line: 16px;
+  --onza-type-eyebrow-weight: 600;
   --onza-motion-press: 100ms;
   --onza-motion-state: 160ms;
   --onza-motion-sheet: 220ms;
   --onza-motion-confirm: 300ms;
   --onza-motion-ease: cubic-bezier(0.2, 0, 0, 1);
   --onza-motion-celebrate: 600ms;
+  --onza-motion-pop: 420ms;
+  --onza-motion-print: 520ms;
+  --onza-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --onza-motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --onza-font: "InterVariable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
   --onza-bg: #0D0D0E;
-  --onza-surface: #18181A;
-  --onza-surface-raised: #202023;
+  --onza-surface: #151517;
+  --onza-surface-raised: #1E1E21;
   --onza-text: #F4F1ED;
   --onza-text-muted: #A8A29B;
   --onza-border: #2C2B2D;
@@ -120,13 +152,20 @@
   --onza-scrim: #000000A3;
   --onza-mark: #B33A4C;
   --onza-chart: #B33A4C;
+  --onza-dot: #B33A4C;
+  --onza-leader: #77716B99;
+  --onza-age-calm: #77716B;
+  --onza-age-warm: #EBC77E;
+  --onza-age-late: #B33A4C;
+  --onza-paper: #F4F1ED;
+  --onza-ink: #0D0D0E;
   color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --onza-bg: #0D0D0E;
-  --onza-surface: #18181A;
-  --onza-surface-raised: #202023;
+  --onza-surface: #151517;
+  --onza-surface-raised: #1E1E21;
   --onza-text: #F4F1ED;
   --onza-text-muted: #A8A29B;
   --onza-border: #2C2B2D;
@@ -145,9 +184,16 @@
   --onza-scrim: #000000A3;
   --onza-mark: #B33A4C;
   --onza-chart: #B33A4C;
+  --onza-dot: #B33A4C;
+  --onza-leader: #77716B99;
+  --onza-age-calm: #77716B;
+  --onza-age-warm: #EBC77E;
+  --onza-age-late: #B33A4C;
+  --onza-paper: #F4F1ED;
+  --onza-ink: #0D0D0E;
   color-scheme: dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
 @media (prefers-reduced-motion: reduce) {
- :root { --onza-motion-press: 0ms; --onza-motion-state: 0ms; --onza-motion-sheet: 0ms; --onza-motion-confirm: 0ms; --onza-motion-celebrate: 0ms; }
+ :root { --onza-motion-press: 0ms; --onza-motion-state: 0ms; --onza-motion-sheet: 0ms; --onza-motion-confirm: 0ms; --onza-motion-celebrate: 0ms; --onza-motion-pop: 0ms; --onza-motion-print: 0ms; }
 }

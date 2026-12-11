@@ -11,7 +11,7 @@ export default async function Page() {
   const reports = await getStoryReports();
   return (
     <PlatformShell active="moderacion" email={email}>
-      <h1>Moderación de historias</h1>
+      <h1 className="title-dot">Moderación de historias</h1>
       <ModerationAdmin reports={reports} />
     </PlatformShell>
   );

@@ -774,6 +774,7 @@ export function Checkout({
         {!waiting && (
           <div className="sticky-cta">
             <Button
+              variant="brand"
               size="lg"
               block
               onClick={submit}

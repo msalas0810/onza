@@ -6,6 +6,7 @@ import { currentPortal, portalServes, PORTAL_HOME } from "@/lib/portal";
 import { demoLoginAllowed } from "@/features/demo/roles";
 import { platformPageDecision } from "@/lib/platform/proxy-gate";
 import { clientIpOf, requestIdOf } from "@/lib/platform/log";
+import { notFoundResponse } from "@/lib/platform/not-found-response";
 import { isSocialPath, socialEnabled } from "@/lib/social-flag";
 import {
   accountsRequired,
@@ -18,21 +19,21 @@ const STAFF_AREA = /^\/(staff|admin|onza)(\/|$)|^\/equipo\/locales$/;
 export async function proxy(request: NextRequest) {
   // Denegar por defecto: una ruta que no está en el inventario (src/lib/platform/route-inventory.ts) no existe para nadie.
   if (!isRouteInventoried(request.nextUrl.pathname))
-    return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+    return notFoundResponse(request);
   // Herramientas de prueba: fuera del sandbox no existen (404 real; una página que llama a notFound() ya transmitida respondería 200).
   if (request.nextUrl.pathname === "/interno" && !demoLoginAllowed())
-    return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+    return notFoundResponse(request);
   // Lo social vive en desarrollo (`dev`): en el servicio de barra su API no existe y un enlace viejo a una página lleva a Explorar.
   if (!socialEnabled() && isSocialPath(request.nextUrl.pathname))
     return request.nextUrl.pathname.startsWith("/api/")
-      ? new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } })
+      ? notFoundResponse(request)
       : NextResponse.redirect(new URL("/", request.url));
   // Portal del despliegue (ONZA_PORTAL): lo que no es de este portal no existe aquí. La raíz lleva al inicio del portal.
   const portal = currentPortal();
   if (portal && request.nextUrl.pathname === "/" && PORTAL_HOME[portal] !== "/")
     return NextResponse.redirect(new URL(PORTAL_HOME[portal], request.url));
   if (!portalServes(portal, request.nextUrl.pathname))
-    return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+    return notFoundResponse(request);
   let response = NextResponse.next({ request });
   if (!isConfigured()) return response;
   const { url, key } = supabaseConfig();
@@ -64,7 +65,7 @@ export async function proxy(request: NextRequest) {
     });
     if (decision.action === "redirect") return redirect(request, response, decision.to);
     if (decision.action === "notfound")
-      return new NextResponse("Not Found", { status: 404, headers: { "cache-control": "no-store" } });
+      return notFoundResponse(request);
     return response;
   }
   if (pathname === "/login")

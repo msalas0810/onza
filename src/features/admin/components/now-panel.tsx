@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useNow } from "@/lib/use-now";
 import { Button, Checklist, StatusBadge, type ChecklistItem, ButtonLink } from "@/components/ui/primitives";
@@ -95,7 +96,7 @@ export function NowPanel({
       tone: "danger",
       text: plural(incidents.length, "incidencia de cobro o entrega", "incidencias de cobro o entrega"),
       detail: "Cobro sin entrega o resultado sin confirmar.",
-      action: { label: "Revisar", href: `/admin/${venue.id}?tab=pedidos` },
+      action: { label: "Revisar", href: `/admin/${venue.id}?tab=pedidos&estado=incident` },
     });
   if (soldOut)
     rows.push({
@@ -107,6 +108,50 @@ export function NowPanel({
     });
 
   const stopped = venue.open_state !== "open" || venue.paused;
+  const ordersHref = (estado?: string) => `/admin/${venue.id}?tab=pedidos${estado ? `&estado=${estado}` : ""}`;
+  // Cada cifra abre los pedidos que la componen. El color sale de la edad del más viejo, no de la cantidad.
+  const stats: {
+    key: string;
+    label: string;
+    value: number;
+    of?: number;
+    tone?: "warning" | "danger";
+    hint?: string;
+    href: string;
+  }[] = [
+    {
+      key: "queued",
+      label: "Nuevos",
+      value: queued.length,
+      tone: queued.length ? (waitQueued.minutes >= 3 ? "danger" : "warning") : undefined,
+      hint: queued.length ? `el más viejo, ${waitQueued.minutes} min` : undefined,
+      href: ordersHref("queued"),
+    },
+    {
+      key: "preparing",
+      label: "Preparando",
+      value: preparing.length,
+      tone: slow?.tone,
+      hint: slow ? `${slow.count} con demora` : undefined,
+      href: ordersHref("preparing"),
+    },
+    {
+      key: "ready",
+      label: "Listos",
+      value: ready.length,
+      tone: ready.length ? (waitReady.minutes >= 10 ? "danger" : "warning") : undefined,
+      hint: ready.length ? `el más viejo, ${waitReady.minutes} min` : undefined,
+      href: ordersHref("ready"),
+    },
+    {
+      key: "active",
+      label: "Activos",
+      value: active,
+      of: capacity,
+      tone: active >= capacity ? "danger" : undefined,
+      href: ordersHref(),
+    },
+  ];
   return (
     <section className="block-card" aria-labelledby="now-title">
       <div className="row between wrap">
@@ -115,26 +160,19 @@ export function NowPanel({
           {venue.open_state !== "open" ? "Local cerrado" : venue.paused ? "Pedidos pausados" : "Recibiendo pedidos"}
         </StatusBadge>
       </div>
-      <dl className="now-strip">
-        <div data-tone={queued.length ? "warning" : undefined}>
-          <dt>Nuevos</dt>
-          <dd>{queued.length}</dd>
-        </div>
-        <div>
-          <dt>Preparando</dt>
-          <dd>{preparing.length}</dd>
-        </div>
-        <div data-tone={ready.length ? "warning" : undefined}>
-          <dt>Listos</dt>
-          <dd>{ready.length}</dd>
-        </div>
-        <div data-tone={active >= capacity ? "danger" : undefined}>
-          <dt>Activos</dt>
-          <dd>
-            {active}
-            <span className="muted"> de {capacity}</span>
-          </dd>
-        </div>
+      <dl className="now-strip" aria-label="Pedidos en este momento">
+        {stats.map((stat) => (
+          <div key={stat.key} data-tone={stat.tone}>
+            <Link href={stat.href} prefetch={false} aria-label={`${stat.label}: ${stat.value}. Ver pedidos`}>
+              <dt>{stat.label}</dt>
+              <dd>
+                <span className="num">{stat.value}</span>
+                {stat.of !== undefined && <span className="of"> / {stat.of}</span>}
+              </dd>
+              {stat.hint && <span className="hint">{stat.hint}</span>}
+            </Link>
+          </div>
+        ))}
       </dl>
       {stopped && (
         <div className="row between wrap now-stopped">

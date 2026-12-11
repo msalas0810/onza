@@ -18,10 +18,10 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ venueId: string }>;
-  searchParams: Promise<{ tab?: string; editar?: string }>;
+  searchParams: Promise<{ tab?: string; editar?: string; estado?: string }>;
 }) {
   const { venueId } = await params;
-  const { tab, editar } = await searchParams;
+  const { tab, editar, estado } = await searchParams;
   const current: AdminTab = isAdminTab(tab) ? tab : defaultAdminTab;
   const context = await loadStaffContext(venueId, true);
   const gate = staffGate(context, `/admin/${venueId}?tab=${current}`);
@@ -52,7 +52,7 @@ export default async function Page({
       canSwitch={context.venueCount > 1}
     >
       <AdminPanel
-        key={`${current}:${editar ?? ""}`}
+        key={`${current}:${editar ?? ""}:${estado ?? ""}`}
         venue={context.venue}
         {...data.menu}
         summary={data.summary}
@@ -61,6 +61,7 @@ export default async function Page({
         period={data.period}
         tab={current}
         editId={editar}
+        orderStatus={estado}
         social={socialEnabled()}
         reasonReachesCustomer={data.reasonReachesCustomer}
       />

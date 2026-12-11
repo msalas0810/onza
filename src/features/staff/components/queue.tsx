@@ -3,7 +3,6 @@ import { newId } from "@/lib/new-id";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Clock,
   History,
   MapPin,
   PackageX,
@@ -366,7 +365,7 @@ export function StaffQueue({
       <ReconnectingBanner show={/Reconect/.test(connection)} />
       <div className="board-head">
         <div className="grow">
-          <h1 className="t-title">Barra</h1>
+          <h1 className="t-title title-dot">Barra</h1>
           <p className="muted t-label" role="status">
             {venue.pickup_label}
             {toBring > 0 && (
@@ -561,10 +560,28 @@ export function StaffQueue({
                     state === "queued" ? Date.parse(o.deadline) - now : 0;
                   const lapsed = state === "queued" && left <= 0;
                   const disabled = !online || busy === o.id || lapsed;
+                  // Edad de la comanda: se lee de lejos por la banda y el número, no por una etiqueta chica.
+                  const age =
+                    state === "queued"
+                      ? lapsed
+                        ? "late"
+                        : left <= 60000
+                          ? "warm"
+                          : "new"
+                      : state === "ready"
+                        ? minutes >= 10
+                          ? "warm"
+                          : "calm"
+                        : late
+                          ? "late"
+                          : minutes >= Math.ceil(PREP_WARNING_MIN / 2)
+                            ? "warm"
+                            : "calm";
                   return (
                     <article
                       key={o.id}
                       className={`ocard ${fresh.has(o.id) ? "new" : ""}`}
+                      data-age={age}
                       aria-label={`Pedido ${o.public_code}`}
                     >
                       <div className="row between">
@@ -578,15 +595,28 @@ export function StaffQueue({
                                 : `Quedan ${countdown(left)} para aceptar`
                             }
                           >
-                            <Clock size={16} aria-hidden="true" />
-                            {lapsed ? "Venció" : `Aceptá en ${countdown(left)}`}
+                            <b className="mins" aria-hidden="true">
+                              {lapsed ? "00:00" : countdown(left)}
+                            </b>
+                            <span className="unit" aria-hidden="true">
+                              {lapsed ? "venció" : "para aceptar"}
+                            </span>
                           </span>
                         ) : (
-                          <span className={`wait ${late ? "late" : ""}`}>
-                            <Clock size={16} aria-hidden="true" />
-                            {state === "ready"
-                              ? `Listo hace ${minutes} min`
-                              : `Espera ${minutes} min`}
+                          <span
+                            className={`wait ${late ? "late" : ""}`}
+                            aria-label={
+                              state === "ready"
+                                ? `Listo hace ${minutes} minutos`
+                                : `Espera ${minutes} minutos`
+                            }
+                          >
+                            <b className="mins" aria-hidden="true">
+                              {minutes}
+                            </b>
+                            <span className="unit" aria-hidden="true">
+                              {state === "ready" ? "min listo" : "min"}
+                            </span>
                           </span>
                         )}
                       </div>
@@ -679,7 +709,7 @@ export function StaffQueue({
                           </Button>
                           <Button
                             size="lg"
-                            variant="success"
+                            variant="primary"
                             loading={busy === o.id}
                             disabled={!online || lapsed}
                             onClick={() => void act(o, "accept")}

@@ -24,7 +24,7 @@ export default async function Page() {
   return (
     <div className="page narrow">
       <div className="page-head">
-        <h1>Cuenta</h1>
+        <h1 className="title-dot">Cuenta</h1>
       </div>
       {profile && (
         <section className="identity" aria-label="Tu perfil">

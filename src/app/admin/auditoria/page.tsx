@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const orgList = ((orgs.data ?? { items: [] }) as unknown as { items: OrgRow[] }).items;
   return (
     <PlatformShell active="auditoria" email={email}>
-      <h1>Auditoría</h1>
+      <h1 className="title-dot">Auditoría</h1>
       <p className={styles.muted}>Registro de solo inserción de todas las empresas. Nunca incluye contraseñas ni tokens.</p>
       <form className={styles.filters} method="get" role="search">
         <SelectField label="Empresa" name="empresa" defaultValue={org}><option value="">Todas</option>{orgList.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</SelectField>

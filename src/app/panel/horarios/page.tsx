@@ -14,12 +14,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   // Personal de un local sin empresa: no hay nada que mostrar acá, va a su espacio en vez de una pantalla en blanco.
   if (!org) redirect(await staffHome(undefined, "admin"));
   if (!venue || !["owner", "admin", "venue_manager", "ops_manager"].includes(org.role))
-    return <PanelShell active="horarios" orgs={orgs} org={org} venueId={venue?.id}><h1>Horarios y servicio</h1><p>{venue ? "Su rol no permite cambiar estos datos." : "Elija un local en la barra lateral."}</p></PanelShell>;
+    return <PanelShell active="horarios" orgs={orgs} org={org} venueId={venue?.id}><h1 className="title-dot">Horarios y servicio</h1><p>{venue ? "Su rol no permite cambiar estos datos." : "Elija un local en la barra lateral."}</p></PanelShell>;
   const { data, error } = await db.from("venues").select("id,name,slug,zone,hours,eta_minutes,brand_color,demo_listed,service_modes,open_state,paused,capacity,auto_accept,publication_status,suspended_at,suspended_reason").eq("id", venue.id).single();
   if (error) throw new Error(error.message);
   return (
     <PanelShell active="horarios" orgs={orgs} org={org} venueId={venue.id}>
-      <h1>Horarios y servicio · {venue.name}</h1>
+      <h1 className="title-dot">Horarios y servicio · {venue.name}</h1>
       <PlatformApiProvider>
         <VenueEditor mode="company" venue={data as unknown as VenueDetail["venue"]} />
       </PlatformApiProvider>

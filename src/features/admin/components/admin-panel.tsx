@@ -38,6 +38,7 @@ import { TeamPanel } from "@/features/team/components/team-panel";
 import { LoyaltyAdmin } from "@/features/loyalty/components/loyalty-admin";
 import { DeliveryAdmin } from "@/features/delivery/components/delivery-admin";
 import { NowPanel } from "./now-panel";
+import { orderStatusFilterLabels, parseOrderStatusFilter, type OrderStatusFilter } from "../attention";
 import { OrderWhen } from "./order-when";
 import { spotText, type Spot, type VenueMap } from "@/features/delivery/types";
 import { adminTabGroups, adminTabLabels, type AdminTab } from "../admin-tabs";
@@ -91,6 +92,7 @@ export function AdminPanel({
   period,
   tab,
   editId,
+  orderStatus,
   social = false,
   reasonReachesCustomer = false,
 }: {
@@ -103,6 +105,8 @@ export function AdminPanel({
   period: Period;
   tab: AdminTab;
   editId?: string;
+  /** Estado de los pedidos que abre una cifra de «Ahora» (`?estado=`): queued, preparing, ready o incident. */
+  orderStatus?: string;
   /** Descubrimiento social encendido en este despliegue (ver social-flag). */
   social?: boolean;
   /** Ver `cancelReasonReady`: si el motivo de una cancelación llega a la persona. */
@@ -133,6 +137,7 @@ export function AdminPanel({
   } | null>(null);
   const [archive, setArchive] = useState<Product | null>(null);
   const [orderFilter, setOrderFilter] = useState<"active" | "all">("active");
+  const [statusFilter, setStatusFilter] = useState<OrderStatusFilter | null>(() => parseOrderStatusFilter(orderStatus));
   const [capacity, setCapacity] = useState(String(venue.capacity));
   const [autoAccept, setAutoAccept] = useState(venue.auto_accept ?? false);
   const [maxPreparing, setMaxPreparing] = useState(
@@ -249,11 +254,15 @@ export function AdminPanel({
     (o.payment_state === "captured" && o.status !== "delivered" && o.status !== "canceled") ||
     o.payment_state === "unknown";
   const shownOrders = orders.filter((o) =>
-    orderFilter === "all"
-      ? true
-      : ["pending_authorization", "queued", "preparing", "ready"].includes(
-          o.status,
-        ),
+    statusFilter
+      ? statusFilter === "incident"
+        ? financialIssue(o)
+        : o.status === statusFilter
+      : orderFilter === "all"
+        ? true
+        : ["pending_authorization", "queued", "preparing", "ready"].includes(
+            o.status,
+          ),
   );
   const archivedProducts = catalog.filter((p) => p.archived);
   const grouped = categories
@@ -306,7 +315,7 @@ export function AdminPanel({
     <>
       <div className="row between wrap" style={{ marginBottom: 16 }}>
         <div>
-          <h1 className="t-title">{venue.name}</h1>
+          <h1 className="t-title title-dot">{venue.name}</h1>
           <p className="muted t-label">Administración</p>
         </div>
         <ButtonLink variant="secondary" size="sm" href={`/staff/${venue.id}`}>
@@ -427,13 +436,32 @@ export function AdminPanel({
                     { value: "active", label: `Activos (${activeCount})` },
                     { value: "all", label: "Todos" },
                   ]}
-                  onChange={setOrderFilter}
+                  onChange={(next) => {
+                    setStatusFilter(null);
+                    setOrderFilter(next);
+                  }}
                 />
               </div>
+              {statusFilter && (
+                <p className="filter-chip" role="status">
+                  <span>
+                    Solo <b>{orderStatusFilterLabels[statusFilter]}</b> · {shownOrders.length}
+                  </span>
+                  <Button type="button" variant="quiet" size="sm" onClick={() => setStatusFilter(null)}>
+                    Ver todos
+                  </Button>
+                </p>
+              )}
               {!shownOrders.length && (
                 <EmptyState
                   icon={Receipt}
-                  title={orderFilter === "active" ? "Sin pedidos activos" : "Sin pedidos"}
+                  title={
+                    statusFilter
+                      ? `Sin pedidos: ${orderStatusFilterLabels[statusFilter].toLowerCase()}`
+                      : orderFilter === "active"
+                        ? "Sin pedidos activos"
+                        : "Sin pedidos"
+                  }
                 />
               )}
               {shownOrders.map((o) => (

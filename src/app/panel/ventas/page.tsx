@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   // Personal de un local sin empresa: no hay nada que mostrar acá, va a su espacio en vez de una pantalla en blanco.
   if (!org) redirect(await staffHome(undefined, "admin"));
   if (!ALLOWED.includes(org.role))
-    return <PanelShell active="ventas" orgs={orgs} org={org} venueId={venue?.id}><h1>Ventas y finanzas</h1><p>Su rol no incluye los reportes financieros.</p></PanelShell>;
+    return <PanelShell active="ventas" orgs={orgs} org={org} venueId={venue?.id}><h1 className="title-dot">Ventas y finanzas</h1><p>Su rol no incluye los reportes financieros.</p></PanelShell>;
   const from = sp.desde && DAY.test(sp.desde) ? sp.desde : "";
   const to = sp.hasta && DAY.test(sp.hasta) ? sp.hasta : "";
   const [report, billing] = await Promise.all([
@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   ];
   return (
     <PanelShell active="ventas" orgs={orgs} org={org} venueId={venue?.id}>
-      <h1>Ventas y finanzas{venue ? ` · ${venue.name}` : ""}</h1>
+      <h1 className="title-dot">Ventas y finanzas{venue ? ` · ${venue.name}` : ""}</h1>
       <p className={styles.muted}>Periodo {r.from} a {r.to}. Cada día va de las 06:00 a las 06:00 (hora de Costa Rica). Los importes salen de pagos simulados mientras los pagos reales estén desactivados.</p>
       <form className={styles.filters} method="get" role="search">
         <input type="hidden" name="empresa" value={org.organization_id} />

@@ -36,6 +36,7 @@
 .main h2 { margin: var(--onza-space-24) 0 var(--onza-space-8); }
 .head { display: flex; flex-wrap: wrap; gap: var(--onza-space-12); align-items: center; justify-content: space-between; margin-bottom: var(--onza-space-16); }
 .head h1 { margin: 0; }
+.head { margin-top: var(--onza-space-12); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--onza-space-12); }
 .card { border: 1px solid var(--onza-border); border-radius: var(--onza-layout-card-radius); background: var(--onza-surface); padding: var(--onza-space-16); }
 .card strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
@@ -49,8 +50,9 @@
 .form { display: grid; gap: var(--onza-space-12); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--onza-space-8); }
 .bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; border-bottom: 1px solid var(--onza-border); padding-top: var(--onza-space-8); }
-.bars > span { flex: 1 1 0; min-width: 3px; background: var(--onza-brand-text); border-radius: 2px 2px 0 0; opacity: 0.85; }
-.badge { display: inline-block; padding: 2px var(--onza-space-8); border-radius: var(--onza-radius-pill); border: 1px solid var(--onza-border); font-size: 0.75rem; }
+.bars > span { flex: 1 1 0; min-width: 3px; max-width: 24px; background: var(--onza-brand-text); border-radius: 2px 2px 0 0; opacity: 0.85; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font-size: 0.8125rem; font-weight: 600; }
+.badge[data-tone]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 .badge[data-tone="ok"] { color: var(--onza-success-text); }
 .badge[data-tone="warn"] { color: var(--onza-warning-text); }
 .badge[data-tone="bad"] { color: var(--onza-danger-text); }
@@ -114,3 +116,25 @@
 .rowActions { white-space: nowrap; text-align: right; }
 .rowActions > * + * { margin-left: var(--onza-space-8); }
 .table tbody tr[data-selected] { background: var(--onza-surface-raised); }
+
+/* Panel del Mega Admin: lo urgente primero, cifras en una tira, sin tarjetas repetidas. */
+.overview { display: grid; gap: var(--onza-space-24); }
+.overview .head { margin-bottom: 0; }
+.attention { display: grid; gap: var(--onza-space-8); padding: var(--onza-space-16) var(--onza-space-20); border-radius: var(--onza-radius-strip); background: var(--onza-surface); box-shadow: inset var(--onza-layout-band-width) 0 0 var(--onza-age-warm); }
+.attention h2 { margin: 0; font-size: var(--onza-type-eyebrow-size); letter-spacing: var(--onza-layout-eyebrow-tracking); text-transform: uppercase; color: var(--onza-text-muted); }
+.attention ul { display: grid; gap: var(--onza-space-4); margin: 0; padding: 0; list-style: none; }
+.attention li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--onza-space-8) var(--onza-space-12); }
+.attentionCount { min-width: 1.5ch; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums slashed-zero; }
+.attention li > a { margin-left: auto; font-weight: 600; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-radius: var(--onza-radius-strip); background: var(--onza-surface); overflow: clip; }
+.kpis > div { display: grid; gap: 2px; padding: var(--onza-space-16) var(--onza-space-20); align-content: start; }
+.kpis > div:nth-child(even) { border-left: 2px dashed var(--onza-border); }
+.kpis > div:nth-child(n + 3) { border-top: 2px dashed var(--onza-border); }
+.kpis dt { font-size: var(--onza-type-eyebrow-size); letter-spacing: var(--onza-layout-eyebrow-tracking); text-transform: uppercase; font-weight: 700; color: var(--onza-text-muted); }
+.kpis dd { margin: 0; font-size: clamp(1.75rem, 7.5vw, 2.5rem); line-height: 1; font-weight: 600; letter-spacing: -0.05em; font-variant-numeric: tabular-nums slashed-zero; }
+.kpis > div > span { font-size: var(--onza-type-caption-size); color: var(--onza-text-muted); }
+@media (min-width: 900px) {
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kpis > div { border-top: 0 !important; }
+  .kpis > div + div { border-left: 2px dashed var(--onza-border); }
+}
