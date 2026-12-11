@@ -169,7 +169,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
   - **Documentos:** `ONZA_*.md` (12) y `ONZA_POS_MASTER_CHECKLIST.csv` actualizado (133 + 10, con evidencia por fila).
 - **Archivos clave:** `supabase/migrations/202612110066`–`071`, `supabase/rollbacks/`, `src/features/pos/`, `src/app/staff/[venueId]/{caja,kds}`, `src/app/panel/{caja,insumos}`, `src/app/api/pos/commands/route.ts`, `src/features/payments/server/registry.ts`.
 - **Verificado:**
-  - `npx vitest run`: ver `ONZA_TEST_RESULTS.md` (suite completa en verde con las 6 migraciones).
+  - `npx vitest run`: 128 archivos, 807 pruebas en verde (38 nuevas). Detalle en `ONZA_TEST_RESULTS.md`.
   - `tsc --noEmit` sin errores; `eslint .` con 0 errores (2 avisos previos en `scripts/deploy/upload-assets-kv.mjs`); `npm run build` EXIT=0.
   - E2E `tests/e2e/pos.spec.ts` contra el simulador local: 1 passed.
   - Recorrido manual en navegador: turno, mesa, cocina, cobro mixto ₡16 327 (SINPE 5 000 + efectivo), efectivo esperado ₡61 327, informe X.
