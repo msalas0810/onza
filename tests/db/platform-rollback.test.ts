@@ -24,6 +24,8 @@ const ups = [
   "202612010053_admin_history",
   "202612010054_venue_duplicate",
 ];
+// Migraciones posteriores que dependen del panel (auditoría append-only, platform_audit): se bajan primero.
+const later = ["202612110067_operator_audit_redact", "202612110066_pos_core", "202612090063_platform_order_delete"];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>
   readFileSync(`supabase/${kind}/${name}.${kind === "migrations" ? "sql" : "down.sql"}`, "utf8");
 
@@ -52,7 +54,7 @@ describe("migraciones del panel: reversión probada", () => {
       expect(up.trigger).toBe(1);
       expect(up.policy).not.toBe("true");
 
-      for (const name of [...ups].reverse()) await db.exec(sql("rollbacks", name));
+      for (const name of [...later, ...[...ups].reverse()]) await db.exec(sql("rollbacks", name));
 
       const down = await present(db);
       expect(down).toEqual({ tables: 0, functions: 0, venue_cols: 0, policy: "true", trigger: 0 });
@@ -85,6 +87,7 @@ describe("migraciones del panel: reversión probada", () => {
   it("cada migración tiene su reversión y cada reversión se puede aplicar dos veces sin error", async () => {
     const db = await database();
     try {
+      for (const name of later) await db.exec(sql("rollbacks", name));
       for (const name of [...ups].reverse()) {
         await db.exec(sql("rollbacks", name));
         await db.exec(sql("rollbacks", name));

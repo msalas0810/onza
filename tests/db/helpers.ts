@@ -56,9 +56,16 @@ export const LATER_MIGRATIONS = [
   "202612020055_drinks_outings.sql",
   "202612020056_drinks_outings_rls.sql",
   "202612030057_bar_availability.sql",
+  // Recuperadas de onza-dev el 2026-12-11 (aplicadas en la base sin archivo en main): D-2026-12-11-01.
+  "202612030058_presence_nobody_hides_friends.sql",
   "202612030059_order_cancel_note.sql",
   "202612060060_account_login.sql",
+  "202612070061_social_national_board.sql",
   "202612080062_rls_initplan.sql",
+  "202612090063_platform_order_delete.sql",
+  "202612110065_operator_business_admin.sql",
+  "202612110066_pos_core.sql",
+  "202612110067_operator_audit_redact.sql",
 ];
 export async function database() {
   const db = new PGlite();

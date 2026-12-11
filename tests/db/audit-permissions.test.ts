@@ -369,6 +369,8 @@ describe("catálogo de permisos (bajo los permisos por defecto de Supabase)", ()
         "memberships:authenticated", "orders:authenticated", "order_items:authenticated", "profiles:authenticated", "staff_accounts:authenticated",
         // Panel de plataforma y de empresa (033-034): lectura solo con sesión y siempre filtrada por RLS (operador único o pertenencia).
         "organizations:authenticated", "org_memberships:authenticated", "platform_audit:authenticated",
+        // Caja (066): lectura solo con sesión y RLS por nivel POS del local; la escritura va siempre por RPC.
+        "pos_checks:authenticated", "pos_check_lines:authenticated", "pos_terminals:authenticated", "venue_modules:authenticated",
       ].sort(),
     );
   });
