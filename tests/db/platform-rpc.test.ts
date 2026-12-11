@@ -136,7 +136,9 @@ describe("panel: alta atómica de empresa, local y propietario", () => {
       expect((await owner(db, "select 1 from private.organization_secrets where organization_id=$1", [o.organization_id]))).toHaveLength(1);
       await asOperator(db);
       const audit = await call<{ action: string; request_id: string; ip: string; details: Record<string, unknown> }[]>(db, "platform_audit_list", {});
-      expect(audit[0]).toMatchObject({ action: "organization.onboard", request_id: "req-123", ip: "203.0.113.7" });
+      expect(audit.find((a) => a.action === "organization.onboard")).toMatchObject({ request_id: "req-123", ip: "203.0.113.7" });
+      // 065 audita además cada fila que el operador toca (la invitación); 067 redacta token_hash y similares.
+      expect(audit.some((a) => a.action === "operator.insert")).toBe(true);
       expect(JSON.stringify(audit)).not.toMatch(/token/i);
     } finally {
       await db.close();
