@@ -2,6 +2,8 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 
 const widths = [360, 390, 430, 768, 1280];
 const themes = ["light", "dark"] as const;
+// Lado de la ficha de foto en la carta (design/tokens: layout de la fila «Comanda»).
+const PHOTO = 64;
 
 async function open(page: Page, width: number, theme: "light" | "dark") {
   await page.setViewportSize({ width, height: 900 });
@@ -36,14 +38,19 @@ for (const width of widths)
       expect(rows.length).toBe(8);
       for (const r of rows) {
         await r.scrollIntoViewIfNeeded();
+        // «Comanda»: la carta se lee de corrido. Solo el trago con foto muestra su ficha; sin foto no deja un hueco.
+        if ((await r.locator(".product-image").count()) === 0) {
+          await expect(r.locator(".thumb")).toBeHidden();
+          continue;
+        }
         const box = (await slot(r).boundingBox())!;
-        // Mismo tamaño con imagen o con marcador de posición: cuadrado de 72 px.
-        expect(Math.round(box.width)).toBe(72);
-        expect(Math.round(box.height)).toBe(72);
+        // Con imagen: ficha cuadrada de 64 px y bordes redondeados.
+        expect(Math.round(box.width)).toBe(PHOTO);
+        expect(Math.round(box.height)).toBe(PHOTO);
         const radius = await slot(r).evaluate((el) =>
           parseFloat(getComputedStyle(el).borderTopLeftRadius),
         );
-        expect(radius).toBeGreaterThanOrEqual(12);
+        expect(radius).toBeGreaterThanOrEqual(10);
         // La imagen queda a la izquierda del texto y dentro de la fila.
         const rowBox = (await r.boundingBox())!;
         const copy = (await r.locator(".grow").boundingBox())!;
@@ -65,7 +72,7 @@ for (const width of widths)
       });
     });
 
-test("un trago sin imagen muestra el marcador de posición", async ({
+test("un trago sin imagen no muestra marco: solo texto, sin hueco", async ({
   page,
 }) => {
   await open(page, 390, "light");
@@ -73,6 +80,10 @@ test("un trago sin imagen muestra el marcador de posición", async ({
   await r.scrollIntoViewIfNeeded();
   await expect(r.locator(".photo-fallback")).toHaveCount(1);
   await expect(r.locator(".product-image")).toHaveCount(0);
+  await expect(r.locator(".thumb")).toBeHidden();
+  const copy = (await r.locator(".grow").boundingBox())!;
+  const rowBox = (await r.boundingBox())!;
+  expect(Math.round(copy.x - rowBox.x)).toBeLessThanOrEqual(1);
 });
 
 test("una imagen que no carga cae al marcador de posición sin dejar una caja rota", async ({
@@ -83,8 +94,7 @@ test("una imagen que no carga cae al marcador de posición sin dejar una caja ro
   await r.scrollIntoViewIfNeeded();
   await expect(r.locator(".photo-fallback")).toHaveCount(1);
   await expect(r.locator(".product-image")).toHaveCount(0);
-  const box = (await slot(r).boundingBox())!;
-  expect([Math.round(box.width), Math.round(box.height)]).toEqual([72, 72]);
+  await expect(r.locator(".thumb")).toBeHidden();
 });
 
 test("un nombre largo no deforma ni desplaza la imagen", async ({ page }) => {
@@ -97,7 +107,7 @@ test("un nombre largo no deforma ni desplaza la imagen", async ({ page }) => {
     await long.scrollIntoViewIfNeeded();
     const box = (await slot(long).boundingBox())!;
     const rowBox = (await long.boundingBox())!;
-    expect([Math.round(box.width), Math.round(box.height)]).toEqual([72, 72]);
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([PHOTO, PHOTO]);
     expect(box.x + box.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
   }
 });

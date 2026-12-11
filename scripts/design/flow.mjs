@@ -80,6 +80,8 @@ await step("barra: pasa a «Preparando» y se marca lista", async () => {
 await step("cliente: ve «Listo» con el ticket, el QR y el código privado", async () => {
   await phone.goto(orderUrl, { waitUntil: "domcontentloaded" });
   await phone.getByText(/Listo (para retirar|: te lo llevamos)/).first().waitFor({ timeout: 20_000 });
+  // Contrato con full-demo, busy-shift y verify/preview: la insignia de estado sigue en la cabecera del pedido.
+  await phone.locator(".badge", { hasText: "Listo para retirar" }).waitFor({ timeout: 10_000 });
   expect((await phone.locator(".ticket").count()) >= 1, "falta el ticket de retiro");
   expect((await phone.locator(".ticket img, .ticket svg, .ticket canvas").count()) >= 1, "falta el QR");
 });
@@ -95,8 +97,13 @@ await step("entrega: la barra valida con el código y el cliente ve «¡Disfrut�
   expect(captured.ok(), `capture: ${captured.status()}`);
   const done = await post({ action: "complete", orderId, claimId: resolved.claim_id, physicalHandoff: true });
   expect(done.ok(), `complete: ${done.status()}`);
-  await phone.goto(orderUrl, { waitUntil: "domcontentloaded" });
-  await phone.getByText("¡Disfrutá!").waitFor({ timeout: 20_000 });
+  // «¡Disfrutá!» sale una sola vez por pedido (localStorage): la pestaña viva lo consume al recibir la entrega;
+  // si no llegó a tiempo, se recarga y lo muestra la carga.
+  const enjoy = phone.getByText("¡Disfrutá!");
+  await enjoy.waitFor({ timeout: 12_000 }).catch(async () => {
+    await phone.goto(orderUrl, { waitUntil: "domcontentloaded" });
+    await enjoy.waitFor({ timeout: 15_000 });
+  });
 });
 
 // --- Dueño: «Ahora» abre los pedidos detrás de cada cifra; el cierre cuenta lo cobrado.

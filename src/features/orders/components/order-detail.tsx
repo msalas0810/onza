@@ -217,12 +217,10 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
         <p className="eyebrow">{order.venue.name}</p>
         <div className="order-title">
           <h1 className="t-title num">#{order.public_code}</h1>
-          {/* Con el pedido listo, el aviso de abajo ya lo dice: el estado no se repite. */}
-          {!ready && (
-            <StatusBadge tone={tone(order.status)}>
-              {orderStatusLabel(order)}
-            </StatusBadge>
-          )}
+          {/* Listo: manda el bloque grande de abajo; la insignia sigue (contrato con las pruebas) pero en voz baja. */}
+          <StatusBadge tone={ready ? "neutral" : tone(order.status)}>
+            {orderStatusLabel(order)}
+          </StatusBadge>
         </div>
       </div>
       <div className="stack" aria-live="polite">
