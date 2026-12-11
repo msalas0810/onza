@@ -79,13 +79,16 @@ export function ProductMenu({
                   />
                 </Link>
                 <div className="grow">
-                  <Link className="name" href={`/v/${venue.slug}/p/${p.id}`}>
-                    <h3>{p.name}</h3>
-                  </Link>
-                  {p.description && <p className="desc">{p.description}</p>}
-                  <div className="price">
-                    <Price amount={p.price_minor} />
+                  <div className="leaderline">
+                    <Link className="name" href={`/v/${venue.slug}/p/${p.id}`}>
+                      <h3>{p.name}</h3>
+                    </Link>
+                    <span className="leader" aria-hidden="true" />
+                    <span className="price">
+                      <Price amount={p.price_minor} />
+                    </span>
                   </div>
+                  {p.description && <p className="desc">{p.description}</p>}
                   {!p.available && inCart(p.id) > 0 && (
                     <span className="flag">Se agotó · quitalo del carrito</span>
                   )}

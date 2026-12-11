@@ -70,7 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <PlatformShell active="historial" email={email} trail={[{ label: TABS.find(([t]) => t === tab)![1] }]}>
-      <h1>Historial y papelera</h1>
+      <h1 className="title-dot">Historial y papelera</h1>
       <nav className={styles.tabs} aria-label="Secciones del historial">
         {TABS.map(([t, label]) => <Link key={t} href={base(t)} aria-current={t === tab ? "page" : undefined}>{label}</Link>)}
       </nav>

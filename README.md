@@ -48,7 +48,7 @@ Si el comando dice que un puerto está en uso o que ya hay un `next dev` abierto
 
 ## Otros entornos
 
-Sin Supabase podés revisar `/design-system` y los temas (con `ENABLE_DESIGN_SYSTEM=true` en `.env.local`). Para el flujo completo contra una base real hay tres caminos:
+Sin Supabase podés revisar `/design-system` y los temas (con `ENABLE_DESIGN_SYSTEM=true` en `.env.local`). La identidad visual («Comanda»: la tira y el punto) y las reglas para componentes nuevos están en [`docs/diseno/guia-onza.md`](docs/diseno/guia-onza.md); el antes y después, en [`docs/diseno/galeria/index.html`](docs/diseno/galeria/index.html). Para el flujo completo contra una base real hay tres caminos:
 
 - **Supabase local (recomendado):** con Docker abierto, `npm run db:start && npm run demo:configure && npm run demo:seed-users`. `demo:configure` crea `.env.local` con las claves de esa instancia local; nunca sobrescribe uno existente.
 - **Servidor de verificación sin Docker:** el de `npm run demo:local` (`scripts/local-shim`, migraciones reales sobre PGlite). Límites y recorridos automáticos: [`docs/desarrollo-local.md`](docs/desarrollo-local.md).

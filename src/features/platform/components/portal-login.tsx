@@ -51,7 +51,7 @@ export function PortalLogin({ mode, next, notice, googleClientId, extra, title, 
     return (
       <div className={styles.auth}>
         <form className={styles.authBox} onSubmit={verify} noValidate>
-          <h1>Segundo factor</h1>
+          <h1 className="title-dot">Segundo factor</h1>
           <p className={styles.muted}>Ingrese el código de 6 dígitos de su aplicación de autenticación.</p>
           <TextField label="Código de verificación" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} autoFocus required />
           {error && (
@@ -69,7 +69,7 @@ export function PortalLogin({ mode, next, notice, googleClientId, extra, title, 
     <div className={styles.auth}>
       <div className={styles.authBox}>
         <OnzaLogo className={styles.authLogo} />
-        <h1>{title ?? (mode === "operator" ? "Acceso de plataforma" : "Acceso de empresa")}</h1>
+        <h1 className="title-dot">{title ?? (mode === "operator" ? "Acceso de plataforma" : "Acceso de empresa")}</h1>
         <p className={styles.muted}>
           {intro ??
             (mode === "operator"

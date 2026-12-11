@@ -35,7 +35,7 @@ export default async function ActivityPage() {
         Explorar
       </Link>
       <div className="page-head">
-        <h1>Actividad</h1>
+        <h1 className="title-dot">Actividad</h1>
       </div>
       <p className="muted activity-lead">
         Personas que marcaron «Estoy acá» en las últimas horas, sin nombres ni números exactos.

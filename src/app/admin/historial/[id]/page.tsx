@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <PlatformShell active="historial" email={email} trail={[{ label: `Versión #${v.id}` }]}>
       <div className={styles.head}>
-        <h1>{v.label}: {v.title}</h1>
+        <h1 className="title-dot">{v.label}: {v.title}</h1>
         <span className={styles.badge}>{OP_LABELS[v.op]}</span>
       </div>
       <p className={styles.muted}>

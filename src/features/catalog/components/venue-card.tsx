@@ -25,9 +25,9 @@ export const coverPosition = (venue: Partial<Pick<Venue, "cover_focus_x" | "cove
   `${venue.cover_focus_x ?? 50}% ${venue.cover_focus_y ?? 50}%`;
 
 /**
- * Tarjeta de Explorar: portada fotográfica 16:10 con el logo del local abajo a la izquierda y el barrio abajo a la
- * derecha; nombre, estado («Abierto» verde o «Pausado») y horario debajo del estado. Sin foto utilizable, la portada usa
- * un respaldo sólido con el vasito de Onza: nunca una foto genérica que parezca del local.
+ * Fila de Explorar: ficha cuadrada (la foto de portada o, sin foto utilizable, el monograma del local), nombre, barrio,
+ * distancia y horario en una línea, y el estado con su punto («Abierto» verde o «Pausado»). Nunca un rectángulo vacío ni
+ * una foto genérica que parezca del local.
  */
 export function VenueCard({
   venue,
@@ -55,39 +55,34 @@ export function VenueCard({
   ]
     .filter(Boolean)
     .join(" ");
+  const meta = [zone, distance !== null ? formatDistance(distance) : "", status.closed ? "" : status.detail]
+    .filter(Boolean)
+    .join(" · ");
   const content = (
     <>
       <div className="vcard-cover" data-photo={cover.usable ? "true" : "false"}>
-        {cover.usable ? (
+        {cover.usable && (
           <Image
             unoptimized
             fill
-            sizes="(min-width: 1024px) 336px, (min-width: 720px) 50vw, 100vw"
+            sizes="72px"
             src={cover.usable}
             alt=""
             loading={eager ? "eager" : undefined}
             style={{ objectPosition: coverPosition(venue) }}
             {...cover.props}
           />
-        ) : (
-          <span className="vcard-fallback" aria-hidden="true" />
         )}
         <span className="vcard-logo">
           <VenueMark venue={venue} large />
         </span>
-        {zone && <span className="vcard-zone">{zone}</span>}
       </div>
       <div className="vcard-body">
         <div className="grow">
           <h3 className="name">{venue.name}</h3>
-          {distance !== null && (
-            <div className="meta">{formatDistance(distance)}</div>
-          )}
+          {meta && <div className="meta">{meta}</div>}
         </div>
-        <div className="vcard-state">
-          {!status.closed && status.badge}
-          {status.detail && <span className="meta">{status.detail}</span>}
-        </div>
+        <div className="vcard-state">{!status.closed && status.badge}</div>
       </div>
     </>
   );

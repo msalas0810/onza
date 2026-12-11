@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <PlatformShell active="pedidos" email={email} trail={[{ label: `#${o.public_code}` }]}>
       <div className={styles.head}>
-        <h1>Pedido #{o.public_code}</h1>
+        <h1 className="title-dot">Pedido #{o.public_code}</h1>
         <span className={styles.badge}>{ORDER_STATUS_LABELS[o.status] ?? o.status}</span>
       </div>
       <div className={styles.grid2}>

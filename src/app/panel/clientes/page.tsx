@@ -14,13 +14,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (!org) redirect(await staffHome(undefined, "admin"));
   const { data, error } = await db.rpc("org_customers", { input: { organizationId: org.organization_id } });
   if (error) {
-    if (error.message.includes("NOT_FOUND")) return <PanelShell active="clientes" orgs={orgs} org={org} venueId={venue?.id}><h1>Clientes</h1><p>Su rol no incluye ver clientes.</p></PanelShell>;
+    if (error.message.includes("NOT_FOUND")) return <PanelShell active="clientes" orgs={orgs} org={org} venueId={venue?.id}><h1 className="title-dot">Clientes</h1><p>Su rol no incluye ver clientes.</p></PanelShell>;
     throw new Error(error.message);
   }
   const rows = data as unknown as PanelCustomer[];
   return (
     <PanelShell active="clientes" orgs={orgs} org={org} venueId={venue?.id}>
-      <h1>Clientes</h1>
+      <h1 className="title-dot">Clientes</h1>
       <p className={styles.muted}>Para proteger su privacidad, cada cliente se muestra con un seudónimo propio de su empresa: no se ve su correo ni su cuenta. El mismo seudónimo siempre es la misma persona dentro de su empresa.</p>
       <div className={styles.scroll}>
         <table className={styles.table}>

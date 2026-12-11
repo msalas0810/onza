@@ -30,7 +30,7 @@ export function PanelShell({ active, orgs, org, venueId, children }: { active: P
             Modo administrativo · <Link href="/admin/negocios">Volver al Mega Admin</Link>
           </p>
         )}
-        <h1>{org.name}</h1>
+        <h1 className="title-dot">{org.name}</h1>
         {org.status !== "active" && <p role="status" className={styles.badge} data-tone="warn">Empresa suspendida: solo lectura</p>}
         {orgs.length > 1 && (
           <nav aria-label="Empresas" className={styles.nav}>

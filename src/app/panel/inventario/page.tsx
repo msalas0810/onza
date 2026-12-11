@@ -12,14 +12,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   // Personal de un local sin empresa: no hay nada que mostrar acá, va a su espacio en vez de una pantalla en blanco.
   if (!org) redirect(await staffHome(undefined, "admin"));
   if (!venue)
-    return <PanelShell active="inventario" orgs={orgs} org={org}><h1>Inventario</h1><p>Elija un local en la barra lateral para ver su inventario.</p></PanelShell>;
+    return <PanelShell active="inventario" orgs={orgs} org={org}><h1 className="title-dot">Inventario</h1><p>Elija un local en la barra lateral para ver su inventario.</p></PanelShell>;
   const { data, error } = await db.rpc("stock_overview", { p_venue: venue.id });
   if (error) throw new Error(error.message);
   const view = data as unknown as { products: StockProduct[]; movements: StockMovement[] };
   const canEdit = ["owner", "admin", "venue_manager", "ops_manager"].includes(org.role);
   return (
     <PanelShell active="inventario" orgs={orgs} org={org} venueId={venue.id}>
-      <h1>Inventario · {venue.name}</h1>
+      <h1 className="title-dot">Inventario · {venue.name}</h1>
       <StockPanel products={view.products} movements={view.movements} canEdit={canEdit} />
     </PanelShell>
   );

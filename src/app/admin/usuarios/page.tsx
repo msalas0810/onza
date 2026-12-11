@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const list = data as unknown as { items: UserRow[] };
   return (
     <PlatformShell active="usuarios" email={email}>
-      <h1>Usuarios</h1>
+      <h1 className="title-dot">Usuarios</h1>
       <nav className="chips" aria-label="Tipo de usuario">
         {KINDS.map(([k, label]) => <Link key={k} className="chip" href={`/admin/usuarios?tipo=${k}`} aria-current={k === kind}>{label}</Link>)}
       </nav>

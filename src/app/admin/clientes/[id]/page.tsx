@@ -35,7 +35,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const rows: Row[] = (orders?.items ?? []).map((x) => ({ ...x, code: `#${x.code}`, href: `/admin/pedidos/${x.id}` }));
   return (
     <PlatformShell active="clientes" email={email} trail={[{ label: d.profile?.full_name ?? d.account.email ?? "Cuenta" }]}>
-      <h1>{d.profile?.full_name ?? d.account.email ?? "Cuenta"}</h1>
+      <h1 className="title-dot">{d.profile?.full_name ?? d.account.email ?? "Cuenta"}</h1>
       <div className={styles.grid2}>
         <section className={styles.card}>
           <h2>Cuenta</h2>

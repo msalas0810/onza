@@ -19,3 +19,15 @@ export function slowPreparation(orders: readonly Order[], now: number) {
   const worst = Math.max(...slow.map((o) => minutesSince(o.preparing_at ?? o.created_at, now)));
   return { count: slow.length, worst, tone: worst >= PREP_ALERT_MIN ? ("danger" as const) : ("warning" as const) };
 }
+
+/** Estados que abre una cifra de «Ahora»: `?estado=` en la pestaña Pedidos. «incident» es cobro sin entrega o sin confirmar. */
+export const ORDER_STATUS_FILTERS = ["queued", "preparing", "ready", "incident"] as const;
+export type OrderStatusFilter = (typeof ORDER_STATUS_FILTERS)[number];
+export const orderStatusFilterLabels: Record<OrderStatusFilter, string> = {
+  queued: "Nuevos",
+  preparing: "En preparación",
+  ready: "Listos para retirar",
+  incident: "Incidencias de cobro o entrega",
+};
+export const parseOrderStatusFilter = (value: string | undefined): OrderStatusFilter | null =>
+  ORDER_STATUS_FILTERS.find((s) => s === value) ?? null;

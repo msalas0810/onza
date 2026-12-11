@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   }
   if (!org)
     return (
-      <div className={styles.auth}><div className={styles.authBox}><h1>Panel de empresa</h1><p>Su cuenta no pertenece a ninguna empresa. Pida una invitación a quien administra la suya.</p></div></div>
+      <div className={styles.auth}><div className={styles.authBox}><h1 className="title-dot">Panel de empresa</h1><p>Su cuenta no pertenece a ninguna empresa. Pida una invitación a quien administra la suya.</p></div></div>
     );
   const days = [1, 7, 30].includes(Number(sp.dias)) ? Number(sp.dias) : 7;
   const { data, error } = await db.rpc("org_summary", { input: { organizationId: org.organization_id, venueId: venue?.id ?? "", days } });
@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const base = `empresa=${org.organization_id}${venue ? `&local=${venue.id}` : ""}`;
   return (
     <PanelShell active="resumen" orgs={orgs} org={org} venueId={venue?.id}>
-      <div className={styles.head}><h1>Resumen{venue ? ` · ${venue.name}` : ""}</h1></div>
+      <div className={styles.head}><h1 className="title-dot">Resumen{venue ? ` · ${venue.name}` : ""}</h1></div>
       <nav className="chips" aria-label="Período">
         {[[1, "Hoy"], [7, "7 días"], [30, "30 días"]].map(([d, label]) => <Link key={d} className="chip" href={`/panel?${base}&dias=${d}`} aria-current={d === days}>{label}</Link>)}
       </nav>

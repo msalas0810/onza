@@ -31,7 +31,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <PlatformShell active="negocios" email={email} trail={[{ label: "Empresas", href: "/admin/negocios?tab=empresas" }, { label: o.name }]}>
       <BackLink href={o.status === "closed" ? "/admin/negocios?tab=papelera" : "/admin/negocios?tab=empresas"}>Volver a Empresas y locales</BackLink>
       <div className={styles.head}>
-        <h1>{o.name}</h1>
+        <h1 className="title-dot">{o.name}</h1>
         <span className={styles.badge} data-tone={ORG_STATUS[o.status]?.tone}>{ORG_STATUS[o.status]?.label ?? o.status}</span>
       </div>
       <nav className={styles.actions} aria-label="Relacionado con la empresa">

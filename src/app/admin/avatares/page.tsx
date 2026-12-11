@@ -11,7 +11,7 @@ export default async function Page() {
   const [items, imports] = await Promise.all([getAdminCatalog(), listImports()]);
   return (
     <PlatformShell active="avatares" email={email}>
-      <h1>Catálogo de avatares</h1>
+      <h1 className="title-dot">Catálogo de avatares</h1>
       <CatalogAdmin items={items} imports={imports} />
     </PlatformShell>
   );

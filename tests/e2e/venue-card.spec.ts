@@ -1,8 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Plan de pulido · E2: portada 16:10, logo del local abajo a la izquierda y barrio abajo a la derecha sobre la portada;
-// nombre, estado y horario debajo. Sin foto utilizable: respaldo nocturno con el vasito, nunca una caja rota.
-const widths = [360, 390, 430, 768, 1280];
+// Fila de Explorar (dirección «Comanda»): ficha cuadrada a la izquierda (portada o monograma), nombre, barrio y horario en una
+// línea, estado con punto. Sin foto utilizable: monograma del local, nunca una caja rota ni una foto genérica de copa.
+const widths = [320, 360, 390, 430, 768, 1280];
 const themes = ["light", "dark"] as const;
 
 async function open(page: Page, width: number, theme: "light" | "dark") {
@@ -28,21 +28,13 @@ for (const width of widths)
       const full = card(page, "sala-norte");
       await full.scrollIntoViewIfNeeded();
       const cover = (await full.locator(".vcard-cover").boundingBox())!;
-      expect(cover.width / cover.height).toBeGreaterThan(1.55);
-      // El nombre va debajo de la portada.
+      // Ficha cuadrada y el nombre a su derecha (la fila se lee de izquierda a derecha, con el pulgar).
+      expect(Math.abs(cover.width - cover.height)).toBeLessThan(1);
       const name = (await full
         .getByRole("heading", { name: "Sala Norte" })
         .boundingBox())!;
-      expect(name.y).toBeGreaterThanOrEqual(cover.y + cover.height - 1);
-      // Logo cuadrado en la esquina inferior izquierda; barrio en la inferior derecha, ambos dentro de la portada.
-      const logo = (await full.locator(".vcard-logo .mono").boundingBox())!;
-      expect(Math.abs(logo.width - logo.height)).toBeLessThan(1);
-      expect(logo.x).toBeLessThan(cover.x + cover.width / 3);
-      expect(logo.y + logo.height).toBeLessThanOrEqual(cover.y + cover.height);
-      const zone = (await full.locator(".vcard-zone").boundingBox())!;
-      expect(zone.x + zone.width).toBeLessThanOrEqual(cover.x + cover.width);
-      expect(zone.x).toBeGreaterThan(cover.x + cover.width / 3);
-      await expect(full.locator(".vcard-zone")).toHaveText("San José");
+      expect(name.x).toBeGreaterThanOrEqual(cover.x + cover.width - 1);
+      await expect(full.locator(".meta")).toContainText("San José");
       expect(
         await full
           .locator(".vcard-cover > img")
@@ -64,7 +56,7 @@ for (const width of widths)
         .screenshot({ path: `test-results/venue-cards-${width}-${theme}.png` });
     });
 
-test("sin imágenes: respaldo nocturno con la inicial del local, sin foto genérica", async ({
+test("sin imágenes: monograma del local, sin foto genérica", async ({
   page,
 }) => {
   await open(page, 390, "dark");
@@ -73,7 +65,7 @@ test("sin imágenes: respaldo nocturno con la inicial del local, sin foto genér
     "data-photo",
     "false",
   );
-  await expect(empty.locator(".vcard-fallback")).toHaveCount(1);
+  await expect(empty.locator(".vcard-fallback")).toHaveCount(0);
   await expect(empty.locator(".vcard-cover > img")).toHaveCount(0);
   await expect(empty.locator(".mono")).toHaveAttribute(
     "data-has-logo",
@@ -104,8 +96,8 @@ test("un nombre y una ubicación largos no deforman la tarjeta", async ({
     await long.scrollIntoViewIfNeeded();
     const box = (await long.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-    const logo = (await long.locator(".mono").boundingBox())!;
-    expect(Math.abs(logo.width - logo.height)).toBeLessThan(1);
+    const cover = (await long.locator(".vcard-cover").boundingBox())!;
+    expect(Math.abs(cover.width - cover.height)).toBeLessThan(1);
   }
 });
 

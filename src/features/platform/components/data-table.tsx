@@ -20,6 +20,8 @@ export type Column = {
   filter?: boolean;
   labels?: Record<string, string>;
   tones?: Record<string, "ok" | "warn" | "bad">;
+  /** Tono por regla, para valores que no son un conjunto fijo (p. ej. «Falta: empresa, publicar»). Gana sobre `tones`. */
+  toneOf?: (value: string) => "ok" | "warn" | "bad" | undefined;
   /** Texto secundario debajo del valor (otra clave de la fila). */
   subKey?: string;
 };
@@ -190,7 +192,7 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
                 {columns.map((c) => {
                   const text = display(c, r[c.key]);
                   const href = c.hrefKey ? r[c.hrefKey] : null;
-                  const content = c.type === "badge" ? <span className={styles.badge} data-tone={c.tones?.[String(r[c.key])]}>{text}</span> : text;
+                  const content = c.type === "badge" ? <span className={styles.badge} data-tone={c.toneOf?.(String(r[c.key])) ?? c.tones?.[String(r[c.key])]}>{text}</span> : text;
                   return (
                     <td key={c.key} className={c.type === "number" || c.type === "money" ? styles.num : undefined}>
                       {typeof href === "string" && href ? <Link href={href}>{content}</Link> : content}
