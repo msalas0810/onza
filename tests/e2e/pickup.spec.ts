@@ -14,7 +14,7 @@ test("cámara no disponible mantiene alternativa manual", async ({ page }) => {
   // «Validar retiro» abre el escáner. Sin detector de QR (o sin cámara en el runner) pasa solo al código manual.
   await page.getByRole("button", { name: "Validar retiro" }).first().click();
   await expect(
-    page.getByText(/no lee QR|No pudimos usar la cámara/),
+    page.getByText(/no permite usar la cámara|No pudimos usar la cámara/),
   ).toBeVisible();
   await expect(page.getByLabel("Código privado")).toBeVisible();
 });

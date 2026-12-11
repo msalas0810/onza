@@ -66,6 +66,9 @@ const MIGRATIONS = [
   "202612030059_order_cancel_note.sql",
   "202612060060_account_login.sql",
   "202612080062_rls_initplan.sql",
+  "202612090063_platform_order_delete.sql",
+  "202612110064_operator_business_admin.sql",
+  "202612110065_operator_team_attach.sql",
 ];
 const TABLES = new Set([
   "venues",

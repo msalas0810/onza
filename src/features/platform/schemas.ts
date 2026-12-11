@@ -75,6 +75,7 @@ export const commandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("org_update"), id: uuid, values: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])) }),
   z.object({ command: z.literal("org_status"), id: uuid, status: z.enum(["active", "suspended", "closed"]), reason: z.string().max(300).optional() }),
   z.object({ command: z.literal("org_delete"), id: uuid, confirmSlug: z.string().max(60) }),
+  z.object({ command: z.literal("order_delete"), id: uuid, confirmCode: z.string().max(40) }),
   z.object({ command: z.literal("venue_create"), organizationId: uuid, venue: venueSchema }),
   z.object({ command: z.literal("venue_update"), id: uuid, values: z.record(z.string(), jsonSchema) }),
   z.object({ command: z.literal("venue_status"), id: uuid, action: z.enum(["publish", "suspend", "unsuspend", "archive", "unarchive"]), reason: z.string().max(300).optional() }),

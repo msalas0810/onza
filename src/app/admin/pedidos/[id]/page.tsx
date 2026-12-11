@@ -5,6 +5,7 @@ import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { CHANNEL_LABELS, ORDER_STATUS_LABELS, ORIGIN_LABELS, type OrderDetail } from "@/features/platform/admin-types";
 import { PAYMENT_LABELS, percent } from "@/features/platform/billing-types";
 import { formatCrc, formatDate } from "@/features/platform/types";
+import { DeleteOrderButton } from "@/features/platform/components/delete-order-button";
 import styles from "@/features/platform/components/platform.module.css";
 
 export const dynamic = "force-dynamic";
@@ -88,6 +89,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </div>
         </>
       )}
+      <DeleteOrderButton id={o.id} code={o.public_code} />
       <p className={styles.muted}>Un pedido cobrado no se edita: las correcciones se hacen con cancelación o reembolso desde el local, y quedan en esta línea de tiempo.</p>
     </PlatformShell>
   );

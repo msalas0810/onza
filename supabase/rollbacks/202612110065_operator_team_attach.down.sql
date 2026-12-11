@@ -1,0 +1,1 @@
+-- Restaurar team_attach de 202611170011_team_management.sql (sin la rama del operador).

@@ -70,6 +70,8 @@ export async function POST(request: Request) {
         return ok(unwrap(await db.rpc("platform_org_set_status", { input: { id: cmd.id, status: cmd.status, reason: cmd.reason ?? "", meta } })));
       case "org_delete":
         return ok(unwrap(await db.rpc("platform_org_delete", { input: { id: cmd.id, confirmSlug: cmd.confirmSlug, meta } })));
+      case "order_delete":
+        return ok(unwrap(await db.rpc("platform_order_delete", { input: { id: cmd.id, confirmCode: cmd.confirmCode, meta } })));
       case "venue_create":
         return ok(unwrap(await db.rpc("platform_venue_create", { input: { organizationId: cmd.organizationId, ...cmd.venue, meta } })));
       case "venue_update":
