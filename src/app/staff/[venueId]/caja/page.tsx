@@ -7,7 +7,7 @@ import { serverDb } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.generated";
 import { loadStaffContext } from "@/features/team/server/staff-context";
 import { PosTerminal } from "@/features/pos/components/pos-terminal";
-import type { PosBoard } from "@/features/pos/types";
+import type { CatalogExtras, PosBoard } from "@/features/pos/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Caja · Onza equipo" };
@@ -31,11 +31,11 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
       </div>
     );
   const board = data as unknown as PosBoard;
-  const context = await loadStaffContext(venueId);
-  const terminal = <PosTerminal initial={board} />;
+  const [context, extras] = await Promise.all([loadStaffContext(venueId), db.rpc("pos_catalog_extras", { input: { venueId } })]);
+  const terminal = <PosTerminal initial={board} extras={extras.error ? undefined : (extras.data as unknown as CatalogExtras)} />;
   if (!context.ok) return <main>{terminal}</main>;
   return (
-    <StaffShell venue={context.venue} person={context.person} canSwitch={context.venueCount > 1} logout={false}>
+    <StaffShell venue={context.venue} person={context.person} canSwitch={context.venueCount > 1} logout={false} section="caja">
       {terminal}
     </StaffShell>
   );

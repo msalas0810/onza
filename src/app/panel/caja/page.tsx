@@ -4,7 +4,8 @@ import { staffHome } from "@/features/team/server/staff-home";
 import { loadPanel } from "@/lib/platform/panel-session";
 import { PanelShell } from "@/features/platform/components/panel-shell";
 import { PosAdmin, type AuditRow, type SalesReport, type SessionRow } from "@/features/pos/components/pos-admin";
-import type { PosBoard } from "@/features/pos/types";
+import { PosCatalogAdmin } from "@/features/pos/components/pos-catalog-admin";
+import type { CatalogExtras, PosBoard } from "@/features/pos/types";
 
 export const dynamic = "force-dynamic";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,15 +23,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const from = DAY.test(sp.desde ?? "") ? sp.desde! : board.businessDate;
   const to = DAY.test(sp.hasta ?? "") ? sp.hasta! : from;
   const canManage = board.level >= 4;
-  const [sessions, report, audit] = await Promise.all([
+  const [sessions, report, audit, extras] = await Promise.all([
     board.level >= 3 ? db.rpc("pos_sessions_list", { input: { venueId: venue.id } }) : Promise.resolve({ data: [], error: null }),
     db.rpc("pos_sales_report", { input: { venueId: venue.id, from, to } }),
     canManage ? db.rpc("pos_audit_list", { input: { venueId: venue.id } }) : Promise.resolve({ data: [], error: null }),
+    db.rpc("pos_catalog_extras", { input: { venueId: venue.id } }),
   ]);
   return (
     <PanelShell active="caja" orgs={orgs} org={org} venueId={venue.id}>
       <h1>Caja y turnos · {venue.name}</h1>
-      <p><ButtonLink href={`/staff/${venue.id}/caja`}>Abrir la caja</ButtonLink></p>
+      <p className="row wrap"><ButtonLink href={`/staff/${venue.id}/caja`}>Abrir la caja</ButtonLink> <ButtonLink variant="secondary" href={`/staff/${venue.id}/kds`}>Pantalla de cocina</ButtonLink></p>
       <form className="row wrap" method="get" aria-label="Período del informe">
         <input type="hidden" name="empresa" value={org.organization_id} />
         <input type="hidden" name="local" value={venue.id} />
@@ -39,6 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <button className="btn secondary" type="submit">Ver</button>
       </form>
       <PosAdmin board={board} sessions={(sessions.data ?? []) as unknown as SessionRow[]} report={report.error ? null : (report.data as unknown as SalesReport)} audit={(audit.data ?? []) as unknown as AuditRow[]} canManage={canManage} />
+      {!extras.error && <PosCatalogAdmin board={board} extras={extras.data as unknown as CatalogExtras} canManage={canManage} />}
     </PanelShell>
   );
 }

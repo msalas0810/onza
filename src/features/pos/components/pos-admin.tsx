@@ -37,6 +37,8 @@ const ACTION_LABEL: Record<string, string> = {
   "pos.cash_in": "Ingreso de efectivo", "pos.session_open": "Apertura de turno", "pos.session_close": "Cierre de turno", "pos.check_pay": "Cobro",
   "pos.check_open": "Cuenta abierta", "pos.check_service": "Servicio", "pos.check_move_lines": "Productos movidos", "pos.check_merge": "Cuentas unidas",
   "pos.check_transfer": "Transferencia", "pos.terminal_save": "Terminal", "pos.settings_save": "Ajustes de caja",
+  "pos.modifier_group_save": "Modificadores", "pos.modifier_group_archive": "Modificadores archivados", "pos.product_modifiers": "Modificadores del producto",
+  "pos.product_codes": "Códigos del producto", "pos.category_station": "Estación de categoría",
 };
 // Señales para revisar (no acusaciones): acciones que en prevención de pérdidas se miran de cerca.
 const WATCH = new Set(["pos.line_void", "pos.line_comp", "pos.check_discount", "pos.check_void", "pos.refund", "pos.tender_void", "pos.cash_out"]);

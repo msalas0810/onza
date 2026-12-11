@@ -19,6 +19,7 @@ export function StaffShell({
   canSwitch = false,
   wide = true,
   logout = true,
+  section,
   children,
 }: {
   venue?: { id: string; name: string };
@@ -27,6 +28,8 @@ export function StaffShell({
   wide?: boolean;
   /** La barra mueve «Salir» a sus Ajustes para que la cabecera quede compacta. */
   logout?: boolean;
+  /** Pantallas operativas del local (barra, caja, cocina): muestra el cambio entre ellas. Cada página decide el acceso. */
+  section?: "barra" | "caja" | "kds";
   children: ReactNode;
 }) {
   return (
@@ -79,6 +82,13 @@ export function StaffShell({
         )}
         {logout && <LogoutButton to="/equipo/acceso" label="Salir" compact />}
       </header>
+      {section && venue && (
+        <nav className="chips staff-ops" aria-label="Pantallas del local">
+          {([["barra", "Barra", ""], ["caja", "Caja", "/caja"], ["kds", "Cocina", "/kds"]] as const).map(([id, label, path]) => (
+            <Link key={id} className="chip" href={`/staff/${venue.id}${path}`} aria-current={section === id ? "page" : undefined}>{label}</Link>
+          ))}
+        </nav>
+      )}
       <ConnectionBanner message="Sin conexión. Las acciones quedan en pausa hasta reconectar; nada se envía a ciegas." />
       <div className={`page ${wide ? "operations" : "narrow"}`}>{children}</div>
     </>

@@ -8,7 +8,8 @@ import { formatCrc, formatClock } from "@/lib/format";
 import { newKey, posCommand } from "../client";
 import { useStored, writeStored } from "../local-store";
 import { parseColones } from "../money";
-import { LEVEL, METHOD_LABEL, type PosBoard, type PosCheck, type SessionSummary } from "../types";
+import { EMPTY_EXTRAS, LEVEL, METHOD_LABEL, type CatalogExtras, type PosBoard, type PosCheck, type SessionSummary } from "../types";
+import { ModifierSheet, type ModifierChoice } from "./modifier-sheet";
 import { ApprovalSheet } from "./approval-sheet";
 import { PaySheet, type DraftTender } from "./pay-sheet";
 import { CashMoveSheet, CloseSessionSheet, OpenSessionSheet, SessionReport } from "./session-sheets";
@@ -22,7 +23,7 @@ const KIND_LABEL = { quick: "Rápida", tab: "Cuenta", table: "Mesa" } as const;
  * Caja táctil del local. La pantalla orquesta; cada acción es un comando que la base valida (rol, precios, stock, saldo).
  * Lo sensible (cortesía, anulación enviada, descuento alto, devolución, retiro grande) pide autorización de gerencia con PIN.
  */
-export function PosTerminal({ initial }: { initial: PosBoard }) {
+export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBoard; extras?: CatalogExtras }) {
   const [board, setBoard] = useState(initial);
   const venueId = board.venue.id;
   const storageKey = `onza.pos.terminal.${venueId}`;
@@ -33,6 +34,7 @@ export function PosTerminal({ initial }: { initial: PosBoard }) {
   const [check, setCheck] = useState<PosCheck | null>(null);
   const [category, setCategory] = useState<string>("fav");
   const [query, setQuery] = useState("");
+  const [modFor, setModFor] = useState<{ id: string; name: string; priceMinor: number } | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +117,14 @@ export function PosTerminal({ initial }: { initial: PosBoard }) {
   async function openCheck(kind: "quick" | "tab" | "table", extra: Record<string, unknown> = {}) {
     await run<PosCheck>({ command: "check_open", venueId, kind, sessionId: session?.id, idempotencyKey: newKey("open"), ...extra }, "Abrir cuenta", asCheck);
   }
-  async function addProduct(productId: string, priceMinor: number) {
+  const groupsFor = (productId: string) => (extras.productGroups[productId] ?? []).map((g) => extras.groups.find((x) => x.id === g)).filter((g) => g !== undefined);
+  /** Con grupos de modificadores, primero se eligen; sin grupos (o al repetir una línea) se agrega directo. */
+  async function addProduct(productId: string, priceMinor: number, choice?: ModifierChoice) {
+    if (!choice && groupsFor(productId).length > 0) {
+      const p = products.find((x) => x.id === productId);
+      setModFor({ id: productId, name: p ? `${p.name}${p.size ? ` · ${p.size}` : ""}` : "producto", priceMinor });
+      return;
+    }
     let target = check;
     if (!target || target.status !== "open") {
       target = await run<PosCheck>({ command: "check_open", venueId, kind: "quick", sessionId: session?.id, idempotencyKey: newKey("open") }, "Abrir cuenta");
@@ -123,19 +132,27 @@ export function PosTerminal({ initial }: { initial: PosBoard }) {
     }
     const next = { ...favorites, [productId]: (favorites[productId] ?? 0) + 1 };
     writeStored(favKey, JSON.stringify(next));
-    await run<PosCheck>({ command: "check_add", checkId: target.id, items: [{ productId, quantity: 1, expectedPriceMinor: priceMinor }], idempotencyKey: newKey("add") }, "Agregar", asCheck);
+    await run<PosCheck>({ command: "check_add", checkId: target.id, items: [{ productId, quantity: 1, expectedPriceMinor: priceMinor, ...(choice?.modifierIds.length ? { modifierIds: choice.modifierIds } : {}), ...(choice?.note ? { note: choice.note } : {}) }], idempotencyKey: newKey("add") }, "Agregar", asCheck);
   }
 
-  const products = useMemo(() => board.catalog.flatMap((c) => c.products.map((p) => ({ ...p, categoryId: c.id }))), [board.catalog]);
-  const shown = useMemo(() => {
+  // El compilador de React memoiza estos cálculos; no hace falta useMemo.
+  const products = board.catalog.flatMap((c) => c.products.map((p) => ({ ...p, categoryId: c.id })));
+  /** Lector de código de barras (funciona como teclado: escribe el código y Enter) o SKU exacto. */
+  const byCode = (raw: string) => {
+    const q = raw.trim().toLowerCase();
+    if (!q) return null;
+    const id = Object.entries(extras.codes).find(([, c]) => c.barcode?.toLowerCase() === q || c.sku?.toLowerCase() === q)?.[0];
+    return id ? products.find((p) => p.id === id && p.available) ?? null : null;
+  };
+  const shown = (() => {
     const q = query.trim().toLowerCase();
-    if (q) return products.filter((p) => p.name.toLowerCase().includes(q));
+    if (q) return products.filter((p) => p.name.toLowerCase().includes(q) || extras.codes[p.id]?.sku?.toLowerCase() === q || extras.codes[p.id]?.barcode === q);
     if (category === "fav") {
       const top = products.filter((p) => favorites[p.id]).sort((a, b) => (favorites[b.id] ?? 0) - (favorites[a.id] ?? 0)).slice(0, 12);
       return top.length ? top : products.slice(0, 12);
     }
     return products.filter((p) => p.categoryId === category);
-  }, [products, query, category, favorites]);
+  })();
 
   const activeLines = check?.lines.filter((l) => l.status === "active") ?? [];
   const unsent = activeLines.filter((l) => !l.sentAt).length;
@@ -219,7 +236,8 @@ export function PosTerminal({ initial }: { initial: PosBoard }) {
       <div className={styles.col}>
         {banner && <div aria-live="polite"><Notice tone={banner.tone} title={banner.tone === "danger" ? "No se pudo" : "Listo"} action={<Button size="sm" variant="quiet" onClick={() => setBanner(null)}>Entendido</Button>}>{banner.text}</Notice></div>}
         <section className={styles.box} aria-label="Productos">
-          <input className={styles.search} type="search" placeholder="Buscar producto" aria-label="Buscar producto" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className={styles.search} type="search" placeholder="Buscar o escanear código" aria-label="Buscar producto o escanear código de barras" value={query} onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { const hit = byCode(query); if (hit) { e.preventDefault(); setQuery(""); void addProduct(hit.id, hit.priceMinor); } } }} />
           <nav className="chips" aria-label="Categorías">
             <button type="button" className="chip" aria-pressed={category === "fav" && !query} onClick={() => { setCategory("fav"); setQuery(""); }}><Star size={14} aria-hidden="true" /> Frecuentes</button>
             {board.catalog.map((c) => <button key={c.id} type="button" className="chip" aria-pressed={category === c.id && !query} onClick={() => { setCategory(c.id); setQuery(""); }}>{c.label}</button>)}
@@ -260,6 +278,8 @@ export function PosTerminal({ initial }: { initial: PosBoard }) {
                     <span>{l.quantity}×</span>
                     <span>
                       {l.name}
+                      {l.modifiers.length > 0 && <span className={`${styles.lineMods} muted t-label`}>{l.modifiers.map((m) => m.name).join(", ")}</span>}
+                      {l.note && <span className={`${styles.lineMods} muted t-label`}>Nota: {l.note}</span>}
                       {l.comp && <span className="muted"> · cortesía</span>}
                       {l.sentAt ? <span className="muted t-label"> · enviada</span> : <span className="muted t-label"> · sin enviar</span>}
                       {l.status === "voided" && l.voidReason && <span className="muted t-label"> · {l.voidReason}</span>}
@@ -267,7 +287,7 @@ export function PosTerminal({ initial }: { initial: PosBoard }) {
                     <span>{formatCrc(l.grossMinor - l.discountMinor)}</span>
                     {open && l.status === "active" && (
                       <span className={styles.lineActions}>
-                        <Button size="sm" variant="quiet" aria-label={`Una más de ${l.name}`} onClick={() => addProduct(l.productId, l.unitPriceMinor)}><Plus size={16} aria-hidden="true" /></Button>
+                        <Button size="sm" variant="quiet" aria-label={`Una más de ${l.name}`} onClick={() => addProduct(l.productId, l.unitPriceMinor, { modifierIds: l.modifiers.map((m) => m.id), note: l.note ?? undefined })}><Plus size={16} aria-hidden="true" /></Button>
                         <Button size="sm" variant="quiet" onClick={() => { setReasonFor({ title: `Anular ${l.name}`, label: "Motivo de la anulación", build: (reason) => ({ command: "line_void", lineId: l.id, reason }) }); setDialog("reason"); }}>
                           <Minus size={16} aria-hidden="true" /> Anular
                         </Button>
@@ -328,6 +348,8 @@ export function PosTerminal({ initial }: { initial: PosBoard }) {
       </div>
 
       {/* Hojas */}
+      <ModifierSheet open={modFor !== null} product={modFor} groups={modFor ? groupsFor(modFor.id) : []} busy={busy} onClose={() => setModFor(null)}
+        onConfirm={(choice) => { const p = modFor; setModFor(null); if (p) void addProduct(p.id, p.priceMinor, choice); }} />
       {terminal && <OpenSessionSheet open={dialog === "open"} terminal={terminal.name} busy={busy} error={error} onClose={() => setDialog(null)}
         onOpen={(f) => run({ command: "session_open", terminalId: terminal.id, openingFloatMinor: f }, "Abrir turno", () => { setDialog(null); setBanner({ tone: "success", text: "Turno abierto." }); void refreshBoard(); })} />}
       {session && <CashMoveSheet open={dialog === "cash"} busy={busy} error={error} onClose={() => setDialog(null)}

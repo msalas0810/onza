@@ -255,3 +255,27 @@
     display: none;
   }
 }
+
+/* Modificadores */
+.modGroup { border: 1px solid var(--onza-border); border-radius: var(--onza-radius-control); padding: var(--onza-space-12); margin: 0; display: grid; gap: var(--onza-space-8); }
+.modGroup legend { font-weight: 600; padding: 0 var(--onza-space-4); }
+.modOptions { display: grid; gap: var(--onza-space-8); }
+.modOption { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--onza-space-12); min-height: 44px; padding: 0 var(--onza-space-12); border: 1px solid var(--onza-border); border-radius: var(--onza-radius-control); cursor: pointer; }
+.modOption:has(input:checked) { border-color: var(--onza-brand-text); background: var(--onza-surface-raised); }
+.modOption:has(input:focus-visible) { outline: 2px solid var(--onza-brand-text); outline-offset: 2px; }
+.modOption[data-disabled] { opacity: 0.5; cursor: not-allowed; }
+.modOption input { width: 20px; height: 20px; margin: 0; }
+.lineMods { display: block; }
+
+/* Pantalla de cocina */
+.kds { display: grid; gap: var(--onza-space-16); padding: var(--onza-space-16); }
+.kdsBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--onza-space-12); }
+.kdsBar h1 { margin: 0; }
+.kdsGrid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--onza-space-16); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; }
+.ticket { display: grid; gap: var(--onza-space-12); padding: var(--onza-space-16); border: 2px solid var(--onza-border); border-radius: var(--onza-radius-control); background: var(--onza-surface); }
+.ticket[data-age="warn"] { border-color: var(--onza-warning-text); }
+.ticket[data-age="late"] { border-color: var(--onza-danger-text); }
+.ticketHead { display: flex; justify-content: space-between; gap: var(--onza-space-8); font-size: 1.125rem; }
+.ticketLines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--onza-space-12); }
+.ticketLines > li { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--onza-space-12); }
+.ticketNote { margin: var(--onza-space-4) 0; font-weight: 600; }

@@ -1,5 +1,6 @@
+export type PosModifier = { id: string; name: string; group: string; priceDeltaMinor: number };
 export type PosLine = {
-  id: string; productId: string; name: string; unitPriceMinor: number; modifiers: unknown[]; modifiersMinor: number; quantity: number;
+  id: string; productId: string; name: string; unitPriceMinor: number; modifiers: PosModifier[]; modifiersMinor: number; quantity: number;
   grossMinor: number; discountMinor: number; taxRateBp: number; comp: boolean; compReason: string | null; note: string | null; seat: number | null;
   station: string; status: "active" | "voided"; sentAt: string | null; kdsStatus: string; voidReason: string | null; createdAt: string;
 };
@@ -33,3 +34,19 @@ export const METHOD_LABEL: Record<TenderMethod, string> = {
   cash: "Efectivo", card_external: "Tarjeta (datáfono)", sinpe: "SINPE Móvil", transfer: "Transferencia", voucher: "Vale", other: "Otro",
 };
 export const LEVEL = { kitchen: 1, sell: 2, cash: 3, manage: 4 } as const;
+
+export type ModifierGroup = { id: string; name: string; minSelect: number; maxSelect: number; position: number; options: { id: string; name: string; priceDeltaMinor: number; available: boolean }[] };
+export type CatalogExtras = {
+  groups: ModifierGroup[];
+  productGroups: Record<string, string[]>;
+  codes: Record<string, { sku: string | null; barcode: string | null; cabysCode: string | null; station: string | null }>;
+  categoryStations: Record<string, string>;
+};
+export const EMPTY_EXTRAS: CatalogExtras = { groups: [], productGroups: {}, codes: {}, categoryStations: {} };
+export type KdsStatus = "new" | "preparing" | "ready" | "served";
+export type KdsBoard = {
+  venueId: string; now: string; stations: string[];
+  tickets: { checkId: string; number: number; kind: PosCheck["kind"]; name: string | null; table: string | null; guests: number | null; firstSentAt: string;
+    lines: { id: string; name: string; quantity: number; modifiers: PosModifier[]; note: string | null; seat: number | null; station: string; status: KdsStatus; sentAt: string; updatedAt: string | null }[] }[];
+  recent: { id: string; checkNumber: number; name: string; quantity: number; station: string; servedAt: string }[];
+};

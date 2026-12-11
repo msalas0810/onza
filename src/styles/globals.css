@@ -796,10 +796,23 @@ textarea[aria-invalid="true"] {
   font-weight: 600;
   text-decoration: none;
 }
-.chip[aria-current="true"] {
+.chip[aria-current="true"],
+.chip[aria-current="page"],
+.chip[aria-pressed="true"] {
   background: var(--onza-text);
   color: var(--onza-bg);
   border-color: var(--onza-text);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--onza-brand-text);
+  outline-offset: 2px;
+}
+/* Cambio entre barra, caja y cocina dentro del marco del equipo. */
+.staff-ops {
+  margin: 0;
+  padding: var(--onza-space-8) var(--onza-space-16);
+  border-bottom: 1px solid var(--onza-border);
 }
 
 /* ---------- Estado ---------- */

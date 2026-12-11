@@ -19,7 +19,9 @@ const item = z.object({
   expectedPriceMinor: minor.optional(),
   note: z.string().trim().max(200).optional(),
   seat: z.number().int().min(1).max(50).optional(),
+  modifierIds: z.array(uuid).max(40).optional(),
 });
+const station = z.string().trim().max(30);
 
 export const posCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("pin_set"), pin: z.string().regex(/^\d{4,8}$/) }),
@@ -56,6 +58,21 @@ export const posCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("refund"), tenderId: uuid, amountMinor: minor.min(1), reason: z.string().trim().min(3).max(200), sessionId: uuid.optional(), restock: z.array(z.object({ lineId: uuid, quantity: z.number().int().min(1).max(999).optional() })).max(100).optional(), approval, idempotencyKey: key }),
   z.object({ command: z.literal("check_get"), checkId: uuid }),
   z.object({ command: z.literal("board"), venueId: uuid }),
+  z.object({ command: z.literal("catalog_extras"), venueId: uuid }),
+  z.object({
+    command: z.literal("modifier_group_save"), venueId: uuid, groupId: uuid.optional(), name: z.string().trim().min(1).max(60),
+    minSelect: z.number().int().min(0).max(20), maxSelect: z.number().int().min(1).max(20), position: z.number().int().min(0).max(1000).optional(),
+    options: z.array(z.object({ id: uuid.optional(), name: z.string().trim().min(1).max(60), priceDeltaMinor: minor.max(10_000_000).optional(), available: z.boolean().optional() })).min(1).max(40),
+  }),
+  z.object({ command: z.literal("modifier_group_archive"), groupId: uuid }),
+  z.object({ command: z.literal("product_modifiers_set"), productId: uuid, groupIds: z.array(uuid).max(20) }),
+  z.object({
+    command: z.literal("product_codes_save"), productId: uuid, sku: z.string().trim().max(40).optional(), barcode: z.string().trim().max(40).optional(),
+    cabysCode: z.string().trim().regex(/^(\d{13})?$/).optional(), station: station.optional(), taxRateBp: z.number().int().min(0).max(10000).nullable().optional(),
+  }),
+  z.object({ command: z.literal("category_station_save"), categoryId: uuid, station }),
+  z.object({ command: z.literal("kds_board"), venueId: uuid, station: station.optional() }),
+  z.object({ command: z.literal("kds_bump"), lineIds: z.array(uuid).min(1).max(50), status: z.enum(["new", "preparing", "ready", "served"]) }),
 ]);
 export type PosCommand = z.infer<typeof posCommandSchema>;
 
@@ -67,4 +84,7 @@ export const POS_RPC: Record<PosCommand["command"], string> = {
   check_send: "pos_check_send", line_void: "pos_line_void", line_comp: "pos_line_comp", check_discount: "pos_check_discount",
   check_service: "pos_check_service", check_move_lines: "pos_check_move_lines", check_merge: "pos_check_merge", check_void: "pos_check_void",
   check_pay: "pos_check_pay", tender_void: "pos_tender_void", refund: "pos_refund", check_get: "pos_check_get", board: "pos_board",
+  catalog_extras: "pos_catalog_extras", modifier_group_save: "pos_modifier_group_save", modifier_group_archive: "pos_modifier_group_archive",
+  product_modifiers_set: "pos_product_modifiers_set", product_codes_save: "pos_product_codes_save", category_station_save: "pos_category_station_save",
+  kds_board: "pos_kds_board", kds_bump: "pos_kds_bump",
 };

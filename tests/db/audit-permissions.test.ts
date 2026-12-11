@@ -371,6 +371,8 @@ describe("catálogo de permisos (bajo los permisos por defecto de Supabase)", ()
         "organizations:authenticated", "org_memberships:authenticated", "platform_audit:authenticated",
         // Caja (066): lectura solo con sesión y RLS por nivel POS del local; la escritura va siempre por RPC.
         "pos_checks:authenticated", "pos_check_lines:authenticated", "pos_terminals:authenticated", "venue_modules:authenticated",
+        // Modificadores (068): mismo criterio, solo personal del local.
+        "modifier_groups:authenticated", "modifier_options:authenticated", "product_modifier_groups:authenticated",
       ].sort(),
     );
   });
