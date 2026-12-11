@@ -23,6 +23,9 @@ const ups = [
   "202611300052_security_hardening",
   "202612010053_admin_history",
   "202612010054_venue_duplicate",
+  "202612090063_platform_order_delete",
+  "202612110064_operator_business_admin",
+  "202612110065_operator_team_attach",
 ];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>
   readFileSync(`supabase/${kind}/${name}.${kind === "migrations" ? "sql" : "down.sql"}`, "utf8");

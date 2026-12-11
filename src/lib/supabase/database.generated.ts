@@ -1431,6 +1431,7 @@ export type Database = {
       platform_venue_update: { Args: { input: Json }; Returns: Json };
       platform_venue_set_status: { Args: { input: Json }; Returns: Json };
       platform_venue_delete: { Args: { input: Json }; Returns: Json };
+      platform_order_delete: { Args: { input: Json }; Returns: Json };
       platform_invitation_create: { Args: { input: Json }; Returns: Json };
       platform_invitation_revoke: { Args: { input: Json }; Returns: Json };
       platform_user_target: { Args: { p_user: string }; Returns: Json };
