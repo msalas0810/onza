@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **PEN-065:** decidir qué datos usa la demo; la base se reinició el 2026-12-10 y las cuentas y bares de demostración ya no existen. `dev` se sincroniza con #59. Abiertas de otras sesiones: #56 (POS, 066–071), #55 (diario de #53) y #54 (reemplazada por #59). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | Demo de una noche lista en `main` sobre `onza-dev` con los datos demo restaurados (D-2026-12-11-04): noche 37/37 y bordes 23/23 en el sitio alojado. Decide Manu: dejar o quitar los bares demo de Explorar (PEN-065). Acciones externas: PEN-061, PEN-015, PEN-046, PEN-062, PEN-002. Abiertas de otras sesiones: #56 (POS, 066–071), #55 y #54 (#54 quedó cubierta por #59) |
 
 ### Pendientes abiertos
 
@@ -118,7 +118,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
 | PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
-| PEN-065 | **`onza-dev` se reinició el 2026-12-10 sin registro en el repo** (queda el esquema `backup_reset_20261210`). Comprobado el 2026-12-11: 3 usuarios, 2 locales llamados «White Lotus», 3 pedidos y 15 productos. Ya no existen Picnic, Patio Central ni La Ronda, ni las nueve cuentas demo de PEN-063 (`*@onza.test`). Las pruebas alojadas del 2026-12-08 (noche 37/37, bordes 23/23) se hicieron sobre la base anterior y **no se pueden repetir** hasta decidir: (a) recrear los bares y cuentas de demostración junto a White Lotus, (b) hacer la demo sobre White Lotus o (c) usar otro proyecto de Supabase para la demo. Decide Manu. Además, conviene confirmar si los dos «White Lotus» son intencionales | 2026-12-11 |
+| PEN-065 | ~~Base `onza-dev` reiniciada el 2026-12-10 sin los datos de la demo~~ **resuelto en lo técnico el 2026-12-11 (D-2026-12-11-04):** se restauraron desde `backup_reset_20261210` solo las 3 empresas demo, Picnic, Patio Central y La Ronda y las 9 cuentas `@onza.test` (`supabase/ops/demo-restore-from-backup.sql`; deshacer con `demo-restore-cleanup.sql`). **Decisión abierta de Manu:** los tres bares aparecen en Explorar junto a White Lotus (con `demo_listed=false` su página da 404). Si molesta al piloto, correr el script de limpieza después de la demo. Confirmar también si los dos «White Lotus» son intencionales | 2026-12-11 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -147,6 +147,36 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-11-04 · Datos de la demo restaurados desde el respaldo y noche completa en verde sobre la base actual
+
+- **Fecha y hora:** 2026-12-11 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-08-01)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** `claude/demo-restore-…`, por PR a `main`; ver `git log`.
+- **Qué cambió (datos de `onza-dev`, sin código):**
+  - `supabase/ops/demo-restore-from-backup.sql` copia desde `backup_reset_20261210` solo:
+    - las empresas `is_demo` Grupo Picnic, Norte Hospitality y Bar Ficticio;
+    - los locales Picnic, Patio Central y La Ronda, con categorías, productos, stock, puntos de entrega, plano y fidelización;
+    - las 9 cuentas `@onza.test` de la tabla privada, con perfil, membresías, `staff_accounts` y `org_memberships`.
+  - Sin pedidos ni historial. No toca White Lotus ni las cuentas reales. Las contraseñas se copian como hash del respaldo; no pasan por el repo.
+  - Resultado: 3 empresas, 3 locales, 12 categorías, 27 productos, 13 puntos de entrega, 1 plano, 9 cuentas y 7 membresías (incluye la de la barra de La Ronda, revocada por la prueba de bordes del día 8).
+  - `supabase/ops/demo-restore-cleanup.sql` lo deshace: purga los pedidos de esos locales con `private.order_purge` (063), borra los locales y las empresas demo vacías y las 9 cuentas.
+  - **Explorar:** con `demo_listed=false`, `/v/<slug>` responde 404 (`src/app/v/[slug]/page.tsx`). Por eso los bares quedan listados, como antes del reinicio, y se ven junto a White Lotus (PEN-065).
+- **Verificado (sitio alojado `52b10ba`, Playwright, sesiones separadas):**
+  - noche completa 37 de 37:
+    - barra con un local entra directo;
+    - el cliente entra con @usuario;
+    - pedido, aviso, QR y código privado, entrega única;
+    - dos barras aceptan a la vez: una gana y la otra recibe conflicto;
+    - pedido con pin en Picnic;
+    - cierre con «Cobrado» y devolución que aparece en «Devuelto»;
+    - aislamiento de Patio y La Ronda respecto de Picnic.
+  - Bordes 23 de 23: reconexión sin red, autoaceptación con cupo y pausa, agotado, última unidad, acceso revocado (403 y aviso en pantalla), cierre de sesión y cambio de cuenta.
+  - Después de las pruebas: la barra de La Ronda tiene su acceso otra vez y quedan 0 pedidos abiertos en las tres barras.
+  - `public.business_date_at`: 23:45, 00:30 y 05:59 → noche del 10; 06:00 → noche del 11.
+- **No verificado:** iPhone físico (PEN-002). El Mega Admin creando un bar con sesión real de operador (Google + TOTP: PEN-046 y PEN-062). Moneda, zona y corte por local: las columnas `venues.currency` y `venues.timezone` existen, pero el corte de las 06:00 es global (decisión de producto).
+- **Pendientes / siguiente paso:** PEN-065 (dejar o quitar los bares demo de Explorar).
 
 ### D-2026-12-11-03 · La base `onza-dev` se reinició el 2026-12-10: la demo ya no tiene sus bares ni sus cuentas
 
