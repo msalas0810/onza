@@ -18,10 +18,7 @@ import { formatPickupCode, isPickupCode, normalizePickupCode } from "../code";
 import { placePhrase, spotText } from "@/features/delivery/types";
 import { OrderMapButton } from "@/features/delivery/components/order-map-button";
 
-type Detector = {
-  detect: (video: HTMLVideoElement) => Promise<{ rawValue: string }[]>;
-};
-type DetectorConstructor = new (options: { formats: string[] }) => Detector;
+import { canUseCamera, createQrReader } from "../qr-reader";
 
 /** Pide la cámara trasera. Llamarla dentro del toque en «Validar retiro»: Safari exige un gesto para abrirla. */
 export function startCamera(): Promise<MediaStream> | null {
@@ -31,10 +28,6 @@ export function startCamera(): Promise<MediaStream> | null {
     audio: false,
   });
 }
-const hasDetector = () =>
-  typeof window !== "undefined" &&
-  !!(window as Window & { BarcodeDetector?: DetectorConstructor })
-    .BarcodeDetector;
 
 /**
  * Retiro en la barra. Contra el servidor no cambia nada: resolver (asigna el retiro a esta sesión) → cobro en el local →
@@ -90,29 +83,21 @@ export function PickupPanel({
       .then(async (media) => {
         active = media;
         if (stopped) return;
-        const Detector = (
-          window as Window & { BarcodeDetector?: DetectorConstructor }
-        ).BarcodeDetector;
-        if (!Detector)
-          return fallback(
-            "Este navegador no lee QR. Ingresá el código privado del cliente.",
-          );
         if (!video.current) return;
         video.current.srcObject = media;
         await video.current.play().catch(() => undefined);
-        const detector = new Detector({ formats: ["qr_code"] });
+        const reader = await createQrReader();
+        if (stopped) return;
         const tick = async () => {
           if (stopped || !video.current) return;
           try {
-            const found = (await detector.detect(video.current)).find((m) =>
-              m.rawValue.startsWith("onza:"),
-            )?.rawValue;
-            if (found) {
+            const found = await reader.read(video.current);
+            if (found?.startsWith("onza:")) {
               void resolve({ token: found.slice(5) });
               return;
             }
           } catch {
-            /* El cuadro todavía no está listo. */
+            /* El cuadro todavía no está listo o no se pudo leer; se reintenta. */
           }
           timer = setTimeout(() => void tick(), 250);
         };
@@ -211,11 +196,11 @@ export function PickupPanel({
     setDelivered(false);
     setPhysical(false);
     setScanNote("");
-    if (scan && hasDetector()) {
+    if (scan && canUseCamera()) {
       setStream(startCamera());
       setMode("scan");
     } else {
-      if (scan) setScanNote("Este navegador no lee QR. Ingresá el código privado del cliente.");
+      if (scan) setScanNote("Este navegador no permite usar la cámara. Ingresá el código privado del cliente o abrí el enlace en Safari o Chrome.");
       setMode("manual");
     }
   };
