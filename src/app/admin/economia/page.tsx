@@ -11,7 +11,7 @@ export default async function Page() {
   const [data, catalog] = await Promise.all([getEconomyOverview(), getAdminCatalog()]);
   return (
     <PlatformShell active="economia" email={email}>
-      <h1>Economía y campañas</h1>
+      <h1 className="title-dot">Economía y campañas</h1>
       <EconomyAdmin data={data} items={catalog.map((i) => ({ id: i.id, name: i.name, sku: i.sku }))} />
     </PlatformShell>
   );

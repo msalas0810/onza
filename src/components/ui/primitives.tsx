@@ -20,8 +20,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+/** `primary` es neutro (tinta o marfil); `brand` es el vino y se reserva para el gesto que cierra la tarea de la pantalla. */
 export type ButtonVariant =
-  "primary" | "secondary" | "quiet" | "danger" | "inverse" | "success";
+  "primary" | "brand" | "secondary" | "quiet" | "danger" | "inverse" | "success";
 type ButtonLook = {
   variant?: ButtonVariant;
   size?: "sm" | "md" | "lg";

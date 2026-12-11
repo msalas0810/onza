@@ -36,33 +36,35 @@ export default async function ProductPage({
   const { products } = await getPublishedMenu(venue.id);
   const product = products.find((p) => p.id === id);
   if (!product) notFound();
+  const imageSrc = productImageSrc(product);
   return (
     <div className="page menu">
       <Link className="back" href={`/v/${slug}`}>
         <ChevronLeft size={16} aria-hidden="true" />
         {venue.name}
       </Link>
-      <div className="stack" style={{ marginTop: 8 }}>
-        <ProductImage
-          name={product.name}
-          src={productImageSrc(product)}
-          size="detail"
-          eager
-        />
-        <div>
-          <h1 className="t-title">{product.name}</h1>
-          <p className="t-heading" style={{ marginTop: 4 }}>
+      <article className="product-page">
+        {imageSrc && <ProductImage name={product.name} src={imageSrc} size="detail" eager />}
+        <header className="product-head">
+          <h1>{product.name}</h1>
+          <p className="product-price">
+            <span className="leader" aria-hidden="true" />
             <Price amount={product.price_minor} />
           </p>
-        </div>
-        {product.description && <p>{product.description}</p>}
-        <p className="muted t-label">
-          Tamaño: {product.size || "No informado"}
-          <br />
-          Alérgenos: {product.allergens}
-        </p>
+        </header>
+        {product.description && <p className="product-desc">{product.description}</p>}
+        <dl className="spec">
+          <div>
+            <dt>Tamaño</dt>
+            <dd>{product.size || "No informado"}</dd>
+          </div>
+          <div>
+            <dt>Alérgenos</dt>
+            <dd>{product.allergens}</dd>
+          </div>
+        </dl>
         <AddProduct product={product} venue={venue} detail />
-      </div>
+      </article>
       <CartDock venueId={venue.id} />
     </div>
   );

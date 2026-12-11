@@ -43,7 +43,7 @@ export function AcceptInvitation({ token, googleClientId }: { token: string; goo
   return (
     <div className={styles.auth}>
       <div className={styles.authBox}>
-        <h1>Invitación a Onza</h1>
+        <h1 className="title-dot">Invitación a Onza</h1>
         {state === "loading" && <p>Verificando la invitación…</p>}
         {state === "invalid" && <Notice tone="danger" title="Invitación no válida">La invitación no existe, ya se usó o venció. Pida una nueva a quien se la envió.</Notice>}
         {state === "ready" && info && (

@@ -56,6 +56,8 @@ check("preparación: empresa y primer local creados", org.ok === true, JSON.stri
 const v2 = await command({ command: "venue_create", organizationId: org.result?.organization_id, venue: { name: names.b, slug: `bar-dos-${stamp}`, zone: "Norte" } });
 check("preparación: segundo local creado", v2.ok === true, JSON.stringify(v2));
 const row = (name) => page.locator("table tbody tr", { hasText: new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
+// Las acciones secundarias de una fila (Ficha, Duplicar, Eliminar) viven detrás de «···»: se abre el menú y se elige.
+const menuButton = async (name, label) => { const r = row(name); await r.locator("details.row-menu > summary").click(); return r.getByRole("button", { name: label }); };
 const rowCount = async (name, want) => { for (let i = 0; i < 40; i++) { if ((await row(name).count()) === want) return true; await page.waitForTimeout(250); } return false; };
 const notice = () => page.getByRole("status").filter({ hasText: /\S/ }).first();
 const go = async (path) => { await page.goto(`${APP}${path}`, { waitUntil: "commit", timeout: 90000 }).catch(() => undefined); await page.waitForLoadState("load", { timeout: 90000 }).catch(() => undefined); await page.waitForTimeout(3000); await page.waitForLoadState("load").catch(() => undefined); };
@@ -79,7 +81,7 @@ await page.screenshot({ path: `${OUT}/02-panel.png`, fullPage: true });
 // ---------------------------------------------------------------- 2. Empresas y locales
 await go("/admin/negocios");
 await page.screenshot({ path: `${OUT}/03-negocios-1280.png`, fullPage: true });
-check("la lista de locales muestra los dos locales con Administrar, Duplicar y Eliminar", (await row(names.a).getByRole("link", { name: "Administrar" }).isVisible()) && (await row(names.b).getByRole("button", { name: "Duplicar" }).isVisible()) && (await row(names.b).getByRole("button", { name: "Eliminar" }).isVisible()));
+check("la lista de locales muestra los dos locales con Administrar, Duplicar y Eliminar", (await row(names.a).getByRole("link", { name: "Administrar" }).isVisible()) && (await (await menuButton(names.b, "Duplicar")).isVisible()) && (await row(names.b).getByRole("button", { name: "Eliminar" }).isVisible()));
 
 // Crear desde el panel lateral
 await page.getByRole("button", { name: "+ Nuevo local" }).click();
@@ -94,12 +96,12 @@ check("Deshacer la creación manda el local a la papelera", (await row(`Bar Tres
 await page.getByRole("button", { name: "Cerrar" }).first().click();
 
 // Duplicar
-await row(names.a).getByRole("button", { name: "Duplicar" }).click();
+await (await menuButton(names.a, "Duplicar")).click();
 await page.getByRole("link", { name: "Abrir la copia" }).waitFor({ timeout: 15000 }).catch(() => undefined);
 check("duplicar crea «Copia de …» como borrador", (await rowCount(`Copia de ${names.a}`, 1)) && /Se creó «Copia de/.test((await notice().textContent()) ?? ""));
 
 // Mover a la papelera con confirmación, aviso y Deshacer
-await row(names.b).getByRole("button", { name: "Eliminar" }).click();
+await (await menuButton(names.b, "Eliminar")).click();
 check("«Eliminar» pide confirmar y explica que no se pierde nada", await page.getByRole("alertdialog").getByText(/Se conserva todo/).isVisible());
 await page.screenshot({ path: `${OUT}/04-confirmar-papelera.png` });
 await page.getByRole("button", { name: "Mover a la papelera" }).first().click();
@@ -130,7 +132,7 @@ await page.waitForTimeout(800);
 check("Deshacer el lote restaura los dos locales", (await page.getByRole("button", { name: "Borrar para siempre" }).count()) === 0 || !(await page.getByText(names.a).first().isVisible().catch(() => false)));
 // Dejar un local en la papelera y restaurarlo desde ahí
 await go("/admin/negocios");
-await row(names.b).getByRole("button", { name: "Eliminar" }).click();
+await (await menuButton(names.b, "Eliminar")).click();
 await page.getByRole("button", { name: "Mover a la papelera" }).first().click();
 await page.getByText(/se movió a la papelera/).first().waitFor({ timeout: 15000 }).catch(() => undefined);
 await go("/admin/negocios?tab=papelera");
@@ -141,7 +143,7 @@ await go("/admin/negocios");
 check("Restaurar desde la papelera devuelve el local como borrador", (await row(names.b).count()) === 1 && /Borrador/.test((await row(names.b).textContent()) ?? ""));
 
 // Borrar para siempre: pide escribir el nombre
-await row(names.b).getByRole("button", { name: "Eliminar" }).click();
+await (await menuButton(names.b, "Eliminar")).click();
 await page.getByRole("button", { name: "Mover a la papelera" }).first().click();
 await page.getByText(/se movió a la papelera/).first().waitFor({ timeout: 15000 }).catch(() => undefined);
 await go("/admin/negocios?tab=papelera");
@@ -182,7 +184,7 @@ check("«Volver» regresa a la lista", new URL(page.url()).pathname === "/admin/
 
 // ---------------------------------------------------------------- 5. Empresas: mover a la papelera y restaurar
 await go("/admin/negocios?tab=empresas");
-await row(`Empresa ${stamp}`).getByRole("button", { name: "Eliminar" }).click();
+await (await menuButton(`Empresa ${stamp}`, "Eliminar")).click();
 await page.getByRole("button", { name: "Mover a la papelera" }).first().click();
 await page.getByText(/se movió a la papelera \(queda cerrada\)/).waitFor({ timeout: 15000 }).catch(() => undefined);
 check("una empresa se mueve a la papelera (queda cerrada) y sus locales siguen", (await rowCount(`Empresa ${stamp}`, 0)));

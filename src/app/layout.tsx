@@ -9,6 +9,7 @@ import { currentUserId } from "@/lib/session-user";
 import { socialEnabled } from "@/lib/social-flag";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import "@/styles/globals.css";
+import "@/styles/comanda.css";
 export const metadata: Metadata = {
   title: "Onza · Pedí y recogé",
   description:

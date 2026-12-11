@@ -56,7 +56,7 @@ export default async function Page({
       <div className="row between wrap no-print" style={{ marginBottom: 16 }}>
         <div>
           <p className="eyebrow">Administración</p>
-          <h1 className="t-title">QR para imprimir</h1>
+          <h1 className="t-title title-dot">QR para imprimir</h1>
           <p className="muted t-label">
             {cards.length - 1} lugares habilitados. Cada QR abre el menú de {context.venue.name}
             {spots.length ? " con el lugar ya elegido" : ""}.

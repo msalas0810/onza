@@ -206,6 +206,61 @@ export default function DesignSystem() {
         Una misma identidad para elegir, preparar y recoger.
       </p>
       <div className="stack loose" style={{ marginTop: 32 }}>
+        <section className="stack" aria-labelledby="comanda-title">
+          <h2 id="comanda-title">Comanda: la tira y el punto</h2>
+          <p className="muted">
+            Los dos gestos propios de Onza. Guía: <code>docs/diseno/guia-onza.md</code>.
+          </p>
+          <div className="stack tight">
+            {[
+              ["Gin tonic", 500000],
+              ["Mojito", 500000],
+              ["Spritz de la casa con un nombre largo", 650000],
+            ].map(([name, amount]) => (
+              <div className="leaderline" key={String(name)}>
+                <span className="name">{name}</span>
+                <span className="leader" aria-hidden="true" />
+                <span className="money">
+                  <Price amount={Number(amount)} />
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="stack tight" aria-label="Comandas por edad">
+            {(
+              [
+                ["new", "A4C1F0", "00:42", "para aceptar"],
+                ["calm", "7B20E3", "4", "min"],
+                ["warm", "2D9C15", "7", "min"],
+                ["late", "E81A0B", "12", "min"],
+              ] as const
+            ).map(([age, code, mins, unit]) => (
+              <article className="ocard" data-age={age} key={age}>
+                <div className="row between">
+                  <span className="num">#{code}</span>
+                  <span className="wait">
+                    <b className="mins">{mins}</b>
+                    <span className="unit">{unit}</span>
+                  </span>
+                </div>
+                <ul className="items">
+                  <li>
+                    <span className="q">2×</span> Mojito
+                  </li>
+                  <li>
+                    <span className="q">1×</span> Gin tonic
+                  </li>
+                </ul>
+                <div className="acts">
+                  <Button block>{age === "new" ? "Aceptar" : "Marcar listo"}</Button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <Button variant="brand">
+            Pedir · <Price amount={1250000} />
+          </Button>
+        </section>
         <section className="stack">
           <h2>Acciones</h2>
           <Button>

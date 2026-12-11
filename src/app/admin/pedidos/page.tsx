@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const scoped = Boolean(input.organizationId || input.venueId || input.customerId);
   return (
     <PlatformShell active="pedidos" email={email}>
-      <div className={styles.head}><h1>Pedidos</h1></div>
+      <div className={styles.head}><h1 className="title-dot">Pedidos</h1></div>
       <form className={styles.filters} method="get">
         <TextField label="Desde" type="date" name="desde" defaultValue={day(sp.desde) || list.from} />
         <TextField label="Hasta" type="date" name="hasta" defaultValue={day(sp.hasta) || list.to} />

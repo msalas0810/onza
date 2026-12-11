@@ -16,6 +16,7 @@ Documento único de ubicaciones. Si cambia algo de lo que sigue, se cambia acá 
 | Marca | `brand/svg/` (fuente de los SVG), `brand/fonts/` (Inter + licencia) | Runtime (copia en `public/brand/`) |
 | Copia pública de marca y fuentes | `public/brand/`, `public/fonts/` | Runtime |
 | Tokens de diseño | `design/tokens.json` → `design/tokens.css` (generado con `scripts/dev/generate-tokens.py`) | Estilos |
+| Guía visual y galería antes/después | `docs/diseno/` (`guia-onza.md`, `galeria/`, `exploracion/`); capturas con `scripts/design/` | Diseño |
 | Documentación vigente | `docs/` (producto en `docs/producto/blueprint.md`), `DIARIO.md`, `context.md`, `AGENTS.md`, `CLAUDE.md` | Personas y agentes |
 | Capturas y evidencia de pruebas | Fuera del repo (las genera Playwright en `test-results/`, ignorado) | Se citan en `DIARIO.md` |
 

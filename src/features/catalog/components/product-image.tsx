@@ -20,8 +20,8 @@ export function ProductImage({
   eager?: boolean;
 }) {
   const image = useImageFailure(src);
-  if (!image.usable)
-    return <PhotoFallback name={name} large={size === "detail"} />;
+  // En el detalle, una foto que falta no deja un cuadro vacío: la página se sostiene con el nombre y el precio.
+  if (!image.usable) return size === "detail" ? null : <PhotoFallback name={name} />;
   return (
     <span className={`product-image ${size}`}>
       <Image

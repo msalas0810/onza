@@ -4,8 +4,9 @@ export default function NotFound() {
   return (
     <div className="page">
       <div className="state">
-        <h1 className="t-title">No encontramos esta página</h1>
-        <p>Revisá el enlace o volvé a explorar.</p>
+        <p className="eyebrow">Error 404</p>
+        <h1 className="t-title title-dot">Acá no hay nada</h1>
+        <p>El enlace no existe o ya no está disponible. Volvé a explorar los locales.</p>
         <Link className={buttonClass()} href="/">
           Explorar locales
         </Link>

@@ -11,22 +11,61 @@ export function OverviewView({ data, trashCount = 0 }: { data: Overview; trashCo
     ["Pedidos del período", data.orders.count, `${data.orders.delivered} entregados`],
     ["Ventas entregadas", formatCrc(data.orders.total_minor)],
   ];
+  // Lo que impide que un local opere o que el equipo de Onza debería resolver hoy, con el atajo para hacerlo.
+  const attention: { key: string; count: number; text: string; fix: string; href: string }[] = [];
+  if (data.venues.without_organization > 0)
+    attention.push({
+      key: "no-org",
+      count: data.venues.without_organization,
+      text: data.venues.without_organization === 1 ? "local sin empresa: no tiene equipo ni administrador" : "locales sin empresa: no tienen equipo ni administrador",
+      fix: "Asignar empresa",
+      href: "/admin/negocios",
+    });
+  if (data.venues.draft > 0)
+    attention.push({
+      key: "draft",
+      count: data.venues.draft,
+      text: data.venues.draft === 1 ? "local en borrador: todavía no se ve" : "locales en borrador: todavía no se ven",
+      fix: "Revisar qué falta",
+      href: "/admin/negocios",
+    });
+  if (trashCount > 0)
+    attention.push({
+      key: "trash",
+      count: trashCount,
+      text: trashCount === 1 ? "elemento en la papelera" : "elementos en la papelera",
+      fix: "Restaurar o borrar",
+      href: "/admin/negocios?tab=papelera",
+    });
   return (
-    <div>
+    <div className={styles.overview}>
       <div className={styles.head}>
-        <h1>Panel</h1>
+        <h1 className="title-dot">Panel</h1>
         <span className={styles.muted}>Del {data.period.from} al {data.period.to}</span>
       </div>
-      <div className={styles.cards}>
+      {attention.length > 0 && (
+        <section className={styles.attention} aria-labelledby="attention-title">
+          <h2 id="attention-title">Requiere atención</h2>
+          <ul>
+            {attention.map((item) => (
+              <li key={item.key}>
+                <span className={styles.attentionCount}>{item.count}</span>
+                <span>{item.text}</span>
+                <Link href={item.href}>{item.fix}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <dl className={styles.kpis}>
         {cards.map(([label, value, hint]) => (
-          <div key={label} className={styles.card}>
-            <span className={styles.muted}>{label}</span>
-            <strong>{value}</strong>
-            {hint && <span className={styles.muted}>{hint}</span>}
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+            {hint && <span>{hint}</span>}
           </div>
         ))}
-      </div>
-      <h2>Atajos</h2>
+      </dl>
       <nav className={styles.actions} aria-label="Atajos">
         <ButtonLink href="/admin/nueva-empresa">+ Nueva empresa</ButtonLink>
         <ButtonLink variant="secondary" href="/admin/negocios?nuevo=local">+ Nuevo local</ButtonLink>
@@ -34,17 +73,6 @@ export function OverviewView({ data, trashCount = 0 }: { data: Overview; trashCo
         <ButtonLink variant="secondary" href="/admin/finanzas">Finanzas</ButtonLink>
         <ButtonLink variant="secondary" href="/admin/negocios?tab=papelera">Papelera{trashCount ? ` (${trashCount})` : ""}</ButtonLink>
       </nav>
-      {(data.venues.without_organization > 0 || trashCount > 0) && (
-        <>
-          <h2>Requiere atención</h2>
-          <ul>
-            {data.venues.without_organization > 0 && (
-              <li>{data.venues.without_organization} locales no tienen empresa asignada. <Link href="/admin/negocios">Abrir Empresas y locales</Link> y asignarla en la pestaña Personal de cada local.</li>
-            )}
-            {trashCount > 0 && <li>Hay {trashCount} elementos en la <Link href="/admin/negocios?tab=papelera">papelera</Link>: restáurelos o bórrelos para siempre.</li>}
-          </ul>
-        </>
-      )}
       <h2>Pedidos por día</h2>
       <div className={styles.bars} role="img" aria-label={`Pedidos por día: máximo ${max}`}>
         {data.by_day.map((d) => (

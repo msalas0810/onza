@@ -215,11 +215,14 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
       <ReconnectingBanner show={/Reconect/.test(connection)} />
       <div className="page-head">
         <p className="eyebrow">{order.venue.name}</p>
-        <div className="row between">
+        <div className="order-title">
           <h1 className="t-title num">#{order.public_code}</h1>
-          <StatusBadge tone={tone(order.status)}>
-            {orderStatusLabel(order)}
-          </StatusBadge>
+          {/* Con el pedido listo, el aviso de abajo ya lo dice: el estado no se repite. */}
+          {!ready && (
+            <StatusBadge tone={tone(order.status)}>
+              {orderStatusLabel(order)}
+            </StatusBadge>
+          )}
         </div>
       </div>
       <div className="stack" aria-live="polite">
@@ -353,7 +356,7 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
               venueName={order.venue.name}
               where={
                 toLocation
-                  ? `${spotText(order)}${order.delivered_at ? ` a las ${formatClock(order.delivered_at)}` : ""}`
+                  ? `${spotText(order)}${order.delivered_at ? ` a las ${formatClock(order.delivered_at).replace(/\.$/, "")}` : ""}`
                   : undefined
               }
               menuHref={
@@ -366,10 +369,10 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
             <Notice tone="success" title="Entregado · comprobante">
               {toLocation
                 ? order.delivered_at
-                  ? `Entregado en ${spotText(order)} a las ${formatClock(order.delivered_at)}.`
+                  ? `Entregado en ${spotText(order)} a las ${formatClock(order.delivered_at).replace(/\.$/, "")}.`
                   : `Entregado en ${spotText(order)}.`
                 : order.delivered_at
-                  ? `Retirado a las ${formatClock(order.delivered_at)}.`
+                  ? `Retirado a las ${formatClock(order.delivered_at).replace(/\.$/, "")}.`
                   : "Pedido retirado."}
             </Notice>
           ))}
