@@ -17,6 +17,7 @@ import {
   adminCreate,
   createCustomer,
   enterRole,
+  brokenWords,
   launch,
   prepareNight,
   products,
@@ -31,6 +32,7 @@ const flag = (name, fallback) => {
   return i === -1 ? fallback : argv[i + 1];
 };
 const OUT = flag("out", "capturas/despues");
+const words = []; // escenas donde el navegador partió una palabra a mitad de renglón
 const ONLY = flag("only", "")?.split(",").filter(Boolean) ?? [];
 // --device m390,desk y --theme dark limitan la ronda (iterar rápido); sin ellos se capturan todos.
 const DEVICE_FILTER = flag("device", "")?.split(",").filter(Boolean) ?? [];
@@ -128,6 +130,11 @@ async function snap(id, role, path, { devices = ["m390"], themes = ["dark"], act
           fullPage: full,
           ...(full ? { clip: undefined } : {}),
         });
+        const split = await brokenWords(page);
+        if (split.length) {
+          words.push(`${id} ${device}/${theme}: ${split.slice(0, 8).join(", ")}`);
+          note(`⚠ ${n}-${id} ${device}/${theme}: palabras partidas → ${split.slice(0, 8).join(", ")}`);
+        }
         note(`✓ ${n}-${id} ${device}/${theme}`);
       } catch (error) {
         misses.push(`${id} ${device}/${theme}: ${String(error.message).split("\n")[0]}`);
@@ -430,5 +437,6 @@ await snap("mega-nuevo-establecimiento", "mega", "/admin/nuevo-establecimiento",
 await snap("mega-pedidos-m390", "mega", "/admin/pedidos", { group: "mega", devices: ["m390"], themes: ["dark"] });
 
 writeFileSync(join(OUT, "_log.txt"), `${log.join("\n")}\n\nFALLAS (${misses.length})\n${misses.join("\n")}\n`);
-console.log(`\nListo: ${counter} escenas, ${misses.length} fallas. Registro en ${join(OUT, "_log.txt")}`);
+writeFileSync(join(OUT, "_palabras-partidas.txt"), `${words.join("\n")}\n`);
+console.log(`\nListo: ${counter} escenas, ${misses.length} fallas, ${words.length} con palabras partidas. Registro en ${join(OUT, "_log.txt")}`);
 await browser.close();

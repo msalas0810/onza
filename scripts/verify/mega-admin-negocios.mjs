@@ -166,12 +166,20 @@ check("restaurar un eliminado lo devuelve (a la papelera de locales)", (await pa
 
 // ---------------------------------------------------------------- 4. Detalle de un local: volver, pestañas y personal por correo
 await go("/admin/negocios");
-await row(names.a).getByRole("link", { name: "Administrar" }).click();
+// «Administrar» entra a las vistas del dueño (/panel); la ficha del local y qué le falta para operar están en el menú «···».
+await row(names.a).locator("details.row-menu > summary").click();
+await row(names.a).getByRole("link", { name: "Ficha y qué falta" }).click();
 await page.waitForURL(/establecimientos\//);
+const readiness = page.locator("section.readiness");
+check("la ficha dice qué le falta para operar: «Para operar» con N / 6 y lo pendiente", (await readiness.getByRole("heading", { name: "Para operar" }).isVisible()) && /\b[0-5]\s*\/\s*6\b/.test(await readiness.locator(".readiness-count").innerText()) && (await readiness.getByRole("listitem").count()) >= 1);
+await page.screenshot({ path: `${OUT}/06b-para-operar.png`, fullPage: true });
+const fichaUrl = page.url();
 check("el detalle tiene botón «Volver a Empresas y locales» y migas", (await page.getByRole("link", { name: /Volver a Empresas y locales/ }).isVisible()) && (await page.getByRole("navigation", { name: "Ubicación" }).getByText(names.a).isVisible()));
 check("el detalle tiene pestañas Resumen, Personal, Menú, QR e Historial", (await page.getByRole("navigation", { name: "Secciones del local" }).getByRole("link").allTextContents()).join(",") === "Resumen,Personal,Menú,QR,Historial");
 await page.getByRole("navigation", { name: "Secciones del local" }).getByRole("link", { name: "Personal" }).click();
-await page.getByLabel("Correo").fill(`barra-${stamp}@ejemplo.com`);
+// El formulario pide el correo dos veces para evitar errores de tipeo.
+await page.getByRole("textbox", { name: "Correo", exact: true }).fill(`barra-${stamp}@ejemplo.com`);
+await page.getByRole("textbox", { name: "Repita el correo" }).fill(`barra-${stamp}@ejemplo.com`);
 await page.getByRole("button", { name: "Crear invitación" }).click();
 await page.getByLabel(/Enlace de invitación para/).waitFor({ timeout: 15000 }).catch(() => undefined);
 check("agregar personal por correo muestra el enlace de invitación (sin pedir UUID)", await page.getByLabel(/Enlace de invitación para/).isVisible() && (await page.getByText(/UUID/).count()) === 0);
@@ -201,6 +209,10 @@ await m.goto(`${APP}/admin/negocios`, { waitUntil: "load" });
 const overflow = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check("móvil: sin desplazamiento horizontal de la página", overflow <= 1, String(overflow));
 await m.screenshot({ path: `${OUT}/08-negocios-390.png`, fullPage: true });
+await m.goto(fichaUrl, { waitUntil: "load" });
+const fichaOverflow = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check("móvil: la ficha con «Para operar» no se desborda y lo pendiente es legible", fichaOverflow <= 1 && (await m.locator("section.readiness").getByRole("heading", { name: "Para operar" }).isVisible()), String(fichaOverflow));
+await m.screenshot({ path: `${OUT}/08b-para-operar-390.png`, fullPage: true });
 await phone.close();
 
 check("sin errores de JavaScript en las páginas", errors.length === 0, errors.slice(0, 3).join(" | "));
