@@ -29,6 +29,7 @@
 /* Navegación entre secciones de Amigos y Juego */
 .sx .sx-nav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .sx .sx-nav::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .sx .sx-nav { flex-wrap: wrap; overflow: visible; } } /* en pantallas anchas las pestañas no se esconden */
 .sx .sx-nav a, .sx .sx-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--onza-size-touch-min, 44px); padding: 0 14px; border-radius: 999px; border: 1px solid var(--sx-line); background: var(--sx-surface); color: var(--sx-text); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; }
 .sx .sx-nav a[aria-current="page"], .sx .sx-chip[aria-pressed="true"], .sx .sx-chip[aria-current="true"] { background: var(--sx-accent-soft); border-color: var(--sx-accent); color: var(--sx-accent); }
 

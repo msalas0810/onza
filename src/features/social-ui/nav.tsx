@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KeepActiveInView } from "./nav-scroll";
 
 const LINKS = [
   { href: "/amigos", label: "Amigos" },
@@ -18,6 +19,7 @@ export function SocialNav({ current }: { current: (typeof LINKS)[number]["href"]
       {LINKS.map((l) => (
         <Link key={l.href} href={l.href} aria-current={l.href === current ? "page" : undefined}>{l.label}</Link>
       ))}
+      <KeepActiveInView />
     </nav>
   );
 }
