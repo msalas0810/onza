@@ -1287,7 +1287,26 @@ a.vcard:hover .name {
 .close-figures dd {
   white-space: nowrap;
 }
+/* El neto es la cifra más grande: si label y monto no caben juntos, el monto baja con su línea de puntos. */
+.close-figures .total {
+  flex-wrap: wrap;
+}
+.close-figures .total dd {
+  margin-inline-start: auto;
+}
+.close-figures .total dt {
+  flex: 1 1 11ch;
+  max-width: none;
+  min-width: min(100%, 11ch);
+}
 @media (max-width: 359px) {
+  .metric {
+    padding: var(--onza-space-12);
+  }
+  .metric > .t-label {
+    letter-spacing: 0.06em;
+    font-size: 0.6875rem;
+  }
   .seg button,
   .segmented button {
     padding-inline: var(--onza-space-8);

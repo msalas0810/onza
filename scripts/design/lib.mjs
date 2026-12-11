@@ -201,7 +201,7 @@ export const brokenWords = (page) =>
       if (!el || el.closest("script, style, noscript, [aria-hidden='true'], .sr-only, .dock-unit")) continue;
       const frame = el.getBoundingClientRect();
       if (frame.width < 4 || frame.height < 4 || getComputedStyle(el).visibility === "hidden") continue;
-      for (const m of node.textContent.matchAll(/\S{4,}/g)) {
+      for (const m of node.textContent.matchAll(/[\p{L}\p{N}]{4,}/gu)) { // palabras reales: una URL o una fecha parten en sus signos
         const range = document.createRange();
         range.setStart(node, m.index);
         range.setEnd(node, m.index + m[0].length);
