@@ -22,6 +22,9 @@ const item = z.object({
   modifierIds: z.array(uuid).max(40).optional(),
 });
 const station = z.string().trim().max(30);
+/** Cantidad de insumo en su unidad base (ml, g o unidad), hasta tres decimales. */
+const qty = z.number().min(0).max(1_000_000_000).refine((n) => Math.abs(Math.round(n * 1000) - n * 1000) < 1e-6, "Máximo tres decimales");
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const posCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("pin_set"), pin: z.string().regex(/^\d{4,8}$/) }),
@@ -73,6 +76,12 @@ export const posCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("category_station_save"), categoryId: uuid, station }),
   z.object({ command: z.literal("kds_board"), venueId: uuid, station: station.optional() }),
   z.object({ command: z.literal("kds_bump"), lineIds: z.array(uuid).min(1).max(50), status: z.enum(["new", "preparing", "ready", "served"]) }),
+  z.object({ command: z.literal("inventory_item_save"), venueId: uuid, itemId: uuid.optional(), name: z.string().trim().min(1).max(80), unit: z.enum(["ml", "g", "unit"]), reorderLevel: qty.optional(), archived: z.boolean().optional() }),
+  z.object({ command: z.literal("recipe_set"), productId: uuid, components: z.array(z.object({ itemId: uuid, quantity: qty.positive() })).max(30) }),
+  z.object({ command: z.literal("inventory_receive"), itemId: uuid, quantity: qty.positive(), totalCostMinor: minor, supplier: z.string().trim().max(80).optional(), reference: z.string().trim().max(60).optional(), note: z.string().trim().max(200).optional(), idempotencyKey: key }),
+  z.object({ command: z.literal("inventory_waste"), itemId: uuid, quantity: qty.positive(), reason }),
+  z.object({ command: z.literal("inventory_count"), venueId: uuid, counts: z.array(z.object({ itemId: uuid, counted: qty })).min(1).max(500), note: z.string().trim().max(200).optional() }),
+  z.object({ command: z.literal("inventory_overview"), venueId: uuid, from: day.optional(), to: day.optional() }),
 ]);
 export type PosCommand = z.infer<typeof posCommandSchema>;
 
@@ -87,4 +96,6 @@ export const POS_RPC: Record<PosCommand["command"], string> = {
   catalog_extras: "pos_catalog_extras", modifier_group_save: "pos_modifier_group_save", modifier_group_archive: "pos_modifier_group_archive",
   product_modifiers_set: "pos_product_modifiers_set", product_codes_save: "pos_product_codes_save", category_station_save: "pos_category_station_save",
   kds_board: "pos_kds_board", kds_bump: "pos_kds_bump",
+  inventory_item_save: "inventory_item_save", recipe_set: "recipe_set", inventory_receive: "inventory_receive", inventory_waste: "inventory_waste",
+  inventory_count: "inventory_count", inventory_overview: "inventory_overview",
 };

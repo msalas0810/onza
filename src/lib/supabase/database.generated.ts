@@ -1423,6 +1423,12 @@ export type Database = {
       pos_modifier_group_save: { Args: { input: Json }; Returns: Json };
       pos_product_codes_save: { Args: { input: Json }; Returns: Json };
       pos_product_modifiers_set: { Args: { input: Json }; Returns: Json };
+      inventory_count: { Args: { input: Json }; Returns: Json };
+      inventory_item_save: { Args: { input: Json }; Returns: Json };
+      inventory_overview: { Args: { input: Json }; Returns: Json };
+      inventory_receive: { Args: { input: Json }; Returns: Json };
+      inventory_waste: { Args: { input: Json }; Returns: Json };
+      recipe_set: { Args: { input: Json }; Returns: Json };
       pos_audit_list: { Args: { input: Json }; Returns: Json };
       platform_plans_list: { Args: Record<never, never>; Returns: Json };
       platform_billing_overview: { Args: { input?: Json }; Returns: Json };

@@ -72,6 +72,7 @@ const MIGRATIONS = [
   "202612110066_pos_core.sql",
   "202612110067_operator_audit_redact.sql",
   "202612110068_pos_kitchen.sql",
+  "202612110069_inventory_recipes.sql",
 ];
 const TABLES = new Set([
   "venues",

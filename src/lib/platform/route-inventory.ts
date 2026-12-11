@@ -37,7 +37,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/api\/panel\/invitations\/lookup$/, cls: "public", gate: "token" },
 
   // --- Empresa ---
-  { pattern: /^\/panel(\/(clientes|personal|menu|horarios|inventario|ventas|caja))?$/, cls: "company", gate: "member" },
+  { pattern: /^\/panel(\/(clientes|personal|menu|horarios|inventario|ventas|caja|insumos))?$/, cls: "company", gate: "member" },
   { pattern: /^\/api\/panel\/(data|commands|invitations\/accept-self)$/, cls: "company", gate: "member" },
   { pattern: new RegExp(`^/(admin|staff)/${UUID}(/qr)?$`), cls: "company", gate: "member" },
   { pattern: new RegExp(`^/staff/${UUID}/(caja(/recibo/[^/]+)?|kds)$`), cls: "company", gate: "member", note: "Caja y cocina: la base decide el nivel (pos_level); el recibo valida el id y lo lee por RPC; el Mega Admin entra con su propia cuenta." },
