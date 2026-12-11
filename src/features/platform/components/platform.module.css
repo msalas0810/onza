@@ -138,3 +138,30 @@
   .kpis > div { border-top: 0 !important; }
   .kpis > div + div { border-left: 2px dashed var(--onza-border); }
 }
+
+/* Tablas en el teléfono: cada fila es una ficha (nombre arriba, datos en dos columnas con su etiqueta) y no hace falta desplazarse de lado. El orden se elige en «Ordenar por». */
+.tableTools .sortField { display: none; }
+.tableTools .toolsToggle { display: none; }
+.tableTools .toolsGroup { display: contents; }
+@media (max-width: 640px) {
+  .tableTools .sortField { display: grid; }
+  .tableTools .grow { flex: 1 1 100%; }
+  .tableTools .toolsToggle { display: inline-flex; flex: 1 1 0; width: auto; min-width: 0; order: 1; }
+  .tableTools > button:last-child { flex: 1 1 0; width: auto; min-width: 0; order: 2; }
+  .tableTools .toolsGroup { display: none; order: 3; flex: 1 1 100%; }
+  .tableTools .toolsGroup[data-open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--onza-space-8) var(--onza-space-12); }
+  .scroll { overflow-x: visible; }
+  .table, .table tbody { display: block; }
+  .table thead { display: none; }
+  .table tbody tr { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--onza-space-8) var(--onza-space-16); padding: var(--onza-space-12) 0; border-bottom: 1px solid var(--onza-border); }
+  .table tbody tr:hover { background: none; }
+  .table tbody td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .table tbody td.num { text-align: left; }
+  .table tbody td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--onza-text-muted); }
+  .table tbody td[data-primary] { grid-column: 1 / -1; padding-right: 44px; font-size: 1rem; font-weight: 600; }
+  .table tbody td[data-primary]::before { display: none; }
+  .table tbody td.selectCol { position: absolute; top: 0; right: 0; }
+  .table tbody td.rowActions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--onza-space-8); text-align: left; white-space: normal; }
+  .table tbody td.rowActions > * + * { margin-left: 0; }
+  .table tbody tr:has(td[colspan]) { display: block; }
+}

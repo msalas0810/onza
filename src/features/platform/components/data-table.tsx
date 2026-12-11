@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/primitives";
 import { formatNumber } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Download } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, SlidersHorizontal } from "lucide-react";
 import { formatCrc, formatDate } from "../types";
 import styles from "./platform.module.css";
 
@@ -69,6 +69,9 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // En el teléfono los filtros y el orden se pliegan detrás de un botón para que las filas queden a la vista.
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const activeFilters = Object.values(filters).filter(Boolean).length;
 
   // Estado inicial desde la URL (enlace directo) y escritura de vuelta sin recargar los datos del servidor.
   useEffect(() => {
@@ -143,14 +146,25 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
         <label className={`field ${styles.grow}`}><span>Buscar en la tabla</span>
           <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} maxLength={100} />
         </label>
-        {columns.filter((c) => c.filter).map((c) => (
-          <label key={c.key} className="field"><span>{c.label}</span>
-            <select value={filters[c.key] ?? ""} onChange={(e) => { setFilters((f) => ({ ...f, [c.key]: e.target.value })); setPage(0); }}>
-              <option value="">Todos</option>
-              {options[c.key].map((o) => <option key={o} value={o}>{c.labels?.[o] ?? o}</option>)}
+        <Button variant="secondary" type="button" className={styles.toolsToggle} aria-expanded={toolsOpen} aria-controls={`${id}-tools`} onClick={() => setToolsOpen((o) => !o)}>
+          <SlidersHorizontal size={16} aria-hidden /> Filtrar y ordenar{activeFilters > 0 ? ` · ${activeFilters}` : ""}
+        </Button>
+        <div id={`${id}-tools`} className={styles.toolsGroup} data-open={toolsOpen || undefined}>
+          <label className={`field ${styles.sortField}`}><span>Ordenar por</span>
+            <select value={sort ? `${sort.key}:${sort.dir}` : ""} onChange={(e) => { const [key, dir] = e.target.value.split(":"); setSort(key ? { key, dir: dir === "desc" ? "desc" : "asc" } : null); setPage(0); }}>
+              <option value="">Sin orden</option>
+              {columns.flatMap((c) => [<option key={`${c.key}:asc`} value={`${c.key}:asc`}>{c.label} ↑</option>, <option key={`${c.key}:desc`} value={`${c.key}:desc`}>{c.label} ↓</option>])}
             </select>
           </label>
-        ))}
+          {columns.filter((c) => c.filter).map((c) => (
+            <label key={c.key} className="field"><span>{c.label}</span>
+              <select value={filters[c.key] ?? ""} onChange={(e) => { setFilters((f) => ({ ...f, [c.key]: e.target.value })); setPage(0); }}>
+                <option value="">Todos</option>
+                {options[c.key].map((o) => <option key={o} value={o}>{c.labels?.[o] ?? o}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
         <Button variant="secondary" onClick={exportCsv} disabled={visible.length === 0} type="button"><Download size={16} aria-hidden /> Exportar CSV</Button>
       </div>
       {selectable && bulk && chosen.length > 0 && (
@@ -165,7 +179,7 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
           <thead>
             <tr>
               {selectable && (
-                <th style={{ width: 44 }}>
+                <th className={styles.selectCol} style={{ width: 44 }}>
                   <input type="checkbox" className={styles.check} aria-label="Elegir todos los visibles" checked={slice.length > 0 && slice.every((r) => selected.has(String(r.id)))}
                     onChange={(e) => setSelected((cur) => { const n = new Set(cur); for (const r of slice) { if (e.target.checked) n.add(String(r.id)); else n.delete(String(r.id)); } return n; })} />
                 </th>
@@ -187,14 +201,14 @@ export function DataTable({ id, columns, rows, exportName, empty = "No hay regis
             {slice.map((r, i) => (
               <tr key={String(r.id ?? i)} data-selected={selected.has(String(r.id)) || undefined}>
                 {selectable && (
-                  <td><input type="checkbox" className={styles.check} aria-label={`Elegir ${String(r[columns[0].key] ?? "fila")}`} checked={selected.has(String(r.id))} onChange={() => toggle(String(r.id))} /></td>
+                  <td className={styles.selectCol}><input type="checkbox" className={styles.check} aria-label={`Elegir ${String(r[columns[0].key] ?? "fila")}`} checked={selected.has(String(r.id))} onChange={() => toggle(String(r.id))} /></td>
                 )}
-                {columns.map((c) => {
+                {columns.map((c, ci) => {
                   const text = display(c, r[c.key]);
                   const href = c.hrefKey ? r[c.hrefKey] : null;
                   const content = c.type === "badge" ? <span className={styles.badge} data-tone={c.toneOf?.(String(r[c.key])) ?? c.tones?.[String(r[c.key])]}>{text}</span> : text;
                   return (
-                    <td key={c.key} className={c.type === "number" || c.type === "money" ? styles.num : undefined}>
+                    <td key={c.key} data-label={c.label} data-primary={ci === 0 || undefined} className={c.type === "number" || c.type === "money" ? styles.num : undefined}>
                       {typeof href === "string" && href ? <Link href={href}>{content}</Link> : content}
                       {c.subKey && r[c.subKey] && <><br /><span className={styles.muted}>{String(r[c.subKey])}</span></>}
                     </td>
