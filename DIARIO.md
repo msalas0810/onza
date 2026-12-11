@@ -40,7 +40,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Campo | Valor |
 | --- | --- |
 | Rama vigente de trabajo | **Dos ramas permanentes** (D-2026-12-07-01): `main` = demo estable, la única que se publica; `dev` = desarrollo local y lo social. Ramas `feat/…`/`fix/…` desde `main` (demo) o `dev` (experimental); después de cada merge a `main`, PR `main → dev`. Guía: `CONTRIBUTING.md`, `docs/desarrollo-local.md` |
-| `main` | **2026-12-08:** hasta #49 (pantalla de error con `retry`, D-2026-12-08-04); el SHA exacto, en `git log` y en `GET /api/health`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Noche completa en verde en el sitio alojado (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
+| `main` | **2026-12-11:** `8f734d8` (#53 invitaciones, #57 Mega Admin «Administrar negocio» y borrado, #58 escáner con jsQR), publicado en la demo (`GET /api/health`). Migraciones 001–057, 059, 060 y 062–065 (la 058 y la 061 son de `dev`). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). **Plan gratuito de Workers:** Cloudflare corta cerca del 3 % de las solicitudes por CPU (PEN-061); desde #49 la pantalla de error reintenta sola una vez. Guía: `docs/operacion/publicar-main.md`; guion: `docs/demo-tres-minutos.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
 | Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. La 063 (borrado de pedidos, rama de trabajo, ya aplicada en `onza-dev`) existe; la 064 y la 065 (administrar negocio, ya aplicadas en `onza-dev`) existen; la próxima es la **066**. En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063 |
@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | Demo de una noche lista en `main` y `dev` sincronizada (D-2026-12-08-01 a -04). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | **PEN-065:** decidir qué datos usa la demo; la base se reinició el 2026-12-10 y las cuentas y bares de demostración ya no existen. `dev` se sincroniza con #59. Abiertas de otras sesiones: #56 (POS, 066–071), #55 (diario de #53) y #54 (reemplazada por #59). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -118,6 +118,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
 | PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
+| PEN-065 | **`onza-dev` se reinició el 2026-12-10 sin registro en el repo** (queda el esquema `backup_reset_20261210`). Comprobado el 2026-12-11: 3 usuarios, 2 locales llamados «White Lotus», 3 pedidos y 15 productos. Ya no existen Picnic, Patio Central ni La Ronda, ni las nueve cuentas demo de PEN-063 (`*@onza.test`). Las pruebas alojadas del 2026-12-08 (noche 37/37, bordes 23/23) se hicieron sobre la base anterior y **no se pueden repetir** hasta decidir: (a) recrear los bares y cuentas de demostración junto a White Lotus, (b) hacer la demo sobre White Lotus o (c) usar otro proyecto de Supabase para la demo. Decide Manu. Además, conviene confirmar si los dos «White Lotus» son intencionales | 2026-12-11 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -146,6 +147,22 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-11-03 · La base `onza-dev` se reinició el 2026-12-10: la demo ya no tiene sus bares ni sus cuentas
+
+- **Fecha y hora:** 2026-12-11 10:20 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-08-01)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** esta entrada, por PR a `main`; sincronización de `dev` en #59.
+- **Qué encontré:**
+  - `main` avanzó a `8f734d8` (#53, #57, #58) y está publicado: `GET /api/health` devuelve ese commit con `mock_only`.
+  - Al restaurar el acceso que la prueba de bordes le quita a la barra de La Ronda, la cuenta ya no existía. En `onza-dev` hay un esquema `backup_reset_20261210` y solo quedan 3 usuarios, 2 locales «White Lotus», 3 pedidos y 15 productos. No existen Picnic, Patio Central, La Ronda ni las cuentas `*@onza.test`. Ninguna entrada del diario ni ningún commit registra el reinicio.
+  - No recreé los datos demo: la base ahora tiene cuentas reales (un administrador de los locales White Lotus creado el 2026-12-10) y mezclar bares ficticios ahí es decisión del dueño (PEN-065).
+- **Verificado:**
+  - Antes del hallazgo, sobre `fe9cd66` (base anterior): bordes 23 de 23 en el sitio alojado (reconexión, autoaceptación con cupo y pausa, agotado, última unidad, acceso revocado con 403, cambio de cuenta). Noche completa 37 de 37 sobre `b398482` (D-2026-12-08-04).
+  - `main` + `dev` combinados (#59): merge sin conflictos, sin números de migración repetidos, `tsc` y `eslint` en verde.
+- **No verificado:** nada del recorrido sobre la base actual: sin cuentas demo no hay prueba posible. El recorrido de #57 con sesión real de operador (Google + TOTP) sigue sin probar.
+- **Pendientes / siguiente paso:** PEN-065. Con la decisión, recrear los datos (o adaptar las pruebas a White Lotus) y repetir noche y bordes en el sitio alojado.
 
 ### D-2026-12-11-01 · Administrar negocio: el Mega Admin entra a las vistas del propietario (migraciones 064 y 065)
 
