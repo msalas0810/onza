@@ -31,6 +31,12 @@ export function StaffShell({
 }) {
   return (
     <>
+      {person.role === "onza" && (
+        <div className="opmode" role="status">
+          <span>Modo administrativo{venue ? ` · ${venue.name}` : ""}</span>
+          <Link href="/admin/negocios">Volver al Mega Admin</Link>
+        </div>
+      )}
       <header className="shdr">
         <Link
           className="brand"

@@ -10,6 +10,7 @@ import { usePlatformApi } from "./platform-api";
 import { NewVenueForm } from "./venue-panels";
 import { TrashPanel, type TrashOrg, type TrashVenue } from "./trash-panel";
 import { duplicateVenue, trashOrgs, trashVenues } from "./negocios-actions";
+import { manageBusinessHref } from "../manage-business";
 import styles from "./platform.module.css";
 
 export type VenueItem = { id: string; name: string; slug: string; organization: string | null; organization_id: string | null; publication_status: string; suspended: boolean; directory_visible: boolean; open_state: string; paused: boolean };
@@ -56,11 +57,11 @@ export function NegociosHub({ tab, venues, orgs, trashVenues: tv, trashOrgs: to,
     id: v.id, name: v.name, path: `/v/${v.slug}`, href: `/admin/establecimientos/${v.id}`, organization: v.organization ?? "Sin empresa",
     org_href: v.organization_id ? `/admin/empresas/${v.organization_id}` : null, state: v.suspended ? "suspended" : v.publication_status,
     directory: v.directory_visible ? "Sí" : "No", reception: v.open_state === "open" && !v.paused ? "Recibe pedidos" : v.paused ? "En pausa" : "Cerrado",
-    orders: "Ver pedidos", orders_href: `/admin/pedidos?local=${v.id}`,
+    orders: "Ver pedidos", orders_href: `/admin/pedidos?local=${v.id}`, manage_href: manageBusinessHref({ venueId: v.id, organizationId: v.organization_id }),
   }));
   const orgRows: Row[] = orgs.map((o) => ({
     id: o.id, name: o.name, path: `/${o.slug}${o.is_demo ? " · demo" : ""}`, href: `/admin/empresas/${o.id}`, country: o.country, plan: o.plan, state: o.status,
-    venues: o.venues, members: o.members, orders_30d: o.orders_30d, orders_href: `/admin/pedidos?empresa=${o.id}`,
+    venues: o.venues, members: o.members, orders_30d: o.orders_30d, orders_href: `/admin/pedidos?empresa=${o.id}`, manage_href: manageBusinessHref({ organizationId: o.id }),
   }));
 
   async function confirmPending() {
@@ -138,7 +139,8 @@ export function NegociosHub({ tab, venues, orgs, trashVenues: tv, trashOrgs: to,
           <DataTable id="l" columns={venueColumns} rows={venueRows} exportName="locales" empty="No hay locales. Cree el primero con «+ Nuevo local»." selectable
             rowActions={(r) => (
               <>
-                <ButtonLink variant="secondary" size="sm" href={String(r.href)}>Administrar</ButtonLink>
+                <ButtonLink size="sm" href={String(r.manage_href)}>Administrar negocio</ButtonLink>
+                <ButtonLink variant="secondary" size="sm" href={String(r.href)}>Ficha</ButtonLink>
                 <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => duplicate(String(r.id), String(r.name))}>Duplicar</Button>
                 <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => setPending({ kind: "venues", items: [{ id: String(r.id), name: String(r.name) }] })}>Eliminar</Button>
               </>
@@ -154,7 +156,8 @@ export function NegociosHub({ tab, venues, orgs, trashVenues: tv, trashOrgs: to,
           <DataTable id="e" columns={orgColumns} rows={orgRows} exportName="empresas" empty="No hay empresas. Cree la primera con «+ Nueva empresa»." selectable
             rowActions={(r) => (
               <>
-                <ButtonLink variant="secondary" size="sm" href={String(r.href)}>Administrar</ButtonLink>
+                <ButtonLink size="sm" href={String(r.manage_href)}>Administrar negocio</ButtonLink>
+                <ButtonLink variant="secondary" size="sm" href={String(r.href)}>Ficha</ButtonLink>
                 <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => setPending({ kind: "orgs", items: [{ id: String(r.id), name: String(r.name) }] })}>Eliminar</Button>
               </>
             )}

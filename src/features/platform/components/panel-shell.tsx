@@ -25,6 +25,11 @@ export function PanelShell({ active, orgs, org, venueId, children }: { active: P
   return (
     <div className={styles.shell}>
       <aside className={styles.side}>
+        {org.operator && (
+          <p role="status" className={styles.badge} data-tone="warn">
+            Modo administrativo · <Link href="/admin/negocios">Volver al Mega Admin</Link>
+          </p>
+        )}
         <h1>{org.name}</h1>
         {org.status !== "active" && <p role="status" className={styles.badge} data-tone="warn">Empresa suspendida: solo lectura</p>}
         {orgs.length > 1 && (
