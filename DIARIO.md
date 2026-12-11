@@ -174,6 +174,30 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** no probé la pantalla en el navegador ni el borrado contra Supabase.
 - **Pendiente (pedido «borrar en todo el Mega Admin»):** pedidos, pagos, historias, catálogo de avatares y facturas no tienen borrado. Borrar pedidos toca ~15 tablas con FK (pagos, eventos, tokens de retiro, economía, facturación) y exige una RPC nueva (migración 063) con pruebas contra la base; no se improvisó.
 
+### D-2026-12-11-02 · Escáner de QR en navegadores sin `BarcodeDetector`: lectura con jsQR y menú de bebidas de White Lotus
+
+- **Fecha y hora:** 2026-12-11 (hora no registrada)
+- **Persona:** no registrado
+- **IA:** Claude Code · claude-haiku-5-5 (configurado; modelo que sirvió no confirmado)
+- **Rama y commits:** `claude/local-publish-main-sync-kwmeff` · `a700533` (menú de bebidas, SQL en `supabase/ops/`); el commit del escáner queda con el siguiente hash (ver `git log`).
+- **Qué cambió:**
+  - **Síntoma:** en el navegador del teléfono el escáner de «Validar retiro» (barra) mostraba «Este navegador no lee QR». La lectura dependía solo de `BarcodeDetector`, que Safari de iPhone y varios navegadores embebidos no traen.
+  - **Arreglo:** `src/features/pickup/qr-reader.ts` usa `BarcodeDetector` si existe; si no, lee cada cuadro con jsQR 1.4.0 (cargado con import dinámico). El panel ya no bloquea el escáner por falta de detector: solo lo hace si no hay cámara (`getUserMedia`), y el mensaje dice que abra el enlace en Safari o Chrome.
+  - **Datos:** `supabase/ops/white-lotus-bebidas.sql` (aplicado en `onza-dev`): 15 bebidas en 4 categorías con precios de prueba.
+- **Archivos clave:** `src/features/pickup/qr-reader.ts`, `src/features/pickup/components/pickup-panel.tsx`, `tests/pickup/qr-reader.test.ts`, `tests/e2e/pickup.spec.ts`, `package.json`, `package-lock.json`.
+- **Verificado:**
+  - `npx tsc --noEmit` sin errores; `eslint` sin errores sobre los archivos tocados.
+  - `npx vitest run tests/pickup tests/security`: 7 archivos, 12 pruebas en verde. Incluye la decodificación de un QR real `onza:…` con jsQR y un cuadro sin QR que devuelve `null`.
+  - `/api/catalog?venue=1f9e8a1d-…` responde 200 con las 15 bebidas.
+- **No verificado:**
+  - El escáner en un iPhone o Android físico, ni en el navegador de una app embebida. Playwright no prueba la cámara real del teléfono (AGENTS.md exige probar en Safari de iPhone antes de prometerlo). Es la prueba que falta: PEN-002.
+  - La prueba e2e de «Validar retiro» (`tests/e2e/pickup.spec.ts`) solo corre con `E2E_LIVE=true`; no se corrió.
+  - La suite completa de `vitest` no terminó en el tiempo disponible (las pruebas de base de datos son pesadas); se corrieron solo `tests/pickup` y `tests/security`.
+  - `next build` no se corrió.
+  - Los precios del menú son de prueba y no los confirmó el local (PEN-016).
+- **Decisiones:** jsQR (Apache-2.0, sin dependencias, pura JS) en vez de un lector de otro tipo, por tamaño y porque decodifica sobre canvas en cualquier navegador. Cargado con import dinámico para no sumar peso a la pantalla de barra cuando el navegador ya trae `BarcodeDetector`. Se prefirió no mostrar «no lee QR» como salida final: solo se usa el ingreso manual cuando no hay cámara o el permiso se niega.
+- **Pendientes / siguiente paso:** probar el escáner en iPhone (Safari y una app embebida) y en Android (Chrome); si falla en Safari, revisar el permiso de cámara del sitio. Correr `next build` y la suite completa en CI. Actualizar «Estado actual» del diario con esta entrada.
+
 ### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
 
 - **Fecha y hora:** 2026-12-09 (hora no registrada)

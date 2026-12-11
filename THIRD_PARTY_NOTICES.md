@@ -25,6 +25,7 @@ Versions are fixed in package-lock.json. Unmodified upstream license files remai
 | Zod | 4.6.7 | MIT |
 | Lucide React | 1.73.0 | ISC; retain upstream Feather MIT notices |
 | QRCode | 1.5.4 | MIT |
+| jsQR (lectura de QR en el navegador sin BarcodeDetector) | 1.4.0 | Apache-2.0 |
 | PGlite (tests only) | 0.5.16 | Apache-2.0; PostgreSQL upstream notices included by package |
 | Playwright (tests only) | 1.65.1 | Apache-2.0 |
 | Vitest (tests only) | 5.1.0 | MIT |
