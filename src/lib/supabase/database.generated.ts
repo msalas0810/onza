@@ -1429,6 +1429,8 @@ export type Database = {
       inventory_receive: { Args: { input: Json }; Returns: Json };
       inventory_waste: { Args: { input: Json }; Returns: Json };
       recipe_set: { Args: { input: Json }; Returns: Json };
+      pos_reconciliation: { Args: { input: Json }; Returns: Json };
+      pos_settlement_record: { Args: { input: Json }; Returns: Json };
       pos_audit_list: { Args: { input: Json }; Returns: Json };
       platform_plans_list: { Args: Record<never, never>; Returns: Json };
       platform_billing_overview: { Args: { input?: Json }; Returns: Json };

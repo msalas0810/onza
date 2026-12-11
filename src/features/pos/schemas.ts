@@ -82,6 +82,8 @@ export const posCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("inventory_waste"), itemId: uuid, quantity: qty.positive(), reason }),
   z.object({ command: z.literal("inventory_count"), venueId: uuid, counts: z.array(z.object({ itemId: uuid, counted: qty })).min(1).max(500), note: z.string().trim().max(200).optional() }),
   z.object({ command: z.literal("inventory_overview"), venueId: uuid, from: day.optional(), to: day.optional() }),
+  z.object({ command: z.literal("settlement_record"), venueId: uuid, businessDate: day, method: z.enum(["card_external", "sinpe", "transfer"]), declaredMinor: minor, reference: z.string().trim().max(60).optional(), note: z.string().trim().max(300).optional() }),
+  z.object({ command: z.literal("reconciliation"), venueId: uuid, from: day.optional(), to: day.optional() }),
 ]);
 export type PosCommand = z.infer<typeof posCommandSchema>;
 
@@ -98,4 +100,5 @@ export const POS_RPC: Record<PosCommand["command"], string> = {
   kds_board: "pos_kds_board", kds_bump: "pos_kds_bump",
   inventory_item_save: "inventory_item_save", recipe_set: "recipe_set", inventory_receive: "inventory_receive", inventory_waste: "inventory_waste",
   inventory_count: "inventory_count", inventory_overview: "inventory_overview",
+  settlement_record: "pos_settlement_record", reconciliation: "pos_reconciliation",
 };
