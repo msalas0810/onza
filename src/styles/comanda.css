@@ -409,6 +409,24 @@ a.vcard:hover .name {
 .prow .desc {
   margin-top: 2px;
 }
+/* Con unidades en el carrito el control baja a su propia línea: el nombre no se parte. */
+.prow:has(.stepper) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.prow:has(.thumb [class*="product-image"]):has(.stepper) {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+.prow:has(.stepper) > :last-child {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+/* Nombre largo o pantalla angosta: el precio baja con su línea de puntos en vez de partir la palabra. */
+.prow .leaderline {
+  flex-wrap: wrap;
+}
+.prow .leaderline > .name {
+  overflow-wrap: break-word;
+}
 .add-btn {
   min-width: 0;
   width: var(--onza-size-touch-min);
@@ -496,6 +514,21 @@ a.vcard:hover .name {
 }
 .dock .total {
   font-size: 1.125rem;
+}
+.dock .t-label,
+.dock .go {
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  /* A 320 px la palabra sobra: el número y el ícono dicen lo mismo; el lector la sigue leyendo. */
+  .dock .dock-unit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 .dock .go {
   background: var(--onza-fixed-paper);

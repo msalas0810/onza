@@ -33,7 +33,8 @@ export function CartDock({ venueId }: { venueId: string }) {
         <ShoppingBag size={20} aria-hidden="true" />
       </span>
       <span className="t-label" style={{ fontWeight: 600 }}>
-        {count} {count === 1 ? "producto" : "productos"}
+        {count}{" "}
+        <span className="dock-unit">{count === 1 ? "producto" : "productos"}</span>
       </span>
       <span className={`total ${bump ? "tick" : ""}`}>
         <Price amount={cartTotal(cart)} />
