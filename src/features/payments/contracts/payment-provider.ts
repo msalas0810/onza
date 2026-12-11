@@ -1,4 +1,6 @@
 /** Design contract only. This is not a BAC API or a working integration. */
+/** Pasarelas evaluadas. Solo `mock` funciona (simulado, pruebas y demo); el resto falla como no configurado. */
+export type ProviderKind = 'mock' | 'bac' | 'omvo_pay' | 'powertranz';
 export type Money = Readonly<{ amountMinor: number; currency: 'CRC' | 'USD' }>;
 export type ProviderState =
   | 'requires_action' | 'authorized' | 'capture_pending' | 'captured'
@@ -17,7 +19,7 @@ export type OperationContext = Readonly<{
   idempotencyKey: string;
 }>;
 export interface PaymentProvider {
-  readonly kind: 'mock' | 'bac';
+  readonly kind: ProviderKind;
   authorize(input: OperationContext & { amount: Money }): Promise<ProviderResult>;
   capture(input: OperationContext & { reference: string; amount: Money }): Promise<ProviderResult>;
   voidAuthorization(input: OperationContext & { reference: string }): Promise<ProviderResult>;

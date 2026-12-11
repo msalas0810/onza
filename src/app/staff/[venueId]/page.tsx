@@ -24,6 +24,7 @@ export default async function Page({
       person={context.person}
       canSwitch={context.venueCount > 1}
       logout={false}
+      section="barra"
     >
       <StaffQueue
         venue={context.venue}

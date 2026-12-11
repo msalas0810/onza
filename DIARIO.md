@@ -43,12 +43,12 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | `main` | **2026-12-08:** hasta #49 (pantalla de error con `retry`, D-2026-12-08-04); el SHA exacto, en `git log` y en `GET /api/health`. Migraciones 001–057, 059, 060 y 062 (la 058 y la 061 son de `dev`). Noche completa en verde en el sitio alojado (D-2026-12-08-01). **Vercel apagado** con `vercel.json` hasta retirar el proyecto |
 | Commit desplegado en Vercel | Ninguno nuevo: el último deployment de Vercel sirve el `main` viejo (`8fbe29a`) contra una base en 044, así que el acceso del equipo ahí no funciona. Se retira (acción de Manu) |
 | Demo desplegada | **https://onza-branch-preview.onza.workers.dev**, desde `main` (el commit publicado está en `GET /api/health`). Se publica con `npm run cf:deploy:demo:session` mientras GitHub no permita `main` en el environment `branch-preview` (PEN-059). **Plan gratuito de Workers:** Cloudflare corta cerca del 3 % de las solicitudes por CPU (PEN-061); desde #49 la pantalla de error reintenta sola una vez. Guía: `docs/operacion/publicar-main.md`; guion: `docs/demo-tres-minutos.md`. Workers viejos que el repo ya no actualiza: `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`, `onza-demo` (retirarlos es tarea del dueño de la cuenta, PEN-026) |
-| Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. La próxima migración es la **063**. En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063 |
+| Backend | Supabase alojado `onza-dev`, con **001–062** aplicadas (comprobado el 2026-12-08 en `supabase_migrations.schema_migrations`). La 058 y la 061 (solo `dev`, aditivas) ya estaban aplicadas; la **062** (RLS initplan) se aplicó el 2026-12-08 antes de publicar #39. ~~La próxima migración es la 063~~ (ver abajo). En la base `accounts_required=false` (los invitados compran; la app sigue con `ACCOUNTS_REQUIRED=true` + `GUEST_ORDERS=true`). Pagos **mock**. Sigue encendida la **contraseña del equipo** (`staff_password_login`, con `demo_enabled`) hasta que Google funcione (PEN-046); la puerta `/equipo/acceso` la ofrece solo mientras el flag está encendido. `platform_mfa_optional` está apagado y retirado por 052: el Mega Admin necesita TOTP para lo sensible. Cuentas y local de demostración en PEN-063. **2026-12-11:** en el repo hay además 058, 061, 063 y 065 recuperadas de `onza-dev` (D-2026-12-11-01) y **066–071 (caja) sin aplicar en ningún entorno** (PEN-065). La próxima migración es la **072** |
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | Demo de una noche lista en `main` y `dev` sincronizada (D-2026-12-08-01 a -04). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | **Caja (POS) en la rama `claude/compassionate-feynman-rp7d7p` (D-2026-12-11-03).** Aplicar 066–071 en `onza-dev` en orden (PEN-065, `ONZA_DEPLOYMENT_GUIDE.md`), correr `get_advisors` y el E2E `tests/e2e/pos.spec.ts` contra la preview, y recién entonces fusionar el PR y publicar `main`. Después: tableta física (PEN-002), factura electrónica (PEN-066), concurrencia en CI (PEN-067). Acciones de Manu anteriores siguen vigentes: PEN-061, PEN-015, PEN-059, PEN-060, PEN-046, PEN-062, PEN-026 |
 
 ### Pendientes abiertos
 
@@ -118,6 +118,10 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
 | PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
+| PEN-065 | **Caja sin aplicar:** 066–071 (y la recuperación de 058/061/063/065, que ya están en la base) viven solo en la rama `claude/compassionate-feynman-rp7d7p`. Aplicarlas en `onza-dev` antes de fusionar el PR a `main`; la API de gestión respondió 401 a la sesión que las escribió. Guía: `ONZA_DEPLOYMENT_GUIDE.md` | 2026-12-11 |
+| PEN-066 | Factura electrónica de Hacienda (G01, G03, G04): elegir proveedor o certificado de firma. Sin esto Onza no puede ser el POS principal de un bar; el recibo de caja dice que no es comprobante fiscal | 2026-12-11 |
+| PEN-067 | Concurrencia de caja con varias conexiones (dos cobros a la vez, la caja y la app compitiendo por el último producto): solo probada en PGlite (una conexión). Correrla en el job `supabase-integration` | 2026-12-11 |
+| PEN-068 | Caja sin conexión (cola local y reenvío idempotente): no implementada; una caída de red detiene la venta | 2026-12-11 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -146,6 +150,42 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-11-03 · Caja (POS) completa en el navegador: 066–071, documentación y checklist actualizada
+
+- **Fecha y hora:** 2026-12-10 21:20 (America/Costa_Rica). Los IDs usan la fecha UTC (2026-12-11) porque ya se citan en las migraciones.
+- **Persona:** Manu (pedido «Onza — implementación integral POS best-in-class»)
+- **IA:** Claude Code · claude-opus-5-5
+- **Rama y commits:** `claude/compassionate-feynman-rp7d7p` · `5dbfbb9`, `1ccec28`, `68abbab`, `a242056`, `6b48ba6`, `9a679b9`, `d9e938d`, `6f6b69a` y el commit de documentación de esta entrada.
+- **Qué cambió:**
+  - **Fase 0:** el reset de `onza-dev` era intencional; no se restauraron datos falsos. Se recuperaron al repo 058, 061, 063 (con rollback) y 065 desde `schema_migrations` (D-2026-12-11-01). La 064 está dentro de la 063.
+  - **Caja (066):** módulos por local, terminales, turnos con fondo y arqueo por denominación, ingresos y retiros, cuentas rápidas, con nombre o por mesa, división, unión y transferencia, pagos mixtos y parciales (efectivo, datáfono externo, SINPE con referencia, transferencia, vale), propinas, servicio del 10 % sobre la base sin IVA, descuentos con tope, cortesías y anulaciones con PIN de gerencia, devoluciones, recibo digital imprimible (no fiscal), informes y auditoría. Modelo en D-2026-12-11-02.
+  - **067:** la auditoría del operador (065) guardaba `token_hash`; ahora redacta claves sensibles.
+  - **Cocina (068):** modificadores con precio de la base, SKU, código de barras, CABYS, estaciones por producto o categoría, pantalla de cocina `/staff/[venueId]/kds`.
+  - **Insumos (069):** recetas que se descuentan en caja y en el pedido digital con el mismo motor, recepción idempotente con costo promedio ponderado, merma, conteo físico contra teórico y margen por producto (D-2026-12-11-03).
+  - **070:** conciliación por medio contra lo declarado. Registro de pasarelas: BAC, Omvo Pay y PowerTranz bloqueadas, con sus bloqueadores.
+  - **071:** asistencia con jornada nocturna y correcciones con motivo; señales por persona para revisar, sin acusar.
+  - **Interfaz:** `/staff/[venueId]/caja`, `/panel/caja`, `/panel/insumos`; panel agrupado (General, Operación, Productos, Finanzas, Crecimiento, Administración); ruta única `POST /api/pos/commands` con lista cerrada.
+  - **Documentos:** `ONZA_*.md` (12) y `ONZA_POS_MASTER_CHECKLIST.csv` actualizado (133 + 10, con evidencia por fila).
+- **Archivos clave:** `supabase/migrations/202612110066`–`071`, `supabase/rollbacks/`, `src/features/pos/`, `src/app/staff/[venueId]/{caja,kds}`, `src/app/panel/{caja,insumos}`, `src/app/api/pos/commands/route.ts`, `src/features/payments/server/registry.ts`.
+- **Verificado:**
+  - `npx vitest run`: 128 archivos, 807 pruebas en verde (38 nuevas). Detalle en `ONZA_TEST_RESULTS.md`.
+  - `tsc --noEmit` sin errores; `eslint .` con 0 errores (2 avisos previos en `scripts/deploy/upload-assets-kv.mjs`); `npm run build` EXIT=0.
+  - E2E `tests/e2e/pos.spec.ts` contra el simulador local: 1 passed.
+  - Recorrido manual en navegador: turno, mesa, cocina, cobro mixto ₡16 327 (SINPE 5 000 + efectivo), efectivo esperado ₡61 327, informe X.
+  - Capturas en `docs/operacion/evidencia-pos/`.
+  - Rollbacks de 063 y 066–071 probados en PGlite.
+- **No verificado:**
+  - **066–071 no están aplicadas en `onza-dev`**: la API de gestión respondió 401 a la sesión. Nada se publicó.
+  - Concurrencia con varias conexiones (PGlite usa una; PEN-058).
+  - Tableta, teléfono, impresora y lector físicos.
+  - Inicio con Google real para roles de empresa en la caja.
+- **Decisiones:**
+  - **D-2026-12-11-01:** las migraciones aplicadas en `onza-dev` sin archivo se recuperan al repo tal como se registraron, sin reescribirlas.
+  - **D-2026-12-11-02:** la venta presencial vive en `pos_checks`, separada del pedido digital prepagado (`orders`), y comparte catálogo, precios, stock, roles, auditoría y fecha de negocio. No hay segundo motor de pedidos ni de inventario. Los cobros de caja son registros de lo cobrado fuera de Onza.
+  - **D-2026-12-11-03:** la falta de un insumo no bloquea la venta (queda en negativo y señalado). El costo usa promedio ponderado en la recepción.
+  - Una mesa pagada conserva su `spot_id`. La unicidad solo cuenta cuentas abiertas.
+- **Pendientes / siguiente paso:** PEN-065 (aplicar 066–071 en `onza-dev` y correr el E2E contra la preview), PEN-066 (factura electrónica), PEN-067 (concurrencia de caja en CI), PEN-068 (modo sin conexión). Después, tableta física (PEN-002). El PR de esta rama no debe fusionarse a `main` antes de PEN-065.
 
 ### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
 

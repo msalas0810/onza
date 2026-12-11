@@ -23,7 +23,7 @@ const ADMIN = new RegExp(
   "^/(admin(/(acceso|seguridad|empresas|establecimientos|usuarios|auditoria|finanzas|nueva-empresa|nuevo-establecimiento|pedidos|clientes|historial|negocios|economia|avatares|moderacion)(/[A-Za-z0-9-]+)*)?|onza(/[a-z]+)?|api/(platform-admin/(data|commands|drafts)|onza|platform))$",
 );
 const BUSINESS = new RegExp(
-  `^/(panel(/.*)?|api/panel/.*|(admin|staff)/${UUID}(/qr)?|equipo(/.*)?|login|api/(team|summary|export|waitlist|loyalty))$`,
+  `^/(panel(/.*)?|api/panel/.*|(admin|staff)/${UUID}(/qr)?|staff/${UUID}/(caja(/recibo/[^/]+)?|kds)|equipo(/.*)?|login|api/(team|summary|export|waitlist|loyalty|pos/commands))$`,
 );
 /** Compartido por los tres: estáticos, salud, retorno de autenticación y las llamadas de pedidos y entrega que usan el cliente y el personal. */
 const SHARED = /^\/(_next|access|brand|fonts|demo-venues|demo-products|__nextjs)(\/|$)|^\/sesion-activa$|^\/(favicon\.ico|manifest\.webmanifest|auth\/callback|api\/health|api\/commands|api\/catalog|api\/orders|api\/delivery|api\/demo-session|api\/auth\/google|api\/auth\/google\/nonce)$/;
