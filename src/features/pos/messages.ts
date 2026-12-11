@@ -1,5 +1,16 @@
 /** Mensajes de caja (portal del equipo, voseo). Cada código sale de la base; el texto nunca incluye datos internos. */
 export const POS_MESSAGES: Record<string, string> = {
+  MODIFIER_REQUIRED: "Falta elegir una opción obligatoria.",
+  MODIFIER_TOO_MANY: "Elegiste más opciones de las permitidas.",
+  MODIFIER_UNAVAILABLE: "Una de las opciones está agotada.",
+  MODIFIER_NOT_FOUND: "Esa opción no es de este producto.",
+  CODE_TAKEN: "Ese SKU o código de barras ya lo usa otro producto del local.",
+  INVALID_CODE: "Revisá el código: el CABYS tiene 13 dígitos.",
+  NAME_TAKEN: "Ya existe uno con ese nombre en este local.",
+  UNIT_LOCKED: "No se puede cambiar la unidad de un insumo con movimientos.",
+  ALREADY_CLOCKED_IN: "Ya marcaste la entrada.",
+  NOT_CLOCKED_IN: "No hay una entrada marcada.",
+  SHIFT_TOO_LONG: "El turno supera 24 horas: pedile a gerencia que lo corrija.",
   NOT_FOUND: "No encontramos eso en este local.",
   NOT_AUTHORIZED: "Tu cuenta no tiene permiso para esta acción.",
   SESSION_REQUIRED: "Iniciá sesión de nuevo para seguir.",
@@ -36,7 +47,6 @@ export const POS_MESSAGES: Record<string, string> = {
   AMOUNT_EXCEEDS_DUE: "El monto supera el saldo pendiente.",
   TENDERED_TOO_LOW: "Lo entregado no alcanza.",
   REFUND_EXCEEDS_PAYMENT: "La devolución supera lo cobrado con ese medio.",
-  NAME_TAKEN: "Ya hay una terminal con ese nombre.",
   CONNECTION_ERROR: "Sin conexión con el servicio. Intentá de nuevo.",
   RATE_LIMITED: "Demasiados intentos. Esperá un minuto.",
 };

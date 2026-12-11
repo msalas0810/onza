@@ -25,7 +25,7 @@ const ups = [
   "202612010054_venue_duplicate",
 ];
 // Migraciones posteriores que dependen del panel (auditoría append-only, platform_audit): se bajan primero.
-const later = ["202612110070_pos_reconciliation", "202612110069_inventory_recipes", "202612110068_pos_kitchen", "202612110067_operator_audit_redact", "202612110066_pos_core", "202612090063_platform_order_delete"];
+const later = ["202612110071_staff_time_and_signals", "202612110070_pos_reconciliation", "202612110069_inventory_recipes", "202612110068_pos_kitchen", "202612110067_operator_audit_redact", "202612110066_pos_core", "202612090063_platform_order_delete"];
 const sql = (kind: "migrations" | "rollbacks", name: string) =>
   readFileSync(`supabase/${kind}/${name}.${kind === "migrations" ? "sql" : "down.sql"}`, "utf8");
 

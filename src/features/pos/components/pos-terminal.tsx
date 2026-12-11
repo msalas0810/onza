@@ -10,6 +10,7 @@ import { useStored, writeStored } from "../local-store";
 import { parseColones } from "../money";
 import { EMPTY_EXTRAS, LEVEL, METHOD_LABEL, type CatalogExtras, type PosBoard, type PosCheck, type SessionSummary } from "../types";
 import { ModifierSheet, type ModifierChoice } from "./modifier-sheet";
+import { ClockButton } from "./clock-button";
 import { ApprovalSheet } from "./approval-sheet";
 import { PaySheet, type DraftTender } from "./pay-sheet";
 import { CashMoveSheet, CloseSessionSheet, OpenSessionSheet, SessionReport } from "./session-sheets";
@@ -196,6 +197,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
             </>
           )}
           {!board.hasPin && <button type="button" className="link-button" onClick={() => setDialog("pin")}>Crear mi PIN de autorización</button>}
+          <ClockButton venueId={venueId} />
         </section>
 
         {board.spots.length > 0 && (

@@ -84,6 +84,11 @@ export const posCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("inventory_overview"), venueId: uuid, from: day.optional(), to: day.optional() }),
   z.object({ command: z.literal("settlement_record"), venueId: uuid, businessDate: day, method: z.enum(["card_external", "sinpe", "transfer"]), declaredMinor: minor, reference: z.string().trim().max(60).optional(), note: z.string().trim().max(300).optional() }),
   z.object({ command: z.literal("reconciliation"), venueId: uuid, from: day.optional(), to: day.optional() }),
+  z.object({ command: z.literal("clock"), venueId: uuid, action: z.enum(["in", "out"]) }),
+  z.object({ command: z.literal("clock_status"), venueId: uuid }),
+  z.object({ command: z.literal("time_adjust"), entryId: uuid, clockIn: z.string().datetime({ offset: true }).optional(), clockOut: z.string().datetime({ offset: true }).nullable().optional(), reason }),
+  z.object({ command: z.literal("timesheet"), venueId: uuid, from: day.optional(), to: day.optional() }),
+  z.object({ command: z.literal("loss_signals"), venueId: uuid, from: day.optional(), to: day.optional() }),
 ]);
 export type PosCommand = z.infer<typeof posCommandSchema>;
 
@@ -101,4 +106,5 @@ export const POS_RPC: Record<PosCommand["command"], string> = {
   inventory_item_save: "inventory_item_save", recipe_set: "recipe_set", inventory_receive: "inventory_receive", inventory_waste: "inventory_waste",
   inventory_count: "inventory_count", inventory_overview: "inventory_overview",
   settlement_record: "pos_settlement_record", reconciliation: "pos_reconciliation",
+  clock: "pos_clock", clock_status: "pos_clock_status", time_adjust: "pos_time_adjust", timesheet: "pos_timesheet", loss_signals: "pos_loss_signals",
 };

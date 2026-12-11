@@ -1431,6 +1431,11 @@ export type Database = {
       recipe_set: { Args: { input: Json }; Returns: Json };
       pos_reconciliation: { Args: { input: Json }; Returns: Json };
       pos_settlement_record: { Args: { input: Json }; Returns: Json };
+      pos_clock: { Args: { input: Json }; Returns: Json };
+      pos_clock_status: { Args: { input: Json }; Returns: Json };
+      pos_loss_signals: { Args: { input: Json }; Returns: Json };
+      pos_time_adjust: { Args: { input: Json }; Returns: Json };
+      pos_timesheet: { Args: { input: Json }; Returns: Json };
       pos_audit_list: { Args: { input: Json }; Returns: Json };
       platform_plans_list: { Args: Record<never, never>; Returns: Json };
       platform_billing_overview: { Args: { input?: Json }; Returns: Json };
