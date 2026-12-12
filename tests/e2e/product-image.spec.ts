@@ -37,9 +37,9 @@ for (const width of widths)
       for (const r of rows) {
         await r.scrollIntoViewIfNeeded();
         const box = (await slot(r).boundingBox())!;
-        // Mismo tamaño con imagen o con marcador de posición: cuadrado de 72 px.
-        expect(Math.round(box.width)).toBe(72);
-        expect(Math.round(box.height)).toBe(72);
+        // Mismo tamaño con imagen o con marcador de posición: cuadrado de 80 px (5 rem).
+        expect(Math.round(box.width)).toBe(80);
+        expect(Math.round(box.height)).toBe(80);
         const radius = await slot(r).evaluate((el) =>
           parseFloat(getComputedStyle(el).borderTopLeftRadius),
         );
@@ -84,7 +84,7 @@ test("una imagen que no carga cae al marcador de posición sin dejar una caja ro
   await expect(r.locator(".photo-fallback")).toHaveCount(1);
   await expect(r.locator(".product-image")).toHaveCount(0);
   const box = (await slot(r).boundingBox())!;
-  expect([Math.round(box.width), Math.round(box.height)]).toEqual([72, 72]);
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([80, 80]);
 });
 
 test("un nombre largo no deforma ni desplaza la imagen", async ({ page }) => {
@@ -97,7 +97,7 @@ test("un nombre largo no deforma ni desplaza la imagen", async ({ page }) => {
     await long.scrollIntoViewIfNeeded();
     const box = (await slot(long).boundingBox())!;
     const rowBox = (await long.boundingBox())!;
-    expect([Math.round(box.width), Math.round(box.height)]).toEqual([72, 72]);
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([80, 80]);
     expect(box.x + box.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
   }
 });

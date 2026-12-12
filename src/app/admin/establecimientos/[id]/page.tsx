@@ -6,6 +6,8 @@ import { requirePlatformPage } from "@/lib/platform/page-guard";
 import { PlatformShell } from "@/features/platform/components/platform-shell";
 import { VenueActions, VenueEditor } from "@/features/platform/components/venue-panels";
 import { VenuePeople } from "@/features/platform/components/venue-people";
+import { VenuePosControl, type VenuePosSummary } from "@/features/pos/components/venue-pos-control";
+import type { PosBoard } from "@/features/pos/types";
 import { BackLink } from "@/features/platform/components/back-link";
 import { OP_LABELS, type VersionRow } from "@/features/platform/admin-types";
 import { VENUE_STATUS, formatCrc, formatDate, type MenuView, type OrgDetail, type OrgRow, type VenueDetail } from "@/features/platform/types";
@@ -14,7 +16,7 @@ import styles from "@/features/platform/components/platform.module.css";
 export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-const TABS = [["resumen", "Resumen"], ["personal", "Personal"], ["menu", "Menú"], ["qr", "QR"], ["historial", "Historial"]] as const;
+const TABS = [["resumen", "Resumen"], ["personal", "Personal"], ["menu", "Menú"], ["caja", "Caja"], ["qr", "QR"], ["historial", "Historial"]] as const;
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
@@ -40,6 +42,23 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         )
       : [];
   const versions = tab === "historial" ? ((await db.rpc("platform_versions_list", { input: { entity: "public.venues", entityId: id, limit: 15 } })).data as unknown as { items: VersionRow[] } | null)?.items ?? [] : [];
+  let posSummary: VenuePosSummary | null = null;
+  if (tab === "caja") {
+    const [board, fiscal, rules, floor] = await Promise.all([
+      db.rpc("pos_board", { input: { venueId: id } }), db.rpc("fiscal_settings_get", { input: { venueId: id } }),
+      db.rpc("pos_price_rules_list", { input: { venueId: id } }), db.rpc("pos_floor_get", { input: { venueId: id } }),
+    ]);
+    if (!board.error) {
+      const b = board.data as unknown as PosBoard;
+      const spots = ((floor.data ?? { spots: [] }) as unknown as { spots: { placed: boolean }[] }).spots;
+      posSummary = {
+        venueId: id, modules: b.modules, terminals: b.terminals.map((t) => ({ id: t.id, name: t.name, kind: t.kind, verification: t.verification })),
+        fiscalMode: ((fiscal.data ?? { mode: "off" }) as unknown as { mode: "off" | "external" | "onza" }).mode,
+        priceRules: ((rules.data ?? { rules: [] }) as unknown as { rules: { active: boolean; archived: boolean }[] }).rules.filter((r) => r.active && !r.archived).length,
+        floorPlaced: spots.filter((x) => x.placed).length, floorTotal: spots.length,
+      };
+    }
+  }
   const link = `${process.env.APP_ORIGIN ?? ""}${d.menu_link}`;
   const qr = tab === "qr" ? await QRCode.toDataURL(link, { width: 480, margin: 2, errorCorrectionLevel: "M" }) : "";
   const max = Math.max(1, ...d.activity_30d.map((a) => a.orders));
@@ -75,6 +94,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <VenueEditor venue={v} />
         </>
       )}
+      {tab === "caja" && (posSummary ? <VenuePosControl summary={posSummary} /> : <p className={styles.muted}>No se pudo leer la caja de este local.</p>)}
       {tab === "personal" && (
         <VenuePeople venue={{ id: v.id, name: v.name, organization_id: d.organization?.id ?? null, organization: d.organization?.name ?? null }} staff={d.staff} invitations={pending} orgs={orgs.map((o) => ({ id: o.id, name: o.name }))} />
       )}

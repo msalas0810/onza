@@ -19,7 +19,7 @@ export type SalesReport = {
 };
 export type AuditRow = { id: string; at: string; action: string; actorEmail: string | null; details: Record<string, unknown> };
 
-const MODULES: { id: string; label: string; ready: boolean }[] = [
+export const MODULES: { id: string; label: string; ready: boolean }[] = [
   { id: "pos", label: "Caja (Onza POS)", ready: true },
   { id: "tables", label: "Mesas y cuentas abiertas", ready: true },
   { id: "kds", label: "Pantalla de cocina y barra (KDS)", ready: true },
