@@ -12,6 +12,7 @@ async function login(page: Page, email: string) {
   await page.context().addCookies(cookies.map(({ name, value }) => ({ name, value, domain: "127.0.0.1", path: "/", sameSite: "Lax" as const })));
 }
 const note = (page: Page) => page.locator(".sx-note[data-tone=ok], .sx-note[data-tone=danger]");
+test.skip(!process.env.ONZA_APP, "Necesita el demo social: npm run demo:local -- --social y ONZA_APP (ver encabezado).");
 test.describe.configure({ mode: "serial" });
 
 test("Amigos: solicitud, aceptación, «Estoy acá» y regalo con la regla real de la base", async ({ browser }) => {

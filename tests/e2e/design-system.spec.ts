@@ -1,3 +1,4 @@
+import { loginCustomer } from "./helpers/customer";
 import { test, expect } from "@playwright/test";
 for (const width of [360, 390, 430, 768, 1280])
   for (const theme of ["light", "dark"] as const)
@@ -26,6 +27,7 @@ for (const width of [360, 390, 430, 768, 1280])
       });
     });
 test("tema y foco persistentes", async ({ page }) => {
+  await loginCustomer(page);
   await page.goto("/design-system");
   // El selector de tema vive en Cuenta (la antigua ruta /settings se retiró).
   await page.goto("/cuenta");
