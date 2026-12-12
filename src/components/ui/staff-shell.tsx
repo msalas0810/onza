@@ -29,7 +29,7 @@ export function StaffShell({
   /** La barra mueve «Salir» a sus Ajustes para que la cabecera quede compacta. */
   logout?: boolean;
   /** Pantallas operativas del local (barra, caja, cocina): muestra el cambio entre ellas. Cada página decide el acceso. */
-  section?: "barra" | "caja" | "kds";
+  section?: "barra" | "caja" | "mesas" | "kds";
   children: ReactNode;
 }) {
   return (
@@ -84,7 +84,7 @@ export function StaffShell({
       </header>
       {section && venue && (
         <nav className="chips staff-ops" aria-label="Pantallas del local">
-          {([["barra", "Barra", ""], ["caja", "Caja", "/caja"], ["kds", "Cocina", "/kds"]] as const).map(([id, label, path]) => (
+          {([["barra", "Barra", ""], ["caja", "Caja", "/caja"], ["mesas", "Mesas", "/mesas"], ["kds", "Cocina", "/kds"]] as const).map(([id, label, path]) => (
             <Link key={id} className="chip" href={`/staff/${venue.id}${path}`} aria-current={section === id ? "page" : undefined}>{label}</Link>
           ))}
         </nav>

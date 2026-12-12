@@ -40,7 +40,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/panel(\/(clientes|personal|menu|horarios|inventario|ventas|caja|insumos))?$/, cls: "company", gate: "member" },
   { pattern: /^\/api\/panel\/(data|commands|invitations\/accept-self)$/, cls: "company", gate: "member" },
   { pattern: new RegExp(`^/(admin|staff)/${UUID}(/qr)?$`), cls: "company", gate: "member" },
-  { pattern: new RegExp(`^/staff/${UUID}/(caja(/recibo/[^/]+)?|kds)$`), cls: "company", gate: "member", note: "Caja y cocina: la base decide el nivel (pos_level); el recibo valida el id y lo lee por RPC; el Mega Admin entra con su propia cuenta." },
+  { pattern: new RegExp(`^/staff/${UUID}/(caja(/recibo/[^/]+)?|kds|mesas)$`), cls: "company", gate: "member", note: "Caja, mesas y cocina: la base decide el nivel (pos_level); el recibo valida el id y lo lee por RPC; el Mega Admin entra con su propia cuenta." },
   { pattern: /^\/api\/pos\/commands$/, cls: "company", gate: "member", note: "Comandos de caja: cada función pos_* valida rol, local y montos." },
   { pattern: /^\/equipo(\/(locales|clave))$/, cls: "company", gate: "member" },
   { pattern: /^\/api\/(team|summary|export|waitlist|delivery|loyalty)$/, cls: "company", gate: "member" },

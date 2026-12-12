@@ -13,6 +13,8 @@ import { parseColones } from "../money";
 import { EMPTY_EXTRAS, LEVEL, METHOD_LABEL, type CatalogExtras, type PosBoard, type PosCheck, type SessionSummary } from "../types";
 import { ModifierSheet, type ModifierChoice } from "./modifier-sheet";
 import { ClockButton } from "./clock-button";
+import { PRINTER_KEY, kickDrawerIfGranted, readPrinter } from "../printing/transport";
+import { ThermalButtons } from "./thermal-buttons";
 import { FiscalCheckSheet } from "./fiscal-check-sheet";
 import { ApprovalSheet } from "./approval-sheet";
 import { PaySheet, type DraftTender } from "./pay-sheet";
@@ -122,7 +124,12 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
     } else setApprovalError(r.message);
   }
 
-  const paidBanner = (c: PosCheck) => setBanner({ tone: "success", text: c.status === "paid" ? `Cuenta #${c.number} pagada.` : `Pago parcial registrado. Saldo ${formatCrc(c.dueMinor)}.` });
+  const paidBanner = (c: PosCheck) => {
+    // Gaveta: solo si la caja cobró efectivo en esta cuenta y la persona ya autorizó la impresora en este navegador.
+    const cfg = readPrinter(window.localStorage.getItem(PRINTER_KEY) || "{}");
+    if (cfg.openDrawerOnCash && c.tenders.some((t) => t.method === "cash" && t.status === "captured")) void kickDrawerIfGranted(cfg.drawerPin, cfg.baudRate);
+    setBanner({ tone: "success", text: c.status === "paid" ? `Cuenta #${c.number} pagada.` : `Pago parcial registrado. Saldo ${formatCrc(c.dueMinor)}.` });
+  };
   async function quickCash() {
     if (!check || !session) return;
     const known = quickKey.current;
@@ -377,6 +384,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
               )}
               <div className={styles.actions}>
                 <Link className={buttonClass({ variant: "quiet", size: "sm" })} href={`/staff/${venueId}/caja/recibo/${check.id}`} target="_blank"><Printer size={16} aria-hidden="true" /> Recibo</Link>
+                <ThermalButtons check={check} venueName={board.venue.name} footer={board.settings.receipt_footer} stations={[...new Set(check.lines.filter((l) => l.status === "active").map((l) => l.station))]} />
                 {check.status === "paid" && canCash && board.modules.invoicing && <Button size="sm" variant="quiet" onClick={() => setDialog("fiscal")}>Comprobante</Button>}
                 <Button size="sm" variant="quiet" onClick={() => { setCheck(null); setSelected({}); }}>{open ? "Volver a las cuentas" : "Nueva venta"}</Button>
               </div>
