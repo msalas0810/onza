@@ -71,6 +71,7 @@ export const LATER_MIGRATIONS = [
   "202612110070_pos_reconciliation.sql",
   "202612110071_staff_time_and_signals.sql",
   "202612120072_pos_pricing.sql",
+  "202612120073_fiscal_core.sql",
 ];
 export async function database() {
   const db = new PGlite();
