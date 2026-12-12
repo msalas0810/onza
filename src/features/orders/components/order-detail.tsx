@@ -430,7 +430,7 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
             "solicitá ayuda presencial en la barra."}
         </p>
       </div>
-      <Sheet
+      <Sheet cancel="Cancelar"
         open={moving !== null}
         onOpenChange={(open) => !open && setMoving(null)}
         title="¿Dónde estás ahora?"

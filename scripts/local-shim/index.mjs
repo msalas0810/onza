@@ -78,6 +78,7 @@ const MIGRATIONS = [
 ];
 const TABLES = new Set([
   "venues",
+  "pos_terminals",
   "categories",
   "products",
   "memberships",

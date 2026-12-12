@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PanelOrg } from "../types";
+import { PanelMenu } from "./panel-menu";
 import styles from "./platform.module.css";
 
 const NAV = [
@@ -29,16 +30,19 @@ export function PanelShell({ active, orgs, org, venueId, children }: { active: P
     <div className={styles.shell}>
       <aside className={styles.side}>
         <h1>{org.name}</h1>
+        <PanelMenu>
         {org.status !== "active" && <p role="status" className={styles.badge} data-tone="warn">Empresa suspendida: solo lectura</p>}
         {orgs.length > 1 && (
           <nav aria-label="Empresas" className={styles.nav}>
             {orgs.map((o) => <Link key={o.organization_id} href={`/panel?empresa=${o.organization_id}`} aria-current={o.organization_id === org.organization_id ? "true" : undefined}>{o.name}</Link>)}
           </nav>
         )}
+        {org.venues.length > 1 && (
         <nav aria-label="Local" className={styles.nav}>
           <Link href={`/panel${active === "resumen" ? "" : NAV.find((n) => n.id === active)?.path.replace("/panel", "")}?${qs({ local: undefined })}`} aria-current={!venueId ? "true" : undefined}>Todos los locales</Link>
           {org.venues.map((v) => <Link key={v.id} href={`${NAV.find((n) => n.id === active)?.path}?${qs({ local: v.id })}`} aria-current={v.id === venueId ? "true" : undefined}>{v.name}</Link>)}
         </nav>
+        )}
         <nav aria-label="Panel de empresa" className={styles.nav}>
           {GROUPS.map((g) => {
             const items = NAV.filter((n) => n.group === g && can(n.id));
@@ -51,6 +55,7 @@ export function PanelShell({ active, orgs, org, venueId, children }: { active: P
             );
           })}
         </nav>
+        </PanelMenu>
       </aside>
       <main className={styles.main}>{children}</main>
     </div>

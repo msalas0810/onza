@@ -403,7 +403,7 @@ export function DeliveryAdmin({ venue, spots, map, availableProducts }: Props) {
           </>
         }
       />
-      <Sheet
+      <Sheet cancel="Cerrar"
         open={qrFor !== null}
         onOpenChange={(o) => !o && setQrFor(null)}
         title={qrFor === "venue" ? `QR de ${venue.name}` : qrFor ? `QR de ${qrFor.label}` : "QR"}

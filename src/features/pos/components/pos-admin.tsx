@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Notice, SelectField, TextField, Toggle } from "@/components/ui/primitives";
+import { Sheet } from "@/components/ui/sheet";
 import { formatCrc, formatDate, formatDateTimeSeconds } from "@/lib/format";
 import { posCommand } from "../client";
 import { parseColones } from "../money";
@@ -44,7 +45,12 @@ const ACTION_LABEL: Record<string, string> = {
 const WATCH = new Set(["pos.line_void", "pos.line_comp", "pos.check_discount", "pos.check_void", "pos.refund", "pos.tender_void", "pos.cash_out"]);
 
 /** Gestión de la caja del local para gerencia. Cada cambio pasa por la base (rol y local) y queda auditado. */
-export function PosAdmin({ board, sessions, report, audit, canManage }: { board: PosBoard; sessions: SessionRow[]; report: SalesReport | null; audit: AuditRow[]; canManage: boolean }) {
+export type RetiredTerminal = { id: string; name: string; kind: string };
+export type PosAdminView = "hoy" | "ajustes" | "revisar";
+const KINDS: [string, string][] = [["register", "Caja"], ["handheld", "Comandera móvil"], ["kds", "Pantalla de cocina/barra"], ["printer", "Impresora térmica"], ["drawer", "Gaveta"], ["scanner", "Lector de códigos"], ["payment_terminal", "Datáfono externo"], ["scale", "Balanza"], ["display", "Pantalla de cliente"], ["sensor", "Sensor"]];
+const KIND_LABEL = Object.fromEntries(KINDS);
+
+export function PosAdmin({ view, board, sessions, report, audit, retired, canManage }: { view: PosAdminView; board: PosBoard; sessions: SessionRow[]; report: SalesReport | null; audit: AuditRow[]; retired: RetiredTerminal[]; canManage: boolean }) {
   const router = useRouter();
   const v = board.venue.id;
   const [msg, setMsg] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
@@ -58,6 +64,12 @@ export function PosAdmin({ board, sessions, report, audit, canManage }: { board:
   const [cashOut, setCashOut] = useState(String(s.cash_out_without_approval_minor / 100));
   const [tol, setTol] = useState(String(s.close_difference_tolerance_minor / 100));
   const [footer, setFooter] = useState(s.receipt_footer);
+  const saved = { tax: String(s.tax_rate_bp / 100), svc: String(s.service_rate_bp / 100), disc: String(s.discount_without_approval_bp / 100), cashOut: String(s.cash_out_without_approval_minor / 100), tol: String(s.close_difference_tolerance_minor / 100), footer: s.receipt_footer };
+  const dirty = tax !== saved.tax || svc !== saved.svc || disc !== saved.disc || cashOut !== saved.cashOut || tol !== saved.tol || footer !== saved.footer;
+  function discard() { setTax(saved.tax); setSvc(saved.svc); setDisc(saved.disc); setCashOut(saved.cashOut); setTol(saved.tol); setFooter(saved.footer); setMsg(null); }
+  const [editing, setEditing] = useState<PosBoard["terminals"][number] | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editKind, setEditKind] = useState("register");
 
   async function run(body: Record<string, unknown>, ok: string) {
     setBusy(true);
@@ -74,6 +86,7 @@ export function PosAdmin({ board, sessions, report, audit, canManage }: { board:
     <div className={styles.stack}>
       {msg && <div aria-live="polite"><Notice tone={msg.tone} title={msg.tone === "success" ? "Listo" : "No se pudo"}>{msg.text}</Notice></div>}
 
+      {view === "ajustes" && (<>
       <h2>Módulos del local</h2>
       <p className={styles.muted}>Se activan por local. Los marcados «en preparación» todavía no están disponibles: activarlos no habilita nada.</p>
       <div className={styles.stack}>
@@ -93,11 +106,15 @@ export function PosAdmin({ board, sessions, report, audit, canManage }: { board:
         <TextField label="Pie del recibo" value={footer} maxLength={300} disabled={!canManage} onChange={(e) => setFooter(e.target.value)} />
       </div>
       {canManage && (
-        <p><Button loading={busy} onClick={() => {
-          const values = { taxRateBp: pct(tax), serviceRateBp: pct(svc), discountWithoutApprovalBp: pct(disc), cashOutWithoutApprovalMinor: parseColones(cashOut), closeDifferenceToleranceMinor: parseColones(tol) };
-          if (Object.values(values).some((x) => x === null)) return setMsg({ tone: "danger", text: "Revise los porcentajes y montos." });
-          return run({ command: "settings_save", venueId: v, ...values, receiptFooter: footer }, "Ajustes guardados.");
-        }}>Guardar ajustes</Button></p>
+        <div className="row wrap" role="group" aria-label="Guardar ajustes">
+          <Button loading={busy} disabled={!dirty} onClick={() => {
+            const values = { taxRateBp: pct(tax), serviceRateBp: pct(svc), discountWithoutApprovalBp: pct(disc), cashOutWithoutApprovalMinor: parseColones(cashOut), closeDifferenceToleranceMinor: parseColones(tol) };
+            if (Object.values(values).some((x) => x === null)) return setMsg({ tone: "danger", text: "Revise los porcentajes y montos." });
+            return run({ command: "settings_save", venueId: v, ...values, receiptFooter: footer }, "Ajustes guardados.");
+          }}>Guardar ajustes</Button>
+          <Button variant="secondary" disabled={!dirty || busy} onClick={discard}>Descartar cambios</Button>
+          <span className={styles.muted} role="status">{dirty ? "Hay cambios sin guardar." : "Sin cambios pendientes."}</span>
+        </div>
       )}
 
       <h2>Terminales y dispositivos</h2>
@@ -108,14 +125,14 @@ export function PosAdmin({ board, sessions, report, audit, canManage }: { board:
           <tbody>
             {board.terminals.map((t) => (
               <tr key={t.id}>
-                <td>{t.name}</td><td>{t.kind}</td>
+                <td>{t.name}</td><td>{KIND_LABEL[t.kind] ?? t.kind}</td>
                 <td>{canManage ? (
                   <select aria-label={`Compatibilidad de ${t.name}`} value={t.verification} onChange={(e) => run({ command: "terminal_save", venueId: v, id: t.id, verification: e.target.value }, "Terminal actualizada.")}>
                     <option value="theoretical">Teórica</option><option value="simulated">Simulada</option><option value="verified">Verificada</option>
                   </select>) : t.verification}</td>
                 <td>{t.lastSeenAt ? formatDate(t.lastSeenAt) : "—"}</td>
                 <td>{t.session ? `Abierto desde ${formatDate(t.session.openedAt)}` : "Cerrado"}</td>
-                {canManage && <td><Button size="sm" variant="quiet" disabled={!!t.session} onClick={() => run({ command: "terminal_save", venueId: v, id: t.id, status: "retired" }, "Terminal retirada.")}>Retirar</Button></td>}
+                {canManage && <td><Button size="sm" variant="secondary" onClick={() => { setEditing(t); setEditName(t.name); setEditKind(t.kind); }}>Editar</Button></td>}
               </tr>
             ))}
           </tbody>
@@ -125,14 +142,28 @@ export function PosAdmin({ board, sessions, report, audit, canManage }: { board:
         <div className={styles.copy}>
           <TextField label="Nueva terminal" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Caja 1, Barra VIP…" />
           <SelectField label="Tipo" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="register">Caja</option><option value="handheld">Comandera móvil</option><option value="kds">Pantalla de cocina/barra</option>
-            <option value="printer">Impresora térmica</option><option value="drawer">Gaveta</option><option value="scanner">Lector de códigos</option>
-            <option value="payment_terminal">Datáfono externo</option><option value="scale">Balanza</option><option value="display">Pantalla de cliente</option><option value="sensor">Sensor</option>
+            {KINDS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </SelectField>
           <Button loading={busy} disabled={!name.trim()} onClick={() => run({ command: "terminal_save", venueId: v, name: name.trim(), kind }, "Terminal creada.").then(() => setName(""))}>Crear</Button>
         </div>
       )}
+      {canManage && retired.length > 0 && (
+        <>
+          <h3>Terminales retiradas</h3>
+          <p className={styles.muted}>Salen del uso diario, pero su historial se conserva. Restaure una para volver a usarla.</p>
+          <ul>
+            {retired.map((t) => (
+              <li key={t.id}>{t.name} · {KIND_LABEL[t.kind] ?? t.kind}{" "}
+                <Button size="sm" variant="secondary" disabled={busy} onClick={() => run({ command: "terminal_save", venueId: v, id: t.id, status: "active" }, `«${t.name}» restaurada.`)}>Restaurar</Button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
+      </>)}
+
+      {view === "hoy" && (<>
       <h2>Turnos recientes</h2>
       <div className={styles.scroll}>
         <table className={styles.table}>
@@ -173,7 +204,9 @@ export function PosAdmin({ board, sessions, report, audit, canManage }: { board:
         </>
       )}
 
-      {audit.length > 0 && (
+      </>)}
+
+      {view === "revisar" && (
         <>
           <h2>Para revisar</h2>
           <p className={styles.muted}>Anulaciones, cortesías, descuentos, devoluciones y retiros. Son señales para conversar con el equipo, no conclusiones: cada una tiene motivo y quién la autorizó.</p>
@@ -191,8 +224,26 @@ export function PosAdmin({ board, sessions, report, audit, canManage }: { board:
               </tbody>
             </table>
           </div>
+          {audit.length === 0 && <p className={styles.muted}>Todavía no hay acciones que revisar.</p>}
         </>
       )}
+
+      <Sheet open={!!editing} onOpenChange={(o) => !o && setEditing(null)} title={editing ? `Editar ${editing.name}` : "Editar terminal"} description="El nombre y el tipo se pueden cambiar cuando quiera; el historial de turnos se conserva."
+        cancel="Cancelar"
+        actions={<Button block loading={busy} disabled={!editing || !editName.trim() || (editing.name === editName.trim() && editKind === editing.kind)}
+          onClick={async () => { if (!editing) return; await run({ command: "terminal_save", venueId: v, id: editing.id, name: editName.trim(), kind: editKind }, "Terminal actualizada."); setEditing(null); }}>Guardar cambios</Button>}>
+        <div className="stack">
+          <TextField label="Nombre" value={editName} maxLength={40} onChange={(e) => setEditName(e.target.value)} />
+          <SelectField label="Tipo" value={editKind} onChange={(e) => setEditKind(e.target.value)}>
+            {KINDS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </SelectField>
+          {editing && (
+            <Button variant="secondary" block disabled={busy || !!editing.session} onClick={async () => { await run({ command: "terminal_save", venueId: v, id: editing.id, status: "retired" }, `«${editing.name}» se retiró. Puede restaurarla desde «Terminales retiradas».`); setEditing(null); }}>
+              {editing.session ? "Cierre el turno para retirarla" : "Retirar terminal"}
+            </Button>
+          )}
+        </div>
+      </Sheet>
     </div>
   );
 }

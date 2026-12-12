@@ -91,7 +91,7 @@ export function SoldOutSheet({
   };
 
   return (
-    <Sheet
+    <Sheet cancel="Cerrar"
       open={open}
       onOpenChange={onOpenChange}
       title="Agotados"

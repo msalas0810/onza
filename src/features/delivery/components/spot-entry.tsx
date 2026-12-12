@@ -101,7 +101,7 @@ export function SpotEntry({
               : `Elegir ${noun.toLowerCase()}`}
         </Button>
       </div>
-      <Sheet
+      <Sheet cancel="Cancelar"
         open={open}
         onOpenChange={setOpen}
         title="¿Dónde estás?"

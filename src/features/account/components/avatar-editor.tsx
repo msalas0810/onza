@@ -134,7 +134,7 @@ export function AvatarEditor({ name, path }: { name: string; path: string | null
           <Camera size={14} />
         </span>
       </button>
-      <Sheet
+      <Sheet cancel="Cancelar"
         open={open}
         onOpenChange={(value) => {
           setOpen(value);

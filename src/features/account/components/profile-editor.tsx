@@ -66,7 +66,7 @@ export function ProfileEditor({
         <Pencil size={16} aria-hidden="true" />
         Editar perfil
       </Button>
-      <Sheet
+      <Sheet cancel="Cancelar"
         open={open}
         onOpenChange={reset}
         title="Editar perfil"

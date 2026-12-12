@@ -275,7 +275,7 @@ export function AdminSummary({
           </details>
         </div>
       </Sheet>
-      <Sheet open={products} onOpenChange={setProducts} title="Productos entregados" description={periodLabel(period)}>
+      <Sheet cancel="Cerrar" open={products} onOpenChange={setProducts} title="Productos entregados" description={periodLabel(period)}>
         <div className="table-scroll">
           <table>
             <thead>

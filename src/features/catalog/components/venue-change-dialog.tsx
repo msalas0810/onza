@@ -14,7 +14,7 @@ export default function VenueChangeDialog({
   onReplace: () => void;
 }) {
   return (
-    <Sheet
+    <Sheet cancel="Cancelar"
       open
       onOpenChange={onOpenChange}
       title="¿Empezar un carrito nuevo?"

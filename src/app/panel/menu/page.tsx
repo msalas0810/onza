@@ -3,6 +3,7 @@ import { staffHome } from "@/features/team/server/staff-home";
 import { ButtonLink } from "@/components/ui/primitives";
 import { loadPanel } from "@/lib/platform/panel-session";
 import { PanelShell } from "@/features/platform/components/panel-shell";
+import { VenuePicker } from "@/features/platform/components/venue-picker";
 import { formatCrc, type MenuView } from "@/features/platform/types";
 import styles from "@/features/platform/components/platform.module.css";
 
@@ -14,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   // Personal de un local sin empresa: no hay nada que mostrar acá, va a su espacio en vez de una pantalla en blanco.
   if (!org) redirect(await staffHome(undefined, "admin"));
   if (!venue)
-    return <PanelShell active="menu" orgs={orgs} org={org}><h1>Menú</h1><p>Elija un local en la barra lateral para ver su menú.</p></PanelShell>;
+    return <PanelShell active="menu" orgs={orgs} org={org}><h1>Menú</h1><VenuePicker org={org} path="/panel/menu" what="ver su menú" /></PanelShell>;
   const { data, error } = await db.rpc("org_menu", { p_venue: venue.id });
   if (error) throw new Error(error.message);
   const menu = data as unknown as MenuView;

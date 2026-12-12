@@ -43,12 +43,25 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <div className={styles.card}><span className={styles.muted}>Ventas entregadas</span><strong>{formatCrc(s.total_minor)}</strong></div>
         <div className={styles.card}><span className={styles.muted}>Locales</span><strong>{s.venues}</strong></div>
       </div>
-      <h2>Pedidos por día</h2>
-      <div className={styles.bars} role="img" aria-label={`Pedidos por día, máximo ${max}`}>
-        {s.by_day.map((d) => <span key={d.day} title={`${d.day}: ${d.orders}`} style={{ height: `${Math.max(3, (d.orders / max) * 100)}%` }} />)}
-      </div>
-      <h2>Por estado</h2>
-      <ul>{Object.entries(s.by_status).map(([k, n]) => <li key={k}>{STATUS_LABELS[k] ?? k}: {n}</li>)}</ul>
+      {s.orders === 0 ? (
+        <section className={styles.card} aria-label="Sin pedidos">
+          <strong>Sin pedidos en este período</strong>
+          <p className={styles.muted}>Cuando el local reciba pedidos, aquí verá el movimiento por día y por estado.</p>
+          <p>
+            {days < 30 && <ButtonLink variant="secondary" href={`/panel?${base}&dias=30`}>Ver últimos 30 días</ButtonLink>}{" "}
+            <ButtonLink variant="secondary" href={`/panel/caja?${base}`}>Ir a Caja y turnos</ButtonLink>
+          </p>
+        </section>
+      ) : (
+        <>
+          <h2>Pedidos por día</h2>
+          <div className={styles.bars} role="img" aria-label={`Pedidos por día, máximo ${max}`}>
+            {s.by_day.map((d) => <span key={d.day} title={`${d.day}: ${d.orders}`} style={{ height: `${Math.max(3, (d.orders / max) * 100)}%` }} />)}
+          </div>
+          <h2>Por estado</h2>
+          <ul>{Object.entries(s.by_status).map(([k, n]) => <li key={k}>{STATUS_LABELS[k] ?? k}: {n}</li>)}</ul>
+        </>
+      )}
       {venue && ["owner", "admin", "venue_manager", "ops_manager", "cashier", "kitchen", "staff"].includes(org.role) && (
         <p><ButtonLink variant="secondary" href={`/admin/${venue.id}`}>Abrir la operación del local</ButtonLink></p>
       )}

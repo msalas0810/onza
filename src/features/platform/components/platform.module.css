@@ -95,6 +95,8 @@
 .kpi a:hover strong { text-decoration: underline; }
 .check { width: 24px; height: 24px; margin: 10px; }
 
+.navWrap { display: contents; }
+@media (max-width: 860px) { .navWrap { display: none; width: 100%; flex-direction: column; gap: var(--onza-space-12); } .navWrap[data-open] { display: flex; } .navWrap .nav { display: flex; } }
 .iconBtn.menuBtn { display: none; }
 @media (max-width: 860px) { .iconBtn.menuBtn { display: inline-flex; } }
 

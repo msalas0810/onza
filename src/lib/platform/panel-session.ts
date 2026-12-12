@@ -14,6 +14,7 @@ export async function loadPanel(path: string, params: { empresa?: string; local?
   if (mine.error) throw new Error(mine.error.message);
   const orgs = (mine.data ?? []) as unknown as PanelOrg[];
   const org = orgs.find((o) => o.organization_id === params.empresa) ?? orgs[0] ?? null;
-  const venue = org?.venues.find((v) => v.id === params.local) ?? null;
+  // Con un solo local no hay nada que elegir: queda seleccionado.
+  const venue = org?.venues.find((v) => v.id === params.local) ?? (org?.venues.length === 1 ? org.venues[0] : null);
   return { db, orgs, org, venue, email: data.user.email ?? "" };
 }

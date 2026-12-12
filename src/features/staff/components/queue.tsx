@@ -816,7 +816,7 @@ export function StaffQueue({
           Validar retiro
         </Button>
       </div>
-      <Sheet
+      <Sheet cancel="Cancelar"
         open={pickup}
         onOpenChange={(open) => (open ? setPickup(true) : closePickup())}
         title={resumeOrderId ? "Retomar entrega" : "Validar retiro"}
