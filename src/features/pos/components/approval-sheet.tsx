@@ -38,6 +38,7 @@ export function ApprovalSheet({
       }}
       title="Autorización de gerencia"
       description={action}
+      cancel="Cancelar"
       actions={
         <Button
           block

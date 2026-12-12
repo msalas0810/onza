@@ -49,22 +49,38 @@ export function PaySheet({
   const change = method === "cash" && tenderedMinor !== null && amountMinor !== null ? changeFor(tenderedMinor, amountMinor, tipMinor ?? 0) : null;
   const shares = useMemo(() => (check.dueMinor > 0 ? splitEvenColones(check.dueMinor, parts) : []), [check.dueMinor, parts]);
 
-  function addTender() {
+  /** Valida el formulario y devuelve el medio listo, o deja el motivo en pantalla. */
+  function draftTender(): DraftTender | null {
+    const fail = (message: string) => {
+      setLocalError(message);
+      return null;
+    };
     setLocalError(null);
-    if (amountMinor === null || amountMinor <= 0) return setLocalError("Escribí un monto válido.");
-    if (amountMinor > left) return setLocalError("El monto supera lo que falta por cobrar.");
-    if (tipMinor === null) return setLocalError("La propina no es un monto válido.");
-    if (NEEDS_REF.includes(method) && reference.trim() === "") return setLocalError("Anotá la referencia del comprobante.");
-    if (method === "cash" && tenderedMinor !== null && change === null) return setLocalError("Lo entregado no alcanza.");
+    if (amountMinor === null || amountMinor <= 0) return fail("Escribí un monto válido.");
+    if (amountMinor > left) return fail("El monto supera lo que falta por cobrar.");
+    if (tipMinor === null) return fail("La propina no es un monto válido.");
+    if (NEEDS_REF.includes(method) && reference.trim() === "") return fail("Anotá la referencia del comprobante.");
+    if (method === "cash" && tenderedMinor !== null && change === null) return fail("Lo entregado no alcanza.");
     const t: DraftTender = { method, amountMinor };
     if (tipMinor) t.tipMinor = tipMinor;
     if (method === "cash" && tenderedMinor !== null) t.tenderedMinor = tenderedMinor;
     if (reference.trim()) t.reference = reference.trim();
+    return t;
+  }
+  function addTender() {
+    const t = draftTender();
+    if (!t) return;
     setPending((p) => [...p, t]);
     setAmount("");
     setTip("");
     setTendered("");
     setReference("");
+  }
+  /** Un solo medio (lo habitual): el botón principal lo valida y registra sin pasar por «Agregar». */
+  function submit() {
+    if (pending.length > 0) return onPay(pending);
+    const t = draftTender();
+    if (t) onPay([t]);
   }
 
   const reset = () => {
@@ -87,9 +103,10 @@ export function PaySheet({
       }}
       title={`Cobrar cuenta ${check.number}`}
       description={`Saldo ${formatCrc(check.dueMinor)}${check.paidMinor ? ` · ya pagado ${formatCrc(check.paidMinor)}` : ""}`}
+      cancel="Cancelar"
       actions={
-        <Button block loading={busy} disabled={pending.length === 0} onClick={() => onPay(pending)}>
-          {pending.length === 0 ? "Agregá un medio de pago" : `Registrar ${formatCrc(planned)}${planned < check.dueMinor ? " (parcial)" : ""}`}
+        <Button block loading={busy} disabled={pending.length === 0 && left <= 0} onClick={submit}>
+          {pending.length === 0 ? `Cobrar ${formatCrc(amountMinor ?? left)} · ${METHOD_LABEL[method]}` : `Registrar ${formatCrc(planned)}${planned < check.dueMinor ? " (parcial)" : ""}`}
         </Button>
       }
     >
@@ -134,7 +151,7 @@ export function PaySheet({
             hint="Nunca escribas el número de la tarjeta."
           />
         )}
-        <Button variant="secondary" onClick={addTender} disabled={left <= 0}>Agregar {METHOD_LABEL[method].toLowerCase()}</Button>
+        <Button variant="secondary" onClick={addTender} disabled={left <= 0}>Agregar {METHOD_LABEL[method].toLowerCase()} y sumar otro medio</Button>
         {pending.length > 0 && (
           <ul className={styles.pending} aria-label="Medios por registrar">
             {pending.map((t, i) => (

@@ -41,14 +41,14 @@ test("caja: turno, mesa, cocina y cobro mixto", async ({ page }) => {
   await page.getByRole("button", { name: /^Enviar/ }).click();
   await expect(page.getByText("· enviada").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Cobrar", exact: true }).click();
+  await page.getByRole("button", { name: "Más medios de pago" }).click();
   await page.getByRole("button", { name: "SINPE Móvil" }).click();
   await page.getByLabel("Monto (₡)").fill("1000");
   await page.getByLabel("Referencia del comprobante").fill("SINPE 123456");
-  await page.getByRole("button", { name: /Agregar sinpe/i }).click();
+  await page.getByRole("button", { name: /Agregar sinpe .* otro medio/i }).click();
   await page.getByRole("button", { name: "Efectivo", exact: true }).click();
   await page.getByLabel("Entrega el cliente (₡)").fill("20000");
-  await page.getByRole("button", { name: /Agregar efectivo/i }).click();
+  await page.getByRole("button", { name: /Agregar efectivo .* otro medio/i }).click();
   // Ningún campo de tarjeta: el datáfono es externo.
   expect(await page.locator('input[autocomplete="cc-number"]').count()).toBe(0);
   await page.locator('[role="dialog"] button').filter({ hasText: /^Registrar/ }).last().click();

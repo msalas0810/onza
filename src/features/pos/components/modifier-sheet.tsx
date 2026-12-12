@@ -55,6 +55,7 @@ export function ModifierSheet({
       onOpenChange={(next) => { if (!next) { reset(); onClose(); } }}
       title={product ? `Agregar ${product.name}` : "Agregar"}
       description={product ? `${formatCrc(product.priceMinor + delta)} por unidad` : undefined}
+      cancel="Cancelar"
       actions={
         <Button block loading={busy} onClick={() => { setTried(true); if (!valid) return; onConfirm({ modifierIds: picked, note: note.trim() || undefined }); reset(); }}>
           Agregar a la cuenta

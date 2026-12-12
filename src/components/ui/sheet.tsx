@@ -11,6 +11,7 @@ export function Sheet({
   description,
   children,
   actions,
+  cancel,
   dismissible = true,
 }: {
   open: boolean;
@@ -19,6 +20,8 @@ export function Sheet({
   description?: ReactNode;
   children?: ReactNode;
   actions?: ReactNode;
+  /** Texto del botón que abandona la operación sin guardar («Cancelar»). Va siempre debajo de la acción principal. */
+  cancel?: string;
   /** Falso para la sesión vencida: no se cierra con Escape ni tocando fuera. */
   dismissible?: boolean;
 }) {
@@ -75,7 +78,16 @@ export function Sheet({
             )}
           </div>
           {children}
-          {actions && <div className="actions">{actions}</div>}
+          {(actions || cancel) && (
+            <div className="actions">
+              {actions}
+              {cancel && dismissible && (
+                <Dialog.Close asChild>
+                  <button type="button" className="btn quiet block">{cancel}</button>
+                </Dialog.Close>
+              )}
+            </div>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

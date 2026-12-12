@@ -54,6 +54,8 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
   }, [storedFav]);
   // Clave de cobro estable mientras la hoja está abierta: un doble toque o un reintento tras un corte no cobra dos veces.
   const payKey = useRef(newKey("pay"));
+  // Cobro de un toque (efectivo exacto): su propia clave por cuenta y saldo, para que un reintento tras un corte no cobre dos veces.
+  const quickKey = useRef<{ id: string; due: number; key: string } | null>(null);
   const [refundTender, setRefundTender] = useState<string | null>(null);
 
   const terminal = board.terminals.find((t) => t.id === terminalId) ?? null;
@@ -107,6 +109,19 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
       setApproval(null);
       setApprovalError(null);
     } else setApprovalError(r.message);
+  }
+
+  const paidBanner = (c: PosCheck) => setBanner({ tone: "success", text: c.status === "paid" ? `Cuenta #${c.number} pagada.` : `Pago parcial registrado. Saldo ${formatCrc(c.dueMinor)}.` });
+  async function quickCash() {
+    if (!check || !session) return;
+    const known = quickKey.current;
+    const q = known && known.id === check.id && known.due === check.dueMinor ? known : { id: check.id, due: check.dueMinor, key: newKey("pay") };
+    quickKey.current = q;
+    await run<{ check: PosCheck }>({ command: "check_pay", checkId: check.id, sessionId: session.id, tenders: [{ method: "cash", amountMinor: check.dueMinor }], idempotencyKey: q.key }, "Cobrar", (r) => {
+      quickKey.current = null;
+      asCheck(r.check);
+      paidBanner(r.check);
+    });
   }
 
   const asCheck = (result: unknown) => {
@@ -335,7 +350,12 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
               {open && (
                 <div className={styles.actions}>
                   <Button variant="secondary" disabled={!unsent} onClick={() => run({ command: "check_send", checkId: check.id }, "Enviar", (r) => asCheck((r as { check: PosCheck }).check))}><Send size={16} aria-hidden="true" /> Enviar {unsent ? `(${unsent})` : ""}</Button>
-                  <Button disabled={!session || check.dueMinor <= 0} onClick={() => { setError(null); setDialog("pay"); }}>{session ? "Cobrar" : "Abrí turno para cobrar"}</Button>
+                  {session ? (
+                    <>
+                      <Button disabled={check.dueMinor <= 0 || busy} onClick={quickCash}>Cobrar {formatCrc(check.dueMinor)} · efectivo exacto</Button>
+                      <Button variant="secondary" disabled={check.dueMinor <= 0} onClick={() => { setError(null); setDialog("pay"); }}>Más medios de pago</Button>
+                    </>
+                  ) : <Button disabled>Abrí turno para cobrar</Button>}
                   <Button variant="secondary" size="sm" onClick={() => setDialog("discount")}>Descuento</Button>
                   {check.serviceRateBp > 0 && <Button variant="secondary" size="sm" onClick={() => run({ command: "check_service", checkId: check.id, waived: !check.serviceWaived }, check.serviceWaived ? "Cobrar servicio" : "Quitar servicio", asCheck)}>{check.serviceWaived ? "Cobrar servicio" : "Quitar servicio"}</Button>}
                   <Button variant="secondary" size="sm" disabled={Object.keys(selected).length === 0} onClick={() => setDialog("move")}>Mover a otra cuenta</Button>
@@ -345,7 +365,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
               )}
               <div className={styles.actions}>
                 <Link className={buttonClass({ variant: "quiet", size: "sm" })} href={`/staff/${venueId}/caja/recibo/${check.id}`} target="_blank"><Printer size={16} aria-hidden="true" /> Recibo</Link>
-                {!open && <Button size="sm" variant="quiet" onClick={() => setCheck(null)}>Nueva venta</Button>}
+                <Button size="sm" variant="quiet" onClick={() => { setCheck(null); setSelected({}); }}>{open ? "Volver a las cuentas" : "Nueva venta"}</Button>
               </div>
             </>
           )}
@@ -361,16 +381,16 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
         onMove={(kind, amountMinor, reason) => run({ command: "cash_move", sessionId: session.id, kind, amountMinor, reason }, kind === "cash_out" ? "Retiro de efectivo" : "Ingreso de efectivo", () => { setDialog(null); setBanner({ tone: "success", text: "Movimiento registrado." }); void refreshBoard(); })} />}
       {session && <CloseSessionSheet open={dialog === "close"} expectedMinor={session.expectedCashMinor} tolerance={board.settings.close_difference_tolerance_minor} busy={busy} error={error} onClose={() => setDialog(null)}
         onCloseSession={(counted, denominations, note) => run<SessionSummary>({ command: "session_close", sessionId: session.id, countedCashMinor: counted, denominations, note: note || undefined }, "Cerrar turno con diferencia", (r) => { setReport(r); setDialog("report"); void refreshBoard(); })} />}
-      <Sheet open={dialog === "report" && !!report} onOpenChange={(n) => !n && setDialog(null)} title={report?.status === "closed" ? "Cierre de turno (Z)" : "Informe del turno (X)"}
+      <Sheet open={dialog === "report" && !!report} onOpenChange={(n) => !n && setDialog(null)} cancel="Cerrar" title={report?.status === "closed" ? "Cierre de turno (Z)" : "Informe del turno (X)"}
         actions={<Button block variant="secondary" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> Imprimir</Button>}>
         {report && <SessionReport report={report} />}
       </Sheet>
       {check && <PaySheet open={dialog === "pay"} check={check} busy={busy} error={error} onClose={() => setDialog(null)}
         onPay={(tenders: DraftTender[]) => session && run<{ check: PosCheck }>({ command: "check_pay", checkId: check.id, sessionId: session.id, tenders, idempotencyKey: payKey.current }, "Cobrar",
-          (r) => { payKey.current = newKey("pay"); setDialog(null); asCheck(r.check); setBanner({ tone: "success", text: r.check.status === "paid" ? `Cuenta #${r.check.number} pagada.` : `Pago parcial registrado. Saldo ${formatCrc(r.check.dueMinor)}.` }); })} />}
+          (r) => { payKey.current = newKey("pay"); setDialog(null); asCheck(r.check); paidBanner(r.check); })} />}
       <DiscountSheet open={dialog === "discount"} onClose={() => setDialog(null)} busy={busy} error={error}
         onApply={(kind, value, reason) => check && run({ command: "check_discount", checkId: check.id, kind, value, reason }, "Descuento mayor al permitido", (r) => { setDialog(null); asCheck(r); })} />
-      <Sheet open={dialog === "move"} onOpenChange={(n) => !n && setDialog(null)} title="Mover productos" description="Pasan a una cuenta nueva o a otra cuenta abierta (dividir o transferir).">
+      <Sheet open={dialog === "move"} onOpenChange={(n) => !n && setDialog(null)} cancel="Cancelar" title="Mover productos" description="Pasan a una cuenta nueva o a otra cuenta abierta (dividir o transferir).">
         <div className="stack">
           <Button onClick={() => check && run<{ from: PosCheck; to: PosCheck }>({ command: "check_move_lines", fromCheckId: check.id, lines: Object.entries(selected).map(([lineId, quantity]) => ({ lineId, quantity })), idempotencyKey: newKey("mv") }, "Mover", (r) => { setSelected({}); setDialog(null); asCheck(r.to); })}>A una cuenta nueva</Button>
           {board.openChecks.filter((c) => c.id !== check?.id).map((c) => (
@@ -380,7 +400,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
           ))}
         </div>
       </Sheet>
-      <Sheet open={dialog === "merge"} onOpenChange={(n) => !n && setDialog(null)} title="Unir cuentas" description="Todos los productos de esta cuenta pasan a la elegida. Esta cuenta no debe tener cobros.">
+      <Sheet open={dialog === "merge"} onOpenChange={(n) => !n && setDialog(null)} cancel="Cancelar" title="Unir cuentas" description="Todos los productos de esta cuenta pasan a la elegida. Esta cuenta no debe tener cobros.">
         <div className="stack">
           {board.openChecks.filter((c) => c.id !== check?.id).map((c) => (
             <Button key={c.id} variant="secondary" onClick={() => check && run({ command: "check_merge", fromCheckId: check.id, toCheckId: c.id }, "Unir", (r) => { setDialog(null); asCheck(r); })}>
@@ -406,7 +426,7 @@ function DiscountSheet({ open, busy, error, onClose, onApply }: { open: boolean;
   const [reason, setReason] = useState("");
   const parsed = kind === "percent" ? (/^\d{1,3}(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : null) : parseColones(value);
   return (
-    <Sheet open={open} onOpenChange={(n) => !n && onClose()} title="Descuento de la cuenta" description="Por encima del tope del local necesita autorización de gerencia."
+    <Sheet open={open} onOpenChange={(n) => !n && onClose()} cancel="Cancelar" title="Descuento de la cuenta" description="Por encima del tope del local necesita autorización de gerencia."
       actions={<div className="stack" style={{ width: "100%" }}>
         <Button block loading={busy} disabled={!parsed || parsed <= 0 || (kind === "percent" && parsed > 10000) || reason.trim().length < 2} onClick={() => parsed && onApply(kind, parsed, reason.trim())}>Aplicar</Button>
         <Button block variant="quiet" onClick={() => onApply(null, undefined, undefined)}>Quitar descuento</Button>
@@ -427,7 +447,7 @@ function DiscountSheet({ open, busy, error, onClose, onApply }: { open: boolean;
 function ReasonSheet({ open, title, label, busy, error, onClose, onSubmit }: { open: boolean; title: string; label: string; busy: boolean; error: string | null; onClose: () => void; onSubmit: (reason: string) => void }) {
   const [reason, setReason] = useState("");
   return (
-    <Sheet open={open} onOpenChange={(n) => { if (!n) { setReason(""); onClose(); } }} title={title}
+    <Sheet open={open} onOpenChange={(n) => { if (!n) { setReason(""); onClose(); } }} cancel="Cancelar" title={title}
       actions={<Button block loading={busy} disabled={reason.trim().length < 2} onClick={() => { onSubmit(reason.trim()); setReason(""); }}>Confirmar</Button>}>
       <div className="stack">
         {error && <Notice tone="danger" title="No se pudo">{error}</Notice>}
@@ -440,7 +460,7 @@ function ReasonSheet({ open, title, label, busy, error, onClose, onSubmit }: { o
 function NameSheet({ open, onClose, onOpen }: { open: boolean; onClose: () => void; onOpen: (name: string) => void }) {
   const [name, setName] = useState("");
   return (
-    <Sheet open={open} onOpenChange={(n) => !n && onClose()} title="Cuenta con nombre" description="Para una pestaña que se paga al final (incluye servicio)."
+    <Sheet open={open} onOpenChange={(n) => !n && onClose()} cancel="Cancelar" title="Cuenta con nombre" description="Para una pestaña que se paga al final (incluye servicio)."
       actions={<Button block disabled={name.trim().length < 1} onClick={() => { onOpen(name.trim()); setName(""); }}>Abrir cuenta</Button>}>
       <TextField label="Nombre" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoFocus />
     </Sheet>
@@ -452,7 +472,7 @@ function RefundSheet({ open, busy, error, onClose, onRefund }: { open: boolean; 
   const [reason, setReason] = useState("");
   const minor = parseColones(value);
   return (
-    <Sheet open={open} onOpenChange={(n) => !n && onClose()} title="Devolución" description="Se devuelve por el mismo medio del cobro. Necesita autorización de gerencia."
+    <Sheet open={open} onOpenChange={(n) => !n && onClose()} cancel="Cancelar" title="Devolución" description="Se devuelve por el mismo medio del cobro. Necesita autorización de gerencia."
       actions={<Button block loading={busy} disabled={!minor || reason.trim().length < 3} onClick={() => minor && onRefund(minor, reason.trim())}>Registrar devolución</Button>}>
       <div className="stack">
         {error && <Notice tone="danger" title="No se registró">{error}</Notice>}
@@ -467,7 +487,7 @@ function PinSheet({ open, busy, error, onClose, onSave }: { open: boolean; busy:
   const [pin, setPin] = useState("");
   const [again, setAgain] = useState("");
   return (
-    <Sheet open={open} onOpenChange={(n) => !n && onClose()} title="Mi PIN de autorización" description="Sirve para autorizar en una caja compartida. No lo compartas."
+    <Sheet open={open} onOpenChange={(n) => !n && onClose()} cancel="Cancelar" title="Mi PIN de autorización" description="Sirve para autorizar en una caja compartida. No lo compartas."
       actions={<Button block loading={busy} disabled={!/^\d{4,8}$/.test(pin) || pin !== again} onClick={() => onSave(pin)}>Guardar PIN</Button>}>
       <div className="stack">
         {error && <Notice tone="danger" title="No se guardó">{error}</Notice>}

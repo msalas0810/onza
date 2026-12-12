@@ -14,6 +14,7 @@ export function OpenSessionSheet({ open, terminal, busy, error, onClose, onOpen 
   const minor = value.trim() === "" ? 0 : parseColones(value);
   return (
     <Sheet open={open} onOpenChange={(n) => !n && onClose()} title={`Abrir turno · ${terminal}`} description="Contá el fondo de la gaveta antes de empezar."
+      cancel="Cancelar"
       actions={<Button block loading={busy} disabled={minor === null} onClick={() => minor !== null && onOpen(minor)}>Abrir turno con {formatCrc(minor ?? 0)}</Button>}>
       <div className="stack">
         {error && <Notice tone="danger" title="No se abrió">{error}</Notice>}
@@ -32,6 +33,7 @@ export function CashMoveSheet({ open, busy, error, onClose, onMove }: {
   const minor = parseColones(value);
   return (
     <Sheet open={open} onOpenChange={(n) => !n && onClose()} title="Movimiento de efectivo" description="Cada ingreso o retiro queda registrado con tu nombre y el motivo."
+      cancel="Cancelar"
       actions={<Button block loading={busy} disabled={!minor || reason.trim().length < 2} onClick={() => minor && onMove(kind, minor, reason.trim())}>Registrar</Button>}>
       <div className="stack">
         {error && <Notice tone="danger" title="No se registró">{error}</Notice>}
@@ -54,6 +56,7 @@ export function CloseSessionSheet({ open, expectedMinor, tolerance, busy, error,
   const bigDiff = diff !== null && Math.abs(diff) > tolerance;
   return (
     <Sheet open={open} onOpenChange={(n) => !n && onClose()} title="Cerrar turno (arqueo)" description="Contá la gaveta por denominación. El sistema compara con el efectivo esperado."
+      cancel="Cancelar"
       actions={<Button block loading={busy} disabled={bigDiff && note.trim().length < 3} onClick={() => onCloseSession(counted, Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0).map(([d, n]) => [d, n])), note.trim())}>Cerrar turno con {formatCrc(counted)}</Button>}>
       <div className="stack">
         {error && <Notice tone="danger" title="No se cerró">{error}</Notice>}
