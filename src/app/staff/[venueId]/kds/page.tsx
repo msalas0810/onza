@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
     );
   const context = await loadStaffContext(venueId);
   const board = <KdsBoard initial={data as unknown as Board} />;
-  if (!context.ok) return <main>{board}</main>;
+  if (!context.ok) return <div>{board}</div>;
   return (
     <StaffShell venue={context.venue} person={context.person} canSwitch={context.venueCount > 1} logout={false} section="kds">
       {board}

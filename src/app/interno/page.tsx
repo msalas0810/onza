@@ -13,11 +13,11 @@ export default function Page() {
   if (!demoEnabled()) notFound();
   return (
     <div className="page">
-      <main className="stack">
+      <div className="stack">
         <h1>Herramientas internas</h1>
         <p className="muted">Entrá con una cuenta de prueba para revisar cada rol. Pide el código de tester.</p>
         <DemoLogin title="Cuentas de prueba" roles={configuredDemoRoles()} />
-      </main>
+      </div>
     </div>
   );
 }

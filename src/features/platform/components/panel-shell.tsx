@@ -57,7 +57,7 @@ export function PanelShell({ active, orgs, org, venueId, children }: { active: P
         </nav>
         </PanelMenu>
       </aside>
-      <main className={styles.main}>{children}</main>
+      <div className={styles.main}>{children}</div>
     </div>
   );
 }

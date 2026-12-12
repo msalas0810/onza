@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
   const board = data as unknown as PosBoard;
   const [context, extras] = await Promise.all([loadStaffContext(venueId), db.rpc("pos_catalog_extras", { input: { venueId } })]);
   const terminal = <PosTerminal initial={board} extras={extras.error ? undefined : (extras.data as unknown as CatalogExtras)} />;
-  if (!context.ok) return <main>{terminal}</main>;
+  if (!context.ok) return <div>{terminal}</div>;
   return (
     <StaffShell venue={context.venue} person={context.person} canSwitch={context.venueCount > 1} logout={false} section="caja">
       {terminal}

@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
   const board = b.data as unknown as PosBoard;
   if (check.venueId !== venueId) return <div className="page narrow"><EmptyState title="No encontramos esa cuenta">Revisá que sea de este local.</EmptyState></div>;
   return (
-    <main className="page">
+    <div className="page">
       <div className={styles.noPrint}><PrintButton /></div>
       <article className={styles.receipt} aria-label={`Recibo de la cuenta ${check.number}`}>
         <h1 style={{ fontSize: "1.1rem", textAlign: "center" }}>{board.venue.name}</h1>
@@ -52,6 +52,6 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
         {board.settings.receipt_footer && <p style={{ textAlign: "center" }}>{board.settings.receipt_footer}</p>}
         <p style={{ textAlign: "center", fontSize: "0.8rem" }}>Documento interno. No es comprobante electrónico.</p>
       </article>
-    </main>
+    </div>
   );
 }

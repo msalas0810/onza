@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **Caja (POS) en la rama `claude/compassionate-feynman-rp7d7p` (D-2026-12-11-03).** Aplicar 066–071 en `onza-dev` en orden (PEN-065, `ONZA_DEPLOYMENT_GUIDE.md`), correr `get_advisors` y el E2E `tests/e2e/pos.spec.ts` contra la preview, y recién entonces fusionar el PR y publicar `main`. Después: tableta física (PEN-002), factura electrónica (PEN-066), concurrencia en CI (PEN-067). Acciones de Manu anteriores siguen vigentes: PEN-061, PEN-015, PEN-059, PEN-060, PEN-046, PEN-062, PEN-026 |
+| Siguiente tarea exacta | **Caja (POS) y rediseño operativo en la rama `claude/compassionate-feynman-rp7d7p` (D-2026-12-11-03 y D-2026-12-12-01).** Aplicar 066–071 en `onza-dev` en orden (PEN-065, `ONZA_DEPLOYMENT_GUIDE.md`), correr `get_advisors` y el E2E `tests/e2e/pos.spec.ts` contra la preview, y recién entonces fusionar el PR y publicar `main`. Después: tableta física (PEN-002), factura electrónica (PEN-066), concurrencia en CI (PEN-067). Acciones de Manu anteriores siguen vigentes: PEN-061, PEN-015, PEN-059, PEN-060, PEN-046, PEN-062, PEN-026 |
 
 ### Pendientes abiertos
 
@@ -150,6 +150,45 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-12-01 · Rediseño operativo UX/UI: menos clics, salida visible en cada hoja y panel usable en el teléfono
+
+- **Fecha y hora:** 2026-12-11 21:00 (America/Costa_Rica). El ID usa la fecha UTC (2026-12-12).
+- **Persona:** Manu (pedido «Onza — rediseño UX/UI y simplificación operativa»)
+- **IA:** Claude Code · claude-sonnet-5-5 (comprobado con `get_session`; la sesión se creó configurada con `claude-opus-5-5`)
+- **Rama y commits:** `claude/compassionate-feynman-rp7d7p` · `852895f`, `0ac4fc8` y el commit de esta entrada y de los arreglos de accesibilidad.
+- **Qué cambió** (sin funciones nuevas; las mismas capacidades, reorganizadas):
+  - **Caja (POS):** cobro en efectivo exacto en un toque (`Cobrar ₡… · efectivo exacto`) con «Más medios de pago» para el resto; la hoja de cobro valida y cobra con el medio elegido sin pasos intermedios; «Volver a las cuentas» / «Nueva venta» siempre visible; «Cancelar» visible en las 15 hojas de formulario de la caja.
+  - **Panel de empresa en teléfono:** el menú lateral estaba oculto bajo 860 px y no había botón para abrirlo (la persona dueña no podía cambiar de sección). Ahora hay «Menú» / «Cerrar» (isla cliente `panel-menu.tsx`).
+  - **Un solo local:** queda elegido solo; ya no se pide «elegir un local en la barra lateral» ni se muestra la lista de locales. Con varios locales, `VenuePicker` ofrece un botón por local en la propia página.
+  - **Resumen:** estado vacío con acciones («Ver últimos 30 días», «Ir a Caja y turnos») en vez de gráficos en blanco.
+  - **`/panel/caja`:** de una página larga con seis bloques a pestañas por URL (`?ver=`): Hoy · Equipo · Conciliación · Productos de caja · Ajustes y terminales · Para revisar. Cada pestaña pide solo sus datos a la base (Hoy: 2 consultas en vez de 7). «Atrás» y recargar conservan la pestaña. Componente compartido `TabNav`.
+  - **Ajustes de caja:** indicador «Hay cambios sin guardar» / «Sin cambios pendientes», «Guardar» solo con cambios y «Descartar cambios».
+  - **Terminales:** antes solo se podía crear y retirar (sin renombrar ni restaurar). Ahora «Editar» (nombre, tipo, retirar; con «Cancelar») y «Terminales retiradas» con «Restaurar». Se lee `pos_terminals` por RLS (sin migración).
+  - **Cancelar / Cerrar:** `Sheet` acepta `cancel` y lo muestra como botón visible; añadido a 24 hojas (caja, perfil, foto, ubicación, cambio de local, validar retiro, agotados, QR, resumen). Las hojas sociales ya tenían «Cerrar» visible.
+  - **Accesibilidad:** un solo `<main>` por página (había dos anidados en el Mega Admin, el panel, la caja del equipo y `/interno`); objetivos táctiles de 44 px en ordenación de tablas, migas y enlaces de tabla del Mega Admin.
+- **Medición (antes → después, Playwright en el simulador local):**
+  - Venta rápida en efectivo exacto: 4 clics (producto → Cobrar → Agregar efectivo → Registrar) → **2** (producto → Cobrar efectivo exacto).
+  - Dueño en teléfono, cambiar de sección: imposible (1 enlace visible) → 2 toques (Menú → sección), 9 secciones.
+  - Dueño con un local, abrir Caja/Menú/Inventario: pantalla sin salida («Elija un local…») → entra directo (0 clics extra).
+  - Objetivos < 44 px a 390 px: `/admin/pedidos` 10 → 0, `/admin/finanzas` 11 → 0, `/admin/negocios` 39 → 12 (casillas de 24 px con margen de 10 px).
+  - Consultas de `/panel/caja?ver=hoy`: 7 → 2.
+- **Archivos clave:** `src/components/ui/{sheet,tab-nav}.tsx`, `src/features/pos/components/{pay-sheet,pos-terminal,pos-admin,session-sheets,modifier-sheet,approval-sheet}.tsx`, `src/features/platform/components/{panel-shell,panel-menu,venue-picker}.tsx`, `src/app/panel/{page,caja,menu,inventario,insumos,horarios}`, `src/lib/platform/panel-session.ts`, `tests/e2e/{pos,panel-ux}.spec.ts`, `scripts/local-shim/index.mjs` (expone `pos_terminals` en el simulador), evidencia en `docs/operacion/evidencia-ux/`.
+- **Verificado:**
+  - `tsc --noEmit` sin errores; `eslint .` con 0 errores y los 2 avisos previos. Vitest completo y `npm run build`: en curso al momento de este commit (resultado en la entrada siguiente o en el commit posterior).
+  - E2E `panel-ux.spec.ts` (nuevo, en teléfono 390 px): menú, auto-selección del local, pestañas con «Atrás/Adelante», ajustes con cambios pendientes → descartar → guardar, terminal crear → editar con «Cancelar» → renombrar → retirar → restaurar: 1 passed. `pos.spec.ts` (adaptado a los nuevos botones y sin la carrera de hidratación): 1 passed.
+  - Recorrido de las seis pestañas de caja en 390 px y 1280 px sin errores de página.
+- **No verificado:**
+  - Con varios locales, `VenuePicker` solo se probó por tipos y lectura (el simulador tiene una empresa de un local).
+  - Pantallas del cliente (Consumer) y Connect: solo la medición de objetivos táctiles anónima en `/`, `/v/picnic` y `/acceso` (0 bajo 44 px); Amigos/Juego no se auditan en local (solo en `dev`).
+  - Safari de iPhone real; lector de pantalla; tableta física.
+  - Specs E2E que ya fallaban en el simulador y que esta rama no toca (`design-system`, `local-ui`, `product-image`, `social`): no se investigaron.
+  - Casillas de selección de `/admin/negocios` (24 px) y casillas de `/admin/economia` (13 px, solo social): siguen bajo 44 px.
+- **Decisiones:**
+  - Sin migraciones ni funciones nuevas: todo es reorganización. «Eliminar» sigue siendo archivar/anular donde hay dinero o historial (turnos, cuentas, terminales retiradas, grupos de modificadores archivados, papelera del Mega Admin).
+  - Pestañas como enlaces (`?ver=`) y no estado local: la URL conserva el contexto y cada pestaña carga solo lo suyo.
+  - «Cobrar efectivo exacto» usa el mismo comando idempotente `check_pay` (clave por cuenta y saldo); no abre un camino de pago nuevo.
+- **Pendientes / siguiente paso:** PEN-065 sigue primero (aplicar 066–071 antes de fusionar el PR). Pendiente de este rediseño: deshacer de archivar para grupos de modificadores e insumos desde la propia fila; casillas táctiles del Mega Admin; revisar Consumer en teléfono real; página larga de `/panel/ventas`.
 
 ### D-2026-12-11-03 · Caja (POS) completa en el navegador: 066–071, documentación y checklist actualizada
 

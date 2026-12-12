@@ -30,7 +30,7 @@ export function PlatformShell({ active, email, trail = [], children }: { active:
         <div className={styles.work}>
           <AdminHeader trail={crumbs} />
           <ChangeNotice />
-          <main className={styles.main} id="contenido">{children}</main>
+          <div className={styles.main} id="contenido">{children}</div>
         </div>
       </div>
     </PlatformApiProvider>

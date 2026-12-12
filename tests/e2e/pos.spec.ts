@@ -24,6 +24,8 @@ test("caja: turno, mesa, cocina y cobro mixto", async ({ page }) => {
   await enterAsAdmin(page);
   await page.goto(`/staff/${PICNIC}/caja`);
   const create = page.getByRole("button", { name: /Crear «Caja 1»/ });
+  // La página tarda en hidratar: esperar a la caja o al botón de crearla (isVisible() no espera).
+  await create.or(page.getByRole("heading", { name: "Turno" })).first().waitFor({ timeout: 60_000 });
   if (await create.isVisible().catch(() => false)) await create.click();
   await expect(page.getByRole("heading", { name: "Turno" })).toBeVisible({ timeout: 60_000 });
   if (await page.getByRole("button", { name: "Abrir turno" }).isVisible().catch(() => false)) {
