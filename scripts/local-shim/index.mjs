@@ -77,6 +77,7 @@ const MIGRATIONS = [
   "202612110071_staff_time_and_signals.sql",
   "202612120072_pos_pricing.sql",
   "202612120073_fiscal_core.sql",
+  "202612120074_pos_floor.sql",
 ];
 const TABLES = new Set([
   "venues",
