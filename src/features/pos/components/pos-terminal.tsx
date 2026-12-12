@@ -6,6 +6,8 @@ import { Sheet } from "@/components/ui/sheet";
 import { Button, EmptyState, Notice, SelectField, StatusBadge, TextField, buttonClass } from "@/components/ui/primitives";
 import { formatCrc, formatClock } from "@/lib/format";
 import { newKey, posCommand } from "../client";
+import { enqueueOffline } from "../offline/runtime";
+import { OfflineBar } from "./offline-bar";
 import { useStored, writeStored } from "../local-store";
 import { parseColones } from "../money";
 import { EMPTY_EXTRAS, LEVEL, METHOD_LABEL, type CatalogExtras, type PosBoard, type PosCheck, type SessionSummary } from "../types";
@@ -91,6 +93,14 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
     if (r.ok) {
       then?.(r.result);
       return r.result;
+    }
+    if (r.error === "CONNECTION_ERROR") {
+      // Sin internet: lo idempotente y sin banco (cuentas, productos, cocina, efectivo) queda guardado y se envía solo.
+      const q = await enqueueOffline(body);
+      if (q.ok) { setBanner({ tone: "warning", text: `${label}: sin conexión, guardado en este dispositivo (${q.pending} pendiente${q.pending === 1 ? "" : "s"}). Se envía solo al volver la señal.` }); return null; }
+      setError(q.reason);
+      setBanner({ tone: "danger", text: q.reason });
+      return null;
     }
     if (r.error === "APPROVAL_REQUIRED" || r.error === "APPROVAL_INVALID") {
       setApproval({ body, label, then: then as (result: unknown) => void });
@@ -254,6 +264,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
 
       {/* Columna 2: catálogo */}
       <div className={styles.col}>
+        <OfflineBar />
         {banner && <div aria-live="polite"><Notice tone={banner.tone} title={banner.tone === "danger" ? "No se pudo" : "Listo"} action={<Button size="sm" variant="quiet" onClick={() => setBanner(null)}>Entendido</Button>}>{banner.text}</Notice></div>}
         <section className={styles.box} aria-label="Productos">
           <input className={styles.search} type="search" placeholder="Buscar o escanear código" aria-label="Buscar producto o escanear código de barras" value={query} onChange={(e) => setQuery(e.target.value)}
