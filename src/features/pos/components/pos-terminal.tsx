@@ -13,12 +13,13 @@ import { parseColones } from "../money";
 import { EMPTY_EXTRAS, LEVEL, METHOD_LABEL, type CatalogExtras, type PosBoard, type PosCheck, type SessionSummary } from "../types";
 import { ModifierSheet, type ModifierChoice } from "./modifier-sheet";
 import { ClockButton } from "./clock-button";
+import { FiscalCheckSheet } from "./fiscal-check-sheet";
 import { ApprovalSheet } from "./approval-sheet";
 import { PaySheet, type DraftTender } from "./pay-sheet";
 import { CashMoveSheet, CloseSessionSheet, OpenSessionSheet, SessionReport } from "./session-sheets";
 import styles from "./pos.module.css";
 
-type Dialog = null | "open" | "close" | "cash" | "pay" | "discount" | "move" | "merge" | "reason" | "pin" | "report" | "refund" | "name";
+type Dialog = null | "open" | "close" | "cash" | "pay" | "discount" | "move" | "merge" | "reason" | "pin" | "report" | "refund" | "name" | "fiscal";
 type Pending = { body: Record<string, unknown>; label: string; then?: (result: unknown) => void };
 const KIND_LABEL = { quick: "Rápida", tab: "Cuenta", table: "Mesa" } as const;
 
@@ -376,6 +377,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
               )}
               <div className={styles.actions}>
                 <Link className={buttonClass({ variant: "quiet", size: "sm" })} href={`/staff/${venueId}/caja/recibo/${check.id}`} target="_blank"><Printer size={16} aria-hidden="true" /> Recibo</Link>
+                {check.status === "paid" && canCash && board.modules.invoicing && <Button size="sm" variant="quiet" onClick={() => setDialog("fiscal")}>Comprobante</Button>}
                 <Button size="sm" variant="quiet" onClick={() => { setCheck(null); setSelected({}); }}>{open ? "Volver a las cuentas" : "Nueva venta"}</Button>
               </div>
             </>
@@ -384,6 +386,7 @@ export function PosTerminal({ initial, extras = EMPTY_EXTRAS }: { initial: PosBo
       </div>
 
       {/* Hojas */}
+      {check && <FiscalCheckSheet open={dialog === "fiscal"} checkId={check.id} checkNumber={check.number} onClose={() => setDialog(null)} />}
       <ModifierSheet open={modFor !== null} product={modFor} groups={modFor ? groupsFor(modFor.id) : []} busy={busy} onClose={() => setModFor(null)}
         onConfirm={(choice) => { const p = modFor; setModFor(null); if (p) void addProduct(p.id, p.priceMinor, choice); }} />
       {terminal && <OpenSessionSheet open={dialog === "open"} terminal={terminal.name} busy={busy} error={error} onClose={() => setDialog(null)}

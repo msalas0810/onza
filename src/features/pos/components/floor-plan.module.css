@@ -1,0 +1,52 @@
+/* Plano de mesas: el lienzo mide 1000 × 700 unidades; x, y, ancho y alto se guardan en esas unidades. Solo tokens de diseño. */
+.canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 700;
+  background: var(--onza-surface-raised);
+  border: 1px solid var(--onza-border);
+  border-radius: var(--onza-layout-card-radius);
+  overflow: hidden;
+  touch-action: none;
+}
+.editing {
+  background-image: linear-gradient(var(--onza-border) 1px, transparent 1px), linear-gradient(90deg, var(--onza-border) 1px, transparent 1px);
+  background-size: 5% 7.142857%;
+}
+.table {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border: 2px solid var(--onza-control-border);
+  background: var(--onza-surface);
+  color: var(--onza-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+.table:focus-visible { outline: 3px solid var(--onza-focus); outline-offset: 2px; z-index: 3; }
+.table[data-selected="true"] { border-color: var(--onza-brand); box-shadow: 0 0 0 2px var(--onza-brand-soft); z-index: 2; }
+.table[data-edit="true"] { cursor: grab; }
+.free { background: var(--onza-success-soft); border-color: var(--onza-success-text); }
+.busy { background: var(--onza-warning-soft); border-color: var(--onza-warning-text); }
+.square { border-radius: var(--onza-radius-control); }
+.rect { border-radius: var(--onza-radius-control); }
+.round { border-radius: 50%; }
+.label { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { color: var(--onza-text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--onza-space-12); font-size: 0.875rem; color: var(--onza-text-muted); }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; margin-right: var(--onza-space-4); vertical-align: -1px; }
+.tools { display: flex; flex-wrap: wrap; gap: var(--onza-space-8); align-items: center; }
+.layout { display: grid; gap: var(--onza-space-16); grid-template-columns: 1fr; }
+@media (min-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.side { display: flex; flex-direction: column; gap: var(--onza-space-12); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--onza-space-8); }

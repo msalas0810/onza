@@ -27,10 +27,10 @@ const MODULES: { id: string; label: string; ready: boolean }[] = [
   { id: "devices", label: "Dispositivos", ready: true },
   { id: "recipes", label: "Recetas y costeo", ready: false },
   { id: "purchasing", label: "Compras y proveedores", ready: false },
-  { id: "invoicing", label: "Facturación electrónica", ready: false },
+  { id: "invoicing", label: "Facturación electrónica (comprobantes y consecutivos; sin envío a Hacienda)", ready: true },
   { id: "connect", label: "Onza Connect (POS externo)", ready: false },
   { id: "events", label: "Eventos y entradas", ready: false },
-  { id: "offline", label: "Operación sin conexión", ready: false },
+  { id: "offline", label: "Operación sin conexión (cola local de efectivo y cuentas)", ready: true },
 ];
 const ACTION_LABEL: Record<string, string> = {
   "pos.line_void": "Anulación de producto", "pos.line_comp": "Cortesía", "pos.line_uncomp": "Cortesía retirada", "pos.check_discount": "Descuento",

@@ -1437,6 +1437,24 @@ export type Database = {
       pos_time_adjust: { Args: { input: Json }; Returns: Json };
       pos_timesheet: { Args: { input: Json }; Returns: Json };
       pos_audit_list: { Args: { input: Json }; Returns: Json };
+      // Precios, facturación electrónica y plano de mesas (migraciones 072–074).
+      pos_price_rule_save: { Args: { input: Json }; Returns: Json };
+      pos_price_rule_archive: { Args: { input: Json }; Returns: Json };
+      pos_price_rules_list: { Args: { input: Json }; Returns: Json };
+      pos_price_quote: { Args: { input: Json }; Returns: Json };
+      fiscal_settings_get: { Args: { input: Json }; Returns: Json };
+      fiscal_settings_save: { Args: { input: Json }; Returns: Json };
+      fiscal_readiness: { Args: { input: Json }; Returns: Json };
+      fiscal_issue: { Args: { input: Json }; Returns: Json };
+      fiscal_mark_external: { Args: { input: Json }; Returns: Json };
+      fiscal_credit_note: { Args: { input: Json }; Returns: Json };
+      fiscal_debit_note: { Args: { input: Json }; Returns: Json };
+      fiscal_cancel: { Args: { input: Json }; Returns: Json };
+      fiscal_retry: { Args: { input: Json }; Returns: Json };
+      fiscal_documents_list: { Args: { input: Json }; Returns: Json };
+      pos_floor_get: { Args: { input: Json }; Returns: Json };
+      pos_floor_save: { Args: { input: Json }; Returns: Json };
+      pos_spot_assign: { Args: { input: Json }; Returns: Json };
       platform_plans_list: { Args: Record<never, never>; Returns: Json };
       platform_billing_overview: { Args: { input?: Json }; Returns: Json };
       platform_org_billing_get: { Args: { p_org: string }; Returns: Json };

@@ -89,6 +89,46 @@ export const posCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("time_adjust"), entryId: uuid, clockIn: z.string().datetime({ offset: true }).optional(), clockOut: z.string().datetime({ offset: true }).nullable().optional(), reason }),
   z.object({ command: z.literal("timesheet"), venueId: uuid, from: day.optional(), to: day.optional() }),
   z.object({ command: z.literal("loss_signals"), venueId: uuid, from: day.optional(), to: day.optional() }),
+  // Plano de mesas
+  z.object({ command: z.literal("floor_get"), venueId: uuid }),
+  z.object({
+    command: z.literal("floor_save"), venueId: uuid,
+    spots: z.array(z.object({
+      spotId: uuid, x: z.number().int().min(0).max(1000), y: z.number().int().min(0).max(1000), w: z.number().int().min(30).max(400), h: z.number().int().min(30).max(400),
+      shape: z.enum(["square", "round", "rect"]), seats: z.number().int().min(1).max(50), serverId: uuid.nullable().optional(), minSpendMinor: minor.optional(),
+    })).min(1).max(300),
+  }),
+  z.object({ command: z.literal("spot_assign"), spotId: uuid, serverId: uuid.nullable() }),
+  // Precios (caja)
+  z.object({ command: z.literal("price_rules_list"), venueId: uuid }),
+  z.object({
+    command: z.literal("price_rule_save"), venueId: uuid, ruleId: uuid.optional(), name: z.string().trim().min(1).max(60),
+    kind: z.enum(["happy_hour", "schedule", "event", "quantity", "promo"]), effect: z.enum(["percent", "amount_off", "fixed_price"]), value: z.number().int().min(0).max(100_000_000),
+    productIds: z.array(uuid).max(200).optional(), categoryIds: z.array(uuid).max(50).optional(), days: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+    startsAt: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(), endsAt: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
+    validFrom: day.nullable().optional(), validTo: day.nullable().optional(), minQty: z.number().int().min(1).max(999).optional(),
+    priority: z.number().int().min(0).max(1000).optional(), active: z.boolean().optional(),
+  }),
+  z.object({ command: z.literal("price_rule_archive"), ruleId: uuid, archived: z.boolean().optional() }),
+  z.object({ command: z.literal("price_quote"), productId: uuid, quantity: z.number().int().min(1).max(999).optional() }),
+  // Facturación electrónica (núcleo: sin XML ni envío a Hacienda)
+  z.object({ command: z.literal("fiscal_settings_get"), venueId: uuid }),
+  z.object({
+    command: z.literal("fiscal_settings_save"), venueId: uuid, mode: z.enum(["off", "external", "onza"]), issuerIdType: z.enum(["01", "02", "03", "04"]).optional(),
+    issuerId: z.string().regex(/^\d{9,12}$/).optional(), issuerName: z.string().trim().max(100).optional(), branch: z.number().int().min(1).max(999).optional(),
+    terminalNo: z.number().int().min(1).max(99999).optional(), environment: z.enum(["sandbox", "production"]).optional(), contingency: z.boolean().optional(),
+  }),
+  z.object({ command: z.literal("fiscal_readiness"), checkId: uuid }),
+  z.object({
+    command: z.literal("fiscal_issue"), checkId: uuid, docType: z.enum(["tiquete", "factura"]),
+    receiver: z.object({ idType: z.enum(["01", "02", "03", "04"]), id: z.string().regex(/^\d{9,12}$/), name: z.string().trim().min(1).max(100), email: z.string().email().max(120).optional() }).optional(),
+  }),
+  z.object({ command: z.literal("fiscal_mark_external"), checkId: uuid, reference: z.string().trim().min(1).max(60) }),
+  z.object({ command: z.literal("fiscal_credit_note"), documentId: uuid, reason: z.string().trim().min(3).max(200), amountMinor: minor.min(1).optional(), idempotencyKey: key }),
+  z.object({ command: z.literal("fiscal_debit_note"), documentId: uuid, reason: z.string().trim().min(3).max(200), amountMinor: minor.min(1), idempotencyKey: key }),
+  z.object({ command: z.literal("fiscal_cancel"), documentId: uuid, reason: z.string().trim().min(3).max(200) }),
+  z.object({ command: z.literal("fiscal_retry"), documentId: uuid }),
+  z.object({ command: z.literal("fiscal_documents_list"), venueId: uuid, status: z.string().trim().max(30).optional() }),
 ]);
 export type PosCommand = z.infer<typeof posCommandSchema>;
 
@@ -106,5 +146,10 @@ export const POS_RPC: Record<PosCommand["command"], string> = {
   inventory_item_save: "inventory_item_save", recipe_set: "recipe_set", inventory_receive: "inventory_receive", inventory_waste: "inventory_waste",
   inventory_count: "inventory_count", inventory_overview: "inventory_overview",
   settlement_record: "pos_settlement_record", reconciliation: "pos_reconciliation",
+  floor_get: "pos_floor_get", floor_save: "pos_floor_save", spot_assign: "pos_spot_assign",
+  price_rules_list: "pos_price_rules_list", price_rule_save: "pos_price_rule_save", price_rule_archive: "pos_price_rule_archive", price_quote: "pos_price_quote",
+  fiscal_settings_get: "fiscal_settings_get", fiscal_settings_save: "fiscal_settings_save", fiscal_readiness: "fiscal_readiness", fiscal_issue: "fiscal_issue",
+  fiscal_mark_external: "fiscal_mark_external", fiscal_credit_note: "fiscal_credit_note", fiscal_debit_note: "fiscal_debit_note", fiscal_cancel: "fiscal_cancel",
+  fiscal_retry: "fiscal_retry", fiscal_documents_list: "fiscal_documents_list",
   clock: "pos_clock", clock_status: "pos_clock_status", time_adjust: "pos_time_adjust", timesheet: "pos_timesheet", loss_signals: "pos_loss_signals",
 };
