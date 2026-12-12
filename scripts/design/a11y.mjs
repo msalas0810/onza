@@ -92,7 +92,7 @@ for (const path of [`/admin/${VENUES.picnic.id}?tab=ahora`, `/admin/${VENUES.pic
 await adminCreate(OPERATOR, "clave-larga-de-prueba-1");
 const operator = await browser.newContext({ baseURL: APP, hasTouch: true, isMobile: true });
 await operator.addCookies(await cookiesFor(OPERATOR));
-for (const path of ["/admin/negocios", "/admin/clientes", "/admin/finanzas"]) await (await visit(operator, path, [320, 390])).close();
+for (const path of ["/admin", "/admin/negocios", "/admin/negocios?tab=empresas", "/admin/pedidos", "/admin/clientes", "/admin/finanzas", "/admin/usuarios", "/admin/historial", "/admin/auditoria", "/admin/seguridad", "/admin/economia", "/admin/avatares", "/admin/moderacion"]) await (await visit(operator, path, [320, 390])).close();
 const hub = await operator.newPage();
 for (const width of [320, 390]) {
   await hub.setViewportSize({ width, height: 800 });

@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **Diseño:** probar «Comanda» en un iPhone físico (PEN-002); repetir en el sitio alojado la noche completa y el alta de un bar cuando haya credenciales de barra, dueño y operador (PEN-062/063); fusionar el PR #64 (`main → dev`); y, si #56 (POS) se une, resolver sus conflictos de CSS con `docs/diseno/guia-onza.md`. **PEN-065:** decidir qué datos usa la demo; la base se reinició el 2026-12-10 y las cuentas y bares de demostración ya no existen. `dev` se sincroniza con #59. Abiertas de otras sesiones: #56 (POS, 066–071), #55 (diario de #53) y #54 (reemplazada por #59). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | **Datos demo restaurados (D-2026-12-11-06):** con las cuentas de PEN-063 de vuelta, la noche completa (37/37) y los bordes (23/23) pasan en el sitio alojado sobre `19353ce`; decide Manu si los bares demo quedan en Explorar (PEN-065). **Diseño:** probar «Comanda» en un iPhone físico (PEN-002); repetir en el sitio alojado la noche completa y el alta de un bar cuando haya credenciales de barra, dueño y operador (PEN-062/063); fusionar el PR #64 (`main → dev`); y, si #56 (POS) se une, resolver sus conflictos de CSS con `docs/diseno/guia-onza.md`. **PEN-065:** decidir qué datos usa la demo; la base se reinició el 2026-12-10 y las cuentas y bares de demostración ya no existen. `dev` se sincroniza con #59. Abiertas de otras sesiones: #56 (POS, 066–071), #55 (diario de #53) y #54 (reemplazada por #59). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -118,7 +118,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
 | PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
-| PEN-065 | **`onza-dev` se reinició el 2026-12-10 sin registro en el repo** (queda el esquema `backup_reset_20261210`). Comprobado el 2026-12-11: 3 usuarios, 2 locales llamados «White Lotus», 3 pedidos y 15 productos. Ya no existen Picnic, Patio Central ni La Ronda, ni las nueve cuentas demo de PEN-063 (`*@onza.test`). Las pruebas alojadas del 2026-12-08 (noche 37/37, bordes 23/23) se hicieron sobre la base anterior y **no se pueden repetir** hasta decidir: (a) recrear los bares y cuentas de demostración junto a White Lotus, (b) hacer la demo sobre White Lotus o (c) usar otro proyecto de Supabase para la demo. Decide Manu. Además, conviene confirmar si los dos «White Lotus» son intencionales | 2026-12-11 |
+| PEN-065 | ~~Base `onza-dev` reiniciada el 2026-12-10 sin los datos de la demo~~ **resuelto en lo técnico (D-2026-12-11-06):** se restauraron desde `backup_reset_20261210` solo las 3 empresas demo, Picnic, Patio Central y La Ronda y las 9 cuentas `@onza.test` (`supabase/ops/demo-restore-from-backup.sql`; deshacer con `demo-restore-cleanup.sql`). **Decisión abierta de Manu:** los tres bares se ven en Explorar junto a White Lotus (con `demo_listed=false` su página `/v/<slug>` da 404); si molesta al piloto, correr la limpieza después de la demo. Confirmar también si los dos «White Lotus» son intencionales | 2026-12-11 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -148,6 +148,37 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-11-06 · Datos demo restaurados desde el respaldo: noche completa y bordes en verde en el sitio alojado
+
+- **Fecha y hora:** 2026-12-11 22:31 (America/Costa_Rica)
+- **Persona:** Manu (misma tarea que D-2026-12-08-01)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** `claude/demo-restore-v2-…`, sobre `main` `19353ce`; reemplaza a la PR #61. Ver `git log`.
+- **Qué cambió (datos de `onza-dev`, sin código de la app):**
+  - `supabase/ops/demo-restore-from-backup.sql` copia desde `backup_reset_20261210` solo:
+    - las empresas `is_demo` Grupo Picnic, Norte Hospitality y Bar Ficticio;
+    - los locales Picnic, Patio Central y La Ronda, con categorías, productos, stock, puntos de entrega, plano y fidelización;
+    - las 9 cuentas `@onza.test` de PEN-063, con perfil, membresías, `staff_accounts` y `org_memberships`.
+  - Sin pedidos ni historial. No toca White Lotus ni las cuentas reales. Las contraseñas se copian como hash desde el respaldo y no pasan por el repo. Aplicado el 2026-12-11: 3 empresas, 3 locales, 12 categorías, 27 productos, 13 puntos de entrega, 1 plano, 9 cuentas y 7 membresías.
+  - `supabase/ops/demo-restore-cleanup.sql` lo deshace: purga los pedidos de esos locales con `private.order_purge` (063), borra los locales, las empresas demo vacías y las 9 cuentas.
+  - **Explorar:** con `demo_listed=false`, `/v/<slug>` responde 404 (`src/app/v/[slug]/page.tsx`). Por eso los bares quedan listados, como antes del reinicio, y se ven junto a White Lotus (PEN-065).
+- **Verificado (sitio alojado, Playwright, sesiones separadas; script privado fuera del repo):**
+  - Sobre `52b10ba`, `22fbd65` (rediseño «Comanda») y `19353ce` (desplegado ahora): noche completa 37 de 37 y bordes 23 de 23 en cada uno.
+  - La noche cubre:
+    - barra con un local entra directo; el cliente entra con @usuario;
+    - pedido, «Preparando» y «Listo para retirar» sin recargar;
+    - QR y código privado, entrega única;
+    - dos barras aceptan a la vez: una gana y la otra recibe conflicto;
+    - pin elegido en Picnic igual al que ve la barra;
+    - cierre con «Cobrado» y devolución que aparece en «Devuelto»;
+    - aislamiento de Patio y La Ronda respecto de Picnic.
+  - Los bordes cubren: reconexión sin red, autoaceptación con cupo y pausa, agotado, última unidad, acceso revocado (403 y aviso), cierre de sesión y cambio de cuenta.
+  - Con «Comanda», mi prueba buscaba «Listo para retirar» en un `.badge` que ya no existe: el cliente sí lo veía (captura). Corregí el selector de la prueba, no la app.
+  - Al terminar: la barra de La Ronda con su acceso y 0 pedidos abiertos en las tres barras. `public.business_date_at`: 23:45, 00:30 y 05:59 → noche del 10; 06:00 → noche del 11.
+- **No verificado:** iPhone físico (PEN-002). El Mega Admin con sesión real de operador (Google + TOTP: PEN-046 y PEN-062). Moneda, zona y corte por local: `venues.currency` y `venues.timezone` existen, pero el corte de las 06:00 es global (decisión de producto).
+- **Nota:** el 2026-12-11 publiqué `main` `22fbd65` sin saber que esos dos commits habían entrado a `main` sin PR y con la CI todavía corriendo. Después la otra sesión publicó `19353ce`, que es lo verificado arriba.
+- **Pendientes / siguiente paso:** PEN-065 (dejar o quitar los bares demo de Explorar).
+
 ### D-2026-12-11-05 · «Comanda» a 320 px sin palabras partidas, Mega Admin «qué falta para operar» verificado y lo social recapturado
 
 - **Fecha y hora:** 2026-12-11 13:05 (America/Costa_Rica)
@@ -161,6 +192,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
   - **Galería complementaria** con lo que el tope de 512 archivos dejó fuera de la principal: 17 escenas a 320 px y iPad horizontal, antes y después (35 archivos). La galería completa de 270 escenas sigue en `docs/diseno/galeria/index.html`.
   - **Lo social con el rediseño (PR #63 a `dev`).** Recapturé actividad, amigos, juego, avatar, tienda, ranking, bares e historias sobre `dev` a 390 y escritorio, oscuro y claro (32 capturas, 0 fallas, 0 palabras partidas). El rediseño ya llegaba por los tokens (`.sx` usa `--onza-*`). Lo roto: en escritorio la tira de secciones quedaba cortada («Mapa de bo…») y escondía Ranking, Juego, Mi avatar y Tienda; en el teléfono la pestaña activa de Tienda o Mi avatar caía fuera de pantalla. Desde 768 px la tira envuelve; en angosto una isla cliente de 12 líneas deja la activa a la vista. **Galería antes/después de lo social** (32 pares: 8 pantallas × 390 y escritorio × claro y oscuro; «antes» es `dev` previo a #62, con acentos violeta y degradados): `docs/diseno/galeria-social/index.html` (1,4 MB), abre por `file://` a 390 y 1440 px sin errores.
   - **Mega Admin en el teléfono (`6c4cb1e`).** La lista de Empresas y locales se desplazaba de lado a 390 px y dejaba «Para operar» fuera de pantalla. Ahora, a 640 px o menos, cada fila de `DataTable` es una ficha (nombre arriba, datos en dos columnas con su etiqueta, «Administrar» y «···» al pie), los filtros y «Ordenar por» se pliegan detrás de «Filtrar y ordenar» (48 px, `aria-expanded`) y «Para operar» sube junto a «Estado». Sirve también a Pedidos, Clientes, Finanzas e Historial. En escritorio no cambia nada salvo el orden de esa columna.
+  - **Correos largos en la ficha del teléfono:** `DataTable` los parte solo después de «@» o de un punto (`<wbr>`), no en medio de una palabra. `a11y.mjs` ahora recorre las 13 secciones del Mega Admin (inicio, locales, empresas, pedidos, clientes, finanzas, usuarios, historial, auditoría, seguridad, economía, avatares, moderación) a 320 y 390 px: 0 desborde y 0 palabras partidas.
 - **Archivos clave:** `src/styles/comanda.css`, `src/features/platform/components/{data-table.tsx,platform.module.css,negocios-hub.tsx}`, `scripts/design/{lib,capture,a11y,hosted}.mjs`, `scripts/verify/mega-admin-negocios.mjs`, `src/features/social-ui/{nav.tsx,nav-scroll.tsx,social-ui.css}` y `docs/diseno/galeria-social/` (solo en `dev`).
 - **Verificado:**
   - `tsc --noEmit` y `eslint` (src, scripts/design, tests/platform y social-ui) sin errores; `generate-tokens.py --check` ok; vitest 125 archivos / 782 pruebas; `a11y.mjs` «Todo en orden»; `flow.mjs` 9 de 9.
@@ -172,8 +204,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
   - La barra, el dueño y el Mega Admin **en el sitio alojado** siguen sin probarse: no hay credenciales de demostración en el repo y no creé cuentas en `onza-dev` para saltar el bloqueo (PEN-062/PEN-063; el operador exige Google + TOTP). El alta de un bar y su «qué falta» solo se recorrió en el simulador.
   - iPhone y Android físicos (PEN-002); `hosted-ux`; `social-live` (necesita Supabase de CI, lo corre `supabase-integration`).
   - `social.spec.ts › Mi avatar` falla en `dev` desde antes de este trabajo: busca botones «Tono N» que ya no existen desde «Perezoso y perezosa como personaje base del avatar» (7d5ca02). No lo toqué.
-  - El Historial del Mega Admin muestra correos largos que se parten en la ficha del teléfono (no hay otro lugar donde partirlos); no hay palabras cortadas en el resto de las pantallas.
-- **Decisiones:** (1) el detector mide palabras, no solo desborde horizontal: es lo que `scrollWidth` no ve; (2) lo social se arregla en `dev` y por PR, no en `main`, para no mezclar juego con la demo; (3) sin migraciones: la próxima sigue siendo la **066**.
+  - - **Decisiones:** (1) el detector mide palabras, no solo desborde horizontal: es lo que `scrollWidth` no ve; (2) lo social se arregla en `dev` y por PR, no en `main`, para no mezclar juego con la demo; (3) sin migraciones: la próxima sigue siendo la **066**.
 - **Pendientes / siguiente paso:** fusionar #64 (`main → dev`, para que `dev` reciba `68f219a`, `ffc237d`, `6cca223` y los diarios) con CI verde; prueba en iPhone físico; credenciales demo de barra, dueño y operador para repetir en el sitio alojado la noche completa y el alta de un bar; repetir en alojado lo que hoy solo se vio en el simulador.
 
 ### D-2026-12-11-04 · Rediseño visual «Comanda»: sistema, pantallas por rol y galería antes/después
