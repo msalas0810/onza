@@ -22,10 +22,11 @@ const H = 700;
 const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);
 const SHAPES: [FloorShape, string][] = [["square", "Cuadrada"], ["round", "Redonda"], ["rect", "Rectangular"]];
 
-/** Posición inicial de una mesa sin ubicar: la primera celda libre de una rejilla de 110 unidades. */
+const PLACE = 120; // tamaño inicial: legible y tocable también en un teléfono
+/** Posición inicial de una mesa sin ubicar: la primera celda libre de una rejilla de 140 unidades. */
 function freeCell(spots: FloorSpot[], w: number, h: number) {
-  for (let y = 20; y <= H - h; y += 110)
-    for (let x = 20; x <= W - w; x += 110)
+  for (let y = 20; y <= H - h; y += 140)
+    for (let x = 20; x <= W - w; x += 140)
       if (!spots.some((s) => s.placed && x < s.x + s.w && x + w > s.x && y < s.y + s.h && y + h > s.y)) return { x, y };
   return { x: 20, y: 20 };
 }
@@ -180,7 +181,7 @@ export function FloorPlan({ floor, caja }: { floor: Floor; caja: string }) {
               <h3>{editing ? "Mesas sin ubicar" : `Sin ubicar en el plano (${unplaced.length})`}</h3>
               <div className={styles.chips}>
                 {unplaced.map((s) => editing
-                  ? <Button key={s.id} variant="secondary" onClick={() => { const p = freeCell(spots, s.w, s.h); change(s.id, { ...p, placed: true }); setSelectedId(s.id); }}>Ubicar {s.label}</Button>
+                  ? <Button key={s.id} variant="secondary" onClick={() => { const p = freeCell(spots, PLACE, PLACE); change(s.id, { ...p, w: PLACE, h: PLACE, placed: true }); setSelectedId(s.id); }}>Ubicar {s.label}</Button>
                   : <StatusBadge key={s.id} tone="neutral">{s.label}</StatusBadge>)}
               </div>
               {!editing && floor.canEdit && <p className={admin.muted}>Tocá «Editar plano» para ubicarlas.</p>}
@@ -215,7 +216,7 @@ export function FloorPlan({ floor, caja }: { floor: Floor; caja: string }) {
                 <div className={admin.stack}>
                   <SelectField label="Forma" value={selected.shape} onChange={(e) => {
                     const shape = e.target.value as FloorShape;
-                    change(selected.id, shape === "rect" ? { shape, w: 140, h: 80 } : { shape, w: 90, h: 90 });
+                    change(selected.id, shape === "rect" ? { shape, w: 170, h: 100 } : { shape, w: PLACE, h: PLACE });
                   }}>
                     {SHAPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                   </SelectField>

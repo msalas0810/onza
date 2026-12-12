@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ venueId: stri
     );
   const context = await loadStaffContext(venueId);
   const body = (
-    <div className="page">
+    <div className="page operations">
       <p><Link className={buttonClass({ variant: "quiet" })} href={`/staff/${venueId}/caja`}>← Volver a la caja</Link></p>
       <FloorPlan floor={data as unknown as Floor} caja={`/staff/${venueId}/caja`} />
     </div>
