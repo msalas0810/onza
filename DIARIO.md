@@ -175,7 +175,8 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
   - Consultas de `/panel/caja?ver=hoy`: 7 → 2.
 - **Archivos clave:** `src/components/ui/{sheet,tab-nav}.tsx`, `src/features/pos/components/{pay-sheet,pos-terminal,pos-admin,session-sheets,modifier-sheet,approval-sheet}.tsx`, `src/features/platform/components/{panel-shell,panel-menu,venue-picker}.tsx`, `src/app/panel/{page,caja,menu,inventario,insumos,horarios}`, `src/lib/platform/panel-session.ts`, `tests/e2e/{pos,panel-ux}.spec.ts`, `scripts/local-shim/index.mjs` (expone `pos_terminals` en el simulador), evidencia en `docs/operacion/evidencia-ux/`.
 - **Verificado:**
-  - `tsc --noEmit` sin errores; `eslint .` con 0 errores y los 2 avisos previos. Vitest completo y `npm run build`: en curso al momento de este commit (resultado en la entrada siguiente o en el commit posterior).
+  - `npx vitest run`: 128 archivos, 807 pruebas en verde (794 s). `tsc --noEmit` sin errores; `eslint .` con 0 errores y los 2 avisos previos; `npm run build` EXIT=0; `scripts/audit/scan-secrets.mjs` limpio.
+  - Suite E2E completa contra el simulador (73 pruebas): 33 pasaron, 12 se omitieron, 8 no corrieron y 20 fallaron antes de arreglar la carrera de `pos.spec.ts`; tras arreglarla, `pos` y `panel-ux` pasan. Los otros 19 fallos son de `design-system`, `local-ui`, `product-image` y `social` (ver «No verificado»).
   - E2E `panel-ux.spec.ts` (nuevo, en teléfono 390 px): menú, auto-selección del local, pestañas con «Atrás/Adelante», ajustes con cambios pendientes → descartar → guardar, terminal crear → editar con «Cancelar» → renombrar → retirar → restaurar: 1 passed. `pos.spec.ts` (adaptado a los nuevos botones y sin la carrera de hidratación): 1 passed.
   - Recorrido de las seis pestañas de caja en 390 px y 1280 px sin errores de página.
 - **No verificado:**
