@@ -1,0 +1,20 @@
+-- Revierte 075: solo índices; no hay datos que perder.
+drop index if exists public.pos_check_lines_product_idx;
+drop index if exists public.pos_check_lines_kds_by_idx;
+drop index if exists public.pos_checks_customer_idx;
+drop index if exists public.pos_checks_merged_into_idx;
+drop index if exists public.pos_checks_server_idx;
+drop index if exists public.price_rules_created_by_idx;
+drop index if exists public.product_modifier_groups_venue_idx;
+drop index if exists private.cash_movements_venue_idx;
+drop index if exists private.fiscal_documents_created_by_idx;
+drop index if exists private.fiscal_settings_updated_by_idx;
+drop index if exists private.inventory_movements_actor_idx;
+drop index if exists private.inventory_movements_check_line_idx;
+drop index if exists private.inventory_movements_product_idx;
+drop index if exists private.pos_category_settings_venue_idx;
+drop index if exists private.pos_refunds_session_idx;
+drop index if exists private.pos_refunds_tender_idx;
+drop index if exists private.pos_settlements_created_by_idx;
+drop index if exists private.recipes_venue_idx;
+drop index if exists private.time_entries_user_idx;
