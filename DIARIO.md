@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **Caja (POS) en la rama `claude/compassionate-feynman-rp7d7p` (D-2026-12-11-03, D-2026-12-12-01 y D-2026-12-12-02).** 066–074 ya están en `onza-dev`. Falta: probar impresora, gaveta y la cola offline con red cortada en una tableta (PEN-002); concurrencia con varias conexiones (PEN-067); certificado y proveedor fiscal para firmar y enviar comprobantes (PEN-066); combos y precio por regla en el pedido digital; migración aditiva 075 con índices para las llaves foráneas de caja. Después, fusionar el PR #56 (hoy borrador) y publicar `main`. Acciones de Manu anteriores siguen vigentes: PEN-061, PEN-015, PEN-059, PEN-060, PEN-046, PEN-062, PEN-026 |
+| Siguiente tarea exacta | **Caja (POS) en la rama `claude/compassionate-feynman-rp7d7p` (D-2026-12-11-03, D-2026-12-12-01 y D-2026-12-12-02).** 066–075 ya están en `onza-dev` (D-2026-12-13-01). Falta: probar impresora, gaveta y la cola offline con red cortada en una tableta (PEN-002); correr `scripts/audit/concurrency-pos.mjs` (29/29 en Postgres 17 local) en el job `supabase-integration` (PEN-067); certificado y proveedor fiscal para firmar y enviar comprobantes (PEN-066); combos y precio por regla en el pedido digital; la próxima migración es la 076. Después, fusionar el PR #56 (hoy borrador) y publicar `main`. Acciones de Manu anteriores siguen vigentes: PEN-061, PEN-015, PEN-059, PEN-060, PEN-046, PEN-062, PEN-026 |
 
 ### Pendientes abiertos
 
@@ -120,7 +120,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
 | PEN-065 | ~~Caja sin aplicar~~ **resuelto el 2026-12-12 (D-2026-12-12-02): 066–074 aplicadas en `onza-dev`.** Texto original: 066–071 (y la recuperación de 058/061/063/065, que ya están en la base) viven solo en la rama `claude/compassionate-feynman-rp7d7p`. Aplicarlas en `onza-dev` antes de fusionar el PR a `main`; la API de gestión respondió 401 a la sesión que las escribió. Guía: `ONZA_DEPLOYMENT_GUIDE.md` | 2026-12-11 |
 | PEN-066 | Factura electrónica de Hacienda (G01, G03, G04): el núcleo (consecutivos, clave, estados, notas, contingencia) ya existe desde la 073 (D-2026-12-12-02), pero **falta el XML, la firma y el envío**: elegir proveedor o certificado de firma. Sin esto Onza no puede ser el POS principal de un bar; el recibo de caja dice que no es comprobante fiscal | 2026-12-11 |
-| PEN-067 | Concurrencia de caja con varias conexiones (dos cobros a la vez, la caja y la app compitiendo por el último producto): solo probada en PGlite (una conexión). Correrla en el job `supabase-integration` | 2026-12-11 |
+| PEN-067 | Concurrencia de caja con varias conexiones: **probada en Postgres 17 local** (`scripts/audit/concurrency-pos.mjs`, 29/29; D-2026-12-13-01). Falta correrla en el job `supabase-integration` y probar la caja compitiendo con el pedido digital por el último producto | 2026-12-11 |
 | PEN-068 | Caja sin conexión (cola local y reenvío idempotente): no implementada; una caída de red detiene la venta | 2026-12-11 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
@@ -150,6 +150,32 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-13-01 · Migración 075 (índices de la caja) aplicada en `onza-dev` y concurrencia real de la caja en Postgres 17
+
+- **Fecha y hora:** 2026-12-13 (America/Costa_Rica; sin hora registrada).
+- **Persona:** Manu (pedido «Continúa con la migración 075 de índices y las pruebas pendientes»)
+- **IA:** Claude Code · claude-sonnet-5-5 (comprobado con `get_session`; la sesión se creó configurada con `claude-opus-5-5`)
+- **Rama y commits:** `claude/compassionate-feynman-rp7d7p` · `6f2305c` (migración 075 y prueba guarda) y el commit de esta entrada y del script de concurrencia.
+- **Qué cambió:**
+  - **Migración `202612130075_pos_fk_indexes`:** 19 `create index if not exists` sobre llaves foráneas de caja, inventario, facturación y precios que no tenían índice con la misma columna inicial (parciales donde la columna admite nulos). Es aditiva; su reversa está en `supabase/rollbacks/202612130075_pos_fk_indexes.down.sql` y entra en `tests/db/platform-rollback.test.ts`. Registrada en las tres listas de migraciones (`tests/db/helpers.ts`, `scripts/local-shim/index.mjs`, `scripts/db/generate-db-types.mjs`).
+  - **Prueba guarda `tests/db/pos-indexes.test.ts`:** falla si una llave foránea de caja, inventario, facturación o precios queda sin índice con esa columna inicial.
+  - **`scripts/audit/concurrency-pos.mjs` (nuevo):** 8 escenarios (P1–P8, 29 comprobaciones) con una conexión y transacción por llamada, JWT simulado y sesión de Google registrada por usuario, sobre Postgres 17 real y aislado (`embedded-postgres`), con la cadena completa 001–075 y datos ficticios. No toca `onza-dev`.
+  - **`scripts/audit/pg.mjs`:** ahora pide a `embedded-postgres` crear el usuario `postgres` cuando el proceso corre como root (contenedores); sin eso, `initdb` falla con EACCES. No cambia nada si no es root.
+- **Verificado:**
+  - **Remoto (`onza-dev`, por el MCP):** `apply_migration` devolvió éxito; `list_migrations` muestra 77 migraciones; una consulta confirmó que existen los 19 índices. `get_advisors` de rendimiento: `unindexed_foreign_keys` pasó de **63 a 47**. Quedan 4 de caja, todas llaves compuestas cuyo primer campo ya tiene índice (`cash_sessions_terminal_id_venue_id_fkey`, `modifier_options_group_id_venue_id_fkey`, `pos_check_lines_check_id_venue_id_fkey`, `pos_checks_spot_id_venue_id_fkey`); no se duplicaron a propósito en las tablas calientes. `unused_index` subió de 28 a 52, lo esperado: los índices nuevos aún no tienen tráfico. Los `no_primary_key` (96) no son de caja.
+  - **Local:** `tests/db/pos-indexes.test.ts` y `platform-rollback.test.ts` en verde (3 pruebas); `tsc --noEmit` y `eslint .` sin errores nuevos (2 avisos previos); `npm run build` terminó bien.
+  - **Concurrencia real (PEN-067 en lo que se puede correr aquí), `node scripts/audit/concurrency-pos.mjs`: 29/29 en tres corridas seguidas.** P1: cobro ×10 con la misma clave → un solo cobro capturado y las diez respuestas bien. P2: cuatro cajeros cobran la misma cuenta con claves distintas → gana uno, los demás reciben un conflicto limpio y lo cobrado es igual al total. P3: diez aperturas en la misma mesa → una abre, nueve `SPOT_OCCUPIED`. P4: agregar consumo ×8 con la misma clave → una sola línea nueva. P5: cuatro devoluciones del 60 % del mismo cobro → una cabe y las otras reciben `REFUND_EXCEEDS_PAYMENT`. P6: seis aperturas de caja en la misma terminal → una, cinco `SESSION_ALREADY_OPEN`. P7: ocho cuentas cobradas a la vez en una caja → las ocho cobran y el efectivo esperado es la suma exacta. P8: seis emisiones del mismo comprobante → un solo documento; cinco cuentas distintas → consecutivos sin repetir. Tras cada escenario se revisan invariantes: sin cobros ni devoluciones de más, sin mesas con dos cuentas abiertas, sin terminales con dos cajas abiertas, sin cuentas pagadas sin cobro. No apareció ninguna carrera, así que no se cambió código de base.
+- **No verificado:**
+  - **Concurrencia contra `onza-dev`:** el script corre sobre un Postgres 17 local con las mismas migraciones, no sobre la base alojada ni con PostgREST de por medio. Falta correrlo en el job `supabase-integration` (PEN-067 sigue abierto solo para eso). No se probó la carrera entre la caja y el pedido digital por el último producto, ni el cierre de caja mientras se cobra, ni la conciliación simultánea.
+  - **«Sin saltos» en consecutivos fiscales:** solo se comprobó que no se repiten; no se midió ausencia de huecos.
+  - **E2E de caja contra `onza-dev`**, **hardware** (impresora, gaveta, Web Serial), **cola offline con la red cortada en un navegador real**, y todo lo fiscal ante Hacienda (XML, firma, envío): siguen sin probarse, como en D-2026-12-12-02.
+  - No se volvió a correr `vitest` completo después de la 075; sí las dos pruebas que la tocan y las comprobaciones de tipos, lint y build.
+  - Nada se probó con dinero real. Pagos reales siguen bloqueados.
+- **Decisiones:**
+  - Los índices se agregaron solo donde la llave foránea no tenía ya uno con la misma columna inicial; los cuatro compuestos restantes se dejaron para no encarecer las escrituras de las tablas calientes.
+  - Las herramientas pesadas (`embedded-postgres`, `pg`) siguen fuera del repo y de `package.json` (ver encabezado de `scripts/audit/pg.mjs`). En un contenedor, la carpeta debe ser legible por el usuario `postgres` (no dentro de un directorio privado de root).
+- **Pendientes / siguiente paso:** correr `concurrency-pos.mjs` en el job `supabase-integration` (PEN-067); PEN-066 (certificado y proveedor fiscal); tableta física para impresora, gaveta y offline (PEN-002); combos y precio por regla en el pedido digital; decidir si el consumo mínimo cobra la diferencia; E2E de caja contra `onza-dev`. La próxima migración es la 076. El PR #56 sigue en borrador.
 
 ### D-2026-12-12-02 · Finalización del núcleo POS: 066–074 aplicadas en `onza-dev`, precios, facturación (núcleo), plano de mesas, offline, impresión y control del Mega Admin
 

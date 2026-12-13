@@ -26,6 +26,8 @@ export async function startPostgres({ port = 54500 + Math.floor(Math.random() * 
     password: "audit",
     port,
     persistent: false,
+    // Postgres no corre como root: en un contenedor (uid 0) crea el usuario "postgres" y le cede el directorio.
+    createPostgresUser: process.getuid?.() === 0,
     postgresFlags: ["-c", "max_connections=300", "-c", "fsync=off", "-c", "synchronous_commit=off"],
     onLog: () => {},
     onError: () => {},
