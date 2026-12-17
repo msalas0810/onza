@@ -4,7 +4,7 @@
 .dir[data-dir="imprenta"] .sc-top{border-bottom:var(--bw) solid var(--line)}
 .sc-logo{display:flex;align-items:center;gap:8px;color:var(--text)}
 .sc-logo svg{height:26px;width:auto;display:block}
-.sc-logo .shot{color:var(--brand-text,var(--liquid))}
+.sc-logo .shot{display:flex;color:var(--brand-text,var(--liquid))}
 .dir[data-dir="vaso"] .sc-logo .shot{color:var(--liquid)}
 .sc-body{flex:1;padding:20px 16px 24px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .sc-title{margin:0;font-size:clamp(2.6rem,13cqw,4.2rem);line-height:var(--h1-lh);letter-spacing:var(--h1-track);font-weight:var(--h1-w);text-transform:var(--h1-case);text-wrap:balance}
@@ -16,13 +16,14 @@
 .sc-nav a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;letter-spacing:.02em}
 .sc-nav a[aria-current="page"]{color:var(--text)}
 .sc-nav a[aria-current="page"] .ui-ico{stroke-width:2.6}
-.dir[data-dir="vaso"] .sc-nav a[aria-current="page"]::before{content:"";width:28px;height:4px;border-radius:0 0 4px 4px;background:var(--liquid);margin-bottom:2px;margin-top:-6px}
+.sc-nav a{position:relative}
+.dir[data-dir="vaso"] .sc-nav a[aria-current="page"]::before{content:"";position:absolute;top:0;left:26%;right:26%;height:3px;border-radius:0 0 4px 4px;background:var(--liquid)}
 .dir[data-dir="imprenta"] .sc-nav a[aria-current="page"]{background:var(--text);color:var(--bg)}
-.dir[data-dir="consola"] .sc-nav a[aria-current="page"]::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 3px color-mix(in srgb,var(--warm) 30%,transparent);margin-bottom:2px}
+.dir[data-dir="consola"] .sc-nav a[aria-current="page"]::before{content:"";position:absolute;top:8px;right:calc(50% - 22px);width:6px;height:6px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 3px color-mix(in srgb,var(--warm) 30%,transparent)}
 
 /* ── Menú ── */
 .menu-list{list-style:none;margin:0;padding:0;display:grid}
-.menu-sec{display:grid;gap:4px}
+.menu-sec{display:grid;gap:4px;align-content:start}
 .menu-sec>h2{display:flex;align-items:center;gap:12px;margin:8px 0 0}
 .menu-sec>h2::after{content:"";flex:1;border-top:2px dotted var(--soft-line,var(--line));margin-top:2px}
 .menu-row{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:var(--row-pad) 0;border-bottom:var(--bw-soft) solid var(--soft-line,var(--line))}
@@ -41,7 +42,7 @@
 .dir[data-dir="imprenta"] .menu-row{border-bottom:var(--bw) solid var(--line)}
 .dir[data-dir="imprenta"] .menu-row h3{font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:24px}
 .dir[data-dir="imprenta"] .menu-row .mr-price{font-size:22px;font-weight:800}
-.dir[data-dir="imprenta"] .menu-sec>h2{background:var(--text);color:var(--bg);padding:6px 10px;margin:10px 0 2px;width:max-content}
+.dir[data-dir="imprenta"] .menu-sec>h2{background:var(--text);color:var(--bg);padding:6px 10px;margin:10px 0 2px;width:max-content;align-self:start;justify-self:start}
 .dir[data-dir="imprenta"] .menu-sec>h2::after{display:none}
 .dir[data-dir="imprenta"] .menu-sec>h2.eyebrow{color:var(--bg)}
 /* Consola: renglón técnico */
@@ -53,10 +54,11 @@
 .dir[data-dir="consola"] .menu-sec>h2{margin-top:14px}
 /* Vaso: vaso con nivel por tamaño */
 .dir[data-dir="vaso"] .menu-row{grid-template-columns:auto 1fr auto;border-bottom:0;background:var(--surface);border-radius:var(--r-card);padding:12px 12px 12px 14px;margin-top:8px}
-.dir[data-dir="vaso"] .menu-row .mr-price{font-weight:600;color:var(--muted);font-size:15px}
+.dir[data-dir="vaso"] .menu-row .mr-price{font-weight:700;color:var(--text);font-size:17px}
 .dir[data-dir="vaso"] .menu-row .mr-side{flex-direction:column-reverse;align-items:flex-end;gap:6px}
 .dir[data-dir="vaso"] .menu-row .glass{--w:34px}
 .dir[data-dir="vaso"] .mr-thumb{font-size:0;display:grid}
+.dir[data-dir="vaso"] .eyebrow{font-size:12px;font-weight:600;color:var(--muted)}
 .dir[data-dir="vaso"] .menu-sec>h2::after{display:none}
 
 .sc-dock{position:sticky;bottom:64px;margin:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;background:var(--raised);border:var(--bw) solid var(--line-strong,var(--line));border-radius:var(--r-card);min-height:64px;z-index:2}
@@ -91,10 +93,10 @@
 .dir[data-dir="vaso"] .tk-glass ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
 .dir[data-dir="vaso"] .tk-glass li[data-done]{color:var(--text)}
 .dir[data-dir="vaso"] .tk-glass li::before{content:"○ ";color:var(--muted)}
-.dir[data-dir="vaso"] .tk-glass li[data-done]::before{content:"● ";color:var(--liquid)}
+.dir[data-dir="vaso"] .tk-glass li[data-done]::before{content:"● ";color:var(--ok)}
 .paper{--paper-bg:var(--paper);background:var(--paper-bg);color:var(--ink);padding:22px 20px 24px;display:grid;gap:14px;position:relative;
   -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
-.paper .eyebrow{color:#55504A}
+.dir .paper .eyebrow{color:#55504A;font-size:11px;font-weight:700}
 .paper .qr{display:grid;place-items:center;padding:14px;background:#fff;border-radius:calc(var(--r-ctl)/1.3);justify-self:center}
 .paper .qr svg{width:min(52cqw,220px);height:auto;display:block}
 .paper .code4{display:flex;gap:8px;justify-content:center;font-size:30px;font-weight:700;font-variant-numeric:slashed-zero;letter-spacing:.1em}
@@ -156,29 +158,46 @@
 .dir[data-dir="consola"] .ocard[data-age="calm"] .oc-gauge>i.on{background:var(--ok);box-shadow:0 0 8px color-mix(in srgb,var(--ok) 45%,transparent)}
 .dir[data-dir="consola"] .ocard .oc-time b{font-size:36px}
 .dir[data-dir="consola"] .ocard[data-state="ready"] .oc-gauge>i.on{background:var(--ok)}
-/* Vaso: el vaso se llena hasta la línea de tiempo objetivo */
-.dir[data-dir="vaso"] .ocard{padding:16px;border-radius:var(--r-card)}
+/* Vaso: un vaso vertical de alto completo; se llena hasta la línea punteada (el tiempo objetivo) y si se pasa, rebasa */
+.dir[data-dir="vaso"] .ocard{padding:16px 16px 16px 84px;border-radius:var(--r-card)}
 .dir[data-dir="vaso"] .ocard::before{display:none}
-.dir[data-dir="vaso"] .ocard .oc-gauge{display:block;position:absolute;right:16px;top:14px;--w:58px}
-.dir[data-dir="vaso"] .ocard .oc-gauge .glass{display:inline-block;--w:58px;--liquid-c:var(--age)}
+.dir[data-dir="vaso"] .ocard .oc-gauge{display:block;position:absolute;left:16px;top:16px;bottom:16px;width:48px}
+.dir[data-dir="vaso"] .ocard[data-age="warm"]{--age-fill:var(--warm-fill)}
+.dir[data-dir="vaso"] .ocard .oc-gauge .glass{display:block;--w:48px;width:48px;height:100%;aspect-ratio:auto;--liquid-c:var(--age-fill,var(--age));clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+.dir[data-dir="vaso"] .ocard .oc-gauge .glass>i{clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+.dir[data-dir="vaso"] .ocard[data-age="calm"] .oc-gauge .glass{--liquid-c:var(--liquid)}
+.dir[data-dir="vaso"] .ocard[data-state="ready"] .oc-gauge .glass{--liquid-c:var(--ok)}
 .dir[data-dir="vaso"] .ocard .oc-gauge>i{display:none}
-.dir[data-dir="vaso"] .ocard[data-age="calm"] .oc-gauge .glass{--liquid-c:var(--ok)}
-.dir[data-dir="vaso"] .ocard .oc-head{padding-right:72px}
-.dir[data-dir="vaso"] .ocard .oc-time{justify-items:start;text-align:left;grid-row:2}
+.dir[data-dir="vaso"] .ocard .oc-gauge .target{position:absolute;left:-4px;right:-4px;top:30%;border-top:2px dashed var(--text);opacity:.8;pointer-events:none}
 .dir[data-dir="vaso"] .ocard .oc-time b{font-size:42px}
-.dir[data-dir="vaso"] .oc-gauge .glass::after{content:"";position:absolute;left:12%;right:12%;top:18%;border-top:2px dashed var(--text);opacity:.55}
 
 @container scr (min-width:640px){
   .sc-body{padding:28px 32px 32px;gap:22px}
   .sc-top{padding:14px 32px}
   .chips{margin:0 -32px;padding:0 32px}
-  .menu-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .menu-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
   .tk-cols{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:28px;align-items:start}
   .br-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .sc-dock{margin:0 32px;max-width:640px;align-self:center;width:calc(100% - 64px)}
-  .ocard .oc-code{font-size:30px}
 }
 @container scr (min-width:1000px){
+  .ocard .oc-items li{font-size:22px;line-height:28px}.ocard .oc-foot .ui-btn{--h:56px;font-size:18px}
+  
   .br-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .menu-cols{grid-template-columns:1fr 1fr 1fr}
 }
+
+.paper-wrap{filter:drop-shadow(0 1px 0 var(--line-strong,var(--line))) drop-shadow(0 0 1px var(--line-strong,var(--line)))}
+.dir[data-dir="imprenta"] .paper-wrap,.dir[data-dir="consola"] .paper-wrap{filter:none}
+.dir[data-theme="light"] .paper{--paper-bg:#FFFCF8}
+
+/* v2: la comanda se ajusta a SU ancho (no al de la pantalla): cifras grandes que nunca se cortan */
+.ocard{container-type:inline-size;container-name:card}
+.ocard .oc-head{flex-wrap:wrap}
+.ocard .oc-code{font-size:clamp(22px,8cqw,32px)}
+.ocard .oc-time b{font-size:clamp(34px,15cqw,58px)}
+.dir[data-dir="imprenta"] .ocard .oc-code{font-size:clamp(24px,9cqw,36px)}
+.dir[data-dir="imprenta"] .ocard .oc-time b{font-size:clamp(36px,16cqw,64px)}
+
+/* v2: lo agotado no se ve «servido» */
+.menu-row[data-out="true"] .glass{opacity:.35;filter:grayscale(1)}

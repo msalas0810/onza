@@ -14,24 +14,29 @@ info:'M12 16v-4M12 8h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',trash:'M3 6h18M8 
 bag:'M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0',chev:'M9 6l6 6-6 6',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'};
 const ico=(n,cls='')=>`<svg class="ui-ico ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 window.ICO=ico;
+const ONZA=window.ONZA={
+ /* nivel 0–100: el objetivo (sla) está al 70 %; pasado el objetivo sube hasta el borde en 4 min */
+ level(age,sla){return age<=sla?Math.round(age/sla*70):Math.round(70+Math.min(30,(age-sla)/4*30))},
+ band(age,sla){return age>sla?'late':age>=sla/2?'warm':'calm'},
+ mmss(age){const t=Math.max(0,Math.round(age*60));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}};
 const crc=n=>'₡'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202F');
 window.CRC=crc;
 const MENU=[
  {sec:'Cocteles',items:[
-  {n:'Margarita',d:'Tequila, limón, sal de la casa',p:4500,l:70,t:'brand'},
-  {n:'Gin tonic',d:'Gin, tónica, pepino y limón',p:5000,l:80,t:'brand'},
-  {n:'Mojito',d:'Ron, menta, limón y soda',p:5000,l:75,t:'brand'},
-  {n:'Spritz de maracuyá',d:'Aperitivo, espumante, maracuyá y soda',p:5500,l:85,t:'brand',out:true}]},
+  {n:'Margarita',d:'Tequila, limón, sal de la casa',p:4500,l:92,t:'brand'},
+  {n:'Gin tonic',d:'Gin, tónica, pepino y limón',p:5000,l:92,t:'brand'},
+  {n:'Mojito',d:'Ron, menta, limón y soda',p:5000,l:92,t:'brand'},
+  {n:'Spritz de maracuyá',d:'Aperitivo, espumante, maracuyá y soda',p:5500,l:92,t:'brand',out:true}]},
  {sec:'Cervezas',items:[
-  {n:'Imperial',d:'Botella 350 ml, bien fría',p:2500,l:90,t:'warm'},
-  {n:'Pilsen',d:'Botella 350 ml',p:2500,l:90,t:'warm'}]},
+  {n:'Imperial',d:'Botella 350 ml, bien fría',p:2500,l:92,t:'warm'},
+  {n:'Pilsen',d:'Botella 350 ml',p:2500,l:92,t:'warm'}]},
  {sec:'Sin alcohol',items:[
-  {n:'Limonada de hierbabuena',d:'Limón, menta, hielo',p:2800,l:65,t:'clear'}]}];
+  {n:'Limonada de hierbabuena',d:'Limón, menta, hielo',p:2800,l:92,t:'clear'}]}];
 const ORDERS=[
- {c:'#74559D',age:'warm',min:'05:12',lvl:64,meta:'Entró 11:36 a. m. · Mesa 7',state:'new',lab:'Para aceptar',it:[[2,'Mojito','sin azúcar en uno'],[1,'Gin tonic']]},
+ {c:'#74559D',age:'warm',min:'05:12',lvl:46,meta:'Entró 11:36 a. m. · Mesa 7',state:'new',lab:'Para aceptar',it:[[2,'Mojito','sin azúcar en uno'],[1,'Gin tonic']]},
  {c:'#08C2D6',age:'late',min:'11:48',lvl:100,meta:'Entró 11:29 a. m. · Retiro en barra',state:'prep',lab:'Preparando',it:[[3,'Spritz de maracuyá'],[1,'Limonada de hierbabuena','alergia: nueces']]},
- {c:'#3F1B8A',age:'calm',min:'01:05',lvl:14,meta:'Entró 11:41 a. m. · Mesa 12',state:'new',lab:'Para aceptar',it:[[1,'Margarita'],[2,'Imperial']]},
- {c:'#812AAD',age:'calm',min:'00:00',lvl:100,meta:'Listo 11:40 a. m. · Retiro en barra',state:'ready',lab:'Listo',it:[[2,'Pilsen']]}];
+ {c:'#3F1B8A',age:'calm',min:'01:05',lvl:10,meta:'Entró 11:41 a. m. · Mesa 12',state:'new',lab:'Para aceptar',it:[[1,'Margarita'],[2,'Imperial']]},
+ {c:'#812AAD',age:'calm',min:'00:00',lvl:70,meta:'Listo 11:40 a. m. · Retiro en barra',state:'ready',lab:'Listo',it:[[2,'Pilsen']]}];
 const THUMB=(x)=>`<span class="glass" style="--lvl:${x.l}" data-tone="${x.t}"><i></i></span>`;
 function qr(){let s=7,r=()=>(s=(s*16807)%2147483647)/2147483647,N=25,cells='';
  const fin=(x,y)=>x<7&&y<7||x>N-8&&y<7||x<7&&y>N-8;
@@ -40,7 +45,7 @@ function qr(){let s=7,r=()=>(s=(s*16807)%2147483647)/2147483647,N=25,cells='';
   else on=r()>.52;
   if(on)cells+=`M${x} ${y}h1v1h-1z`}
  return `<svg viewBox="-1 -1 27 27" role="img" aria-label="QR de ejemplo, no válido"><path d="${cells}" fill="#0D0D0E"/></svg>`}
-function top(right){return `<header class="sc-top"><span class="sc-logo">${window.LOGO_SHOT}${window.LOGO_WORD}</span>${right||''}</header>`}
+function top(right){return `<header class="sc-top"><span class="sc-logo"><span class="shot">${window.LOGO_SHOT}</span>${window.LOGO_WORD}</span>${right||''}</header>`}
 function nav(cur){const t=[['compass','Explorar'],['receipt','Pedidos'],['users','Amigos'],['game','Juego'],['user','Cuenta']];
  return `<nav class="sc-nav" aria-label="Principal">${t.map(([i,l])=>`<a href="#" ${l===cur?'aria-current="page"':''}>${ico(i)}${l}</a>`).join('')}</nav>`}
 function menu(){
@@ -63,22 +68,22 @@ function ticket(){
  <div class="tk-cols">
   <section class="tk-state" aria-label="Estado del pedido"><p class="eyebrow">Estado</p><h2>Listo: pasá por la barra</h2><p>Mostrá el QR o decile el código al equipo cuando llegués.</p>
    <ol class="tk-steps">${['Recibido','Preparando','Listo','Entregado'].map((s,i)=>`<li ${i<3?'data-done':''}>${s}</li>`).join('')}</ol>
-   <div class="tk-glass"><span class="glass" data-big style="--lvl:78"><i></i></span><ol>${['Recibido','Preparando','Listo','Entregado'].map((s,i)=>`<li ${i<3?'data-done':''}>${s}</li>`).join('')}</ol></div>
+   <div class="tk-glass"><span class="glass" data-big data-tone="ok" style="--lvl:78"><i></i></span><ol>${['Recibido','Preparando','Listo','Entregado'].map((s,i)=>`<li ${i<3?'data-done':''}>${s}</li>`).join('')}</ol></div>
    <button class="ui-btn" data-variant="secondary">Cambiar punto de entrega</button></section>
-  <section class="paper" aria-label="Tu ticket"><p class="eyebrow">Ticket de retiro</p><div class="qr">${qr()}</div>
+  <div class="paper-wrap"><section class="paper" aria-label="Tu ticket"><p class="eyebrow">Ticket de retiro</p><div class="qr">${qr()}</div>
    <div class="code4" aria-label="Código 4 8 2 7"><span>4</span><span>8</span><span>2</span><span>7</span></div>
    <div class="lines"><div class="ln"><b>2× Mojito</b><span>${crc(10000)}</span></div><div class="ln"><b>1× Gin tonic</b><span>${crc(5000)}</span></div><div class="ln total"><b>Total</b><span>${crc(15000)}</span></div></div>
-   <small>QR de ejemplo para la maqueta, no es válido. Identifica la entrega; no contiene datos personales ni autoriza pagos.</small></section>
+   <small>QR de ejemplo para la maqueta, no es válido. Identifica la entrega; no contiene datos personales ni autoriza pagos.</small></section></div>
  </div></div>${nav('Pedidos')}`}
 function card(o){
- const on=Math.round(o.lvl/10);
- const act=o.state==='new'?`<button class="ui-btn" data-variant="secondary">Rechazar</button><button class="ui-btn" data-variant="primary">Aceptar</button>`:o.state==='prep'?`<button class="ui-btn" data-variant="brand">Marcar listo</button>`:`<button class="ui-btn" data-variant="primary">Entregar</button>`;
- return `<article class="ocard" data-age="${o.age}" data-state="${o.state}" style="--lvl:${o.lvl}">
-  <div class="oc-gauge" aria-hidden="true"><span class="glass" style="--lvl:${o.lvl}"><i></i></span>${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
-  <div class="oc-head"><div><span class="oc-code">${o.c}</span><p class="oc-meta">${o.meta}</p>${o.age==='late'?'<span class="oc-stamp">Atrasada</span>':''}</div>
+ const on=Math.min(10,Math.round(o.lvl/7));const sla=o.sla||8;
+ const act=o.state==='new'?`<button class="ui-btn" data-variant="secondary" data-act="reject" data-id="${o.id||''}">Rechazar</button><button class="ui-btn" data-variant="primary" data-act="accept" data-id="${o.id||''}">Aceptar</button>`:o.state==='prep'?`<button class="ui-btn" data-variant="brand" data-act="ready" data-id="${o.id||''}">Marcar listo</button>`:o.state==='ready'?`<button class="ui-btn" data-variant="primary" data-act="deliver" data-id="${o.id||''}">Entregar</button>`:'';
+ return `<article class="ocard" data-age="${o.age}" data-state="${o.state}" data-id="${o.id||''}" style="--lvl:${o.lvl}">
+  <div class="oc-gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.lvl}" aria-label="Lleva ${o.min} de ${sla} minutos"><span class="glass" style="--lvl:${o.lvl}"><i></i></span><span class="target"></span>${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
+  <div class="oc-head"><div><span class="oc-code">${o.c}</span><p class="oc-meta">${o.meta}</p>${o.age==='late'&&o.state!=='ready'?'<span class="oc-stamp">Atrasada</span>':''}${o.state==='cancelled'?'<span class="ui-badge" data-tone="late">Cancelada</span>':''}</div>
   <div class="oc-time"><b>${o.min}</b><small>${o.lab}</small></div></div>
   <ul class="oc-items">${o.it.map(([q,n,note])=>`<li><span class="q">${q}×</span><span>${n}${note?`<em>${note}</em>`:''}</span></li>`).join('')}</ul>
-  <div class="oc-foot">${act}</div></article>`}
+  ${act?`<div class="oc-foot">${act}</div>`:''}</article>`}
 window.ocardHTML=card;
 function barra(){
  return `${top(`<span class="ui-badge" data-tone="ok">Recibiendo pedidos</span>`)}

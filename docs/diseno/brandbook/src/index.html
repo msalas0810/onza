@@ -1,11 +1,252 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Onza · Brandbook visual</title>
+<title>Onza · Brandbook visual y catálogo de componentes</title>
+<meta name="description" content="Tres direcciones, una elegida (Vaso), brandbook, catálogo interactivo y propuesta de migración para Onza.">
 <link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="book.css">
 </head><body>
 <div id="solo" hidden></div>
-<main id="book"></main>
+<div id="book" class="dir book" data-theme="dark">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="bk-top">
+  <div class="bk-top-in">
+    <a class="bk-brand" href="#/resumen" aria-label="Onza, inicio del libro"><span class="shot"><!--LOGO_SHOT--></span><!--LOGO_WORD--></a>
+    <nav class="bk-nav" aria-label="Secciones del libro">
+      <a href="#/resumen">Resumen</a><a href="#/referencias">Referencias</a><a href="#/direcciones">Tres direcciones</a><a href="#/libro">Brandbook</a><a href="#/catalogo">Catálogo</a><a href="#/critica">Crítica</a><a href="#/migracion">Migración</a>
+    </nav>
+    <div class="bk-tools"><button class="ui-chip" id="themeBtn" aria-pressed="false" title="Cambiar tema del libro">Tema: <b>oscuro</b></button></div>
+  </div>
+</header>
+<main id="main" class="bk-main">
+
+<!-- ═════════ RESUMEN ═════════ -->
+<section class="page" id="p-resumen" data-title="Resumen">
+ <div class="wrap">
+  <p class="eyebrow">Onza · exploración visual · 17 de diciembre de 2026</p>
+  <h1 class="hero">Una identidad que se llena<span class="dot">.</span></h1>
+  <p class="lead">Comparé tres direcciones originales sobre las mismas tres pantallas (menú, ticket, barra), elegí una, la desarrollé, la probé en móvil y tablet, la critiqué mirando capturas y la rehice. Este archivo es todo el material: léelo en este orden y en unos veinte minutos puedes juzgar.</p>
+  <div class="verdict card">
+    <div><p class="eyebrow">Recomendación</p><h2>Vaso</h2><p>El vasito del logo se vuelve geometría (el trapecio) y medidor (el nivel siempre significa <b>tiempo o avance</b>). Es la única de las tres que se reconoce tapando el logo <i>y</i> en la que el recurso gráfico trabaja: en la barra, el vaso se llena hasta la línea del tiempo objetivo y rebasa cuando se atrasa.</p>
+      <p class="muted">Va muy cerca <b>Imprenta</b> (26 de 35 puntos contra 28): más barata de migrar, pero grita con nombres largos y escala mal al panel del dueño. La decisión final es de Manu; el catálogo permite probar las tres con los mismos componentes.</p></div>
+    <div class="glass-demo-hero" aria-hidden="true"><span class="glass" data-big style="--lvl:70"><i></i></span></div>
+  </div>
+  <h2>Cómo revisarlo</h2>
+  <ol class="steps">
+   <li><a href="#/referencias"><b>Referencias</b></a>: qué miré, qué tomé y qué no, con su límite (2 min).</li>
+   <li><a href="#/direcciones"><b>Tres direcciones</b></a>: las mismas tres pantallas en Imprenta, Consola y Vaso, en oscuro y claro, con puntaje y razones (5 min).</li>
+   <li><a href="#/libro"><b>Brandbook</b></a>: logo, color con contraste medido, tipografía, forma, el medidor, movimiento, voz y accesibilidad (6 min).</li>
+   <li><a href="#/catalogo"><b>Catálogo</b></a>: botones, campos, sliders, overlays y comandas en todos sus estados, **interactivos**. Cambia dirección y tema arriba (5 min).</li>
+   <li><a href="#/critica"><b>Crítica</b></a>: qué estaba mal en la primera versión, con capturas, y qué cambió en la segunda (3 min).</li>
+   <li><a href="#/migracion"><b>Migración</b></a>: tokens, componentes, fases, riesgos y cinco preguntas para decidir (3 min).</li>
+  </ol>
+  <h2>Qué está verificado y qué no</h2>
+  <div class="grid2">
+   <div class="card"><h3>Verificado</h3><ul>
+    <li>Las tres direcciones renderizan en móvil 390 px, tablet vertical 820×1180 y tablet horizontal 1180×820, en oscuro y claro; revisé las capturas a ojo, dos pasadas.</li>
+    <li>Los pares de color de la dirección elegida cumplen WCAG AA (tabla viva en el libro). Un fallo hallado (borde de controles sobre superficie elevada) se corrigió.</li>
+    <li>El catálogo funciona sin servidor ni red: un solo archivo HTML.</li>
+    <li>Sin errores de consola en la carga de las pantallas capturadas.</li></ul></div>
+   <div class="card"><h3>No verificado</h3><ul>
+    <li>iPhone ni Android físicos; Safari real; VoiceOver sobre el medidor.</li>
+    <li>Una barra real con luz de barra y manos mojadas.</li>
+    <li>Las referencias externas se leyeron solo por resúmenes del buscador (ver Referencias).</li>
+    <li>Los puntajes de las direcciones son <b>juicio de diseño</b>, no mediciones.</li>
+    <li>La app de Onza no se tocó: este libro no cambia nada de producción.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- ═════════ REFERENCIAS ═════════ -->
+<section class="page" id="p-referencias" data-title="Referencias"><div class="wrap prose"><!--MD:referencias.md--></div></section>
+
+<!-- ═════════ DIRECCIONES ═════════ -->
+<section class="page" id="p-direcciones" data-title="Tres direcciones">
+ <div class="wrap">
+  <p class="eyebrow">Comparación</p><h1>Tres direcciones sobre las mismas pantallas</h1>
+  <p class="lead">Mismos datos, mismo código, misma jerarquía. Solo cambian color, forma, tipo y el gesto propio de cada una. Cada pantalla de abajo es real (HTML), no una imagen: toca los botones y los chips.</p>
+  <div class="dirs">
+   <article class="card dir-card"><p class="eyebrow">A</p><h2>Imprenta</h2><p class="tag">«Tinta sobre papel sin estucar»</p>
+    <p>El cartel de la noche. Reglas de tinta de 2 px, esquinas vivas, títulos en mayúsculas pesadas y una sombra dura de 3 px que imita el desregistro de una impresión. Números de renglón y banda gruesa de color.</p>
+    <p class="muted"><b>Gesto:</b> la sombra dura. <b>Viene de:</b> Fabric, Schron, flyers de club. <b>Riesgo:</b> MAYÚSCULAS largas, parece «de moda», se cansa en pantallas densas.</p></article>
+   <article class="card dir-card"><p class="eyebrow">B</p><h2>Consola</h2><p class="tag">«Mesa de mezclas»</p>
+    <p>Instrumento de noche. Superficies grafito con filetes de 1 px, etiquetas en versalitas, teclas con borde inferior y medidor de 10 segmentos que se enciende como LED. Ámbar como señal.</p>
+    <p class="muted"><b>Gesto:</b> el medidor de segmentos. <b>Riesgo:</b> es un tablero oscuro más; el ámbar permanente se lee como advertencia y los brillos rozan la regla «sin brillo excesivo».</p></article>
+   <article class="card dir-card"><p class="eyebrow">C</p><h2>Vaso</h2><p class="tag">«El vasito del logo, como medidor»</p>
+    <p>Negro cálido con un dejo de vino, esquinas grandes y el trapecio del vasito como molde de miniaturas y medidores. <b>El nivel es información</b>: se llena con el tiempo o el avance, nunca decora.</p>
+    <p class="muted"><b>Gesto:</b> el vaso que se llena. <b>Viene de:</b> el logo (y de Printworks: partir del objeto del lugar). <b>Riesgo:</b> caricaturesco si el vaso se usa de adorno; el medidor no debe competir con la cifra.</p></article>
+  </div>
+
+  <div class="cmp-bar" role="group" aria-label="Opciones de la comparación">
+    <span class="eyebrow">Tema</span>
+    <button class="ui-chip" data-cmp-theme="dark" aria-pressed="true">Oscuro</button><button class="ui-chip" data-cmp-theme="light" aria-pressed="false">Claro</button>
+  </div>
+  <h2>Menú · móvil 390 px</h2><div class="cmp-row" data-cmp="menu"></div>
+  <h2>Ticket · móvil 390 px</h2><div class="cmp-row" data-cmp="ticket"></div>
+  <h2>Barra · tablet horizontal 1180 px (escala 90 %)</h2><div class="cmp-row wide" data-cmp="barra"></div>
+  <h2>Menú · tablet vertical 820 px (escala 60 %)</h2><div class="cmp-row wide tabv" data-cmp="menutab"></div>
+
+  <h2>Puntaje</h2>
+  <p class="muted">1 a 5, <b>juicio de diseño</b> sobre las capturas v1 y v2; no es una medición. Siete criterios, peso igual.</p>
+  <div class="tblwrap"><table class="tbl score"><thead><tr><th>Criterio</th><th>Imprenta</th><th>Consola</th><th>Vaso</th><th>Por qué</th></tr></thead><tbody>
+   <tr><td>Se reconoce sin el logo</td><td>4</td><td>2</td><td><b>5</b></td><td>Consola es un tablero oscuro cualquiera; Vaso sale del logo.</td></tr>
+   <tr><td>Barra: lectura a 1 m y poca luz</td><td><b>5</b></td><td>4</td><td>4</td><td>La banda gruesa de Imprenta se ve más lejos; el vaso vertical de la v2 llega cerca.</td></tr>
+   <tr><td>Menú con una mano y poca luz</td><td>3</td><td>3</td><td><b>4</b></td><td>Nombres largos en mayúsculas rompen en Imprenta; Vaso agrupa precio y «+» en el pulgar.</td></tr>
+   <tr><td>Escala al dueño y al Mega Admin</td><td>2</td><td><b>5</b></td><td>3</td><td>Consola es naturalmente densa; los radios grandes de Vaso ocupan más.</td></tr>
+   <tr><td>Costo de migrar desde Comanda</td><td><b>4</b></td><td>3</td><td>3</td><td>Imprenta es la más cercana (papel, perforación, tiras).</td></tr>
+   <tr><td>Riesgo de cliché o de envejecer</td><td>3</td><td>3</td><td><b>4</b></td><td>El brutalismo tipográfico es tendencia; el vaso es del producto.</td></tr>
+   <tr><td>Cumple las reglas del repo (sin brillos ni degradados decorativos)</td><td><b>5</b></td><td>3</td><td><b>5</b></td><td>Consola usa resplandores de LED.</td></tr>
+   <tr class="tot"><td>Total (de 35)</td><td>26</td><td>23</td><td><b>28</b></td><td>Diferencia corta: decide la identidad propia y que el recurso trabaje.</td></tr></tbody></table></div>
+ </div>
+</section>
+
+<!-- ═════════ BRANDBOOK ═════════ -->
+<section class="page" id="p-libro" data-title="Brandbook">
+ <div class="wrap">
+  <p class="eyebrow">Brandbook · dirección elegida · v2</p><h1 class="hero">Vaso<span class="dot">.</span></h1>
+  <p class="lead">Onza se mide en vasos. Un solo gesto, aplicado con disciplina: el vaso del logo es el molde de las miniaturas y el medidor de tiempo y de avance.</p>
+  <nav class="toc" aria-label="Índice del brandbook"><a href="#/libro/idea">Idea</a><a href="#/libro/logo">Logo</a><a href="#/libro/color">Color</a><a href="#/libro/tipo">Tipografía</a><a href="#/libro/forma">Forma</a><a href="#/libro/medidor">El medidor</a><a href="#/libro/layout">Layout</a><a href="#/libro/iconos">Iconos</a><a href="#/libro/movimiento">Movimiento</a><a href="#/libro/voz">Voz</a><a href="#/libro/imagen">Imágenes</a><a href="#/libro/a11y">Accesibilidad</a><a href="#/libro/hacer">Hacer / no hacer</a></nav>
+
+  <section id="idea" class="bk"><h2>1 · Idea y seis reglas</h2>
+   <ol class="rules">
+    <li><b>El nivel es información.</b> Un vaso lleno significa tiempo o avance. Nunca se llena de adorno. Si no hay un dato detrás, no hay vaso con nivel.</li>
+    <li><b>Una cifra grande por pantalla.</b> El medidor acompaña; el número manda (minutos, código, total).</li>
+    <li><b>El punto cierra el título.</b> El punto vino del wordmark termina cada título de pantalla: <span class="inline-h">Menú<span class="dot">.</span></span></li>
+    <li><b>El vino cierra la tarea.</b> «Pedir», «Marcar listo»: un vino por pantalla. La acción principal normal es neutra (marfil sobre negro, tinta sobre marfil).</li>
+    <li><b>Papel solo donde se escanea o se imprime.</b> Ticket de retiro y cierre de caja. Todo lo demás, superficie.</li>
+    <li><b>Negro cálido, no negro frío.</b> El fondo lleva un dejo de vino para que el marfil y el vino pertenezcan al mismo mundo.</li>
+   </ol></section>
+
+  <section id="logo" class="bk"><h2>2 · Logo</h2>
+   <p>Se conserva el aprobado: vasito + wordmark <code>onza</code>. Los SVG son los de <code>brand/svg</code>, sin modificar. Aquí solo se muestran usos y reglas.</p>
+   <div class="grid3 logos">
+    <div class="logo-tile" data-bg="dark"><div class="lk"><span class="shot"><!--LOGO_SHOT--></span><!--LOGO_WORD--></div><p>Sobre noche: marfil + vasito vino claro</p></div>
+    <div class="logo-tile" data-bg="light"><div class="lk"><span class="shot"><!--LOGO_SHOT--></span><!--LOGO_WORD--></div><p>Sobre marfil: tinta + vasito vino</p></div>
+    <div class="logo-tile" data-bg="brand"><div class="lk mono"><!--LOGO_LOCKUP--></div><p>Sobre vino: todo marfil</p></div>
+   </div>
+   <div class="grid2">
+    <div class="card"><h3>Espacio y tamaños</h3><ul><li><b>Espacio libre:</b> media altura del vasito en los cuatro lados.</li><li><b>Mínimos:</b> wordmark 24 px de alto; vasito solo, 16 px.</li><li><b>Ícono de app y favicon:</b> el vasito sobre fondo propio (<code>onza-app-icon.svg</code>).</li></ul></div>
+    <div class="card"><h3>Nunca</h3><ul><li>Recolorear fuera de marfil, tinta o vino.</li><li>Estirar, inclinar, contornear o poner sombra.</li><li>Ponerlo sobre una foto ruidosa sin un fondo liso.</li><li>Sustituirlo por texto en otra fuente o por un emoji.</li></ul></div>
+   </div></section>
+
+  <section id="color" class="bk"><h2>3 · Color</h2>
+   <p>Tokens, no hex sueltos. Cambia el tema del libro (arriba a la derecha) para ver la otra mitad. La razón de contraste se calcula en vivo contra el fondo de cada muestra.</p>
+   <div id="swatches" class="swatches"></div>
+   <h3>Uso por significado</h3>
+   <div class="tblwrap"><table class="tbl"><thead><tr><th>Token</th><th>Para qué</th><th>No para</th></tr></thead><tbody>
+    <tr><td><code>brand</code> vino</td><td>El gesto que cierra la tarea; badge de cuenta; atraso en tema claro.</td><td>Fondos grandes, decoración.</td></tr>
+    <tr><td><code>liquid</code></td><td>Relleno del medidor en curso; punto del título; pestaña activa.</td><td>Texto (usa <code>brand-text</code>).</td></tr>
+    <tr><td><code>warm</code> ámbar</td><td>El tiempo empieza a pesar; notas del pedido (sin azúcar, alergias).</td><td>Precios, lujo, «dorado».</td></tr>
+    <tr><td><code>late</code> rosa / rojo</td><td>Atrasado; error; borrar.</td><td>Énfasis general.</td></tr>
+    <tr><td><code>ok</code> menta</td><td>Listo; abierto; éxito.</td><td>Botones primarios.</td></tr></tbody></table></div>
+  </section>
+
+  <section id="tipo" class="bk"><h2>4 · Tipografía</h2>
+   <p>Una sola familia: <b>Inter</b> variable, local (<code>public/fonts/InterVariable.woff2</code>). Con <code>cv11</code> (la <i>a</i> de un piso, como el wordmark) y cifras tabulares con cero tachado para dinero y códigos. Inter ajusta su <i>optical size</i> sola: los títulos grandes se ven más cerrados que el texto.</p>
+   <div class="type-spec">
+    <div><span class="eyebrow">Display · clamp 42–68 · 600 · −4 %</span><p class="t-display">Menú<span class="dot">.</span></p></div>
+    <div><span class="eyebrow">Cifra de comanda · 34–58 · 700 · tabular</span><p class="t-numeral num">05:12 &nbsp;#74559D</p></div>
+    <div><span class="eyebrow">Título · 28/34 · 600</span><p class="t-title">Listo: pasá por la barra</p></div>
+    <div><span class="eyebrow">Encabezado · 20/26 · 600</span><p class="t-heading">Gin tonic con pepino</p></div>
+    <div><span class="eyebrow">Cuerpo · 16/24 · 400</span><p class="t-body">Mostrá el QR o decile el código al equipo cuando llegués. El pedido sigue tu ritmo, no el nuestro.</p></div>
+    <div><span class="eyebrow">Etiqueta · 14/20 · 500–600 &nbsp;·&nbsp; Pie · 12/16 · 500</span><p class="t-label">Retiro: barra principal &nbsp; <span class="t-cap">Entró 11:36 a. m.</span></p></div>
+    <div><span class="eyebrow">Dinero · tabular, cero tachado, espacio fino de miles</span><p class="t-numeral num" style="font-size:2rem">₡5 000 &nbsp; ₡15 000 &nbsp; ₡128 500</p></div>
+   </div>
+   <p class="muted">En Imprenta los títulos irían en mayúsculas 800; en Consola, etiquetas en versalitas. Vaso usa mayúsculas solo para «PARA ACEPTAR» y «AGOTADO» (11 px, 700, +10 %).</p></section>
+
+  <section id="forma" class="bk"><h2>5 · Forma</h2>
+   <div class="grid2">
+    <div class="card"><h3>Radios</h3><div class="radii"><div style="border-radius:14px"><b>14</b>control</div><div style="border-radius:22px"><b>22</b>tarjeta</div><div style="border-radius:28px 28px 0 0"><b>28</b>hoja</div><div style="border-radius:999px"><b>999</b>chip</div></div>
+     <p class="muted">Tamaño de toque ≥ 44 px; botón estándar 48, barra 56. Foco: anillo de 3 px en <code>focus</code>.</p></div>
+    <div class="card"><h3>El trapecio del vaso</h3>
+     <div class="glass-anatomy"><span class="glass ga" style="--lvl:70"><i></i></span>
+      <ul><li><b>Borde:</b> 2 px, <code>line-strong</code>.</li><li><b>Conicidad:</b> 14 % por lado (<code>polygon(0 0,100% 0,86% 100%,14% 100%)</code>).</li><li><b>Línea punteada:</b> el tiempo objetivo, al 70 % de la altura.</li><li><b>Relleno plano.</b> Sin degradados, sin brillo.</li></ul></div></div>
+   </div></section>
+
+  <section id="medidor" class="bk"><h2>6 · El medidor</h2>
+   <p>Es el recurso propio. Cuatro significados, no más: <b>tiempo de una comanda</b>, <b>avance de un pedido</b>, <b>ajuste de un slider</b> y <b>miniatura por categoría</b> (a nivel fijo, sin dato). Mueve el control para ver cómo se comporta una comanda con el objetivo de la barra.</p>
+   <div class="vaso-scope dir" data-dir="vaso" data-theme="dark" data-follow><div class="meter-lab card">
+    <div class="ml-ctl"><div class="ui-range"><header><label for="mlMin">Minutos desde que entró</label><output id="mlMinOut" class="num">05:00</output></header><input id="mlMin" class="rng" type="range" min="0" max="14" step="0.5" value="5"><div class="ui-ticks"><span>0</span><span>objetivo</span><span>14 min</span></div></div>
+     <div class="ui-range"><header><label for="mlSla">Objetivo de preparación</label><output id="mlSlaOut" class="num">8 min</output></header><input id="mlSla" class="rng" type="range" min="4" max="15" step="1" value="8"></div>
+     <button class="ui-btn" data-variant="secondary" id="mlPour">Servir desde vacío</button></div>
+    <div class="ml-out" id="mlOut"></div>
+   </div></div>
+   <div class="tblwrap"><table class="tbl"><thead><tr><th>Estado</th><th>Regla</th><th>Relleno</th><th>También se dice con</th></tr></thead><tbody>
+    <tr><td>En calma</td><td>menos de la mitad del objetivo</td><td>vino</td><td>cifra en color de texto</td></tr>
+    <tr><td>Tibia</td><td>de la mitad al objetivo</td><td>ámbar</td><td>cifra ámbar</td></tr>
+    <tr><td>Atrasada</td><td>pasó el objetivo; el nivel sube de la línea al borde en 4 min</td><td>rosa / rojo</td><td>cifra roja, etiqueta «Atrasada»</td></tr>
+    <tr><td>Lista</td><td>la barra marcó listo</td><td>menta, a la línea</td><td>filo menta y «Listo»</td></tr></tbody></table></div>
+   <p class="muted">Accesibilidad: el medidor lleva <code>role="meter"</code> y una etiqueta «Lleva 5:12 de 8 min». El color nunca está solo: siempre hay cifra y texto.</p></section>
+
+  <section id="layout" class="bk"><h2>7 · Layout y espacio</h2>
+   <div class="grid3">
+    <div class="card"><h3>Escala</h3><p class="num">4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64</p><p class="muted">Los mismos <code>--onza-space-*</code> de hoy.</p></div>
+    <div class="card"><h3>Anchos</h3><ul><li>Cliente 480 px (una columna)</li><li>Menú 640 px</li><li>Explorar 1040 px</li><li>Operación 1280 px</li></ul></div>
+    <div class="card"><h3>Puntos de quiebre</h3><p>Por <b>contenedor</b>, no por pantalla: 640 px (dos columnas) y 1000 px (tres). Así la misma pantalla funciona en un iPad horizontal y en un panel de escritorio.</p></div>
+   </div>
+   <p>Una pantalla se arma así, de arriba abajo: barra (logo + una acción) → eyebrow + título con punto → estado en una línea → contenido → dock (una acción vino) → navegación. Sin tarjeta dentro de tarjeta.</p></section>
+
+  <section id="iconos" class="bk"><h2>8 · Iconos</h2><p>Trazo de 2 px, esquinas redondeadas, 20 px, <code>currentColor</code>. Hoy es Lucide; estos son los que usan las pantallas del libro.</p><div class="icons" id="iconGrid"></div></section>
+
+  <section id="movimiento" class="bk"><h2>9 · Movimiento</h2>
+   <div class="grid2"><div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>Token</th><th>Dura</th><th>Para</th></tr></thead><tbody><tr><td><code>press</code></td><td>90 ms</td><td>Presionar un botón</td></tr><tr><td><code>state</code></td><td>160 ms</td><td>Hover, foco, cambios de color</td></tr><tr><td><code>sheet</code></td><td>240 ms</td><td>Hojas, diálogos</td></tr><tr><td><code>pour</code></td><td>600 ms, ease-out</td><td>El nivel «se sirve»</td></tr></tbody></table></div><p class="muted">Todo en 0 ms con <code>prefers-reduced-motion</code>. Nada en bucle.</p></div>
+   <div class="card"><h3>Probalo</h3><p>Un pedido pasa por sus cuatro estados; el vaso se sirve.</p><div class="pour-lab vaso-scope dir" data-dir="vaso" data-theme="dark" data-follow><span class="glass" data-big id="pourGlass" style="--lvl:20"><i></i></span><div><div class="ui-badge" data-tone="mute" id="pourLbl">Recibido</div><br><button class="ui-btn" id="pourNext" data-size="sm">Siguiente estado</button></div></div></div></div></section>
+
+  <section id="voz" class="bk"><h2>10 · Voz y textos</h2>
+   <p>Voseo costarricense, frases cortas, verbos primero. Sin signos de exclamación salvo para celebrar la entrega. Los errores dicen qué pasó y qué sigue; nunca culpan.</p>
+   <div class="tblwrap"><table class="tbl"><thead><tr><th>Dónde</th><th>Sí</th><th>No</th></tr></thead><tbody>
+    <tr><td>Pedir</td><td>Pedir · ₡15 000</td><td>Proceder al pago seguro</td></tr>
+    <tr><td>Listo</td><td>Listo: pasá por la barra</td><td>Su orden ha sido completada</td></tr>
+    <tr><td>Entregado</td><td>¡Disfrutá!</td><td>Transacción finalizada</td></tr>
+    <tr><td>Atrasada</td><td>Atrasada · 11:48</td><td>Alerta crítica de SLA</td></tr>
+    <tr><td>Error de red</td><td>No pudimos enviar el pedido. Probá de nuevo.</td><td>Error 500</td></tr>
+    <tr><td>Vacío</td><td>Todavía no hay comandas. Cuando entre una, suena.</td><td>No hay datos</td></tr>
+    <tr><td>Dinero</td><td>₡5 000 (espacio fino de miles)</td><td>₡5,000.00</td></tr></tbody></table></div>
+   <p class="muted">Un texto solo puede decir «no se cobró nada» si ese flujo realmente lo garantiza; hoy los pagos son mock.</p></section>
+
+  <section id="imagen" class="bk"><h2>11 · Imágenes</h2>
+   <p>Hoy no hay fotos con derechos (PEN-003). Sin foto, <b>no hay marco vacío</b>: va el vaso por categoría (cocteles vino, cervezas ámbar, sin alcohol claro) o un monograma. Cuando haya fotos: plano cenital o a la altura de la barra, luz de la barra, sin filtro, sin personas reconocibles sin permiso, recorte 4:3, sobre fondo liso nunca detrás de texto.</p></section>
+
+  <section id="a11y" class="bk"><h2>12 · Accesibilidad</h2>
+   <p>Pares medidos en vivo con el tema actual del libro. Mínimos: texto 4,5:1; controles y rellenos gráficos 3:1.</p>
+   <div class="tblwrap"><table class="tbl" id="contrastTbl"></table></div>
+   <ul><li>Toque ≥ 44 × 44 px; barra 56. Foco visible de 3 px. Todo operable con teclado.</li><li>El color nunca va solo: medidor + cifra + etiqueta + (en atraso) sello.</li><li>Movimiento reducido: sin animación; el estado se ve igual.</li><li>Falta probar con VoiceOver y en Safari de iPhone real.</li></ul></section>
+
+  <section id="hacer" class="bk"><h2>13 · Hacer y no hacer</h2>
+   <div class="grid2 dd">
+    <div class="card do"><h3>Sí</h3>
+     <div class="demo"><span class="glass" style="--lvl:100;--w:30px" data-tone="brand"><i></i></span> <b>Margarita</b> <span class="num">₡4 500</span></div><p>Vaso lleno de la categoría en el menú: es una miniatura, no un dato.</p>
+     <div class="demo"><span class="glass" style="--lvl:100;--w:30px;--liquid-c:var(--late)" ><i></i></span> <b class="num" style="color:var(--late)">11:48</b> Atrasada</div><p>Nivel + cifra + etiqueta.</p></div>
+    <div class="card dont"><h3>No</h3>
+     <div class="demo"><span class="glass" style="--lvl:40;--w:30px" data-tone="brand"><i></i></span> <b>Margarita</b></div><p>Un nivel a medias en el menú sugiere tiempo o stock que no existe.</p>
+     <div class="demo"><span class="glass" style="--lvl:100;--w:30px;--liquid-c:var(--ok)"><i></i></span> <b>Agotado</b></div><p>Verde en un estado que no es «listo»: confunde el código.</p></div>
+   </div></section>
+ </div>
+</section>
+
+<!-- ═════════ CATÁLOGO ═════════ -->
+<section class="page" id="p-catalogo" data-title="Catálogo">
+ <div class="wrap">
+  <p class="eyebrow">Catálogo interactivo</p><h1>Componentes en todos sus estados</h1>
+  <p class="lead">Todo es operable: teclado, ratón o dedo. Cambia dirección y tema para ver el mismo componente en las otras dos; <b>Vaso</b> es la elegida y la más trabajada.</p>
+  <div class="cat-bar" role="group" aria-label="Dirección y tema del catálogo"><span class="eyebrow">Dirección</span>
+   <button class="ui-chip" data-cat-dir="imprenta" aria-pressed="false">Imprenta</button><button class="ui-chip" data-cat-dir="consola" aria-pressed="false">Consola</button><button class="ui-chip" data-cat-dir="vaso" aria-pressed="true">Vaso</button>
+   <span class="eyebrow sp">Tema</span><button class="ui-chip" data-cat-theme="dark" aria-pressed="true">Oscuro</button><button class="ui-chip" data-cat-theme="light" aria-pressed="false">Claro</button>
+   <span class="eyebrow sp">Ir a</span><a class="ui-chip" href="#/catalogo/botones">Botones</a><a class="ui-chip" href="#/catalogo/campos">Campos</a><a class="ui-chip" href="#/catalogo/sliders">Sliders</a><a class="ui-chip" href="#/catalogo/overlays">Overlays</a><a class="ui-chip" href="#/catalogo/comandas">Comandas</a>
+  </div>
+  <div id="cat" class="dir cat" data-dir="vaso" data-theme="dark"></div>
+ </div>
+</section>
+
+<!-- ═════════ CRÍTICA ═════════ -->
+<section class="page" id="p-critica" data-title="Crítica"><div class="wrap prose"><!--MD:critica.md--></div></section>
+
+<!-- ═════════ MIGRACIÓN ═════════ -->
+<section class="page" id="p-migracion" data-title="Migración"><div class="wrap prose"><!--MD:migracion.md--></div></section>
+
+</main>
+<footer class="bk-foot"><div class="wrap"><p>Onza · exploración visual · rama <code>claude/sharp-thompson-k8t5h7</code> · fuente en <code>docs/diseno/brandbook/</code> · un solo archivo, sin red.</p></div></footer>
+</div>
 <!--LOGOS-->
 <script src="screens.js"></script>
+<script src="catalog.js"></script>
 <script src="app.js"></script>
 </body></html>
