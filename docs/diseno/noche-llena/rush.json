@@ -1,0 +1,80 @@
+{
+  "checks": [
+    {
+      "name": "barra con varios locales: elige y llega a la cola",
+      "ok": true
+    },
+    {
+      "name": "teléfono: «Por hacer» junta nuevos y en preparación, 13+ comandas con su paso a la vista",
+      "ok": true
+    },
+    {
+      "name": "tablet horizontal: tres columnas con la misma cola",
+      "ok": true
+    },
+    {
+      "name": "llega un pedido mientras se hace scroll: la lista no salta y el aviso «por aceptar» lo trae",
+      "ok": true
+    },
+    {
+      "name": "dos operadores aceptan la misma comanda: una gana, la otra ve «ya estaba aceptado» y ambas quedan en «Marcar listo»",
+      "ok": true
+    },
+    {
+      "name": "red lenta: «Marcando listo…», sin reenvío con doble toque, y «Listo» solo después de la confirmación",
+      "ok": true
+    },
+    {
+      "name": "sin red y de vuelta: la cola se pone al día sola",
+      "ok": true
+    },
+    {
+      "name": "entrega con un toque: «Cobré … y entregué» y el cliente ve «¡Disfrutá!»",
+      "ok": true
+    },
+    {
+      "name": "el mismo código otra vez: «Ya entregado», distinto de un código inválido",
+      "ok": true
+    },
+    {
+      "name": "cliente: «¡Disfrutá!» y «Pedir lo mismo» llega a confirmar en un toque; pide en dos",
+      "ok": true
+    },
+    {
+      "name": "cliente: al volver a Explorar, el pedido en curso está a un toque",
+      "ok": true
+    },
+    {
+      "name": "cliente: carta → «Agregar» → «Revisar y pedir» → «Pedir» (3 toques)",
+      "ok": true
+    },
+    {
+      "name": "dueño: «Ahora» abre la lista que explica cada cifra",
+      "ok": true
+    }
+  ],
+  "taps": {
+    "barra: elegir local con dos autorizados": 1,
+    "barra: nuevo → listo (teléfono)": 2,
+    "barra: confirmar entrega (con QR)": 2,
+    "barra: confirmar entrega (con código)": 3,
+    "cliente: volver a pedir lo mismo": 2,
+    "cliente: retomar pedido activo": 1,
+    "cliente: pedir un trago desde la carta (retiro en barra)": 3
+  },
+  "simulated": [
+    "Red lenta: demora de 2,5 s inyectada con page.route en /api/commands (local).",
+    "Reconexión: context.setOffline (local); el simulador no corta un WebSocket real de Supabase."
+  ],
+  "simultaneousAccept": [
+    "A:accept:200",
+    "B:accept:409:VERSION_CONFLICT",
+    "B:get:200",
+    "A:ready:200",
+    "A:resolve:200",
+    "A:capture:200",
+    "A:complete:200",
+    "A:resolve:409:ALREADY_DELIVERED",
+    "A:resolve:409:INVALID_PICKUP"
+  ]
+}

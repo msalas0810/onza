@@ -135,8 +135,12 @@ await step("dueño: agotar un producto desde «Ahora» en dos toques", async () 
   const agotar = page.getByRole("button", { name: /^Agotar/ }).first();
   await agotar.waitFor({ timeout: 10_000 });
   await agotar.click();
-  await page.getByText(/quedó agotado/).waitFor({ timeout: 10_000 });
+  const done = page.getByText(/quedó agotado/);
+  await done.waitFor({ timeout: 10_000 });
   await shot(page, "dueno-agotar");
+  // Se deja como estaba: otros recorridos (rush.mjs) piden con ese producto.
+  const name = (await done.innerText()).replace(/ quedó agotado.*$/s, "").trim();
+  await sql(`update public.products set available=true where venue_id='${picnic.id}' and name='${name.replaceAll("'", "''")}'`);
   await owner.close();
 });
 

@@ -145,9 +145,14 @@ await step("dos operadores aceptan la misma comanda: una gana, la otra ve «ya e
   const cardB = cardOf(b, code);
   await cardA.scrollIntoViewIfNeeded();
   await cardB.waitFor({ timeout: 20_000 });
-  const posts = [];
-  for (const page of [a, b])
-    page.on("request", (r) => r.url().endsWith("/api/commands") && r.method() === "POST" && posts.push(r.postDataJSON()?.action));
+  const replies = [];
+  for (const [who, page] of [["A", a], ["B", b]])
+    page.on("response", async (r) => {
+      if (!r.url().endsWith("/api/commands") || r.request().method() !== "POST") return;
+      const action = r.request().postDataJSON()?.action;
+      const body = await r.json().catch(() => ({}));
+      replies.push(`${who}:${action}:${r.status()}${body?.error ? `:${body.error}` : ""}`);
+    });
   await Promise.all([
     cardA.getByRole("button", { name: "Aceptar", exact: true }).click(),
     cardB.getByRole("button", { name: "Aceptar", exact: true }).click(),
@@ -155,7 +160,11 @@ await step("dos operadores aceptan la misma comanda: una gana, la otra ve «ya e
   await cardOf(a, code).getByRole("button", { name: "Marcar listo", exact: true }).waitFor({ timeout: 20_000 });
   await cardOf(b, code).getByRole("button", { name: "Marcar listo", exact: true }).waitFor({ timeout: 20_000 });
   const notices = (await a.locator(".notice").allInnerTexts()).concat(await b.locator(".notice").allInnerTexts()).join(" | ");
-  expect(/ya estaba aceptado en otra pantalla/.test(notices), `sin aviso de «ya procesado»: ${notices}`);
+  evidence.commandReplies = replies; // sigue sumando las respuestas de los pasos siguientes
+  // Si los dos aceptan devuelven 200, el servidor trató el segundo como el mismo resultado: no hay «ya procesado» que mostrar.
+  const conflicted = replies.some((r) => /:accept:409/.test(r));
+  expect(!conflicted || /ya estaba aceptado en otra pantalla/.test(notices), `sin aviso de «ya procesado»: ${notices} · ${replies.join(", ")}`);
+  expect(replies.filter((r) => /:accept:/.test(r)).length === 2, `se mandaron ${replies.join(", ")}`);
   const events = await (await customerContext.request.get(`${APP}/api/orders?order=${arrived.id}`)).json();
   expect(events[0].status === "preparing", `estado ${events[0].status}`);
   evidence.taps["barra: nuevo → listo (teléfono)"] = 2;

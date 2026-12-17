@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   return (
     <PanelShell active="resumen" orgs={orgs} org={org} venueId={venue?.id}>
       <div className={styles.head}><h1 className="title-dot">Resumen{venue ? ` · ${venue.name}` : ""}</h1></div>
-      <p className={styles.muted}>{PERIOD_LABELS[days]} · {venue ? venue.name : "todos los locales"} · montos en colones de pedidos entregados. Cada día cuenta la noche operativa (de 06:00 a 06:00, hora de Costa Rica).</p>
+      <p className={`${styles.muted} ${styles.periodNote}`}>{PERIOD_LABELS[days]} · {venue ? venue.name : "todos los locales"} · montos en colones de pedidos entregados. Cada día cuenta la noche operativa (de 06:00 a 06:00, hora de Costa Rica).</p>
       <nav className="chips" aria-label="Período">
         {[[1, "Hoy"], [7, "7 días"], [30, "30 días"]].map(([d, label]) => <Link key={d} className="chip" href={`/panel?${base}&dias=${d}`} aria-current={d === days}>{label}</Link>)}
       </nav>
