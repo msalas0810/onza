@@ -68,6 +68,7 @@ const MIGRATIONS = [
   "202612090063_platform_order_delete.sql",
   "202612110064_operator_business_admin.sql",
   "202612110065_operator_team_attach.sql",
+  "202612170072_venue_work_guard_and_reassign.sql",
 ];
 const TABLES = new Set([
   "venues",
