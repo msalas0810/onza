@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **Hoy (D-2026-12-17-02):** la noche completa pasa 37/37 en el sitio alojado sobre `7c1fa73`; los bordes no terminaron porque Cloudflare cortó hasta ~6,5 % de las solicitudes en algunos minutos (PEN-061). Una devolución tardía se cuenta en la noche del pedido, no en la de la devolución (comprobado en el código y en la API del cierre; documentado en `docs/demo-tres-minutos.md`). **Antes de mostrar la demo en vivo:** Workers Paid (PEN-061), o repetir los bordes en un rato tranquilo. Acciones de Manu: **PEN-061**, PEN-002 (iPhone y Mac físicos), PEN-062 (alta de un bar con su propia sesión de operador: Google + TOTP), PEN-015 (SMTP), PEN-046 (Google real), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-026 (Workers viejos); decidir si el corte de las 06:00 puede variar por local y si los dos «White Lotus» son intencionales. Abiertas de otras sesiones: #56 (POS, 066–071; ojo: `pos_checks` y `private.pos_refunds` ya existen en `onza-dev`), #55 y #54. Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | **Hoy (D-2026-12-17-03):** sobre `443f621` alojado, la noche completa pasa 37/37 y los bordes 23/23, y hay 38 capturas nuevas por dispositivo. En otro rato, Cloudflare llegó a cortar ~6,5 % de las solicitudes (PEN-061). **Pendiente programado:** el 2026-12-18 después de las 06:00, devolver el pedido 14A894 de Picnic (noche del 17) y comprobar que caiga en el cierre del 17. Una devolución tardía se cuenta en la noche del pedido, no en la de la devolución (comprobado en el código y en la API del cierre; documentado en `docs/demo-tres-minutos.md`). **Antes de mostrar la demo en vivo:** Workers Paid (PEN-061), o repetir los bordes en un rato tranquilo. Acciones de Manu: **PEN-061**, PEN-002 (iPhone y Mac físicos), PEN-062 (alta de un bar con su propia sesión de operador: Google + TOTP), PEN-015 (SMTP), PEN-046 (Google real), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-026 (Workers viejos); decidir si el corte de las 06:00 puede variar por local y si los dos «White Lotus» son intencionales. Abiertas de otras sesiones: #56 (POS, 066–071; ojo: `pos_checks` y `private.pos_refunds` ya existen en `onza-dev`), #55 y #54. Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -147,6 +147,34 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-17-03 · Bordes 23/23 en el sitio alojado y capturas nuevas
+
+- **Fecha y hora:** 2026-12-17 11:25–13:00 (America/Costa_Rica)
+- **Persona:** Manu (objetivo de la demo completa)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** esta entrada, por PR a `main`; sin cambios de código. Probado sobre `main` `443f621`, el commit publicado (`GET /api/health`, `mock_only`).
+- **Qué cambió:** nada en la app. Se suma la evidencia que faltaba en D-2026-12-17-02.
+- **Verificado:**
+  - **Bordes, 23/23 en el sitio alojado**, sin recargas por 503. Cubren:
+    - reconexión;
+    - autoaceptación con cupo 1, en espera con el cupo lleno, pausa y aceptación sola al reanudar;
+    - producto agotado;
+    - último producto en stock;
+    - acceso de barra revocado: 403 en el servidor y aviso en pantalla;
+    - cierre de sesión y cambio de cuenta en el mismo navegador.
+  - **Noche completa, 36/37**, con la devolución omitida a propósito para dejar el pedido **14A894** de Picnic (noche del 2026-12-17) entregado y sin devolver; el único check fallido es «aparece en Devuelto». La devolución está programada para el 2026-12-18 después de las 06:00, para probar la devolución tardía de punta a punta.
+  - **38 capturas del sitio publicado**, con los mismos nombres y tamaños que las de «antes» (teléfono, iPad y escritorio):
+    - cliente: Explorar, acceso, cuenta y pedidos;
+    - barra de Picnic;
+    - dueño: entrada, Ahora, Pedidos, Resumen, Menú y Equipo.
+    El cierre del dueño muestra cobrado ₡9 000 (2 pedidos), devuelto ₡4 500 (1), pendiente 0 y neto ₡4 500, que coincide con las dos corridas de hoy. Las capturas se entregaron a Manu fuera de Git. El prefijo `local-` de los nombres es heredado: también son del sitio alojado.
+  - **Datos demo limpios al terminar:** 0 pedidos abiertos en los tres locales y `ronda.barra` repuesta, porque la prueba le quita el acceso a propósito.
+- **No verificado:**
+  - Las capturas `*-mega` se tomaron con la cuenta del dueño, no con un operador (PEN-062).
+  - iPhone y Mac físicos (PEN-002).
+  - Correo recibido al registrarse (PEN-015) y Google real (PEN-046).
+- **Pendientes / siguiente paso:** la devolución tardía de 14A894 el 2026-12-18. Lo demás no cambia: PEN-061, PEN-002, PEN-062, PEN-015 y PEN-046.
 
 ### D-2026-12-17-02 · Noche alojada en verde; devolución tardía; bordes frenados por cortes de Cloudflare
 
