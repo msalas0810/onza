@@ -58,7 +58,7 @@ type Close = {
 type Range = { delivered_orders: number; captured_minor: number; refunded_minor: number; net_minor: number };
 
 const card = (page: Page, order: { public_code: string }): Locator =>
-  page.locator(`article[aria-label="Pedido ${order.public_code}"]`);
+  page.locator(`article[aria-label^="Pedido ${order.public_code},"]`);
 
 async function fetchOrder(page: Page, id: string): Promise<Order> {
   const reply = await command(page, { action: "get", orderId: id });
