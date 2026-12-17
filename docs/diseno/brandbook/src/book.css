@@ -1,0 +1,5 @@
+body{margin:0;background:#0D0D0E;font-family:"InterVariable",system-ui,sans-serif}
+body.solo #book{display:none}
+#solo{min-height:100vh}
+#solo .dir{min-height:100vh;display:flex}
+#solo .screen{flex:1;min-height:100vh}
