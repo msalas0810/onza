@@ -48,6 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
+| Primer bar (recomendación) | **D-2026-12-17-01:** `docs/negocio/piloto-primer-bar.md` recomienda operar **junto al POS del bar** con referencia de recibo; integrarse se decide tras la visita; reemplazar descartado. Contrato de integración **propuesto**, sin código. Falta la visita y la noche de prueba |
 | Siguiente tarea exacta | **Datos demo restaurados (D-2026-12-11-06):** con las cuentas de PEN-063 de vuelta, la noche completa (37/37) y los bordes (23/23) pasan en el sitio alojado sobre `19353ce`; decide Manu si los bares demo quedan en Explorar (PEN-065). **Diseño:** probar «Comanda» en un iPhone físico (PEN-002); repetir en el sitio alojado la noche completa y el alta de un bar cuando haya credenciales de barra, dueño y operador (PEN-062/063); fusionar el PR #64 (`main → dev`); y, si #56 (POS) se une, resolver sus conflictos de CSS con `docs/diseno/guia-onza.md`. **PEN-065:** decidir qué datos usa la demo; la base se reinició el 2026-12-10 y las cuentas y bares de demostración ya no existen. `dev` se sincroniza con #59. Abiertas de otras sesiones: #56 (POS, 066–071), #55 (diario de #53) y #54 (reemplazada por #59). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
@@ -147,6 +148,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-17-01 · Recomendación para el primer bar: operar junto al POS, con referencia de recibo (solo documento)
+
+- **Fecha y hora:** 2026-12-17 (America/Costa_Rica)
+- **Persona:** Manu (pedido por `/goal`)
+- **IA:** Claude Code · `claude-sonnet-5-5`
+- **Rama y commits:** `claude/nifty-rubin-cwoxfe` · sin commit al escribir esta entrada
+- **Qué cambió:** documento nuevo `docs/negocio/piloto-primer-bar.md`: compara operar junto al POS, integrarse y reemplazarlo; qué ve y hace el bartender; cómo llega una comanda; qué pasa sin internet; conciliación de pedidos, pagos e inventario; diagramas; contrato de integración con ejemplos (**propuesto, no implementado**); costo por local; 18 preguntas para la visita; alternativa elegida y experimento de una noche. Sin cambios de código ni de base.
+- **Verificado (fuentes primarias leídas):** spec OpenAPI de Loyverse (`POST /receipts` crea ventas cerradas, no tickets abiertos; webhooks `receipts.update` y otros; OAuth y token personal; 300 solicitudes por 300 s). Documentación de Lightspeed K-Series (crear pedido con `POST /o/op/1/order/local` existe, pero «reservado a partners y comercios aprobados»; el acceso a la medida es un complemento de pago y **no admite** `orders-api` ni webhooks). Página de Hacienda: publica la versión 4.4 de los comprobantes. El host de la API de recepción existe y pide token (no se autenticó ni se envió nada). Del código: la barra deshabilita sus botones sin red; un producto sin fila de stock es ilimitado; el CSV `/api/export` existe.
+- **No verificado:** el texto de la Resolución y del Reglamento de Hacienda y la guía de su API (los enlaces respondieron 404); plazo y condiciones de la contingencia sin internet; cualquier API de SINPE Móvil para comercios (la norma del BCCR respondió 404); Odoo, Alegra y otros POS; si Loyverse o Lightspeed emiten comprobantes de Hacienda o se venden en Costa Rica; todos los precios de proveedores (de memoria). Nada se probó en un bar ni en dispositivos físicos.
+- **Decisiones:** (1) recomendar A (junto al POS) porque Onza no emite comprobantes ni tiene modo sin conexión y el POS de Onza (#56) se declara no apto como POS principal; (2) el POS es dueño del inventario y Onza carga los productos sin stock para no descontar dos veces; (3) no encender la aceptación automática en el piloto.
+- **Entorno:** para leer las fuentes se agregaron 8 hosts a la lista permitida del entorno `Onza` (Hacienda, BCCR, Loyverse y Lightspeed), con aprobación del dueño.
+- **Pendientes / siguiente paso:** visita al bar con las preguntas del documento (sobre todo POS, factura electrónica, red y hardware); si la visita confirma el rumbo, migración aditiva con `pos_receipt_ref` y reporte de conciliación, y la noche de prueba cerrada. Antes de abrir al público: proyecto de producción separado de `onza-dev` (PEN-016) y confirmar con el contador la contingencia fiscal.
 
 ### D-2026-12-11-06 · Datos demo restaurados desde el respaldo: noche completa y bordes en verde en el sitio alojado
 
