@@ -148,6 +148,17 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-17-03 · Guía para probar la piel Vaso en un iPhone (la prueba no se hizo)
+
+- **Fecha y hora:** 2026-12-17 05:10 (America/Costa_Rica)
+- **Persona:** Manu (pidió «Probar en iPhone»)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/sharp-thompson-k8t5h7` · ver `git log`
+- **Qué cambió:** solo documentación: `docs/diseno/prueba-iphone-vaso.md` (pasos, 9 comprobaciones y tabla de resultados).
+- **Verificado:** que la sesión no tiene WebKit (solo Chromium) ni una computadora del usuario conectada (`list_computer_folders` vacío).
+- **No verificado:** **todo lo que pide PEN-002**: no hay prueba en iPhone ni en Safari real. Nada se afirma de iOS.
+- **Pendientes / siguiente paso:** Manu (o quien tenga el iPhone) sigue la guía y deja una entrada con el resultado; recién ahí se decide encender la piel.
+
 ### D-2026-12-17-02 · Vaso elegida: piel `data-skin="vaso"` en la app (tokens, barra con vaso, seguimiento del pedido, menú en tarjetas)
 
 - **Fecha y hora:** 2026-12-17 04:35 (America/Costa_Rica)
