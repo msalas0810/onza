@@ -1,6 +1,8 @@
 # Propuesta de migración a «Vaso»
 
-**Estado:** propuesta. **No se tocó la app.** La migración general queda para después de que Manu elija la dirección; si elige otra (Imprenta o Consola), este documento sirve de plantilla y cambian los valores de tokens, no el plan.
+**Estado (2026-12-17, actualizado):** Manu eligió **Vaso**. Se ejecutaron las fases 1 a 4 (en parte) detrás de `ONZA_SKIN=vaso` / `html[data-skin="vaso"]`; **por defecto la app sigue siendo Comanda**. Ver «Avance real» al final. Lo que sigue abajo es el plan original; la fila de cada fase dice qué se hizo.
+
+> Nota de contraste: al pasar los tokens por `generate-tokens.py` apareció un fallo que el libro no había detectado: el líquido oscuro `#B33A4C` medía 2,87:1 sobre la superficie elevada. En la app y en el libro el líquido oscuro es ahora `#C24A5C` (≥ 3,5:1).
 
 ## Qué cambia y qué no
 
@@ -75,3 +77,19 @@ El ratio de cada par se imprime en vivo en la sección Accesibilidad del libro y
 3. ¿Las filas del menú como tarjetas con vaso, o seguir con filas con puntos de fuga?
 4. ¿El vaso del menú lleva el color de la categoría (cocteles vino, cervezas ámbar, sin alcohol claro)?
 5. ¿Objetivo de preparación por defecto de 8 minutos, configurable por local?
+
+## Avance real (2026-12-17)
+
+| Fase | Estado | Evidencia |
+| --- | --- | --- |
+| 1 · Tokens bajo `data-skin="vaso"` | **Hecha.** Bloque `skin.vaso` en `design/tokens.json` → `design/tokens.css`; el generador valida el contraste de la piel y falla si algún par baja del mínimo. | `python3 scripts/dev/generate-tokens.py --check` |
+| 2 · Primitivas | **Por tokens:** radios (control 14, media 22, hoja 28, tira 18) y borde fuerte salen de los tokens; no se tocó `primitives.tsx`. | `scripts/design/a11y.mjs` («Todo en orden» con la piel encendida) |
+| 3 · Barra | **Hecha.** `LevelGlass` + `orderAgeLevel` en `queue.tsx`, mismos umbrales que la banda (10 min); 5 pruebas unitarias. Listo y tranquilo = servido (78 %, verde). | `tests/staff/order-level.test.ts`; capturas en `docs/diseno/galeria/vaso/` |
+| 4 · Cliente | **Parcial.** Menú en tarjetas con precio a la derecha y seguimiento del pedido con vaso (20/50/78/100 %). **No se hizo** el vaso de color por categoría en el menú (las filas no llevan imagen ni vaso). | capturas; 86 escenas sin fallas |
+| 5 · Dueño y Mega Admin | Solo tokens; revisadas en captura (no se vio desborde). Falta revisar densidad con datos reales. | capturas |
+| 6 · Retirar Comanda / piel por defecto | **No.** Queda para después de probar en un iPhone físico. | — |
+| 7 · Social y juego | No. Siguen con `--sx-*`. | — |
+
+**Decisiones tomadas en el camino (respuestas por defecto a las cinco preguntas):** fondo con dejo de vino (2: sí); filas del menú como tarjetas (3: sí); vaso con color de categoría (4: pendiente, no implementado); umbral de 8 minutos configurable por local (5: **no**; se usó el umbral que la app ya tenía, 10 min, para no cambiar el comportamiento). Si Manu quiere otra respuesta, es un cambio de tokens o de una constante.
+
+**Cómo verla:** `ONZA_SKIN=vaso npm run demo:local -- --prod --scenarios`. Sin la variable, todo igual que antes.

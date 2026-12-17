@@ -17,6 +17,8 @@ import {
 } from "@/features/orders/client-api";
 import type { Order } from "@/features/orders/types";
 import { minutesSince, PREP_WARNING_MIN } from "@/features/admin/attention";
+import { LevelGlass, type GlassTone } from "@/components/ui/level-glass";
+import { orderAgeLevel } from "@/features/staff/order-level";
 import { useNow } from "@/lib/use-now";
 import {
   Button,
@@ -577,6 +579,40 @@ export function StaffQueue({
                           : minutes >= Math.ceil(PREP_WARNING_MIN / 2)
                             ? "warm"
                             : "calm";
+                  // Medidor de la piel Vaso: mismo reloj y mismos umbrales que la banda de edad, solo cambia cómo se ve.
+                  const glass: { level: number; tone: GlassTone; label: string } =
+                    state === "queued"
+                      ? {
+                          level: orderAgeLevel(
+                            (now - Date.parse(o.created_at)) / 60000,
+                            Math.max(
+                              0.5,
+                              (Date.parse(o.deadline) - Date.parse(o.created_at)) / 60000,
+                            ),
+                          ),
+                          tone: lapsed ? "late" : left <= 60000 ? "warm" : "clear",
+                          label: lapsed
+                            ? "Plazo para aceptar vencido"
+                            : `Quedan ${countdown(left)} para aceptar`,
+                        }
+                      : state === "ready"
+                        ? {
+                            // Listo y tranquilo = servido (78 %, verde); si espera de más, vuelve a medir el tiempo.
+                            level:
+                              age === "calm"
+                                ? 78
+                                : orderAgeLevel(minutes, PREP_WARNING_MIN),
+                            tone: age === "calm" ? "ok" : (age as GlassTone),
+                            label:
+                              age === "calm"
+                                ? "Listo para retirar"
+                                : `Lista hace ${minutes} minutos`,
+                          }
+                        : {
+                            level: orderAgeLevel(minutes, PREP_WARNING_MIN),
+                            tone: age as GlassTone,
+                            label: `Lleva ${minutes} de ${PREP_WARNING_MIN} minutos`,
+                          };
                   return (
                     <article
                       key={o.id}
@@ -584,6 +620,11 @@ export function StaffQueue({
                       data-age={age}
                       aria-label={`Pedido ${o.public_code}`}
                     >
+                      <LevelGlass
+                        level={glass.level}
+                        tone={glass.tone}
+                        label={glass.label}
+                      />
                       <div className="row between">
                         <span className="num">#{o.public_code}</span>
                         {state === "queued" ? (
