@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **Datos demo restaurados (D-2026-12-11-06):** con las cuentas de PEN-063 de vuelta, la noche completa (37/37) y los bordes (23/23) pasan en el sitio alojado sobre `19353ce`; decide Manu si los bares demo quedan en Explorar (PEN-065). **Diseño:** probar «Comanda» en un iPhone físico (PEN-002); repetir en el sitio alojado la noche completa y el alta de un bar cuando haya credenciales de barra, dueño y operador (PEN-062/063); fusionar el PR #64 (`main → dev`); y, si #56 (POS) se une, resolver sus conflictos de CSS con `docs/diseno/guia-onza.md`. **PEN-065:** decidir qué datos usa la demo; la base se reinició el 2026-12-10 y las cuentas y bares de demostración ya no existen. `dev` se sincroniza con #59. Abiertas de otras sesiones: #56 (POS, 066–071), #55 (diario de #53) y #54 (reemplazada por #59). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | **Datos demo restaurados (D-2026-12-11-06):** con las cuentas de PEN-063 de vuelta, la noche completa (37/37) y los bordes (23/23) pasan en el sitio alojado sobre `19353ce`; los bares demo quedan en Explorar por decisión de Manu (PEN-065). **Diseño:** probar «Comanda» en un iPhone físico (PEN-002); repetir en el sitio alojado la noche completa y el alta de un bar cuando haya credenciales de barra, dueño y operador (PEN-062/063); fusionar el PR #64 (`main → dev`); y, si #56 (POS) se une, resolver sus conflictos de CSS con `docs/diseno/guia-onza.md`. **PEN-065:** decidir qué datos usa la demo; la base se reinició el 2026-12-10 y las cuentas y bares de demostración ya no existen. `dev` se sincroniza con #59. Abiertas de otras sesiones: #56 (POS, 066–071), #55 (diario de #53) y #54 (reemplazada por #59). Acciones de Manu: **PEN-061** (Workers Paid, o aceptar cortes del 3 %), PEN-015 (SMTP y plantillas), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-046 (Google real), PEN-062 (operador demo del Mega Admin), PEN-026 (Workers viejos). Probar en un iPhone físico (PEN-002). Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -118,7 +118,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-062 | **Operador demo del Mega Admin con alcance limitado: no implementado.** La 048 fija un único operador por trigger y las 47 RPC `platform_*` exigen `private.is_onza()`. Un segundo operador acotado cambia el modelo de seguridad: decide Manu (rol `platform_demo` de solo lectura, o un local de práctica con permisos de dueño). Mientras tanto, el bar ficticio se creó por SQL (PEN-063) | 2026-12-08 |
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
 | PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
-| PEN-065 | ~~Base `onza-dev` reiniciada el 2026-12-10 sin los datos de la demo~~ **resuelto en lo técnico (D-2026-12-11-06):** se restauraron desde `backup_reset_20261210` solo las 3 empresas demo, Picnic, Patio Central y La Ronda y las 9 cuentas `@onza.test` (`supabase/ops/demo-restore-from-backup.sql`; deshacer con `demo-restore-cleanup.sql`). **Decisión abierta de Manu:** los tres bares se ven en Explorar junto a White Lotus (con `demo_listed=false` su página `/v/<slug>` da 404); si molesta al piloto, correr la limpieza después de la demo. Confirmar también si los dos «White Lotus» son intencionales | 2026-12-11 |
+| PEN-065 | ~~Base `onza-dev` reiniciada el 2026-12-10 sin los datos de la demo~~ **resuelto:** datos restaurados (D-2026-12-11-06) y **Manu decidió dejar los bares demo (Picnic, Patio Central, La Ronda) en Explorar** junto a White Lotus (D-2026-12-17-01). Si alguna vez hay que quitarlos: `supabase/ops/demo-restore-cleanup.sql`. Queda por confirmar si los dos «White Lotus» son intencionales | 2026-12-11 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -147,6 +147,17 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-17-01 · Decisión: los bares demo quedan en Explorar
+
+- **Fecha y hora:** 2026-12-17 (America/Costa_Rica)
+- **Persona:** Manu (decisión en la conversación: «dejá los bares demo en Explorar»)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** esta entrada, por PR a `main`; sin cambios de código ni de datos.
+- **Qué cambió:** PEN-065 queda resuelto. Picnic, Patio Central y La Ronda siguen con `demo_listed=true` y se ven en Explorar junto a White Lotus.
+- **Verificado:** en `onza-dev`, los tres locales tienen `demo_listed=true` y `publication_status=published`. `main` `c8e7a48` es el commit publicado (`GET /api/health`, `mock_only`); `dev` `df62d93` lo contiene.
+- **No verificado:** nada nuevo en navegador. La última prueba alojada fue la de D-2026-12-11-06 (noche 37/37, bordes 23/23).
+- **Pendientes / siguiente paso:** dependen de Manu o de acceso externo: iPhone y Mac físicos (PEN-002); el alta de un bar en el Mega Admin con su propia cuenta de operador (Google + TOTP; PEN-062); SMTP (PEN-015); Google real (PEN-046); decidir si el corte de las 06:00 puede variar por local; confirmar los dos «White Lotus».
 
 ### D-2026-12-11-06 · Datos demo restaurados desde el respaldo: noche completa y bordes en verde en el sitio alojado
 
