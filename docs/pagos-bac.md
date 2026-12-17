@@ -1,5 +1,7 @@
 # BAC y pagos · condición de entrada a producción
 
+> **2026-12-17:** el expediente [`docs/expedientes/bac.md`](expedientes/bac.md) leyó los contratos completos de BAC (V5, FAC v6, otras plataformas v4, PayCom, Facilitador de Pago) y traza el dinero de un pedido de ₡5.000. La lista de «Preguntas exactas para BAC» de abajo queda **histórica**: la vigente es [`expedientes/bac-mensaje-unico.md`](expedientes/bac-mensaje-unico.md) (sin enviar). Dos precisiones frente a lo escrito aquí: la autorización vale 5 días naturales en el V5 y 30 en «otras plataformas», y el camino documentado para una plataforma multi-bar es el contrato de **Facilitador de Pago**, no la afiliación de e-commerce.
+
 ## Conclusión de la revisión pública
 
 BAC sigue siendo la primera entidad elegida para conversar. No se presenta su ecommerce genérico como compatible ni certificado para Onza. El contrato público F-CRI-0006171 V5 prohíbe en 3.11 Licores, Market Place y Facilitadores de Pago, y en 3.10 impide prestar la afiliación a terceros no afiliados. Obtener un producto/acuerdo escrito aplicable a nuestro caso es el primer requisito, antes de escoger un endpoint. [B1]
