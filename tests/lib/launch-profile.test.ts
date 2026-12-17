@@ -48,3 +48,16 @@ describe("aviso de cobro simulado", () => {
     for (const env of [demo, commercial]) expect(paymentNotice(env)).not.toMatch(/pagaste|cobramos|tarjeta de crédito/i);
   });
 });
+
+import { checkoutOpen } from "../../src/lib/launch-profile";
+
+describe("checkout", () => {
+  it("abierto solo en la demo", () => {
+    expect(checkoutOpen(demo)).toBe(true);
+  });
+  it("cerrado en el perfil comercial y en uno inválido, aun con pagos 'reales' declarados", () => {
+    expect(checkoutOpen(commercial)).toBe(false);
+    expect(checkoutOpen({ ...commercial, DEMO_MODE: "true" })).toBe(false);
+    expect(checkoutOpen({ ...commercial, REAL_PAYMENTS_ENABLED: "true", PAYMENT_PROVIDER: "bac" })).toBe(false);
+  });
+});

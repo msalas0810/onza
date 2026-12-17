@@ -8,7 +8,7 @@ Leyenda de responsable: **Manu** = decisión o acción de la cuenta dueña; **C�
 
 | ID | Bloqueo | Por qué bloquea | Quién | Cierre verificable |
 | --- | --- | --- | --- | --- |
-| **B1** | **Producción no puede recibir pedidos.** `assertMockPayments()` exige `DEMO_MODE=true` y `onza_command` lanza `DEMO_NOT_ENABLED` si `demo_enabled` es falso | AGENTS.md prohíbe producción con demo, y sin demo la base rechaza todo pedido (5.1 del plan) | **Manu decide** entre A y B; luego Código con aprobación (toca `onza_command`, R4) | Ver «Decisión B1» abajo |
+| **B1** | ~~Producción no puede recibir pedidos~~ **Resuelto como opción B (decisión de Manu, 2026-12-17):** en el perfil comercial el **checkout está cerrado** hasta que el proveedor real esté habilitado. Servidor (`CHECKOUT_CLOSED`, HTTP 409) y página («Pedidos próximamente») lo cierran; no hay cobro simulado en producción. La demo conserva el cobro simulado | Antes, servidor y base exigían demo para pedir; eso ahora es intencional | Hecho (`checkoutOpen()` en `src/lib/launch-profile.ts`) | `verify:launch --expect commercial`; `tests/orders/checkout-closed.test.ts` |
 | **B2** | Base de producción inexistente y migraciones sin reconciliar | `onza-dev` tiene 77 migraciones; `main` trae 63 archivos hasta la 065. Las 14 restantes (POS, lo fiscal: `20261212…`, #56) no están en `main`, y los nombres usan dos formatos de versión | Manu crea el proyecto; Código reconcilia la numeración | `supabase db push --dry-run` sobre el proyecto vacío = lista exacta; `launch-readiness.sql` con las filas 1–5, 7–11 en «sí» |
 | **B3** | Sin dominio propio | `workers.dev` no sirve para Apple/Google Pay ni da confianza; cambia `APP_ORIGIN`, Auth y OAuth | Manu | Zona en Cloudflare, ruta del Worker, `APP_ORIGIN`, Redirect URLs y orígenes de Google actualizados; `verify:launch` pasa contra el dominio |
 | **B4** | Correo de Auth sin SMTP (PEN-015) y Auth sin endurecer | Sin SMTP nadie fuera del equipo crea cuenta con correo; protección contra contraseñas filtradas apagada (PEN-048); 20 avisos de «inicios de sesión anónimos» sin captcha ni límite por IP (PEN-039) | Manu (panel de Supabase) | Correo de confirmación y de recuperación llegan a una dirección externa; captcha o límite en inicios anónimos; contraseña mínima 8 |
@@ -21,17 +21,15 @@ Leyenda de responsable: **Manu** = decisión o acción de la cuenta dueña; **C�
 | **B11** | Programador de vencimientos sin instalar (PEN-005) | Sin `pg_cron`, la auto-aceptación y las expiraciones solo avanzan con tráfico | Manu aplica `supabase/ops/pg_cron_auto_accept.sql` | Fila 12 de la consulta en «sí» |
 | **B12** | Facturación y alcohol | Las facturas internas no tienen validez fiscal (PEN-042); la mayoría de edad es una casilla, no una verificación; licencias de venta de licor por local | Manu (contador y abogado) | Definido por escrito antes de cobrar |
 
-### Decisión B1 (hay que elegir; no está implementada)
-- **A. «Pedido sin cobro en línea» como producto comercial inicial (recomendada).** Onza no cobra: el cliente paga en el local, que ya es la experiencia actual. Cambios, todos con aprobación y pruebas de concurrencia: una migración que agregue `private.configuration.orders_enabled` (desacoplada de `demo_enabled`) y haga que `onza_command` la use en lugar de `demo_enabled`; `assertMockPayments` pasa a aceptar `DEMO_MODE=false` solo con el perfil comercial válido (`launchProfile()==="commercial"`); el registro de pago sigue siendo `mock` y se **presenta como «Cobro simulado»** (ya hecho en este candidato). `demo_enabled` queda solo para los flags de demo.
-- **B. No lanzar hasta tener pagos reales** (B9). Más honesto en el cobro, pero deja de lado el piloto.
-Mientras no se decida, `production` queda sin desplegar.
+### Decisión B1 (cerrada: opción B)
+Mientras no haya proveedor real, producción **no acepta pedidos**: el checkout está cerrado y se ve como «Pedidos próximamente». Abrirlo cuando exista el proveedor real exige cambiar `checkoutOpen()`, el contrato de `onza_command` (hoy exige `demo_enabled`, que no puede estar encendido en producción) y la aprobación de BAC; es trabajo posterior a B9. La opción A (pedido sin cobro en línea) quedó descartada por ahora.
 
 ## 2. Checklist de activación (en orden)
 
 Marcá cada punto solo con la evidencia al lado. Un paso que no se pudo comprobar se anota como «no verificado», no como hecho.
 
 **Fase 0 · Antes de gastar un dólar**
-- [ ] Decidir B1 (A o B) y B9 (¿hay camino a un acuerdo de pagos?). Responsable: Manu.
+- [x] B1 decidido: checkout cerrado en producción hasta el proveedor real. Falta B9 (¿hay camino a un acuerdo de pagos?). Responsable: Manu.
 - [ ] Elegir y consultar con el primer bar real: acuerdo, menú, precios, horarios (B6).
 - [ ] Texto legal revisado (B7).
 
@@ -40,7 +38,7 @@ Marcá cada punto solo con la evidencia al lado. Un paso que no se pudo comproba
 - [ ] Crear un proyecto Supabase **Pro** nuevo, en la región más cercana a los bares, con backups diarios (B2, B8). Anotar plan, región y cómputo (hoy no son legibles desde la sesión).
 - [ ] Pasar la cuenta de Cloudflare a Workers Paid (US$5).
 - [ ] Reconciliar y aplicar migraciones al proyecto nuevo con `npx supabase db push --dry-run` primero (B2).
-- [ ] Ejecutar `supabase/ops/launch-readiness.sql`: todas las filas en «sí» salvo las que dependan de B1.
+- [ ] Ejecutar `supabase/ops/launch-readiness.sql`: todas las filas en «sí» (la 4, `demo_enabled`, debe ser `false`: el checkout está cerrado).
 - [ ] Rotar credenciales (B5); generar `PICKUP_TOKEN_ENCRYPTION_KEY` nuevas para producción (el valor de demo **no** se reutiliza).
 - [ ] SMTP propio con dominio verificado y plantillas con `token_hash`, captcha o límite en inicios anónimos, contraseña mínima 8 (B4).
 - [ ] Programar vencimientos con `pg_cron` (B11).
@@ -49,10 +47,10 @@ Marcá cada punto solo con la evidencia al lado. Un paso que no se pudo comproba
 - [ ] `npm run verify:launch -- --config` → «Todo en orden» (`production` sin demo ni simuladores).
 - [ ] Cargar secretos con `scripts/deploy/configure-workers-secrets.mjs --env production --origin https://<dominio>`; nunca en `.env` del repo.
 - [ ] Publicar **solo** con `deploy-workers.yml` (a mano, desde `main`, con `CLOUDFLARE_DEPLOY_ENABLED=true`).
-- [ ] `BASE=https://<dominio> npm run verify:launch -- --expect commercial --out docs/evidencia/lanzamiento/produccion`: todo en verde (perfil `commercial`, sin «Demostración», 404 en `/interno` y `/design-system`, sin campos de tarjeta, «Cobro simulado» visible, equipo sin contraseña).
+- [ ] `BASE=https://<dominio> npm run verify:launch -- --expect commercial --out docs/evidencia/lanzamiento/produccion`: todo en verde (perfil `commercial`, checkout «Pedidos próximamente» sin botón «Pedir», sin «Demostración», 404 en `/interno` y `/design-system`, sin campos de tarjeta, equipo sin contraseña).
 - [ ] Restauración probada (B8) y volcado lógico semanal configurado.
 - [ ] Activar `uptime.yml` (variable `UPTIME_URL`) y confirmar que llega un correo cuando se fuerza un fallo.
-- [ ] Noche de ensayo con el bar real: invitado, cliente con Google, barra, retiro con QR, entrega única; en iPhone y Android físicos (B10).
+- [ ] Ensayo con el bar real: recorrido público, Google, acceso del equipo y panel de la barra; en iPhone y Android físicos (B10). El pedido de punta a punta se ensaya en la demo (cobro simulado), no en producción.
 
 **Fase 3 · Apertura**
 - [ ] Datos de prueba, cuentas `@onza.test` y empresas `is_demo` = 0 en producción (filas 7–10).

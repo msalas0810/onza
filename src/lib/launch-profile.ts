@@ -41,3 +41,14 @@ export function launchProfile(env: LaunchEnv = process.env): LaunchProfile {
   if (env.ONZA_ENV === "production") return "commercial";
   return "demo";
 }
+
+/**
+ * ¿Está abierto el checkout? Solo en la demo (cobro simulado) o con un proveedor de pagos real habilitado. En el perfil comercial
+ * está CERRADO mientras no exista el proveedor real (hoy nunca: falta el acuerdo con BAC, docs/pagos-bac.md). Un perfil inválido
+ * también lo cierra. Es la decisión B1 «opción B»: no hay pedidos en producción con un cobro simulado.
+ */
+export function checkoutOpen(env: LaunchEnv = process.env): boolean {
+  const profile = launchProfile(env);
+  if (profile === "demo") return true;
+  return false; // `commercial`: sin proveedor real implementado no se abre; `invalid`: nunca.
+}

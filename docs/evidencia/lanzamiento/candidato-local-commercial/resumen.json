@@ -9,7 +9,7 @@
     "Picnic",
     "White Lotus"
   ],
-  "passed": 21,
+  "passed": 22,
   "failed": 2,
   "results": [
     {
@@ -79,8 +79,18 @@
     },
     {
       "ok": true,
-      "message": "checkout: el cobro simulado está identificado como tal",
-      "extra": "Cobro simulado: Onza no cobra en línea."
+      "message": "perfil comercial: el checkout está CERRADO («Pedidos próximamente»)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "perfil comercial: no hay botón «Pedir»",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "perfil comercial: ningún rótulo de «Demostración»",
+      "extra": ""
     },
     {
       "ok": true,
@@ -90,11 +100,6 @@
     {
       "ok": true,
       "message": "checkout: sin marcos externos de un procesador de pagos",
-      "extra": ""
-    },
-    {
-      "ok": true,
-      "message": "perfil comercial: ningún rótulo de «Demostración» en el checkout",
       "extra": ""
     },
     {

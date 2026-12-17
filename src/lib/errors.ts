@@ -89,6 +89,8 @@ export const messages: Record<string, string> = {
   POLICY_REQUIRED: "Aceptá las políticas y confirmá tu mayoría de edad.",
   INVALID_QUANTITY:
     "Usá entre 1 y 10 unidades por producto, hasta 20 por pedido.",
+  CHECKOUT_CLOSED:
+    "Los pedidos todavía no están habilitados. Pronto vas a poder pedir desde acá.",
   PROVIDER_NOT_CONFIGURED: "Los pagos reales no están configurados.",
   SCENARIO_DISABLED:
     "Esa opción no está disponible.",

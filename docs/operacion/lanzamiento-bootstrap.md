@@ -7,7 +7,7 @@ El checklist de activación, el rollback y los bloqueos están en [`lanzamiento-
 ## 1. Qué es «el candidato» y qué no es
 
 - **Candidato de lanzamiento (RC-1):** el commit de esta rama (ver `DIARIO.md`, D-2026-12-17-01). Agrega el **perfil comercial**: una forma verificable de decir «este despliegue no lleva modo demo, simuladores ni pagos reales», con prueba automática, aviso de cobro simulado distinto del de demo y un verificador de sesión limpia.
-- **No es «listo para cobrar» ni «listo para producción».** Hay bloqueos que decide una persona (checklist, B1–B12). El principal: **hoy ningún entorno que no sea demo puede recibir un pedido** (sección 5.1). Por eso `production` en `wrangler.jsonc` sigue sin desplegarse y `deploy-workers.yml` sigue bloqueado.
+- **No es «listo para cobrar» ni «listo para producción».** Hay bloqueos que decide una persona (checklist, B1–B12). El principal: **el checkout del perfil comercial está cerrado a propósito** hasta que exista el proveedor real (sección 5.1). Por eso `production` en `wrangler.jsonc` sigue sin desplegarse y `deploy-workers.yml` sigue bloqueado.
 - Pagos: `PAYMENT_PROVIDER=mock`, `REAL_PAYMENTS_ENABLED=false` en todos lados; `BacPaymentProvider` sigue fallando como no configurado.
 
 ## 2. Stack real y estado verificado hoy
@@ -103,12 +103,12 @@ Piso «todo gratis» (no recomendado con pedidos reales): US$0 + dominio. Rompe 
 
 ## 5. Experiencia comercial separada de fixtures y simuladores
 
-### 5.1 La brecha que descubrí: hoy el modo comercial no puede pedir
+### 5.1 El perfil comercial no recibe pedidos (decisión: checkout cerrado)
 Dos guardas independientes exigen demo para aceptar un pedido:
 - **Servidor:** `assertMockPayments()` (`src/features/payments/server/provider.ts`) exige `DEMO_MODE=true` y se llama en `executeCommand` y en la lectura de pedidos.
 - **Base:** `public.onza_command` lanza `DEMO_NOT_ENABLED` si `private.configuration.demo_enabled` es falso (`202611190013_order_window_availability.sql`, línea 139). Además, `staff_password_login` y los flags de demo solo pueden encenderse con `demo_enabled`.
 
-Consecuencia: una base de producción con `demo_enabled=false` (lo que AGENTS.md exige) **rechaza todos los pedidos**, y la base con `demo_enabled=true` es una base de demo. Resolverlo es una decisión de producto y toca `onza_command` (regla R4; PEN-020 ya dice que eso exige aprobación y pruebas de concurrencia). **No lo cambié.** Propuesta en el checklist, B1.
+Consecuencia: una base de producción con `demo_enabled=false` (lo que AGENTS.md exige) **rechaza todos los pedidos**, y la base con `demo_enabled=true` es una base de demo. **Decisión de Manu (2026-12-17):** se deja así a propósito. El checkout comercial queda cerrado (`checkoutOpen()` devuelve `false`; el servidor responde `CHECKOUT_CLOSED` con HTTP 409 y la página muestra «Pedidos próximamente») hasta que exista el proveedor real. `onza_command` no se tocó (regla R4; PEN-020). El cobro simulado vive solo en la demo.
 
 ### 5.2 Dónde vive cada cosa
 | Elemento | Es… | Dónde vive | Qué lo mantiene fuera del perfil comercial |
@@ -141,4 +141,4 @@ Capturas y JSON en [`../evidencia/lanzamiento/`](../evidencia/lanzamiento/). Res
 | Recorrido de sesión limpia, **candidato en perfil comercial** (mismo build, `ONZA_ENV=production`, `DEMO_MODE=false`) | 21 de 23. Aviso «Cobro simulado», sin «Demostración», sin tarjeta, 404 en `/interno`, `/design-system` y `/api/demo-session`. **Las 2 fallas son reales y esperadas:** el verificador del equipo ve el acceso con contraseña porque la **base** `onza-dev` tiene `staff_password_login=true`. El perfil comercial exige además una base comercial (bloqueo B2) |
 | `launch-readiness.sql` sobre `onza-dev` | 7 de 14 filas fallan, como corresponde a una base de demo (línea base) |
 
-**No verificado:** pedidos reales de punta a punta en el perfil comercial (imposible: bloqueo B1; no se probó pulsar «Pedir» para no escribir en la base compartida); la lectura de planes y precios en las páginas oficiales (la red de la sesión no las resuelve); plan, región y cómputo de `onza-dev`; un inicio de sesión real de Google; iPhone y Android físicos; restauración de backups; correo real. El recorrido de sesión limpia crea un usuario **anónimo** en la base de la demo (el botón «Continuar como invitado»); no se creó ningún pedido.
+**No verificado:** pedidos en el perfil comercial (cerrado a propósito; se verificó que `POST /api/commands` con `create` responde 409 `CHECKOUT_CLOSED` sin tocar la base); la lectura de planes y precios en las páginas oficiales (la red de la sesión no las resuelve); plan, región y cómputo de `onza-dev`; un inicio de sesión real de Google; iPhone y Android físicos; restauración de backups; correo real. El recorrido de sesión limpia crea un usuario **anónimo** en la base de la demo (el botón «Continuar como invitado»); no se creó ningún pedido.

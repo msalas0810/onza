@@ -119,12 +119,17 @@ if (venueCount >= 1) {
     await page.waitForTimeout(1500);
     await snap("4-checkout");
     const text = await page.locator("body").innerText();
-    ok(/Demostración: Onza no cobra|Cobro simulado: Onza no cobra/.test(text), "checkout: el cobro simulado está identificado como tal", (text.match(/(Demostración|Cobro simulado)[^.]*\./) ?? [""])[0]);
+    if (EXPECT === "commercial") {
+      ok(/Pedidos próximamente/.test(text), "perfil comercial: el checkout está CERRADO («Pedidos próximamente»)");
+      ok((await page.getByRole("button", { name: /^Pedir/ }).count()) === 0, "perfil comercial: no hay botón «Pedir»");
+      ok(!/Demostración/.test(text), "perfil comercial: ningún rótulo de «Demostración»");
+    } else {
+      ok(/Demostración: Onza no cobra|Cobro simulado: Onza no cobra/.test(text), "checkout: el cobro simulado está identificado como tal", (text.match(/(Demostración|Cobro simulado)[^.]*\./) ?? [""])[0]);
+    }
     const cardInputs = await page.locator("input[autocomplete^='cc-'], input[name*='card' i], input[name*='cvv' i], input[name*='cvc' i], input[placeholder*='tarjeta' i]").count();
     ok(cardInputs === 0, "checkout: ningún campo de tarjeta (número, vencimiento, CVV)", String(cardInputs));
     const foreign = [...frames].filter((host) => host !== new URL(BASE).host && host !== "accounts.google.com"); // Google solo dibuja el botón de acceso
-ok(foreign.length === 0, "checkout: sin marcos externos de un procesador de pagos", foreign.join(","));
-    if (EXPECT === "commercial") ok(!/Demostración/.test(text), "perfil comercial: ningún rótulo de «Demostración» en el checkout");
+    ok(foreign.length === 0, "checkout: sin marcos externos de un procesador de pagos", foreign.join(","));
   }
 }
 for (const path of ["/acceso", "/equipo/acceso"]) {

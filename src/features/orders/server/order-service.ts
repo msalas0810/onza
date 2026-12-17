@@ -8,6 +8,7 @@ import {
   decryptPickupToken,
   pickupCode,
 } from "@/features/pickup/server/tokens";
+import { checkoutOpen } from "@/lib/launch-profile";
 import { assertMockPayments } from "@/features/payments/server/provider";
 import { orderSchema } from "../schemas";
 import QRCode from "qrcode";
@@ -27,6 +28,9 @@ const deliveryRpc = {
   map_remove: "venue_map_remove",
 } as const;
 export async function executeCommand(raw: unknown) {
+  // Checkout cerrado fuera de la demo mientras no exista el proveedor real (src/lib/launch-profile.ts): ningún pedido nuevo.
+  if ((raw as { action?: unknown } | null)?.action === "create" && !checkoutOpen())
+    throw new Error("CHECKOUT_CLOSED");
   assertMockPayments();
   const command = commandSchema.parse(raw);
   const db = await serverDb();

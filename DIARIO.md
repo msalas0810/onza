@@ -150,6 +150,21 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-17-02 · Checkout comercial cerrado, ensayo en sandbox y checklist «lancemos»
+
+- **Fecha y hora:** 2026-12-17 (hora no registrada)
+- **Persona:** Manu (presupuesto autorizado ₡0; cobros a clientes desactivados)
+- **IA:** Claude Code · `claude-sonnet-5-5`
+- **Rama y commits:** `claude/awesome-albattani-8tzzbm`, sobre `aef2497`. Commit: ver `git log`.
+- **Qué cambió:** `checkoutOpen()` (`src/lib/launch-profile.ts`): solo la demo abre el checkout. En el perfil comercial la página muestra «Pedidos próximamente» y `executeCommand` rechaza `create` con `CHECKOUT_CLOSED` (HTTP 409) antes de tocar sesión o base. El verificador espera el checkout cerrado en `--expect commercial`. B1 queda resuelto como «opción B». Nuevo `docs/operacion/checklist-lancemos.md` (pasos en orden, costos, terceros, verificación; precios sin confirmar = «por cotizar»). Evidencia en `docs/evidencia/lanzamiento/sandbox/`.
+- **Verificado:** suite completa 129 archivos, 809 pruebas verdes; `tsc` y `eslint` sin errores. Ensayo en sandbox (simulador local PGlite, `demo:local --prod --scenarios` + `test:shift:local`): noche cargada con dos locales, cliente → pago **simulado** → barra → retiro → cierre y conciliación, 1 prueba verde (`busy-shift.json`). Build con configuración de la demo: perfil demo 19/19; perfil comercial 22/24 (las 2 fallas son `staff_password_login=true` de la base `onza-dev`); `POST /api/commands` `create` en comercial → 409 `CHECKOUT_CLOSED`.
+- **Mock identificado:** todo pago es `provider='mock'`; **no hay acceso al sandbox de BAC** (sin acuerdo ni manual), así que el cobro, la autorización, la captura y la devolución son simulados. Nada se probó contra BAC.
+- **No verificado:** BAC (sandbox, 3DS, captura real); Google real; iPhone/Android; restauración de backup; correo real; precios oficiales leídos directamente.
+- **No se hizo (por instrucción):** comprar dominio, contratar planes, facturación por uso, cobros reales. Presupuesto ₡0.
+- **Pendientes / siguiente paso:** Manu responde la pregunta a BAC (`checklist-lancemos.md`) y, cuando diga «lancemos», se sigue ese checklist. PEN-066 y PEN-067 siguen abiertos.
+
+---
+
 ### D-2026-12-17-01 · Candidato de lanzamiento (perfil comercial) y plan de operación bootstrap
 
 - **Fecha y hora:** 2026-12-17 (hora no registrada; America/Costa_Rica)

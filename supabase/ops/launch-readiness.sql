@@ -1,13 +1,13 @@
 -- Preparación de lanzamiento: SOLO LECTURA (select). Pegalo en el SQL Editor del proyecto de PRODUCCIÓN (o corrélo con
 -- `supabase db query --linked -f supabase/ops/launch-readiness.sql`). No modifica nada. Cada fila dice qué se espera y qué hay.
 -- `ok` = la fila cumple lo esperado para un perfil comercial. Hoy hay filas que NO pueden cumplirse sin una decisión previa:
--- ver docs/operacion/lanzamiento-checklist.md (B1 explica por qué `demo_enabled` figura como bloqueo y no como requisito).
+-- ver docs/operacion/lanzamiento-checklist.md (B1: el checkout comercial está cerrado, por eso `demo_enabled` debe estar apagado).
 with cfg as (select * from private.configuration where id)
 select * from (
   select 1 n, 'allow_scenarios apagado (resultados de pago simulados cerrados)' control, 'false' expected, allow_scenarios::text actual, not allow_scenarios ok from cfg
   union all select 2, 'staff_password_login apagado (el equipo entra solo con Google)', 'false', staff_password_login::text, not staff_password_login from cfg
   union all select 3, 'platform_mfa_optional apagado (el operador exige segundo factor)', 'false', platform_mfa_optional::text, not platform_mfa_optional from cfg
-  union all select 4, 'demo_enabled apagado (BLOQUEO B1: con false la base rechaza TODO pedido, DEMO_NOT_ENABLED)', 'false', demo_enabled::text, not demo_enabled from cfg
+  union all select 4, 'demo_enabled apagado (con false la base rechaza todo pedido: es intencional, el checkout comercial está cerrado)', 'false', demo_enabled::text, not demo_enabled from cfg
   union all select 5, 'accounts_required encendido', 'true', accounts_required::text, accounts_required from cfg
   union all select 6, 'ningún pago que no sea simulado (no hay proveedor real)', '0', (select count(*) from private.payments where provider<>'mock')::text, (select count(*) from private.payments where provider<>'mock')=0
   union all select 7, 'empresas marcadas is_demo', '0', (select count(*) from public.organizations where is_demo)::text, (select count(*) from public.organizations where is_demo)=0

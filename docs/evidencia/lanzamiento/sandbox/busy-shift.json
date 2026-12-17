@@ -1,0 +1,80 @@
+{
+  "noche_operativa": "2026-12-17",
+  "entorno": "simulador local (PGlite)",
+  "pagos": "simulados; ningún cobro real",
+  "comprobado": [
+    "mismo intento enviado 3 veces a la vez: 1 pedido",
+    "doble toque en «Pedir»: 1 pedido",
+    "cada barra ve solo los pedidos de su local",
+    "aceptación simultánea por API: 1 gana, la otra recibe VERSION_CONFLICT",
+    "doble «Aceptar» desde dos pantallas: un solo cambio y ambas convergen",
+    "cancelación del cliente: sale de la cola",
+    "agotado: pedido nuevo rechazado con OUT_OF_STOCK; otra persona lo repone",
+    "precio cambiado: no se crea el pedido hasta aceptar el nuevo total",
+    "autorización simulada rechazada (canceled): no entra a la cola; el reintento sí",
+    "sin red: la otra barra sigue; al volver la red aparece lo pendiente sin recargar",
+    "QR/código usado: la segunda barra recibe ALREADY_DELIVERED",
+    "dos barras validan el mismo código a la vez: solo una puede entregar",
+    "cobro simulado rechazado: no se puede entregar; administración cancela",
+    "cobro sin respuesta: se consulta y se registra una sola vez",
+    "devolución repetida: se registra una sola vez",
+    "aislamiento: otra barra, otra administración, un cliente y la barra sin permiso quedan fuera",
+    "otra persona en el mismo teléfono no ve carrito ni pedidos anteriores"
+  ],
+  "conciliacion": {
+    "local A": {
+      "pedidos": 8,
+      "autorizacion_fallida": 0,
+      "entregados": 3,
+      "cerrados_sin_entrega": 3,
+      "abiertos": 2,
+      "cobrado_crc": 20000,
+      "devuelto_crc": 5000,
+      "neto_crc": 15000
+    },
+    "local B": {
+      "pedidos": 3,
+      "autorizacion_fallida": 1,
+      "entregados": 1,
+      "cerrados_sin_entrega": 0,
+      "abiertos": 2,
+      "cobrado_crc": 7000,
+      "devuelto_crc": 0,
+      "neto_crc": 7000
+    }
+  },
+  "discrepancias": [],
+  "errores_de_pagina": [],
+  "tiempos_ms": {
+    "alta_y_perfil_ms": {
+      "muestras": 1,
+      "max": 2359,
+      "min": 2359
+    },
+    "crear_pedido_ms": {
+      "muestras": 6,
+      "max": 204,
+      "min": 29
+    },
+    "rafaga_visible_en_ambas_barras_cota_superior_ms": {
+      "muestras": 4,
+      "max": 2358,
+      "min": 2342
+    },
+    "listo_en_barra_a_pantalla_del_cliente_ms": {
+      "muestras": 1,
+      "max": 485,
+      "min": 485
+    },
+    "envio_hasta_verlo_en_barra_abierta_ms": {
+      "muestras": 1,
+      "max": 446,
+      "min": 446
+    },
+    "reconexion_hasta_ver_el_pedido_ms": {
+      "muestras": 1,
+      "max": 66,
+      "min": 66
+    }
+  }
+}
