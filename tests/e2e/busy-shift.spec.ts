@@ -440,9 +440,8 @@ test("noche cargada: dos locales, cola compartida, fallos y conciliación", asyn
   await test.step("retiro por la interfaz y código reutilizado", async () => {
     const code = await codeOf(c1, "c1");
     await openPickup(barA1, code);
-    await barA1.getByRole("button", { name: /Marcar como cobrado/ }).click();
-    await barA1.getByRole("checkbox", { name: /Entregué/ }).check();
-    await barA1.getByRole("button", { name: "Confirmar entrega" }).click();
+    // Un solo toque: cobro en el local y entrega física, con las dos órdenes de siempre en secuencia.
+    await barA1.getByRole("button", { name: /^Cobré .* y entregué$/ }).click();
     await expect(barA1.getByText(/Entregado #/)).toBeVisible({ timeout: 30_000 });
     await barA1.getByRole("button", { name: "Volver a la cola" }).click();
     await expect(c1.locator(".badge", { hasText: "Entregado" })).toBeVisible({ timeout: 45_000 });

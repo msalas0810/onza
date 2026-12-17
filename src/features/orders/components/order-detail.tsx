@@ -203,6 +203,11 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
   const ready = order.status === "ready";
   const toLocation = order.fulfillment === "location";
   const noun = order.venue.spot_noun ?? "Mesa";
+  // La misma ronda otra vez, con la carta de hoy: solo si el local está abierto y recibiendo.
+  const repeatHref =
+    order.venue.slug && order.venue.open_state === "open" && !order.venue.paused
+      ? `/v/${order.venue.slug}?repetir=${order.id}`
+      : null;
   const canMove =
     toLocation &&
     ["pending_authorization", "queued", "preparing", "ready"].includes(order.status);
@@ -237,30 +242,6 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
               </span>
             </div>
           </div>
-        )}
-        {canMove && (
-          <div className="spot-here">
-            <MapPin size={20} aria-hidden="true" />
-            <div className="grow">
-              <strong>Entrega {placePhrase(order, "en")}</strong>
-              <span className="muted t-label">
-                {order.spot_changed_at
-                  ? `Lugar actualizado a las ${formatClock(order.spot_changed_at).replace(/\.$/, "")}.`
-                  : `¿No estás ahí? Cambiá ${yourSpot(noun)} hasta que llegue.`}
-              </span>
-            </div>
-            <Button variant="secondary" size="sm" onClick={() => void openMove()}>
-              Cambiar
-            </Button>
-          </div>
-        )}
-        {canMove && (
-          <OrderPinMap
-            order={order}
-            spots={shapes?.spots}
-            serviceArea={shapes?.map?.serviceArea}
-            label={`Tu lugar en el mapa: ${spotText(order)}`}
-          />
         )}
         {ready && (
           <section className="ticket" aria-label="Ticket de retiro">
@@ -330,6 +311,30 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
             )}
           </section>
         )}
+        {canMove && (
+          <div className="spot-here">
+            <MapPin size={20} aria-hidden="true" />
+            <div className="grow">
+              <strong>Entrega {placePhrase(order, "en")}</strong>
+              <span className="muted t-label">
+                {order.spot_changed_at
+                  ? `Lugar actualizado a las ${formatClock(order.spot_changed_at).replace(/\.$/, "")}.`
+                  : `¿No estás ahí? Cambiá ${yourSpot(noun)} hasta que llegue.`}
+              </span>
+            </div>
+            <Button variant="secondary" size="sm" onClick={() => void openMove()}>
+              Cambiar
+            </Button>
+          </div>
+        )}
+        {canMove && (
+          <OrderPinMap
+            order={order}
+            spots={shapes?.spots}
+            serviceArea={shapes?.map?.serviceArea}
+            label={`Tu lugar en el mapa: ${spotText(order)}`}
+          />
+        )}
         {order.status === "canceled" && (
           <Notice tone="danger" title="Pedido cancelado">
             La barra no continuará este pedido.
@@ -362,9 +367,20 @@ export function OrderDetail({ id, demo = true }: { id: string; demo?: boolean })
                   ? `/v/${order.venue.slug}`
                   : null
               }
+              repeatHref={repeatHref}
             />
           ) : (
-            <Notice tone="success" title="Entregado · comprobante">
+            <Notice
+              tone="success"
+              title="Entregado · comprobante"
+              action={
+                repeatHref ? (
+                  <ButtonLink size="sm" variant="secondary" href={repeatHref}>
+                    Pedir lo mismo
+                  </ButtonLink>
+                ) : undefined
+              }
+            >
               {toLocation
                 ? order.delivered_at
                   ? `Entregado en ${spotText(order)} a las ${formatClock(order.delivered_at).replace(/\.$/, "")}.`
