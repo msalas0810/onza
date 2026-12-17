@@ -149,6 +149,17 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-17-02 · Kit de visita al primer bar (solo documento)
+
+- **Fecha y hora:** 2026-12-17 (America/Costa_Rica)
+- **Persona:** Manu
+- **IA:** Claude Code · `claude-sonnet-5-5`
+- **Rama y commits:** `claude/nifty-rubin-cwoxfe` · sin commit al escribir esta entrada (ver `git log`)
+- **Qué cambió:** documento nuevo `docs/negocio/visita-primer-bar.md`: objetivo, agenda de 45 minutos, prueba en la tablet o PC del bar, qué medir sin preguntar, 8 preguntas que deciden y árbol de decisión A/B, qué decir y qué no, reglas de privacidad y pasos posteriores. Sin cambios de código ni de base.
+- **Verificado:** que `docs/demo-tres-minutos.md` existe y que las referencias a PEN-002, PEN-016, PEN-061 y PEN-065 son las del diario. No se agendó nada ni se contactó al bar.
+- **No verificado:** que la demo alojada responda el día de la visita (plan gratuito con cortes ~3 %); que la cámara, el audio y el aviso «Sin conexión» funcionen en la tablet del bar.
+- **Pendientes / siguiente paso:** elegir fecha con el bar (no hay contacto ni fecha en el repo), hacer la visita y registrar el resultado sin nombres.
+
 ### D-2026-12-17-01 · Recomendación para el primer bar: operar junto al POS, con referencia de recibo (solo documento)
 
 - **Fecha y hora:** 2026-12-17 (America/Costa_Rica)
