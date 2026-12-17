@@ -1,0 +1,27 @@
+/* Piloto de recompensas: se apoya en .sx (src/features/social-ui/social-ui.css) y solo agrega tablas, tarjetas de recompensa y el código del cupón. */
+.sx .rp-banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--sx-gold); background: var(--sx-gold-soft); color: var(--sx-text); font-size: 13px; line-height: 1.45; }
+.sx .rp-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.sx .rp-reward { display: grid; gap: 10px; padding: 14px; border-radius: var(--sx-r); border: 1px solid var(--sx-line); background: var(--sx-surface); }
+.sx .rp-reward[data-locked="true"] { background: var(--sx-surface-2); }
+.sx .rp-reward h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+.sx .rp-cost { font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sx .rp-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; letter-spacing: .08em; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 2px dashed var(--sx-line); background: var(--sx-surface-2); width: fit-content; }
+.sx .rp-tablewrap { overflow-x: auto; border: 1px solid var(--sx-line); border-radius: 14px; }
+.sx table.rp-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 460px; }
+.sx .rp-table th, .sx .rp-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--sx-line); font-variant-numeric: tabular-nums; }
+.sx .rp-table th:first-child, .sx .rp-table td:first-child { text-align: left; }
+.sx .rp-table thead th { font-size: 12px; font-weight: 700; color: var(--sx-muted); background: var(--sx-surface-2); }
+.sx .rp-table tbody tr:last-child th, .sx .rp-table tbody tr:last-child td { border-bottom: 0; }
+.sx .rp-table tbody th { font-weight: 600; }
+.sx .rp-big { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sx .rp-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .sx .rp-grid2 { grid-template-columns: 1fr; } }
+.sx .rp-range { width: 100%; min-height: 44px; accent-color: var(--sx-accent-strong); }
+.sx .rp-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.sx .rp-proof { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sx .rp-proof li { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--sx-line); background: var(--sx-surface-2); font-size: 13px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .sx .sx-btn { transition: none; } }
+
+.sx.rp-wide { max-width: min(100%, var(--onza-size-content-operations, 1040px)); margin-inline: auto; }
+.sx .rp-table td, .sx .rp-table thead th { white-space: nowrap; }
+.sx .rp-table td[colspan] { white-space: normal; }
