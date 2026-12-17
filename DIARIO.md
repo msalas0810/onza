@@ -119,6 +119,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | PEN-063 | Datos de demostración en `onza-dev` (2026-12-08), contraseñas fuera del repo: clientes `cliente_demo` y `cliente_demo2`; Picnic `picnic.barra`, `picnic.barra2` y `picnic.dueno`; Patio Central `patio.barra` y `patio.dueno` (todas `@onza.test`). Empresa ficticia `bar-ficticio-demo` (`is_demo`) con el local **La Ronda** (`la-ronda`, menú copiado de Patio Central) y sus cuentas `ronda.dueno` y `ronda.barra`. Pedidos de prueba de la noche del 8 de diciembre en Picnic y La Ronda (entregados, devueltos o cancelados) | 2026-12-08 |
 | PEN-064 | ~~Cuenta del equipo con el acceso revocado tratada como personal~~ **resuelto el 2026-12-08 (D-2026-12-08-03):** las cuentas demo creadas por SQL no tenían fila en `staff_accounts`; el alta real (`team_attach`) sí la crea. Probado en vivo | 2026-12-08 |
 | PEN-065 | ~~Base `onza-dev` reiniciada el 2026-12-10 sin los datos de la demo~~ **resuelto:** datos restaurados (D-2026-12-11-06) y **Manu decidió dejar los bares demo (Picnic, Patio Central, La Ronda) en Explorar** junto a White Lotus (D-2026-12-17-01). Si alguna vez hay que quitarlos: `supabase/ops/demo-restore-cleanup.sql`. Queda por confirmar si los dos «White Lotus» son intencionales | 2026-12-11 |
+| PEN-066 | **Accesibilidad del menú:** el botón «+» de cada producto se anuncia solo como «Agregar», sin el nombre del producto (`src/features/catalog/components/add-product.tsx`, texto `sr-only`). Con lector de pantalla, la lista de botones repite «Agregar». Arreglo: «Agregar Cacique sour». Hay que ajustar ~10 pruebas que buscan el nombre exacto «Agregar» dentro de la fila (`tests/e2e/full-demo.spec.ts`, `hosted-ux.spec.ts`, `scripts/design/a11y.mjs`). No se cambió antes de la demo para no mover la CI | 2026-12-17 |
 | PEN-008 | Subida real a Storage, guardado/restauración de imagen y rechazo entre locales comprobados; script ampliado a 29 controles. La cámara y el guardado desde teléfono físico siguen pendientes. | 2026-11-16 |
 
 ---
@@ -147,6 +148,27 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-17-04 · Acceso repetido en el sitio alojado (sin correo)
+
+- **Fecha y hora:** 2026-12-17 13:20–13:45 (America/Costa_Rica)
+- **Persona:** Manu (objetivo de la demo completa)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** esta entrada, por PR a `main`; sin cambios de código. Probado sobre `main` `b52c5e0`, el commit publicado.
+- **Qué cambió:** nada en la app. Se abre PEN-066 (accesibilidad del botón «+» del menú).
+- **Verificado (Playwright a 390 px contra el sitio alojado, sesiones separadas, sin crear cuentas):**
+  - **Puerta de acceso:** Apple dice «Próximamente» y está desactivado; «Continuar como invitado» aparece abajo, como opción secundaria.
+  - **Crear cuenta:** pide correo y contraseña nueva. No se envió: el correo de confirmación depende de SMTP (PEN-015). El alta completa con el enlace real se probó en vivo en D-2026-12-07-03.
+  - **Contraseña equivocada:** se queda en la pantalla y muestra «Usuario o contraseña incorrectos.».
+  - **Entrar con @usuario:** vuelve al destino `/v/picnic`, y `/cuenta` muestra el @usuario.
+  - **Cerrar sesión:** después, `/api/orders` ya no responde a esa cuenta (401 o 403) y `/cuenta` lleva a `/acceso`.
+  - **Recuperar contraseña:** responde en pantalla sin revelar si la cuenta existe («Si … tiene una cuenta, te enviamos un enlace…»). El correo no se comprobó (PEN-015).
+  - **Invitado:** llega al menú de Picnic con productos y botones «+».
+- **No verificado:**
+  - **El botón de Google** no se dibuja en este entorno, porque la red de la sesión bloquea los servidores de Google. En la captura del sitio publicado de la mañana (D-2026-12-17-03, `phone-acceso`) sí aparece «Continuar con Google». Entrar con Google de verdad sigue en PEN-046.
+  - **Que el invitado agregue con «+»:** la prueba no encontró el botón por nombre, porque se anuncia solo como «Agregar» (PEN-066). Que el invitado pide y retira ya lo cubre la prueba de bordes (D-2026-12-17-03).
+  - Correo recibido (PEN-015); iPhone y Mac físicos (PEN-002).
+- **Pendientes / siguiente paso:** la devolución tardía de 14A894 el 2026-12-18; PEN-066 después de la demo.
 
 ### D-2026-12-17-03 · Bordes 23/23 en el sitio alojado y capturas nuevas
 
