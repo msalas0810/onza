@@ -1,0 +1,29 @@
+# Chequeo de salud gratuito (repo público: Actions sin costo). Consulta /api/health cada 15 minutos y FALLA si no hay 200 «configured»;
+# GitHub avisa por correo a quien mantiene el workflow. Es una alerta básica (el cron puede atrasarse unos minutos), no un SLA.
+# Inactivo hasta definir la variable de repositorio UPTIME_URL (p. ej. https://onza-branch-preview.onza.workers.dev) y solo corre
+# desde la rama por defecto. No usa secretos ni escribe nada.
+name: Uptime
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health:
+    if: vars.UPTIME_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: GET /api/health (reintenta 3 veces)
+        env:
+          URL: ${{ vars.UPTIME_URL }}
+        run: |
+          for i in 1 2 3; do
+            body="$(curl -fsS --max-time 20 "$URL/api/health" || true)"
+            if echo "$body" | grep -q '"status":"configured"' && echo "$body" | grep -q '"payments":"mock_only"'; then
+              echo "OK: $body"; exit 0
+            fi
+            echo "intento $i sin respuesta válida: $body"; sleep 15
+          done
+          exit 1

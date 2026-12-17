@@ -2,7 +2,7 @@ import { OrderDetail } from "@/features/orders/components/order-detail";
 import { JoinRewards } from "@/features/account/components/join-rewards";
 import { accountsRequired, guestOrdersAllowed } from "@/lib/access-policy";
 import { currentAccount } from "@/lib/account";
-import { demoPayments } from "@/lib/payment-mode";
+import { demoPayments, paymentNoticeShort } from "@/lib/payment-mode";
 export const dynamic = "force-dynamic";
 export default async function Page({
   params,
@@ -15,7 +15,7 @@ export default async function Page({
     (accountsRequired() || guestOrdersAllowed()) && (await currentAccount()).account.kind === "guest";
   return (
     <div className="page">
-      <OrderDetail id={id} demo={demoPayments()} />
+      <OrderDetail id={id} demo={demoPayments()} paymentLabel={paymentNoticeShort()} />
       {guest && (
         <div style={{ marginTop: 24 }}>
           <JoinRewards next={`/orders/${id}`} />

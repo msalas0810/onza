@@ -99,12 +99,15 @@ export function Checkout({
   member = false,
   profiled = false,
   demo = true,
+  notice,
 }: {
   accounts?: boolean;
   member?: boolean;
   profiled?: boolean;
   /** Pagos de demostración (siempre, mientras no haya proveedor real): se dice en la confirmación. */
   demo?: boolean;
+  /** Aviso de cobro ya redactado por el servidor (`paymentNotice`): dice «Demostración» o «Cobro simulado» según el perfil. */
+  notice?: string;
 }) {
   const cart = useCart();
   const router = useRouter();
@@ -622,9 +625,10 @@ export function Checkout({
         {/* Onza no cobra en línea: una sola indicación compacta, acá en la confirmación. */}
         <p className="no-charge">
           <Lock size={16} aria-hidden="true" />
-          {demo
-            ? "Demostración: Onza no cobra nada. Pagás en el local con tus medios; no pedimos tarjeta."
-            : "Pagás en el local. No pedimos tarjeta."}
+          {notice ??
+            (demo
+              ? "Demostración: Onza no cobra nada. Pagás en el local con tus medios; no pedimos tarjeta."
+              : "Pagás en el local. No pedimos tarjeta.")}
         </p>
         {!profiled && (
           <>

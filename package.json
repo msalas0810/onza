@@ -33,7 +33,8 @@
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview --env demo --ip 127.0.0.1 --port 3000",
     "cf:deploy:demo": "npm run cf:build && opennextjs-cloudflare deploy --env demo",
     "cf:deploy:demo:session": "node scripts/deploy/deploy-demo-session.mjs",
-    "cf:deploy:production": "npm run cf:build && opennextjs-cloudflare deploy --env production"
+    "cf:deploy:production": "npm run cf:build && opennextjs-cloudflare deploy --env production",
+    "verify:launch": "node scripts/verify/launch-readiness.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

@@ -1,0 +1,131 @@
+{
+  "base": "http://127.0.0.1:3102",
+  "expect": "commercial",
+  "commit": null,
+  "profile": "commercial",
+  "venues": [
+    "La Ronda",
+    "Patio Central",
+    "Picnic",
+    "White Lotus"
+  ],
+  "passed": 21,
+  "failed": 2,
+  "results": [
+    {
+      "ok": true,
+      "message": "/api/health: configurado",
+      "extra": "{\"status\":\"configured\",\"payments\":\"mock_only\",\"profile\":\"commercial\",\"commit\":null}"
+    },
+    {
+      "ok": true,
+      "message": "/api/health: pagos «mock_only» (no hay proveedor real)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "/api/health: perfil «commercial»",
+      "extra": "commercial"
+    },
+    {
+      "ok": true,
+      "message": "/api/health: sin secretos",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "/interno no existe para una sesión limpia",
+      "extra": "HTTP 404"
+    },
+    {
+      "ok": true,
+      "message": "/design-system no existe para una sesión limpia",
+      "extra": "HTTP 404"
+    },
+    {
+      "ok": true,
+      "message": "/api/demo-session (acceso de un clic) no existe para una sesión limpia",
+      "extra": "HTTP 404"
+    },
+    {
+      "ok": true,
+      "message": "/admin/pedidos (Mega Admin) no sirve contenido a una sesión limpia",
+      "extra": "HTTP 404"
+    },
+    {
+      "ok": true,
+      "message": "cabecera X-Content-Type-Options: nosniff",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "cabecera CSP o X-Frame-Options presente",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "sin cabecera X-Powered-By",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "Explorar lista locales",
+      "extra": "4"
+    },
+    {
+      "ok": true,
+      "message": "la carta ofrece «Agregar»",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "checkout: el cobro simulado está identificado como tal",
+      "extra": "Cobro simulado: Onza no cobra en línea."
+    },
+    {
+      "ok": true,
+      "message": "checkout: ningún campo de tarjeta (número, vencimiento, CVV)",
+      "extra": "0"
+    },
+    {
+      "ok": true,
+      "message": "checkout: sin marcos externos de un procesador de pagos",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "perfil comercial: ningún rótulo de «Demostración» en el checkout",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "/acceso carga",
+      "extra": "HTTP 200"
+    },
+    {
+      "ok": true,
+      "message": "/acceso: sin rastros de acceso de demostración",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "/equipo/acceso carga",
+      "extra": "HTTP 200"
+    },
+    {
+      "ok": false,
+      "message": "perfil comercial: el equipo no ve el acceso con contraseña (solo Google)",
+      "extra": "1"
+    },
+    {
+      "ok": false,
+      "message": "/equipo/acceso: sin rastros de acceso de demostración",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "message": "sin errores de página en el recorrido",
+      "extra": ""
+    }
+  ]
+}

@@ -8,7 +8,7 @@ describe("/api/health", () => {
     vi.stubEnv("ONZA_BUILD_COMMIT", "0123456789abcdef0123456789abcdef01234567");
     const response = GET();
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toMatchObject({ payments: "mock_only", commit: "0123456789abcdef0123456789abcdef01234567" });
+    expect(await response.json()).toMatchObject({ payments: "mock_only", profile: "demo", commit: "0123456789abcdef0123456789abcdef01234567" });
   });
 
   it("sin commit compilado responde null y nunca expone secretos", async () => {

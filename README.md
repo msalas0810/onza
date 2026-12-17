@@ -89,5 +89,6 @@ npm run cf:deploy:demo:session  # lo mismo desde una sesión de Claude Code (est
 - **Variables:** las `NEXT_PUBLIC_*` de la demo salen de `config/demo.public.json`; las de servidor no secretas, de `vars` en `wrangler.jsonc`; los secretos se cargan una vez por Worker (`scripts/deploy/configure-workers-secrets.mjs`).
 - **Vista local de Workers:** `cf:preview` no lee `.env.local`. Creá `.dev.vars.demo` (ignorado) con `APP_ORIGIN=http://127.0.0.1:3000` y las claves de retiro; sin `APP_ORIGIN` los POST responden 403.
 - **Proxy:** `src/proxy.ts` corre como middleware de Node (marcado experimental por el adaptador).
+- **Camino a un lanzamiento comercial** (costos para 1, 5 y 20 bares, bloqueos, activación y rollback): [`docs/operacion/lanzamiento-bootstrap.md`](docs/operacion/lanzamiento-bootstrap.md) y [`lanzamiento-checklist.md`](docs/operacion/lanzamiento-checklist.md). `npm run verify:launch` prueba el recorrido público con una sesión limpia.
 - **Production** (`deploy-workers.yml`, solo a mano) sigue bloqueado: necesita base propia, dominio y pagos acordados. Ver «Qué falta» en la guía de publicación.
 - Workers viejos que este repo ya no actualiza (`onza-demo`, `onza-sandbox`, `onza-clientes-dev`, `onza-negocios-dev`, `onza-admin-dev`) y Vercel (`onza-demo.vercel.app`, sin despliegue por Git): retirarlos lo decide el dueño de la cuenta.

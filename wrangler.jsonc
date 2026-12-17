@@ -31,14 +31,16 @@
       }
     },
     // Producción futura: nunca desplegada. Bloqueada en deploy-workers.yml hasta tener proyecto de Supabase propio, pagos y
-    // DEMO_MODE apagado (AGENTS.md: prohibido lanzar producción con accesos de demo).
+    // DEMO_MODE apagado (AGENTS.md: prohibido lanzar producción con accesos de demo). Ya sin modo demo: con DEMO_MODE=false el
+    // servidor rechaza pedir (assertMockPayments) hasta que se decida el bloqueo B1 de docs/operacion/lanzamiento-checklist.md.
+    // `npm run verify:launch -- --config` comprueba este bloque.
     "production": {
       "name": "onza",
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "onza" }],
       "vars": {
         "ONZA_ENV": "production",
         "ACCOUNTS_REQUIRED": "true",
-        "DEMO_MODE": "true",
+        "DEMO_MODE": "false",
         "PAYMENT_PROVIDER": "mock",
         "REAL_PAYMENTS_ENABLED": "false",
         "ENABLE_PAYMENT_SCENARIOS": "false",

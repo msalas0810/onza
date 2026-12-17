@@ -23,6 +23,13 @@ export async function proxy(request: NextRequest) {
   // Herramientas de prueba: fuera del sandbox no existen (404 real; una página que llama a notFound() ya transmitida respondería 200).
   if (request.nextUrl.pathname === "/interno" && !demoLoginAllowed())
     return notFoundResponse(request);
+  // Catálogo interno de componentes: fuera de un despliegue que lo active no existe (404 real, no la página de «no encontrado» con 200).
+  if (
+    request.nextUrl.pathname === "/design-system" &&
+    process.env.NODE_ENV === "production" &&
+    process.env.ENABLE_DESIGN_SYSTEM !== "true"
+  )
+    return notFoundResponse(request);
   // Lo social vive en desarrollo (`dev`): en el servicio de barra su API no existe y un enlace viejo a una página lleva a Explorar.
   if (!socialEnabled() && isSocialPath(request.nextUrl.pathname))
     return request.nextUrl.pathname.startsWith("/api/")
