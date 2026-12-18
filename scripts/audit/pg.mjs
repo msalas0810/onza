@@ -10,26 +10,45 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { migrationFiles, read, SUPABASE_STUB } from "./chain.mjs";
 
 const TOOLS = process.env.ONZA_AUDIT_TOOLS ?? join(homedir(), "Documents/Onza/audit-tools");
 const toolRequire = createRequire(join(TOOLS, "package.json"));
 
+/**
+ * Servidor de la distribución del sistema (p. ej. /usr/lib/postgresql/16/bin) para entornos donde embedded-postgres no
+ * puede ejecutarse (contenedores que corren como root: Postgres se niega). Se lanza como el usuario `postgres` del sistema,
+ * con confianza local (solo 127.0.0.1), en un directorio temporal. Activar con ONZA_PG_BIN=<carpeta bin>.
+ */
+async function systemServer(bin, dir, port) {
+  const run = (cmd) => execFileSync("su", ["postgres", "-s", "/bin/bash", "-c", cmd], { stdio: "pipe" });
+  execFileSync("chown", ["postgres:postgres", dir]);
+  run(`${bin}/initdb -D ${dir} --auth=trust --username=postgres --encoding=UTF8 --locale=C.UTF-8 >/dev/null`);
+  run(`${bin}/pg_ctl -D ${dir} -o "-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=${dir} -c max_connections=300 -c fsync=off -c synchronous_commit=off" -l ${dir}/server.log -w start >/dev/null`);
+  return {
+    async initialise() {},
+    async start() {},
+    async stop() { try { run(`${bin}/pg_ctl -D ${dir} -m immediate stop >/dev/null`); } catch { /* ya detenido */ } },
+  };
+}
+
 /** Postgres en un directorio temporal y un puerto libre. `close()` lo detiene y borra los datos. */
 export async function startPostgres({ port = 54500 + Math.floor(Math.random() * 400) } = {}) {
-  const { default: EmbeddedPostgres } = await import(pathToFileURL(toolRequire.resolve("embedded-postgres")).href);
   const pg = toolRequire("pg");
   const dir = mkdtempSync(join(tmpdir(), "onza-audit-pg-"));
-  const server = new EmbeddedPostgres({
-    databaseDir: dir,
-    user: "postgres",
-    password: "audit",
-    port,
-    persistent: false,
-    postgresFlags: ["-c", "max_connections=300", "-c", "fsync=off", "-c", "synchronous_commit=off"],
-    onLog: () => {},
-    onError: () => {},
-  });
+  const server = process.env.ONZA_PG_BIN
+    ? await systemServer(process.env.ONZA_PG_BIN, dir, port)
+    : new (await import(pathToFileURL(toolRequire.resolve("embedded-postgres")).href)).default({
+        databaseDir: dir,
+        user: "postgres",
+        password: "audit",
+        port,
+        persistent: false,
+        postgresFlags: ["-c", "max_connections=300", "-c", "fsync=off", "-c", "synchronous_commit=off"],
+        onLog: () => {},
+        onError: () => {},
+      });
   await server.initialise();
   await server.start();
   const admin = new pg.Client({ host: "127.0.0.1", port, user: "postgres", password: "audit", database: "postgres" });

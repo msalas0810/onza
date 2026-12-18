@@ -62,6 +62,8 @@ export const LATER_MIGRATIONS = [
   "202612090063_platform_order_delete.sql",
   "202612110064_operator_business_admin.sql",
   "202612110065_operator_team_attach.sql",
+  // Revisión defensiva 2026-12-17: un local que no opera no acepta trabajo nuevo; reasignar corta el acceso anterior.
+  "202612170072_venue_work_guard_and_reassign.sql",
 ];
 export async function database() {
   const db = new PGlite();
