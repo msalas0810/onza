@@ -22,7 +22,8 @@
         "PAYMENT_PROVIDER": "mock",
         "REAL_PAYMENTS_ENABLED": "false",
         "ENABLE_PAYMENT_SCENARIOS": "false",
-        "ENABLE_DESIGN_SYSTEM": "false"
+        "ENABLE_DESIGN_SYSTEM": "false",
+        "ONZA_SKIN": "vaso"
       }
     }
   }
