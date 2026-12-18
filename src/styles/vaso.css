@@ -1,0 +1,129 @@
+/* Piel «Vaso» (2026-12-17). Todo va bajo html[data-skin="vaso"]: sin el atributo, la app sigue siendo Comanda.
+   Los valores de color, radio y movimiento viven en design/tokens.json (bloque skin.vaso) → design/tokens.css.
+   Este archivo solo tiene lo que no se resuelve con tokens: el medidor y la comanda con vaso.
+   Reglas: el nivel solo significa tiempo o avance; el color nunca va solo (cifra + etiqueta). Propuesta: docs/diseno/brandbook/migracion.md */
+
+/* Base del medidor: fuera de la piel no se ve (Comanda conserva su banda lateral). */
+.level-glass {
+  display: none;
+}
+:root[data-skin="vaso"] .level-glass {
+  display: block;
+  --liquid-c: var(--onza-liquid);
+  position: relative;
+  flex: none;
+}
+:root[data-skin="vaso"] .level-glass[data-tone="warm"] {
+  --liquid-c: var(--onza-warm-fill);
+}
+:root[data-skin="vaso"] .level-glass[data-tone="late"] {
+  --liquid-c: var(--onza-age-late);
+}
+:root[data-skin="vaso"] .level-glass[data-tone="ok"] {
+  --liquid-c: var(--onza-success-text);
+}
+:root[data-skin="vaso"] .level-glass[data-tone="clear"] {
+  --liquid-c: color-mix(in srgb, var(--onza-text) 55%, transparent);
+}
+:root[data-skin="vaso"] .level-glass .glass {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  background: var(--onza-line-strong);
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+}
+:root[data-skin="vaso"] .level-glass .glass > i {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--onza-bg);
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+}
+:root[data-skin="vaso"] .level-glass .glass > i::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: calc(var(--lvl) * 1%);
+  background: var(--liquid-c);
+  transition: height var(--onza-motion-pour) var(--onza-motion-ease-out);
+}
+/* Línea punteada del objetivo: al 70 % de la altura del vaso. */
+:root[data-skin="vaso"] .level-glass .target {
+  position: absolute;
+  inset: 30% -4px auto -4px;
+  border-top: 2px dashed var(--onza-text);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Comanda de la barra: vaso vertical de alto completo a la izquierda, sin banda lateral. */
+:root[data-skin="vaso"] .ocard {
+  padding: var(--onza-space-16) var(--onza-space-16) var(--onza-space-16) 84px;
+  container-type: inline-size;
+  container-name: card;
+}
+:root[data-skin="vaso"] .ocard::before {
+  display: none;
+}
+:root[data-skin="vaso"] .ocard > .level-glass {
+  position: absolute;
+  left: var(--onza-space-16);
+  top: var(--onza-space-16);
+  bottom: var(--onza-space-16);
+  width: 48px;
+}
+/* Las cifras se ajustan al ancho de LA TARJETA, no al de la pantalla: nunca se cortan. */
+:root[data-skin="vaso"] .ocard .num {
+  font-size: clamp(1.375rem, 8cqw, 2rem);
+}
+:root[data-skin="vaso"] .ocard .wait .mins {
+  font-size: clamp(2.125rem, 15cqw, 3.625rem);
+}
+:root[data-skin="vaso"] .ocard .wait.countdown .mins {
+  font-size: clamp(1.75rem, 11cqw, 2.5rem);
+}
+:root[data-skin="vaso"] .ocard > .row.between {
+  flex-wrap: wrap;
+}
+/* Calma = vino en el vaso y cifra en texto pleno; ámbar y rosa solo cuando hay que mirar. */
+:root[data-skin="vaso"] .ocard[data-age="calm"] .wait .mins {
+  color: var(--onza-text);
+}
+
+/* Seguimiento del pedido: el vaso a la izquierda de los pasos (avance 20 → 50 → 78 → 100 %). Con Comanda no existe. */
+:root[data-skin="vaso"] .tl-wrap {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--onza-space-20);
+  align-items: stretch;
+}
+:root[data-skin="vaso"] .tl-wrap > .level-glass {
+  min-height: 168px;
+}
+
+/* Menú: filas como tarjetas, precio a la derecha en texto pleno; sin puntos de fuga (viven en el ticket y el cierre). */
+:root[data-skin="vaso"] .pgrid {
+  gap: var(--onza-space-8);
+}
+:root[data-skin="vaso"] .pgrid .prow {
+  padding: var(--onza-space-12) var(--onza-space-16);
+  border-radius: var(--onza-radius-media);
+  background: var(--onza-surface);
+  border: 1px solid var(--onza-border);
+}
+:root[data-skin="vaso"] .pgrid .prow .leaderline > .leader {
+  display: none;
+}
+:root[data-skin="vaso"] .pgrid .prow .leaderline {
+  justify-content: space-between;
+}
+:root[data-skin="vaso"] .pgrid .prow .price {
+  font-weight: 700;
+  color: var(--onza-text);
+}
+:root[data-skin="vaso"] .pgrid .prow.soldout {
+  opacity: 0.6;
+}

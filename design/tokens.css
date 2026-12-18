@@ -197,3 +197,69 @@
 @media (prefers-reduced-motion: reduce) {
  :root { --onza-motion-press: 0ms; --onza-motion-state: 0ms; --onza-motion-sheet: 0ms; --onza-motion-confirm: 0ms; --onza-motion-celebrate: 0ms; --onza-motion-pop: 0ms; --onza-motion-print: 0ms; }
 }
+/* Piel vaso: Vaso (2026-12-17): conviven con Comanda bajo html[data-skin="vaso"]. Valores del brandbook, con ratio WCAG comprobado por scripts/dev/generate-tokens.py. Propuesta: docs/diseno/brandbook/migracion.md */
+:root[data-skin="vaso"] {
+  --onza-bg: #F6EEE8;
+  --onza-surface: #EEE2DB;
+  --onza-surface-raised: #FBF6F2;
+  --onza-text: #1A0D10;
+  --onza-text-muted: #6A5559;
+  --onza-border: #DCCBC4;
+  --onza-control-border: #8C6E74;
+  --onza-brand-soft: #F0E0E0;
+  --onza-age-calm: #741F2C;
+  --onza-age-warm: #A87000;
+  --onza-age-late: #A3283A;
+  --onza-line-strong: #8C6E74;
+  --onza-liquid: #741F2C;
+  --onza-warm-fill: #A87000;
+  --onza-scrim: #1A0D107A;
+  --onza-radius-control: 14px;
+  --onza-radius-media: 22px;
+  --onza-radius-sheet: 28px;
+  --onza-radius-strip: 18px;
+  --onza-motion-pour: 600ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="vaso"]:not([data-theme="light"]):not([data-theme="dark"]) {
+  --onza-bg: #130B0D;
+  --onza-surface: #1E1215;
+  --onza-surface-raised: #2A1A1E;
+  --onza-text: #F6EFE9;
+  --onza-text-muted: #B7A8A4;
+  --onza-border: #3A2529;
+  --onza-control-border: #8F6F76;
+  --onza-brand-text: #E8A5AF;
+  --onza-brand-soft: #34191E;
+  --onza-age-calm: #C24A5C;
+  --onza-age-warm: #EBC77E;
+  --onza-age-late: #FF8A99;
+  --onza-line-strong: #8F6F76;
+  --onza-liquid: #C24A5C;
+  --onza-warm-fill: #EBC77E;
+  --onza-dot: #B33A4C;
+  --onza-scrim: #0A0506A3;
+  }
+}
+:root[data-skin="vaso"][data-theme="dark"] {
+  --onza-bg: #130B0D;
+  --onza-surface: #1E1215;
+  --onza-surface-raised: #2A1A1E;
+  --onza-text: #F6EFE9;
+  --onza-text-muted: #B7A8A4;
+  --onza-border: #3A2529;
+  --onza-control-border: #8F6F76;
+  --onza-brand-text: #E8A5AF;
+  --onza-brand-soft: #34191E;
+  --onza-age-calm: #C24A5C;
+  --onza-age-warm: #EBC77E;
+  --onza-age-late: #FF8A99;
+  --onza-line-strong: #8F6F76;
+  --onza-liquid: #C24A5C;
+  --onza-warm-fill: #EBC77E;
+  --onza-dot: #B33A4C;
+  --onza-scrim: #0A0506A3;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="vaso"] { --onza-motion-pour: 0ms; }
+}
