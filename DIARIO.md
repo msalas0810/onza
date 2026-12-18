@@ -47,6 +47,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
+| Piloto de recompensas | **Prototipo con datos ficticios, apagado por defecto** (`ONZA_REWARDS_PILOT`; D-2026-12-17-11). Contrato con Backend propuesto y sin confirmar; ver `docs/negocio/recompensas-piloto.md` |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
 | Siguiente tarea exacta | **Integración del 2026-12-17 (D-2026-12-17-08):** #68 (`dc82317`, barra de un paso, entrega en un toque, «Pedir lo mismo», dueño sin ceros) ya está en `main`; Vaso entra por el PR #77 con `ONZA_SKIN=vaso` en el entorno `demo` del Worker (revertir = quitar la variable). **Probar Vaso en un iPhone físico** (`docs/diseno/prueba-iphone-vaso.md`, PEN-002) y decidir si se queda encendida. Seguridad (072) espera la migración en `onza-dev` (ver la entrada). Antes de esto: **Hoy (D-2026-12-17-03):** sobre `443f621` alojado, la noche completa pasa 37/37 y los bordes 23/23, y hay 38 capturas nuevas por dispositivo. En otro rato, Cloudflare llegó a cortar ~6,5 % de las solicitudes (PEN-061). **Pendiente programado:** el 2026-12-18 después de las 06:00, devolver el pedido 14A894 de Picnic (noche del 17) y comprobar que caiga en el cierre del 17. Una devolución tardía se cuenta en la noche del pedido, no en la de la devolución (comprobado en el código y en la API del cierre; documentado en `docs/demo-tres-minutos.md`). **Antes de mostrar la demo en vivo:** Workers Paid (PEN-061), o repetir los bordes en un rato tranquilo. Acciones de Manu: **PEN-061**, PEN-002 (iPhone y Mac físicos), PEN-062 (alta de un bar con su propia sesión de operador: Google + TOTP), PEN-015 (SMTP), PEN-046 (Google real), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-026 (Workers viejos); decidir si el corte de las 06:00 puede variar por local y si los dos «White Lotus» son intencionales. Abiertas de otras sesiones: #56 (POS, 066–071; ojo: `pos_checks` y `private.pos_refunds` ya existen en `onza-dev`), #55 y #54. Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
@@ -148,6 +149,19 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 ---
 
 ## Entradas
+
+### D-2026-12-17-11 · Piloto de recompensas: economía verificable y prototipo navegable (apagado por defecto)
+
+- **Fecha y hora:** 2026-12-17 (hora no registrada, America/Costa_Rica)
+- **Persona:** Manu, pedido `/goal` del piloto de recompensas
+- **IA:** Claude Code · `claude-sonnet-5-5`
+- **Rama y commits:** `claude/great-lamport-qc1tpx` · `3cf7597`
+- **Qué cambió:** motor de referencia en memoria (`src/features/rewards-pilot/`) con libro de puntos, canje idempotente y serializado por cliente, cupones, devolución parcial proporcional y fondeo por emisor/patrocinador/Onza; simulación determinista de 240 clientes ficticios en 3 bares que compara **puntos por local** y **puntos compartidos** con las mismas visitas; modelo de costo por pedido y de visitas extra de equilibrio. Prototipo navegable: `/recompensas` (cliente: gana, consulta, canjea, casos límite) y `/recompensas/dueno` (quién financia, comparación, supuestos editables, cómo medir el retorno). Recompensas de comida, bebidas sin alcohol y experiencias, varias «para volver». **Desactivado por defecto:** `ONZA_REWARDS_PILOT` ausente o distinto de `true` da 404 desde el proxy; `.env.example` lo trae en `false`; la guarda de despliegue de la demo rechaza publicarlo encendido; `npm run demo:local -- --rewards` lo enciende solo en local.
+- **Archivos clave:** `src/features/rewards-pilot/{types,ledger,economics,simulation,report,owner-data,demo-world,catalog,flag}.ts`, `src/features/rewards-pilot/components/`, `src/app/recompensas/`, `src/proxy.ts`, `src/lib/platform/route-inventory.ts`, `scripts/lib/demo-deploy.mjs`, `docs/negocio/recompensas-piloto.md`, `tests/rewards-pilot/`.
+- **Verificado:** `tsc --noEmit` limpio; `eslint` sin errores (2 avisos previos ajenos); `vitest run` completo: 130 archivos, 839 pruebas en verde, de ellas 55 nuevas en `tests/rewards-pilot` (eventos duplicados incluida la entrega doble de toda la simulación, devolución parcial, dos canjes simultáneos, 20 intentos en paralelo, **control negativo** sin bloqueo que sí detecta el doble gasto, conservación de puntos, traspasos que suman cero, modelo cerrado = costo medido, equilibrio = resultado cero, catálogo sin alcohol, flag apagado). A mano en Chromium (390 y 1280 px): con la bandera, `/recompensas` y `/recompensas/dueno` dan 200, sin errores de página, y los casos límite, el canje, la anulación y el cambio de regla funcionan; sin la bandera, 404 en ambas. Cifras de la corrida (datos ficticios): costo por pedido ₡110 por local y ₡130 compartido; visitas extra de equilibrio por miembro en 6 meses 1,16 y 1,34; fuga 10,5 % y 3,6 %.
+- **No verificado:** nada contra PostgreSQL real ni con conexiones concurrentes reales (el candado es en memoria); iPhone/Android físicos (PEN-002); lector de pantalla; los resultados económicos dependen de supuestos del escenario (viajeros, propensión a canjear, margen 55 %, costos fijos), no de datos de ningún local. La ventaja real de compartir solo se sabe con un grupo de control.
+- **Decisiones:** el motor TypeScript es la **especificación ejecutable** del contrato mientras Backend no responda; no se tocó SQL, `onza_command`, pagos ni migraciones (R4). Costo medido a costo de producto, con devengo de los puntos vigentes. Recomendación sobre datos ficticios: arrancar **por local** y pasar a compartido solo con acuerdo escrito entre negocios.
+- **Pendientes / siguiente paso:** **Dependencia con Backend (sin confirmar):** RPC `rewards_*`, emisor por asiento, tabla de traspasos, cohorte con control y, sobre todo, **reembolso parcial** (hoy 028 solo revierte el total; depende de PEN-042). Decidir porcentaje de traspaso, acuerdo legal del modo compartido, costos reales por bar y diseño del grupo de control. Cuando Backend confirme, repetir contra la base real las mismas pruebas de este motor. Detalle en `docs/negocio/recompensas-piloto.md`.
 
 ### D-2026-12-17-08 · Integración a `main`: #68 y Vaso sobre su cola, Vaso visible en la demo
 
@@ -355,6 +369,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
   - «Cobré y entregué» en un toque, porque el cobro es en el local: confirmarlo dos veces no protegía nada, y el fallo del cobro sigue deteniendo la entrega.
   - Sin cambios de backend, por alcance.
 - **Pendientes / siguiente paso:** revisar y fusionar el PR #68. Probar en iPhone físico la barra de un paso y la sugerencia por cercanía (PEN-002). Decidir los contratos 1–5.
+
 
 ### D-2026-12-11-06 · Datos demo restaurados desde el respaldo: noche completa y bordes en verde en el sitio alojado
 
@@ -720,7 +735,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ---
 
-### D-2026-12-07-04 · Perezoso y perezosa como personaje base del avatar (PNG)
+### D-2026-12-07-06 · Perezoso y perezosa como personaje base del avatar (PNG) (ID corregido; antes D-2026-12-07-04, repetido)
 
 - **Fecha y hora:** 2026-12-07 (America/Costa_Rica)
 - **Persona:** Manu (admin.choliempresas)

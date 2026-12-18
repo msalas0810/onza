@@ -57,6 +57,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { pattern: /^\/api\/auth\/guest-ticket(\/claim)?$/, cls: "public", gate: "session", note: "Comprobante firmado de invitado y traslado de sus pedidos al entrar (solo la propia sesión)." },
   { pattern: /^\/api\/auth\/phone\/(send|verify)$/, cls: "public", gate: "none", note: "Código por SMS: límites por teléfono e IP en la base antes de enviar o verificar." },
   { pattern: /^\/api\/demo-session$/, cls: "public", gate: "none", note: "Solo en el sandbox y con código de tester." },
+  { pattern: /^\/recompensas(\/dueno)?$/, cls: "public", gate: "none", note: "Piloto de recompensas (prototipo con datos ficticios, sin base de datos). Apagado por defecto: 404 desde el proxy salvo ONZA_REWARDS_PILOT=true." },
   { pattern: /^\/interno$/, cls: "public", gate: "none", note: "Herramientas de prueba: 404 fuera del sandbox; dentro, pide el código de tester para abrir cualquier rol." },
   { pattern: /^\/(_next|access|avatars|brand|fonts|demo-venues|demo-products)\//, cls: "public", gate: "none", note: "Archivos estáticos." },
   { pattern: /^\/(favicon\.ico|manifest\.webmanifest)$/, cls: "public", gate: "none" },
