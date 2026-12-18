@@ -2,9 +2,12 @@ import { ButtonLink } from "@/components/ui/primitives";
 import Link from "next/link";
 import { formatCrc, ORG_STATUS, type Overview } from "../types";
 import styles from "./platform.module.css";
+import { DayBars } from "./day-bars";
 
 export function OverviewView({ data, trashCount = 0 }: { data: Overview; trashCount?: number }) {
-  const max = Math.max(1, ...data.by_day.map((d) => d.orders));
+  // Días del período, para que un día sin pedidos se vea como cero (el servidor solo manda los días con pedidos).
+  const span = Math.round((Date.parse(data.period.to) - Date.parse(data.period.from)) / 86_400_000) + 1;
+  const days = Number.isFinite(span) ? Math.min(90, Math.max(1, span)) : 30;
   const cards: [string, string | number, string?][] = [
     ["Empresas", data.organizations.total, `${data.organizations.active} activas · ${data.organizations.suspended} suspendidas`],
     ["Establecimientos", data.venues.total, `${data.venues.published} publicados · ${data.venues.draft} pendientes`],
@@ -74,11 +77,7 @@ export function OverviewView({ data, trashCount = 0 }: { data: Overview; trashCo
         <ButtonLink variant="secondary" href="/admin/negocios?tab=papelera">Papelera{trashCount ? ` (${trashCount})` : ""}</ButtonLink>
       </nav>
       <h2>Pedidos por día</h2>
-      <div className={styles.bars} role="img" aria-label={`Pedidos por día: máximo ${max}`}>
-        {data.by_day.map((d) => (
-          <span key={d.day} title={`${d.day}: ${d.orders} pedidos`} style={{ height: `${Math.max(3, (d.orders / max) * 100)}%` }} />
-        ))}
-      </div>
+      <DayBars data={data.by_day} days={days} end={data.period.to} />
       <h2>Actividad por empresa</h2>
       <div className={styles.scroll}>
         <table className={styles.table}>

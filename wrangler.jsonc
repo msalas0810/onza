@@ -27,7 +27,9 @@
         "PAYMENT_PROVIDER": "mock",
         "REAL_PAYMENTS_ENABLED": "false",
         "ENABLE_PAYMENT_SCENARIOS": "false",
-        "ENABLE_DESIGN_SYSTEM": "false"
+        "ENABLE_DESIGN_SYSTEM": "false",
+        // Piel Vaso visible en la demo para probarla en Safari (D-2026-12-17-06). Vacío o ausente = Comanda; revertir = quitar esta línea.
+        "ONZA_SKIN": "vaso"
       }
     },
     // Producción futura: nunca desplegada. Bloqueada en deploy-workers.yml hasta tener proyecto de Supabase propio, pagos y

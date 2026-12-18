@@ -47,8 +47,9 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Vista previa de la rama de desarrollo | Ya no existe como entorno aparte: el mismo Worker `onza-branch-preview` sirve ahora `main` (D-2026-12-07-01). `dev` se corre en local (`npm run demo:local -- --social`) |
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar con perezoso/perezosa como base (D-2026-12-07-04, PNG en `public/avatars/base/`; los artículos siguen provisionales hasta PEN-021) |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
+| Piloto de recompensas | **Prototipo con datos ficticios, apagado por defecto** (`ONZA_REWARDS_PILOT`; D-2026-12-17-11). Contrato con Backend propuesto y sin confirmar; ver `docs/negocio/recompensas-piloto.md` |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **Hoy (D-2026-12-17-03):** sobre `443f621` alojado, la noche completa pasa 37/37 y los bordes 23/23, y hay 38 capturas nuevas por dispositivo. En otro rato, Cloudflare llegó a cortar ~6,5 % de las solicitudes (PEN-061). **Pendiente programado:** el 2026-12-18 después de las 06:00, devolver el pedido 14A894 de Picnic (noche del 17) y comprobar que caiga en el cierre del 17. Una devolución tardía se cuenta en la noche del pedido, no en la de la devolución (comprobado en el código y en la API del cierre; documentado en `docs/demo-tres-minutos.md`). **Antes de mostrar la demo en vivo:** Workers Paid (PEN-061), o repetir los bordes en un rato tranquilo. Acciones de Manu: **PEN-061**, PEN-002 (iPhone y Mac físicos), PEN-062 (alta de un bar con su propia sesión de operador: Google + TOTP), PEN-015 (SMTP), PEN-046 (Google real), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-026 (Workers viejos); decidir si el corte de las 06:00 puede variar por local y si los dos «White Lotus» son intencionales. Abiertas de otras sesiones: #56 (POS, 066–071; ojo: `pos_checks` y `private.pos_refunds` ya existen en `onza-dev`), #55 y #54. Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | **Integración del 2026-12-17 (D-2026-12-17-08):** #68 (`dc82317`, barra de un paso, entrega en un toque, «Pedir lo mismo», dueño sin ceros) ya está en `main`; Vaso entra por el PR #77 con `ONZA_SKIN=vaso` en el entorno `demo` del Worker (revertir = quitar la variable). **Probar Vaso en un iPhone físico** (`docs/diseno/prueba-iphone-vaso.md`, PEN-002) y decidir si se queda encendida. Seguridad (072) espera la migración en `onza-dev` (ver la entrada). Antes de esto: **Hoy (D-2026-12-17-03):** sobre `443f621` alojado, la noche completa pasa 37/37 y los bordes 23/23, y hay 38 capturas nuevas por dispositivo. En otro rato, Cloudflare llegó a cortar ~6,5 % de las solicitudes (PEN-061). **Pendiente programado:** el 2026-12-18 después de las 06:00, devolver el pedido 14A894 de Picnic (noche del 17) y comprobar que caiga en el cierre del 17. Una devolución tardía se cuenta en la noche del pedido, no en la de la devolución (comprobado en el código y en la API del cierre; documentado en `docs/demo-tres-minutos.md`). **Antes de mostrar la demo en vivo:** Workers Paid (PEN-061), o repetir los bordes en un rato tranquilo. Acciones de Manu: **PEN-061**, PEN-002 (iPhone y Mac físicos), PEN-062 (alta de un bar con su propia sesión de operador: Google + TOTP), PEN-015 (SMTP), PEN-046 (Google real), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-026 (Workers viejos); decidir si el corte de las 06:00 puede variar por local y si los dos «White Lotus» son intencionales. Abiertas de otras sesiones: #56 (POS, 066–071; ojo: `pos_checks` y `private.pos_refunds` ya existen en `onza-dev`), #55 y #54. Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -149,6 +150,69 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-17-11 · Piloto de recompensas: economía verificable y prototipo navegable (apagado por defecto)
+
+- **Fecha y hora:** 2026-12-17 (hora no registrada, America/Costa_Rica)
+- **Persona:** Manu, pedido `/goal` del piloto de recompensas
+- **IA:** Claude Code · `claude-sonnet-5-5`
+- **Rama y commits:** `claude/great-lamport-qc1tpx` · `3cf7597`
+- **Qué cambió:** motor de referencia en memoria (`src/features/rewards-pilot/`) con libro de puntos, canje idempotente y serializado por cliente, cupones, devolución parcial proporcional y fondeo por emisor/patrocinador/Onza; simulación determinista de 240 clientes ficticios en 3 bares que compara **puntos por local** y **puntos compartidos** con las mismas visitas; modelo de costo por pedido y de visitas extra de equilibrio. Prototipo navegable: `/recompensas` (cliente: gana, consulta, canjea, casos límite) y `/recompensas/dueno` (quién financia, comparación, supuestos editables, cómo medir el retorno). Recompensas de comida, bebidas sin alcohol y experiencias, varias «para volver». **Desactivado por defecto:** `ONZA_REWARDS_PILOT` ausente o distinto de `true` da 404 desde el proxy; `.env.example` lo trae en `false`; la guarda de despliegue de la demo rechaza publicarlo encendido; `npm run demo:local -- --rewards` lo enciende solo en local.
+- **Archivos clave:** `src/features/rewards-pilot/{types,ledger,economics,simulation,report,owner-data,demo-world,catalog,flag}.ts`, `src/features/rewards-pilot/components/`, `src/app/recompensas/`, `src/proxy.ts`, `src/lib/platform/route-inventory.ts`, `scripts/lib/demo-deploy.mjs`, `docs/negocio/recompensas-piloto.md`, `tests/rewards-pilot/`.
+- **Verificado:** `tsc --noEmit` limpio; `eslint` sin errores (2 avisos previos ajenos); `vitest run` completo: 130 archivos, 839 pruebas en verde, de ellas 55 nuevas en `tests/rewards-pilot` (eventos duplicados incluida la entrega doble de toda la simulación, devolución parcial, dos canjes simultáneos, 20 intentos en paralelo, **control negativo** sin bloqueo que sí detecta el doble gasto, conservación de puntos, traspasos que suman cero, modelo cerrado = costo medido, equilibrio = resultado cero, catálogo sin alcohol, flag apagado). A mano en Chromium (390 y 1280 px): con la bandera, `/recompensas` y `/recompensas/dueno` dan 200, sin errores de página, y los casos límite, el canje, la anulación y el cambio de regla funcionan; sin la bandera, 404 en ambas. Cifras de la corrida (datos ficticios): costo por pedido ₡110 por local y ₡130 compartido; visitas extra de equilibrio por miembro en 6 meses 1,16 y 1,34; fuga 10,5 % y 3,6 %.
+- **No verificado:** nada contra PostgreSQL real ni con conexiones concurrentes reales (el candado es en memoria); iPhone/Android físicos (PEN-002); lector de pantalla; los resultados económicos dependen de supuestos del escenario (viajeros, propensión a canjear, margen 55 %, costos fijos), no de datos de ningún local. La ventaja real de compartir solo se sabe con un grupo de control.
+- **Decisiones:** el motor TypeScript es la **especificación ejecutable** del contrato mientras Backend no responda; no se tocó SQL, `onza_command`, pagos ni migraciones (R4). Costo medido a costo de producto, con devengo de los puntos vigentes. Recomendación sobre datos ficticios: arrancar **por local** y pasar a compartido solo con acuerdo escrito entre negocios.
+- **Pendientes / siguiente paso:** **Dependencia con Backend (sin confirmar):** RPC `rewards_*`, emisor por asiento, tabla de traspasos, cohorte con control y, sobre todo, **reembolso parcial** (hoy 028 solo revierte el total; depende de PEN-042). Decidir porcentaje de traspaso, acuerdo legal del modo compartido, costos reales por bar y diseño del grupo de control. Cuando Backend confirme, repetir contra la base real las mismas pruebas de este motor. Detalle en `docs/negocio/recompensas-piloto.md`.
+
+### D-2026-12-17-08 · Integración a `main`: #68 y Vaso sobre su cola, Vaso visible en la demo
+
+- **Fecha y hora:** 2026-12-17 19:00 (America/Costa_Rica)
+- **Persona:** Manu (pidió integrar y publicar según sus decisiones; esta sesión coordina merges y deploy)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/hopeful-ride-m2buzu` · `dd7df66` (Vaso sobre #68), `c703372` (`ONZA_SKIN=vaso` en el entorno `demo`); #68 entró a `main` como `dc82317` (merge commit, CI en verde).
+- **Qué cambió:** el vaso de Vaso (`a73e256`, `e7231b0`) se aplica a `OrderCard`, la tarjeta de la cola nueva de #68, en lugar de a la `queue.tsx` anterior: se conservan el flujo de un paso, la acción disponible por comanda («Aceptar», «Marcar listo», «Validar retiro») y las pestañas del teléfono. `ONZA_SKIN=vaso` en `wrangler.jsonc` y `wrangler.session.jsonc` (entorno `demo`, Worker `onza-branch-preview`).
+- **IDs del diario:** las entradas de Vaso (que repetían `D-2026-12-17-01..03` de `main`) pasan a `D-2026-12-17-05..07`; además se corrigieron cinco IDs históricos repetidos (el segundo de cada par pasó a `D-2026-12-09-03`, `-09-04`, `D-2026-12-02-02`, `D-2026-11-27-11`, `-27-12`, con la marca «ID corregido» en el título).
+- **Verificado:** `tsc --noEmit` sin errores; `eslint` 0 errores (8 avisos previos); `vitest run` completo 128 archivos / 792 pruebas; CI del PR #77: `checks`, `security`, `workers-build` y `supabase-integration` en verde; `npm run test:shift:local` (noche cargada) pasa sobre un build local con `ONZA_SKIN=vaso`; en ese build, `html[data-skin="vaso"]`, menú en tarjetas, pedido con vaso a la izquierda de los pasos y cola con vaso en 390 px y 1180×820 con los botones de #68.
+- **No verificado:** iPhone y Safari reales (PEN-002); VoiceOver sobre `role="meter"`; luz real en la barra. Las capturas locales no se versionaron.
+- **Decisiones:** merge commits (no squash) para conservar los SHA reutilizables de #68 y Vaso. Vaso queda encendida en la demo oficial porque Manu pidió probarla en Safari; no cambia datos ni pagos (siguen simulados).
+- **Pendientes / siguiente paso:** la entrada de publicación (SHA en `/api/health` y comprobación en navegador) se agrega después del deploy.
+
+### D-2026-12-17-07 · Guía para probar la piel Vaso en un iPhone (la prueba no se hizo)
+
+- **Fecha y hora:** 2026-12-17 05:10 (America/Costa_Rica)
+- **Persona:** Manu (pidió «Probar en iPhone»)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/sharp-thompson-k8t5h7` · ver `git log`
+- **Qué cambió:** solo documentación: `docs/diseno/prueba-iphone-vaso.md` (pasos, 9 comprobaciones y tabla de resultados).
+- **Verificado:** que la sesión no tiene WebKit (solo Chromium) ni una computadora del usuario conectada (`list_computer_folders` vacío).
+- **No verificado:** **todo lo que pide PEN-002**: no hay prueba en iPhone ni en Safari real. Nada se afirma de iOS.
+- **Pendientes / siguiente paso:** Manu (o quien tenga el iPhone) sigue la guía y deja una entrada con el resultado; recién ahí se decide encender la piel.
+
+### D-2026-12-17-06 · Vaso elegida: piel `data-skin="vaso"` en la app (tokens, barra con vaso, seguimiento del pedido, menú en tarjetas)
+
+- **Fecha y hora:** 2026-12-17 04:35 (America/Costa_Rica)
+- **Persona:** Manu (eligió «Vaso, adelante» tras D-2026-12-17-05)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/sharp-thompson-k8t5h7` · ver `git log` (commit de esta entrada)
+- **Qué cambió:** la piel Vaso existe en la app **apagada por defecto** (`ONZA_SKIN` vacío = Comanda, sin cambios). Con `ONZA_SKIN=vaso`: tokens nuevos (`skin.vaso` en `design/tokens.json`; el generador valida su contraste), comanda de la barra con vaso vertical y línea de objetivo, seguimiento del pedido con vaso (20/50/78/100 %), menú en tarjetas. Nuevos `LevelGlass`, `orderAgeLevel`/`orderAgeBand`, `src/styles/vaso.css`. Sin migraciones SQL ni cambios de lógica, pagos o Realtime. Hallazgo: el líquido oscuro del libro (`#B33A4C`) no llegaba a 3:1 sobre la superficie elevada; ahora `#C24A5C`.
+- **Archivos clave:** `design/tokens.json`, `scripts/dev/generate-tokens.py`, `src/styles/vaso.css`, `src/components/ui/level-glass.tsx`, `src/features/staff/order-level.ts`, `src/features/staff/components/queue.tsx`, `src/features/orders/components/order-timeline.tsx`, `src/app/layout.tsx`, `.env.example`, `docs/diseno/brandbook/migracion.md` («Avance real»), `docs/diseno/galeria/vaso/`.
+- **Verificado:** `generate-tokens.py --check` (pasa, incluidos los pares de la piel); `tsc --noEmit` y `eslint` de lo tocado; `vitest run tests/staff tests/scripts tests/lib` (22 archivos, 112 pruebas, con 5 nuevas de `orderAgeLevel`); `next build` de producción dentro de `demo:local --prod`; con la piel encendida en el simulador local: `scripts/design/capture.mjs` 86 escenas × móvil/iPad horizontal sin fallas ni palabras partidas, `scripts/design/a11y.mjs` «Todo en orden» (desborde a 320/390, 44 px, foco, movimiento reducido); capturas abiertas y revisadas (barra, cliente, pedido, dueño, Mega Admin).
+- **No verificado:** la suite `vitest run` completa (se colgó en esta máquina y la corté; no se sabe si pasa); sin `ONZA_SKIN` no se recapturó la app (el cambio sin la variable es una clase y un atributo que no cambian el estilo, pero no lo medí con capturas); iPhone/Android físicos; VoiceOver sobre `role="meter"`; barra con luz real; rendimiento con muchos `clip-path` en Android de gama baja; tema claro de la barra y tablet con la última versión (la tablet se revisó con una versión previa); no se probó en la demo alojada.
+- **Decisiones:** convivencia por atributo para poder revertir cambiando una variable; el umbral del medidor es el que la app ya usaba (10 min), no los 8 de la propuesta; el vaso de color por categoría en el menú **no** se hizo (las filas no llevan vaso). Fases 6 y 7 (retirar Comanda, social) no se tocaron.
+- **Pendientes / siguiente paso:** Manu mira la barra con `ONZA_SKIN=vaso`; probar en un iPhone físico (PEN-002) antes de encenderla en la demo; decidir las preguntas 4 y 5; después, fase 6. Nada de esto está en `main` ni desplegado.
+
+### D-2026-12-17-05 · Brandbook visual: tres direcciones nuevas, «Vaso» elegida, catálogo interactivo y propuesta de migración
+
+- **Fecha y hora:** 2026-12-17 01:30 (America/Costa_Rica)
+- **Persona:** Manu (pidió la exploración con `/goal`)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/sharp-thompson-k8t5h7` · `d0888b3` (primera pasada) y el commit de cierre de esta entrada (ver `git log`)
+- **Qué cambió:** carpeta nueva `docs/diseno/brandbook/` con un archivo único `onza-brandbook.html`: referencias de diseño nocturno, tres direcciones originales (Imprenta, Consola, Vaso) sobre las mismas pantallas de menú, ticket y barra, comparación con puntaje, brandbook completo de la elegida (Vaso, 28/35 contra 26 y 23), catálogo interactivo (botones, campos, sliders, overlays y comandas en sus estados, con tablero vivo), crítica de la v1 con capturas y segunda pasada, y propuesta de migración. Es una ronda **nueva**: no reemplaza «Comanda» (D-2026-12-11-04), que sigue siendo lo vigente en la app. No se tocó código de la app.
+- **Archivos clave:** `docs/diseno/brandbook/README.md`, `onza-brandbook.html`, `src/` (ui.css, screens.css/js, catalog.js, app.js, index.html, book.css), `referencias.md`, `critica.md`, `migracion.md`, `capturas/`.
+- **Verificado:** capturas con Playwright de 3 direcciones × menú/ticket/barra × móvil 390, tablet 820×1180 y 1180×820 (Vaso también en claro), todas abiertas y criticadas; página a 390 y 820 px sin desborde horizontal ni errores de consola; script de interacción sobre el catálogo (pedir, OTP, búsqueda, sliders, modal con Esc, hoja, popover, snackbar, tablero: aceptar/listo/entregar/rechazar/hora pico/vaciar) con todas las comprobaciones en OK; contrastes de Vaso calculados (WCAG) y corregidos donde fallaban.
+- **No verificado:** iPhone/Android físicos, Safari real, VoiceOver sobre `role="meter"`, rendimiento en Android de gama baja, barra con luz real. Los puntajes son juicio de diseño, no estudio con usuarios. Referencias: la búsqueda web dio resúmenes, las páginas no se pudieron abrir (hosts fuera de la lista de red) y Mobbin exige plan de pago; `referencias.md` lo dice. Imprenta y Consola solo recibieron las correcciones comunes, no una segunda pasada completa.
+- **Decisiones:** Vaso porque su recurso (el vaso como medidor de tiempo) hace trabajo real y no decora; regla: el nivel solo significa tiempo o avance. Cerca de Imprenta (26); si Manu prefiere otra, hace falta una ronda completa como la de Vaso.
+- **Pendientes / siguiente paso:** Manu elige dirección y responde las 5 preguntas al final de `migracion.md`; solo entonces se migra (fases con `data-skin`, sin tocar `main`). Probar Vaso en un iPhone físico (PEN-002).
+
 ### D-2026-12-17-04 · Acceso repetido en el sitio alojado (sin correo)
 
 - **Fecha y hora:** 2026-12-17 13:20–13:45 (America/Costa_Rica)
@@ -227,6 +291,85 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Verificado:** en `onza-dev`, los tres locales tienen `demo_listed=true` y `publication_status=published`. `main` `c8e7a48` es el commit publicado (`GET /api/health`, `mock_only`); `dev` `df62d93` lo contiene.
 - **No verificado:** nada nuevo en navegador. La última prueba alojada fue la de D-2026-12-11-06 (noche 37/37, bordes 23/23).
 - **Pendientes / siguiente paso:** dependen de Manu o de acceso externo: iPhone y Mac físicos (PEN-002); el alta de un bar en el Mega Admin con su propia cuenta de operador (Google + TOTP; PEN-062); SMTP (PEN-015); Google real (PEN-046); decidir si el corte de las 06:00 puede variar por local; confirmar los dos «White Lotus».
+
+### D-2026-12-16-01 · Noche llena con menos toques: barra de un paso, entrega en un toque y el dueño sin ceros falsos
+
+- **Fecha y hora:** 2026-12-16 20:40 (America/Costa_Rica)
+- **Persona:** msalas0810, dueño del repo (auditoría y optimización del frontend; alcance estricto: sin SQL, migraciones, RLS, funciones ni endpoints)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** `claude/focused-gates-53b01u` (desde `main` `c8e7a48`) · `11dec0e` y el commit de este diario. Sin PR.
+- **Qué cambió (solo frontend, contra las APIs existentes):**
+  - **Barra en el teléfono:** dos pestañas, «Por hacer» (nuevos + en preparación) y «Listos». Así «Aceptar» deja «Marcar listo» en la misma tarjeta, sin cambiar de pestaña. La tablet y el escritorio siguen con tres columnas. Un aviso fijo «N pedidos por aceptar» con la cuenta del que vence primero lleva a esa tarjeta. Cabecera compacta: Agotados y Ajustes como íconos de 44 px con nombre accesible.
+  - **Comandas:** bloqueo por comanda en vez de uno global, así un pedido lento no frena a los demás. «Aceptando…» y «Marcando listo…» mientras espera, sin reenvío. El estado se pinta con la respuesta del servidor (nunca antes) y no con un refetch posterior. Ante `VERSION_CONFLICT`/`INVALID_TRANSITION` se consulta el pedido (`get`) y se dice «#X ya estaba aceptado/listo/entregado en otra pantalla». Tarjeta extraída a `order-card.tsx`.
+  - **Retiro:** un solo botón «Cobré ₡X y entregué» encadena `capture` → `complete`. Si el cobro no queda confirmado, para y dice que no se entregue. «Ya entregado» (con hora y quién) se distingue de «Código no válido».
+  - **Cliente:**
+    - el pie de la carta va directo a confirmar («Revisar y pedir»), con «Editar» para el carrito;
+    - en el pedido listo, ticket (QR y código) antes que el mapa;
+    - «Pedir lo mismo» en el pedido entregado y en «¡Disfrutá!» (`?repetir=`: arma el carrito con lo disponible hoy);
+    - pedido en curso a un toque desde Explorar y desde la carta del local;
+    - `/acceso` nombra el local y la mesa del QR;
+    - Explorar sugiere el local más cercano solo si la ubicación es confiable (≤ 1 km de precisión, abierto, ≤ 5 km). Con varios a ≤ 300 m pide elegir y no adivina. La ubicación queda en memoria, nunca se guarda ni se envía.
+  - **Dueño:**
+    - «Cerrado» pide confirmación y dice qué afecta (cuántos pedidos activos siguen; no afirma «no hay» mientras carga);
+    - «Marcar un producto agotado» desde «Ahora»;
+    - «Ahora» y «Pedidos» distinguen cargando («—»), error (con «Reintentar») y cero;
+    - cada aviso de «Ahora» abre su lista filtrada («Ver nuevos», «Ver listos», «Ver en preparación»); la barra queda con una sola entrada, «Abrir barra».
+  - **Panel de empresa y Mega Admin:**
+    - el resumen dice período, alcance, moneda y corte de las 06:00;
+    - barras por día con días en cero y fecha;
+    - estados agrupados en curso / cerrados; los en curso abren su lista cuando hay un local elegido.
+  - **Corrección:** `/equipo/locales` mostraba «Modo administrativo · Volver al Mega Admin» a cualquier empleado con varias barras. `personFor` sin local cae en el rol `onza`; ahora el aviso depende de `has_platform_access`.
+- **Archivos clave:**
+  - barra: `src/features/staff/components/{queue,order-card}.tsx`;
+  - retiro: `src/features/pickup/components/pickup-panel.tsx`;
+  - cliente: `src/features/orders/components/{active-order-strip,order-detail,enjoy,checkout,cart-dock}.tsx`, `src/features/catalog/components/{repeat-order,venue-list}.tsx`, `src/app/{page,acceso/page,v/[slug]/page}.tsx`;
+  - dueño: `src/features/admin/components/{admin-panel,now-panel}.tsx`, `src/app/panel/page.tsx`, `src/features/platform/components/{day-bars,overview-view}.tsx`;
+  - selector de barras: `src/app/equipo/locales/page.tsx`;
+  - estilos y utilidades: `src/styles/comanda.css`, `src/lib/use-media-query.ts`;
+  - pruebas: `scripts/design/{rush,extras}.mjs`, `tests/platform/day-bars.test.ts`;
+  - evidencia: `docs/diseno/noche-llena/`.
+- **Toques (antes → después):**
+  - pedir un trago desde la carta: 4 → 3;
+  - volver a pedir lo mismo: 5 → 2;
+  - retomar un pedido activo: 2 → 1;
+  - nuevo → listo en el teléfono: 3 → 2;
+  - confirmar entrega: 4 → 2 con QR, 3 con código tipeado;
+  - entrar al local desde un QR: 0 → 0 (el destino ya se conservaba; ahora el acceso lo nombra);
+  - barra con dos locales: 1 → 1.
+- **Verificado (simulador local `npm run demo:local -- --prod --scenarios`, Chromium):**
+  - `tsc --noEmit` sin errores; `eslint .` con 0 errores (2 advertencias previas en `cloudflare/` y `scripts/deploy/`).
+  - `vitest run`: 126 archivos / 784 pruebas, más `tests/platform/day-bars.test.ts` (3).
+  - `scripts/design/flow.mjs`: 9/9.
+  - `scripts/design/a11y.mjs`: todo en orden (foco ≥ 2 px, 44 px, sin desborde ni palabras partidas a 320/390).
+  - `scripts/design/rush.mjs`: 13/13, con dos contextos de barra (Jorge, teléfono 390; Ana, iPad horizontal) y un cliente aparte. Cubre:
+    - 16 comandas;
+    - un pedido que llega durante el scroll (la tarjeta visible no se mueve más de 2 px);
+    - aceptación simultánea: respuestas `A:accept:200`, `B:accept:409:VERSION_CONFLICT`, `B:get:200` y aviso «ya estaba aceptado»;
+    - red lenta: 1 solo POST con doble toque, y «Listo» solo tras la respuesta;
+    - sin red y de vuelta;
+    - entrega, `ALREADY_DELIVERED` e `INVALID_PICKUP` con pantallas distintas;
+    - repetir pedido, pedido activo desde Explorar y «Ahora» → lista con la misma cifra.
+  - `scripts/design/extras.mjs`: 7/7 (destino del QR en el acceso, cercanía con una, varias y sin permiso, cierre confirmado con la cifra real, agotar, selector sin aviso de Mega Admin).
+  - `capture.mjs` antes y después: 86 escenas, 0 fallas y 0 palabras partidas en cada ronda (m390, iPad, escritorio, oscuro). Galería en `docs/diseno/noche-llena/`, sin la escena del Mega Admin porque muestra el correo del operador.
+- **No verificado:**
+  - iPhone físico (PEN-002): cámara, hápticos y geolocalización real.
+  - Supabase alojado y Realtime real: la red lenta y el corte se simularon en el navegador, y las coordenadas de los locales con SQL de prueba en el simulador (no hay coordenadas en los datos demo, PEN-012).
+  - Una corrida de `rush.mjs`, sobre una cola que superaba la capacidad del local por corridas anteriores, no encontró el aviso «ya procesado». Con la cola limpia pasó 3 de 3. El script ahora guarda las respuestas del servidor para diagnosticarlo si se repite.
+  - El margen bajo el período del panel de empresa (12 px) se agregó después de las capturas.
+- **Hallazgos que dependen del backend (contratos que faltan):**
+  1. Productos sin modificadores ni opciones: todo se agrega en un toque; no hay pantalla de opciones que hacer.
+  2. Locales sin coordenadas en los datos demo y sin forma de cargarlas en el panel.
+  3. No hay un comando atómico «cobrar y entregar»: el cliente encadena `capture` y `complete`; si el segundo falla queda cobrado sin entregar (aparece como incidencia en «Ahora»).
+  4. `VERSION_CONFLICT` no dice el estado actual: el cliente hace un `get` extra para explicar «ya procesado».
+  5. `org_summary` con `days=1` filtra `business_date > hoy-1` por fecha de calendario: entre 00:00 y 06:00 «Hoy» no incluye la noche en curso.
+  6. `personFor` sin local devuelve rol `onza` para cualquiera; se corrigió en la página, no en el helper.
+  7. La pestaña Pedidos del dueño solo filtra en curso (nuevos, preparación, listos, incidencias); los cerrados del resumen de empresa no tienen lista a la que abrir.
+- **Decisiones:**
+  - En el teléfono, dos pestañas y no tres: la acción siguiente queda en la misma tarjeta. Tres columnas en ≥ 1024 px, donde caben.
+  - «Cobré y entregué» en un toque, porque el cobro es en el local: confirmarlo dos veces no protegía nada, y el fallo del cobro sigue deteniendo la entrega.
+  - Sin cambios de backend, por alcance.
+- **Pendientes / siguiente paso:** revisar y fusionar el PR #68. Probar en iPhone físico la barra de un paso y la sugerencia por cercanía (PEN-002). Decidir los contratos 1–5.
+
 
 ### D-2026-12-11-06 · Datos demo restaurados desde el respaldo: noche completa y bordes en verde en el sitio alojado
 
@@ -388,7 +531,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Decisiones:** jsQR (Apache-2.0, sin dependencias, pura JS) en vez de un lector de otro tipo, por tamaño y porque decodifica sobre canvas en cualquier navegador. Cargado con import dinámico para no sumar peso a la pantalla de barra cuando el navegador ya trae `BarcodeDetector`. Se prefirió no mostrar «no lee QR» como salida final: solo se usa el ingreso manual cuando no hay cámara o el permiso se niega.
 - **Pendientes / siguiente paso:** probar el escáner en iPhone (Safari y una app embebida) y en Android (Chrome); si falla en Safari, revisar el permiso de cámara del sitio. Correr `next build` y la suite completa en CI. Actualizar «Estado actual» del diario con esta entrada.
 
-### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
+### D-2026-12-09-03 · Local: ver, renovar y revocar invitaciones pendientes (ID corregido; antes D-2026-12-09-02, repetido)
 
 - **Fecha y hora:** 2026-12-09 (hora no registrada)
 - **Persona:** Manu
@@ -401,7 +544,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Verificado:** `npx tsc --noEmit` y `eslint` sobre `src/features/platform` y `src/app/admin` sin errores.
 - **No verificado:** el flujo en navegador o en el sitio alojado (no está publicado; ver "Estado actual" para publicar `main`); que Alberto abra el enlace y acepte con Google.
 
-### D-2026-12-09-01 · Invitaciones: el correo se escribe dos veces
+### D-2026-12-09-04 · Invitaciones: el correo se escribe dos veces (ID corregido; antes D-2026-12-09-01, repetido)
 
 - **Fecha y hora:** 2026-12-09 (hora no registrada)
 - **Persona:** Manu
@@ -592,7 +735,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ---
 
-### D-2026-12-07-04 · Perezoso y perezosa como personaje base del avatar (PNG)
+### D-2026-12-07-06 · Perezoso y perezosa como personaje base del avatar (PNG) (ID corregido; antes D-2026-12-07-04, repetido)
 
 - **Fecha y hora:** 2026-12-07 (America/Costa_Rica)
 - **Persona:** Manu (admin.choliempresas)
@@ -852,7 +995,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** Safari de iPhone; conectar lo social a datos reales (decisión pendiente: requiere migraciones, RLS y revisión legal del contador de alcohol).
 - **Pendientes / siguiente paso:** (dueño) corregir los secrets del environment `clientes-dev` de GitHub para que Actions publique en la cuenta `onza` (hoy publica en `eto-solis-chaves`), o retirar ese workflow; decidir si el contador y los amigos pasan a datos reales (etapa aparte, regla R4); cargar los PNG del avatar.
 
-### D-2026-12-02-01 · Corrección de SUPABASE_NOT_CONFIGURED y commit null en ONZA Clientes dev
+### D-2026-12-02-02 · Corrección de SUPABASE_NOT_CONFIGURED y commit null en ONZA Clientes dev (ID corregido; antes D-2026-12-02-01, repetido)
 
 - **Fecha y hora:** 2026-12-02 (America/Costa_Rica)
 - **Persona:** solicitud de Manu (corregir y desplegar onza-clientes-dev)
@@ -1527,7 +1670,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** el recorrido en el navegador después del login (destino de cada rol); Vercel no tiene estas variables.
 - **Pendientes:** rotar la clave de servicio, la clave de cifrado de retiro y las contraseñas demo, porque aparecieron en el chat. Cambiar la contraseña demo publicada (redactada acá; sigue en el historial de git) por contraseñas nuevas.
 
-### D-2026-11-27-07 · Cuentas demo en la pantalla de acceso
+### D-2026-11-27-11 · Cuentas demo en la pantalla de acceso (ID corregido; antes D-2026-11-27-07, repetido)
 
 - **Fecha:** 2026-11-27 (America/Costa_Rica)
 - **Persona:** Manu (encargo: agregar la opción de cuentas demo sin quitar los accesos actuales; no entrar como invitado).
@@ -1556,7 +1699,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Cambios fuera del repo:** se permitió el host `onza-demo.onza.workers.dev` en la red del entorno de Claude Code «Onza» para poder probar.
 - **Pendientes / siguiente paso:** correr el recorrido completo contra el dominio nuevo con las cuentas demo; decidir si se apaga Vercel y si se conecta el repo a Cloudflare (Workers Builds) para desplegar en cada push; un Supabase nuevo requiere una organización a la que la sesión tenga acceso.
 
-### D-2026-11-27-06 · Quitar lo de demo y diagnosticar el registro
+### D-2026-11-27-12 · Quitar lo de demo y diagnosticar el registro (ID corregido; antes D-2026-11-27-06, repetido)
 
 - **Fecha:** 2026-11-27 (America/Costa_Rica)
 - **Persona:** Manu (encargo: arreglar que no llega el correo al crear cuenta y quitar todo lo que diga demo o pruebas, de cara al lanzamiento).

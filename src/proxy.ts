@@ -8,6 +8,7 @@ import { platformPageDecision } from "@/lib/platform/proxy-gate";
 import { clientIpOf, requestIdOf } from "@/lib/platform/log";
 import { notFoundResponse } from "@/lib/platform/not-found-response";
 import { isSocialPath, socialEnabled } from "@/lib/social-flag";
+import { isRewardsPilotPath, rewardsPilotEnabled } from "@/features/rewards-pilot/flag";
 import {
   accountsRequired,
   decideAccess,
@@ -22,6 +23,9 @@ export async function proxy(request: NextRequest) {
     return notFoundResponse(request);
   // Herramientas de prueba: fuera del sandbox no existen (404 real; una página que llama a notFound() ya transmitida respondería 200).
   if (request.nextUrl.pathname === "/interno" && !demoLoginAllowed())
+    return notFoundResponse(request);
+  // Piloto de recompensas: apagado por defecto, sin él sus páginas no existen (404 real).
+  if (!rewardsPilotEnabled() && isRewardsPilotPath(request.nextUrl.pathname))
     return notFoundResponse(request);
   // Lo social vive en desarrollo (`dev`): en el servicio de barra su API no existe y un enlace viejo a una página lleva a Explorar.
   if (!socialEnabled() && isSocialPath(request.nextUrl.pathname))

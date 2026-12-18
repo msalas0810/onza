@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useNow } from "@/lib/use-now";
-import { Button, Checklist, StatusBadge, type ChecklistItem, ButtonLink } from "@/components/ui/primitives";
+import { Button, Checklist, Notice, StatusBadge, type ChecklistItem, ButtonLink } from "@/components/ui/primitives";
 import type { Venue } from "@/features/catalog/server/queries";
 import type { Order } from "@/features/orders/types";
 import { minutesSince, PREP_WARNING_MIN, slowPreparation } from "../attention";
@@ -28,9 +28,14 @@ export function NowPanel({
   capacity,
   checklist,
   onResume,
+  feed = "ready",
+  onRetry,
 }: {
   venue: Venue;
   orders: Order[];
+  /** Estado de la carga en vivo: mientras carga o si falló, las cifras no se muestran como ceros. */
+  feed?: "loading" | "error" | "ready";
+  onRetry?: () => void;
   soldOut: number;
   /** Pedidos activos que admite el local a la vez (Capacidad). */
   capacity: number;
@@ -40,6 +45,8 @@ export function NowPanel({
 }) {
   const now = useNow();
   const [resuming, setResuming] = useState(false);
+  // Cero solo cuando la carga terminó bien: si todavía carga o falló, «0» y «Todo en orden» serían falsos.
+  const known = feed === "ready";
   const queued = orders.filter((o) => o.status === "queued");
   const preparing = orders.filter((o) => o.status === "preparing");
   const active = orders.filter((o) =>
@@ -64,6 +71,8 @@ export function NowPanel({
   const waitQueued = oldest(queued, (o) => o.queued_at ?? o.created_at);
   const waitReady = oldest(ready, (o) => o.ready_at ?? o.created_at);
 
+  // Cada aviso abre la lista que cuenta; la barra tiene una sola entrada, «Abrir barra», arriba del panel.
+  const ordersHref = (estado?: string) => `/admin/${venue.id}?tab=pedidos${estado ? `&estado=${estado}` : ""}`;
   const rows: Row[] = [];
   if (queued.length)
     rows.push({
@@ -71,7 +80,7 @@ export function NowPanel({
       tone: waitQueued.minutes >= 3 ? "danger" : "warning",
       text: `${plural(queued.length, "pedido nuevo espera", "pedidos nuevos esperan")} aceptación`,
       detail: `El más viejo, #${waitQueued.code}, entró hace ${waitQueued.minutes} min. Tienen 5 minutos antes de vencer.`,
-      action: { label: "Ir a la barra", href: `/staff/${venue.id}` },
+      action: { label: "Ver nuevos", href: ordersHref("queued") },
     });
   if (ready.length)
     rows.push({
@@ -79,7 +88,7 @@ export function NowPanel({
       tone: waitReady.minutes >= 10 ? "danger" : "warning",
       text: `${plural(ready.length, "pedido listo sin entregar", "pedidos listos sin entregar")}`,
       detail: `El más viejo, #${waitReady.code}, está listo hace ${waitReady.minutes} min.${toBring.length ? ` ${toBring.length} para llevar al lugar.` : ""}`,
-      action: { label: "Ir a la barra", href: `/staff/${venue.id}` },
+      action: { label: "Ver listos", href: ordersHref("ready") },
     });
   const slow = slowPreparation(orders, now);
   if (slow)
@@ -88,7 +97,7 @@ export function NowPanel({
       tone: slow.tone,
       text: `${plural(slow.count, "pedido lleva", "pedidos llevan")} más de ${PREP_WARNING_MIN} min en preparación`,
       detail: `El más atrasado, ${slow.worst} min. Si no da abasto, pausá los pedidos acá abajo.`,
-      action: { label: "Ir a la barra", href: `/staff/${venue.id}` },
+      action: { label: "Ver en preparación", href: ordersHref("preparing") },
     });
   if (incidents.length)
     rows.push({
@@ -96,7 +105,7 @@ export function NowPanel({
       tone: "danger",
       text: plural(incidents.length, "incidencia de cobro o entrega", "incidencias de cobro o entrega"),
       detail: "Cobro sin entrega o resultado sin confirmar.",
-      action: { label: "Revisar", href: `/admin/${venue.id}?tab=pedidos&estado=incident` },
+      action: { label: "Revisar", href: ordersHref("incident") },
     });
   if (soldOut)
     rows.push({
@@ -108,7 +117,6 @@ export function NowPanel({
     });
 
   const stopped = venue.open_state !== "open" || venue.paused;
-  const ordersHref = (estado?: string) => `/admin/${venue.id}?tab=pedidos${estado ? `&estado=${estado}` : ""}`;
   // Cada cifra abre los pedidos que la componen. El color sale de la edad del más viejo, no de la cantidad.
   const stats: {
     key: string;
@@ -160,16 +168,35 @@ export function NowPanel({
           {venue.open_state !== "open" ? "Local cerrado" : venue.paused ? "Pedidos pausados" : "Recibiendo pedidos"}
         </StatusBadge>
       </div>
-      <dl className="now-strip" aria-label="Pedidos en este momento">
+      {feed === "error" && (
+        <Notice
+          tone="danger"
+          title="No pudimos cargar los pedidos"
+          action={
+            onRetry && (
+              <Button size="sm" variant="secondary" onClick={onRetry}>
+                Reintentar
+              </Button>
+            )
+          }
+        >
+          Las cifras de abajo no están al día. Revisá la conexión; la barra sigue funcionando por su cuenta.
+        </Notice>
+      )}
+      <dl className="now-strip" aria-label="Pedidos en este momento" aria-busy={feed === "loading" || undefined}>
         {stats.map((stat) => (
-          <div key={stat.key} data-tone={stat.tone}>
-            <Link href={stat.href} prefetch={false} aria-label={`${stat.label}: ${stat.value}. Ver pedidos`}>
+          <div key={stat.key} data-tone={known ? stat.tone : undefined}>
+            <Link
+              href={stat.href}
+              prefetch={false}
+              aria-label={known ? `${stat.label}: ${stat.value}. Ver pedidos` : `${stat.label}: sin dato. Ver pedidos`}
+            >
               <dt>{stat.label}</dt>
               <dd>
-                <span className="num">{stat.value}</span>
+                <span className="num">{known ? stat.value : "—"}</span>
                 {stat.of !== undefined && <span className="of"> / {stat.of}</span>}
               </dd>
-              {stat.hint && <span className="hint">{stat.hint}</span>}
+              {known && stat.hint && <span className="hint">{stat.hint}</span>}
             </Link>
           </div>
         ))}
@@ -200,7 +227,13 @@ export function NowPanel({
           <Checklist items={checklist} />
         </div>
       )}
-      {rows.length ? (
+      {!known ? (
+        feed === "loading" && (
+          <p className="muted" role="status">
+            Cargando los pedidos de esta noche…
+          </p>
+        )
+      ) : rows.length ? (
         <div className="rows">
           {rows.map((row) => (
             <div className="r wrap now-row" data-tone={row.tone} key={row.key}>

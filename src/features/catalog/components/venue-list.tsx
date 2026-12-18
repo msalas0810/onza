@@ -7,6 +7,11 @@ import { rankVenues, type Coordinates } from "../proximity";
 import { VenueCard, VenueRow } from "./venue-card";
 import { suggestVenues, matchesQuery, type Suggestion } from "../search";
 
+/** Hasta acá se sugiere un local «más cerca»; más lejos, la lista sola. */
+const NEAR_KM = 5;
+/** Locales a menos de esta distancia entre sí se ofrecen juntos: la ubicación del teléfono no alcanza para distinguirlos. */
+const CLOSE_KM = 0.3;
+
 type LocationState =
   | { kind: "idle" }
   | { kind: "locating" }
@@ -24,6 +29,29 @@ export function VenueList({ venues }: { venues: Venue[] }) {
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const suggestions = draft.trim() ? suggestVenues(venues, draft) : [];
+
+  // Solo se ofrece la cercanía si algún local tiene coordenadas: pedir permiso para no usarlo no sirve.
+  const located = venues.some(
+    (v) =>
+      v.latitude !== null &&
+      v.longitude !== null &&
+      Number.isFinite(v.latitude) &&
+      Number.isFinite(v.longitude),
+  );
+  // Con el permiso ya concedido antes, se ordena por cercanía al abrir, sin preguntar ni tocar nada.
+  useEffect(() => {
+    if (!located || !navigator.permissions?.query) return;
+    let live = true;
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((status) => {
+        if (live && status.state === "granted") locate();
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [located]);
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -132,16 +160,24 @@ export function VenueList({ venues }: { venues: Venue[] }) {
     venues.filter((v) => matchesQuery(v, query)),
     coords,
   );
-  const nearest = ranked.find(
+  const reachable = ranked.filter(
     ({ venue, distance }) =>
-      venue.open_state === "open" &&
-      !venue.paused &&
-      distance !== null &&
-      distance <= 5,
+      venue.open_state === "open" && !venue.paused && distance !== null,
+  );
+  // Varios locales abiertos a pocos pasos (misma cuadra o centro comercial): no se adivina cuál; se elige.
+  const close = reachable.filter(
+    ({ distance }) => (distance ?? Infinity) <= CLOSE_KM,
+  );
+  const ambiguous = close.length > 1;
+  const nearest =
+    !ambiguous && reachable[0] && (reachable[0].distance ?? Infinity) <= NEAR_KM
+      ? reachable[0]
+      : undefined;
+  const featured = new Set(
+    (ambiguous ? close : nearest ? [nearest] : []).map(({ venue }) => venue.id),
   );
   const active = ranked.filter(
-    ({ venue }) =>
-      venue.open_state !== "closed" && venue.id !== nearest?.venue.id,
+    ({ venue }) => venue.open_state !== "closed" && !featured.has(venue.id),
   );
   const closed = ranked.filter(({ venue }) => venue.open_state === "closed");
   const available = ranked.some(
@@ -212,15 +248,20 @@ export function VenueList({ venues }: { venues: Venue[] }) {
                   </li>
                 ))
               ) : (
-                <li className="empty" role="option" aria-selected={false} aria-disabled="true">
+                <li
+                  className="empty"
+                  role="option"
+                  aria-selected={false}
+                  aria-disabled="true"
+                >
                   Sin coincidencias para «{draft.trim()}»
                 </li>
               )}
             </ul>
           )}
         </div>
-        <LocationLine state={location} onLocate={locate} />
-        {coords && !nearest && available && (
+        {located && <LocationLine state={location} onLocate={locate} />}
+        {coords && !nearest && !ambiguous && available && (
           <p className="muted t-label" role="status">
             No hay locales abiertos con ubicación confirmada a menos de 5 km.
           </p>
@@ -243,7 +284,8 @@ export function VenueList({ venues }: { venues: Venue[] }) {
       )}
       {nearest && (
         <>
-          <h2 className="eyebrow section-label">Más cerca</h2>
+          {/* Cercanía no es presencia: se sugiere, no se afirma que la persona está ahí. */}
+          <h2 className="eyebrow section-label">Más cerca de vos</h2>
           <VenueCard
             venue={nearest.venue}
             distance={nearest.distance}
@@ -251,6 +293,28 @@ export function VenueList({ venues }: { venues: Venue[] }) {
             featured
           />
         </>
+      )}
+      {ambiguous && (
+        <>
+          <h2 className="eyebrow section-label">Cerca de vos</h2>
+          <p className="muted t-label" role="status">
+            Hay {close.length} locales a pocos pasos. Tocá en el que estás.
+          </p>
+          <div className="vgrid three explore-grid">
+            {close.map(({ venue, distance }) => (
+              <VenueCard
+                key={venue.id}
+                venue={venue}
+                distance={distance}
+                eager
+              />
+            ))}
+          </div>
+        </>
+      )}
+      {active.length > 0 && (nearest || ambiguous) && (
+        // Separa la sugerencia del resto: sin esto, el segundo local parecía parte de «Más cerca de vos».
+        <h2 className="eyebrow section-label">Otros locales</h2>
       )}
       {active.length > 0 && (
         <div className="vgrid three explore-grid">
@@ -326,7 +390,8 @@ function LocationLine({
         <MapPin size={16} aria-hidden="true" />
         <span className="grow">
           Podés buscar por barrio o local.
-          {!state.retry && " Para ordenar por cercanía, activá la ubicación en los ajustes del navegador."}
+          {!state.retry &&
+            " Para ordenar por cercanía, activá la ubicación en los ajustes del navegador."}
         </span>
         {state.retry && (
           <button type="button" className="link-button" onClick={onLocate}>

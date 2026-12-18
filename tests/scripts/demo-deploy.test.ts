@@ -103,7 +103,8 @@ describe("workflow deploy-demo.yml y entorno demo", () => {
     bad.env.demo.vars.REAL_PAYMENTS_ENABLED = "true";
     bad.env.demo.vars.DEMO_LOGIN_ENABLED = "true";
     bad.env.demo.vars.ONZA_SOCIAL = "true";
-    expect(demoConfigProblems(bad)).toHaveLength(4);
+    bad.env.demo.vars.ONZA_REWARDS_PILOT = "true";
+    expect(demoConfigProblems(bad)).toHaveLength(5);
     expect(demoConfigProblems({ env: {} })).toHaveLength(1);
   });
 

@@ -6,7 +6,10 @@ import { ChevronRight, ShoppingBag } from "lucide-react";
 import { useCart, cartTotal } from "../cart-store";
 import { Price } from "@/components/ui/primitives";
 
-/** Solo aparece dentro del local dueño del carrito. El ícono baja 4 px y el total cambia al agregar (una vez). */
+/**
+ * Solo aparece dentro del local dueño del carrito. El ícono baja 4 px y el total cambia al agregar (una vez). Lleva directo a
+ * confirmar el pedido (que muestra las líneas y deja editarlas): un paso menos por ronda.
+ */
 export function CartDock({ venueId }: { venueId: string }) {
   const cart = useCart();
   const path = usePathname();
@@ -28,7 +31,7 @@ export function CartDock({ venueId }: { venueId: string }) {
   )
     return null;
   return (
-    <Link className="dock" href="/cart">
+    <Link className="dock" href="/checkout">
       <span className={`bag ${bump ? "drop" : ""}`}>
         <ShoppingBag size={20} aria-hidden="true" />
       </span>
@@ -40,7 +43,7 @@ export function CartDock({ venueId }: { venueId: string }) {
         <Price amount={cartTotal(cart)} />
       </span>
       <span className="go">
-        Ver carrito <ChevronRight size={16} aria-hidden="true" />
+        Revisar y pedir <ChevronRight size={16} aria-hidden="true" />
       </span>
     </Link>
   );

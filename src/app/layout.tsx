@@ -10,6 +10,7 @@ import { socialEnabled } from "@/lib/social-flag";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import "@/styles/globals.css";
 import "@/styles/comanda.css";
+import "@/styles/vaso.css";
 export const metadata: Metadata = {
   title: "Onza · Pedí y recogé",
   description:
@@ -33,7 +34,7 @@ export default async function RootLayout({
   const testerTools = demoEnabled() && (await hasTesterPass());
   const social = socialEnabled();
   return (
-    <html lang="es-CR" suppressHydrationWarning>
+    <html lang="es-CR" data-skin={process.env.ONZA_SKIN === "vaso" ? "vaso" : undefined} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -47,5 +47,6 @@ export function demoConfigProblems(config) {
     problems.push("La demo tiene que usar pagos simulados (PAYMENT_PROVIDER=mock, REAL_PAYMENTS_ENABLED=false).");
   if (vars.DEMO_LOGIN_ENABLED === "true") problems.push("DEMO_LOGIN_ENABLED es solo del demo local.");
   if (vars.ONZA_SOCIAL === "true") problems.push("La demo publica `main`: lo social se prueba en `dev`.");
+  if (vars.ONZA_REWARDS_PILOT === "true") problems.push("El piloto de recompensas es un prototipo local: no se publica en la demo.");
   return problems;
 }

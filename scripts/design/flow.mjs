@@ -42,17 +42,17 @@ await step("cliente: el menú ofrece «Agregar» con nombre accesible y el pie m
   await phone.goto(`/v/picnic`, { waitUntil: "domcontentloaded" });
   const row = phone.locator("li, article").filter({ hasText: spritz.name }).first();
   await row.getByRole("button", { name: "Agregar", exact: true }).click();
-  await phone.getByRole("link", { name: /Ver carrito/ }).waitFor({ timeout: 10_000 });
-  expect((await phone.getByRole("link", { name: /Ver carrito/ }).innerText()).includes("1 producto"), "el pie no cuenta el producto");
+  await phone.getByRole("link", { name: /Revisar y pedir/ }).waitFor({ timeout: 10_000 });
+  expect((await phone.getByRole("link", { name: /Revisar y pedir/ }).innerText()).includes("1 producto"), "el pie no cuenta el producto");
 });
 await step("cliente: la página del producto no deja un marco vacío y agrega con precio", async () => {
   await phone.goto(`/v/picnic/p/${spritz.id}`, { waitUntil: "domcontentloaded" });
   await phone.getByRole("heading", { name: spritz.name }).waitFor();
   expect((await phone.locator(".photo-fallback").count()) === 0, "quedó un marco de foto vacío");
 });
-await step("cliente: carrito → confirmar → pedir lleva al pedido", async () => {
-  await phone.goto("/cart", { waitUntil: "domcontentloaded" });
-  await phone.getByRole("link", { name: /Continuar/ }).or(phone.getByRole("button", { name: /Continuar/ })).first().click();
+await step("cliente: el pie de la carta lleva directo a confirmar y pedir lleva al pedido", async () => {
+  await phone.goto(`/v/picnic`, { waitUntil: "domcontentloaded" });
+  await phone.getByRole("link", { name: /Revisar y pedir/ }).click();
   await phone.waitForURL(/\/checkout/, { timeout: 15_000 });
   for (const box of await phone.getByRole("checkbox").all()) await box.check().catch(() => undefined);
   await phone.getByRole("button", { name: /^Pedir/ }).first().click();

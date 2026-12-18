@@ -165,3 +165,25 @@
   .table tbody td.rowActions > * + * { margin-left: 0; }
   .table tbody tr:has(td[colspan]) { display: block; }
 }
+
+/* Pedidos por día: un día sin pedidos queda como cero visible, con la cifra arriba y la fecha abajo. */
+.dayBars { margin: 0; }
+.dayBars ol { display: flex; align-items: stretch; gap: 3px; height: 160px; margin: 0; padding: 0; list-style: none; }
+.dayBars li { flex: 1 1 0; min-width: 0; max-width: 48px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
+.dayBars li > .dayBar { align-self: end; }
+.dayCount { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--onza-text-muted); min-height: 1rem; }
+.dayBar { width: 100%; max-width: 24px; background: var(--onza-brand-text); border-radius: 2px 2px 0 0; opacity: 0.85; border-bottom: 1px solid var(--onza-border); }
+.dayBars li[data-zero] .dayBar { min-height: 2px; background: var(--onza-border); opacity: 1; }
+.dayLabel { margin-top: var(--onza-space-4); font-size: 0.6875rem; color: var(--onza-text-muted); white-space: nowrap; min-height: 1rem; }
+
+/* Por estado: en curso y cerrados por separado, cada fila abre su lista cuando hay un local elegido. */
+.statusGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--onza-space-12); }
+.statusGroups section { border: 1px solid var(--onza-border); border-radius: var(--onza-layout-card-radius); background: var(--onza-surface); padding: var(--onza-space-12) var(--onza-space-16); }
+.statusGroups h3 { margin: 0 0 var(--onza-space-8); font-size: 0.8125rem; color: var(--onza-text-muted); font-weight: 600; }
+.statusGroups ul { margin: 0; padding: 0; list-style: none; display: grid; }
+.statusGroups li { display: flex; justify-content: space-between; gap: var(--onza-space-12); align-items: center; min-height: 44px; border-top: 1px solid var(--onza-border); }
+.statusGroups li:first-child { border-top: 0; }
+.statusGroups li strong { font-variant-numeric: tabular-nums; }
+.statusGroups li a { display: flex; flex: 1; justify-content: space-between; gap: var(--onza-space-12); align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
+.statusGroups li a:hover span:first-child { text-decoration: underline; }
+.periodNote { margin: 0 0 var(--onza-space-12); }

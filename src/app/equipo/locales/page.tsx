@@ -36,7 +36,7 @@ export default async function Page() {
   } | null;
   if (state?.kind === "customer") redirect("/sesion-activa?want=equipo");
   if (state?.mustChangePassword) redirect("/equipo/clave");
-  const { person } = await personFor(db, user);
+  const { person: accountPerson } = await personFor(db, user);
   const { data: allMemberships, error } = await db
     .from("memberships")
     .select("venue_id,role");
@@ -47,6 +47,14 @@ export default async function Page() {
     ? await db.from("venues").select("*").in("id", ids).order("name")
     : { data: [] };
   const { data: platform } = await db.rpc("has_platform_access");
+  // Sin local elegido, personFor cae en el rol `onza`; el aviso «Modo administrativo» solo corresponde a quien tiene
+  // acceso de plataforma, no a un empleado con varias barras.
+  const person = platform
+    ? accountPerson
+    : {
+        ...accountPerson,
+        role: (memberships[0]?.role ?? "bartender") as StaffRole,
+      };
   if (error)
     return (
       <StaffShell person={person}>
@@ -63,9 +71,8 @@ export default async function Page() {
         {venues && venues.length > 0 ? (
           <div className="stack">
             {venues.map((venue) => {
-              const role = memberships.find(
-                (m) => m.venue_id === venue.id,
-              )?.role as StaffRole;
+              const role = memberships.find((m) => m.venue_id === venue.id)
+                ?.role as StaffRole;
               const status = venueStatus(venue);
               const admin = role === "admin" || role === "onza";
               return (
@@ -119,11 +126,20 @@ export default async function Page() {
             icon={Store}
             title="Tu acceso está pendiente"
             action={
-              <LogoutButton to="/equipo/acceso" label="Salir y probar con otra cuenta" />
+              <LogoutButton
+                to="/equipo/acceso"
+                label="Salir y probar con otra cuenta"
+              />
             }
           >
             Todavía no tenés ninguna barra asignada
-            {person.email ? <> con <strong>{person.email}</strong></> : null}.
+            {person.email ? (
+              <>
+                {" "}
+                con <strong>{person.email}</strong>
+              </>
+            ) : null}
+            .
             <br />
             Para trabajar, el administrador de tu local tiene que invitarte
             desde Administración → Equipo, con este mismo correo. Cuando lo
@@ -132,7 +148,10 @@ export default async function Page() {
         )}
         {platform && (
           <div style={{ marginTop: 24 }}>
-            <Link className={buttonClass({ variant: "quiet" })} href={portalHref("admin", "/admin")}>
+            <Link
+              className={buttonClass({ variant: "quiet" })}
+              href={portalHref("admin", "/admin")}
+            >
               Ir al Mega Admin
             </Link>
           </div>
