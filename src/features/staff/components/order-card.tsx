@@ -5,6 +5,8 @@ import { minutesSince, PREP_WARNING_MIN } from "@/features/admin/attention";
 import { Button, StatusBadge } from "@/components/ui/primitives";
 import { formatClock } from "@/lib/clock";
 import { countdownText } from "@/features/orders/countdown";
+import { LevelGlass, type GlassTone } from "@/components/ui/level-glass";
+import { orderAgeLevel } from "@/features/staff/order-level";
 import { placePhrase } from "@/features/delivery/types";
 import { OrderMapButton } from "@/features/delivery/components/order-map-button";
 
@@ -29,6 +31,48 @@ function ageOf(stage: Stage, minutes: number, left: number) {
   if (stage === "ready") return minutes >= 10 ? "warm" : "calm";
   if (minutes >= PREP_WARNING_MIN) return "late";
   return minutes >= Math.ceil(PREP_WARNING_MIN / 2) ? "warm" : "calm";
+}
+
+/**
+ * Medidor de la piel Vaso: mismo reloj y mismos umbrales que la banda de edad, solo cambia cómo se ve.
+ * Con la piel Comanda el componente existe pero no se pinta (la banda lateral sigue mandando).
+ */
+function glassOf(
+  stage: Stage,
+  o: Order,
+  now: number,
+  minutes: number,
+  left: number,
+  age: string,
+): { level: number; tone: GlassTone; label: string } {
+  if (stage === "queued") {
+    const sla = Math.max(
+      0.5,
+      (Date.parse(o.deadline) - Date.parse(o.created_at)) / 60000,
+    );
+    return {
+      level: orderAgeLevel((now - Date.parse(o.created_at)) / 60000, sla),
+      tone: left <= 0 ? "late" : left <= 60000 ? "warm" : "clear",
+      label:
+        left <= 0
+          ? "Plazo para aceptar vencido"
+          : `Quedan ${countdownText(left)} para aceptar`,
+    };
+  }
+  if (stage === "ready") {
+    // Listo y tranquilo = servido (78 %, verde); si espera de más, vuelve a medir el tiempo.
+    const calm = age === "calm";
+    return {
+      level: calm ? 78 : orderAgeLevel(minutes, PREP_WARNING_MIN),
+      tone: calm ? "ok" : (age as GlassTone),
+      label: calm ? "Listo para retirar" : `Lista hace ${minutes} minutos`,
+    };
+  }
+  return {
+    level: orderAgeLevel(minutes, PREP_WARNING_MIN),
+    tone: age as GlassTone,
+    label: `Lleva ${minutes} de ${PREP_WARNING_MIN} minutos`,
+  };
 }
 
 /**
@@ -72,17 +116,20 @@ export function OrderCard({
   const busy = pending !== undefined;
   const units = o.items.reduce((n, i) => n + i.quantity, 0);
   const toLocation = o.fulfillment === "location";
+  const age = ageOf(stage, minutes, left);
+  const glass = glassOf(stage, o, now, minutes, left, age);
   return (
     <article
       id={`order-${o.id}`}
       className={`ocard ${fresh ? "new" : ""}`}
-      data-age={ageOf(stage, minutes, left)}
+      data-age={age}
       data-stage={stage}
       data-pending={pending}
       aria-label={`Pedido ${o.public_code}, ${stageLabel[stage].toLowerCase()}`}
       aria-busy={busy || undefined}
       tabIndex={-1}
     >
+      <LevelGlass level={glass.level} tone={glass.tone} label={glass.label} />
       <div className="row between">
         <div className="ocard-id">
           {showStage && (

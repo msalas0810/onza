@@ -149,6 +149,43 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 
 ## Entradas
 
+### D-2026-12-17-07 · Guía para probar la piel Vaso en un iPhone (la prueba no se hizo)
+
+- **Fecha y hora:** 2026-12-17 05:10 (America/Costa_Rica)
+- **Persona:** Manu (pidió «Probar en iPhone»)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/sharp-thompson-k8t5h7` · ver `git log`
+- **Qué cambió:** solo documentación: `docs/diseno/prueba-iphone-vaso.md` (pasos, 9 comprobaciones y tabla de resultados).
+- **Verificado:** que la sesión no tiene WebKit (solo Chromium) ni una computadora del usuario conectada (`list_computer_folders` vacío).
+- **No verificado:** **todo lo que pide PEN-002**: no hay prueba en iPhone ni en Safari real. Nada se afirma de iOS.
+- **Pendientes / siguiente paso:** Manu (o quien tenga el iPhone) sigue la guía y deja una entrada con el resultado; recién ahí se decide encender la piel.
+
+### D-2026-12-17-06 · Vaso elegida: piel `data-skin="vaso"` en la app (tokens, barra con vaso, seguimiento del pedido, menú en tarjetas)
+
+- **Fecha y hora:** 2026-12-17 04:35 (America/Costa_Rica)
+- **Persona:** Manu (eligió «Vaso, adelante» tras D-2026-12-17-05)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/sharp-thompson-k8t5h7` · ver `git log` (commit de esta entrada)
+- **Qué cambió:** la piel Vaso existe en la app **apagada por defecto** (`ONZA_SKIN` vacío = Comanda, sin cambios). Con `ONZA_SKIN=vaso`: tokens nuevos (`skin.vaso` en `design/tokens.json`; el generador valida su contraste), comanda de la barra con vaso vertical y línea de objetivo, seguimiento del pedido con vaso (20/50/78/100 %), menú en tarjetas. Nuevos `LevelGlass`, `orderAgeLevel`/`orderAgeBand`, `src/styles/vaso.css`. Sin migraciones SQL ni cambios de lógica, pagos o Realtime. Hallazgo: el líquido oscuro del libro (`#B33A4C`) no llegaba a 3:1 sobre la superficie elevada; ahora `#C24A5C`.
+- **Archivos clave:** `design/tokens.json`, `scripts/dev/generate-tokens.py`, `src/styles/vaso.css`, `src/components/ui/level-glass.tsx`, `src/features/staff/order-level.ts`, `src/features/staff/components/queue.tsx`, `src/features/orders/components/order-timeline.tsx`, `src/app/layout.tsx`, `.env.example`, `docs/diseno/brandbook/migracion.md` («Avance real»), `docs/diseno/galeria/vaso/`.
+- **Verificado:** `generate-tokens.py --check` (pasa, incluidos los pares de la piel); `tsc --noEmit` y `eslint` de lo tocado; `vitest run tests/staff tests/scripts tests/lib` (22 archivos, 112 pruebas, con 5 nuevas de `orderAgeLevel`); `next build` de producción dentro de `demo:local --prod`; con la piel encendida en el simulador local: `scripts/design/capture.mjs` 86 escenas × móvil/iPad horizontal sin fallas ni palabras partidas, `scripts/design/a11y.mjs` «Todo en orden» (desborde a 320/390, 44 px, foco, movimiento reducido); capturas abiertas y revisadas (barra, cliente, pedido, dueño, Mega Admin).
+- **No verificado:** la suite `vitest run` completa (se colgó en esta máquina y la corté; no se sabe si pasa); sin `ONZA_SKIN` no se recapturó la app (el cambio sin la variable es una clase y un atributo que no cambian el estilo, pero no lo medí con capturas); iPhone/Android físicos; VoiceOver sobre `role="meter"`; barra con luz real; rendimiento con muchos `clip-path` en Android de gama baja; tema claro de la barra y tablet con la última versión (la tablet se revisó con una versión previa); no se probó en la demo alojada.
+- **Decisiones:** convivencia por atributo para poder revertir cambiando una variable; el umbral del medidor es el que la app ya usaba (10 min), no los 8 de la propuesta; el vaso de color por categoría en el menú **no** se hizo (las filas no llevan vaso). Fases 6 y 7 (retirar Comanda, social) no se tocaron.
+- **Pendientes / siguiente paso:** Manu mira la barra con `ONZA_SKIN=vaso`; probar en un iPhone físico (PEN-002) antes de encenderla en la demo; decidir las preguntas 4 y 5; después, fase 6. Nada de esto está en `main` ni desplegado.
+
+### D-2026-12-17-05 · Brandbook visual: tres direcciones nuevas, «Vaso» elegida, catálogo interactivo y propuesta de migración
+
+- **Fecha y hora:** 2026-12-17 01:30 (America/Costa_Rica)
+- **Persona:** Manu (pidió la exploración con `/goal`)
+- **IA:** `Claude Code · claude-sonnet-5-5`
+- **Rama y commits:** `claude/sharp-thompson-k8t5h7` · `d0888b3` (primera pasada) y el commit de cierre de esta entrada (ver `git log`)
+- **Qué cambió:** carpeta nueva `docs/diseno/brandbook/` con un archivo único `onza-brandbook.html`: referencias de diseño nocturno, tres direcciones originales (Imprenta, Consola, Vaso) sobre las mismas pantallas de menú, ticket y barra, comparación con puntaje, brandbook completo de la elegida (Vaso, 28/35 contra 26 y 23), catálogo interactivo (botones, campos, sliders, overlays y comandas en sus estados, con tablero vivo), crítica de la v1 con capturas y segunda pasada, y propuesta de migración. Es una ronda **nueva**: no reemplaza «Comanda» (D-2026-12-11-04), que sigue siendo lo vigente en la app. No se tocó código de la app.
+- **Archivos clave:** `docs/diseno/brandbook/README.md`, `onza-brandbook.html`, `src/` (ui.css, screens.css/js, catalog.js, app.js, index.html, book.css), `referencias.md`, `critica.md`, `migracion.md`, `capturas/`.
+- **Verificado:** capturas con Playwright de 3 direcciones × menú/ticket/barra × móvil 390, tablet 820×1180 y 1180×820 (Vaso también en claro), todas abiertas y criticadas; página a 390 y 820 px sin desborde horizontal ni errores de consola; script de interacción sobre el catálogo (pedir, OTP, búsqueda, sliders, modal con Esc, hoja, popover, snackbar, tablero: aceptar/listo/entregar/rechazar/hora pico/vaciar) con todas las comprobaciones en OK; contrastes de Vaso calculados (WCAG) y corregidos donde fallaban.
+- **No verificado:** iPhone/Android físicos, Safari real, VoiceOver sobre `role="meter"`, rendimiento en Android de gama baja, barra con luz real. Los puntajes son juicio de diseño, no estudio con usuarios. Referencias: la búsqueda web dio resúmenes, las páginas no se pudieron abrir (hosts fuera de la lista de red) y Mobbin exige plan de pago; `referencias.md` lo dice. Imprenta y Consola solo recibieron las correcciones comunes, no una segunda pasada completa.
+- **Decisiones:** Vaso porque su recurso (el vaso como medidor de tiempo) hace trabajo real y no decora; regla: el nivel solo significa tiempo o avance. Cerca de Imprenta (26); si Manu prefiere otra, hace falta una ronda completa como la de Vaso.
+- **Pendientes / siguiente paso:** Manu elige dirección y responde las 5 preguntas al final de `migracion.md`; solo entonces se migra (fases con `data-skin`, sin tocar `main`). Probar Vaso en un iPhone físico (PEN-002).
+
 ### D-2026-12-17-04 · Acceso repetido en el sitio alojado (sin correo)
 
 - **Fecha y hora:** 2026-12-17 13:20–13:45 (America/Costa_Rica)
@@ -466,7 +503,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Decisiones:** jsQR (Apache-2.0, sin dependencias, pura JS) en vez de un lector de otro tipo, por tamaño y porque decodifica sobre canvas en cualquier navegador. Cargado con import dinámico para no sumar peso a la pantalla de barra cuando el navegador ya trae `BarcodeDetector`. Se prefirió no mostrar «no lee QR» como salida final: solo se usa el ingreso manual cuando no hay cámara o el permiso se niega.
 - **Pendientes / siguiente paso:** probar el escáner en iPhone (Safari y una app embebida) y en Android (Chrome); si falla en Safari, revisar el permiso de cámara del sitio. Correr `next build` y la suite completa en CI. Actualizar «Estado actual» del diario con esta entrada.
 
-### D-2026-12-09-02 · Local: ver, renovar y revocar invitaciones pendientes
+### D-2026-12-09-03 · Local: ver, renovar y revocar invitaciones pendientes (ID corregido; antes D-2026-12-09-02, repetido)
 
 - **Fecha y hora:** 2026-12-09 (hora no registrada)
 - **Persona:** Manu
@@ -479,7 +516,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Verificado:** `npx tsc --noEmit` y `eslint` sobre `src/features/platform` y `src/app/admin` sin errores.
 - **No verificado:** el flujo en navegador o en el sitio alojado (no está publicado; ver "Estado actual" para publicar `main`); que Alberto abra el enlace y acepte con Google.
 
-### D-2026-12-09-01 · Invitaciones: el correo se escribe dos veces
+### D-2026-12-09-04 · Invitaciones: el correo se escribe dos veces (ID corregido; antes D-2026-12-09-01, repetido)
 
 - **Fecha y hora:** 2026-12-09 (hora no registrada)
 - **Persona:** Manu
@@ -913,7 +950,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** Safari de iPhone; conectar lo social a datos reales (decisión pendiente: requiere migraciones, RLS y revisión legal del contador de alcohol).
 - **Pendientes / siguiente paso:** (dueño) corregir los secrets del environment `clientes-dev` de GitHub para que Actions publique en la cuenta `onza` (hoy publica en `eto-solis-chaves`), o retirar ese workflow; decidir si el contador y los amigos pasan a datos reales (etapa aparte, regla R4); cargar los PNG del avatar.
 
-### D-2026-12-02-01 · Corrección de SUPABASE_NOT_CONFIGURED y commit null en ONZA Clientes dev
+### D-2026-12-02-02 · Corrección de SUPABASE_NOT_CONFIGURED y commit null en ONZA Clientes dev (ID corregido; antes D-2026-12-02-01, repetido)
 
 - **Fecha y hora:** 2026-12-02 (America/Costa_Rica)
 - **Persona:** solicitud de Manu (corregir y desplegar onza-clientes-dev)
@@ -1588,7 +1625,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **No verificado:** el recorrido en el navegador después del login (destino de cada rol); Vercel no tiene estas variables.
 - **Pendientes:** rotar la clave de servicio, la clave de cifrado de retiro y las contraseñas demo, porque aparecieron en el chat. Cambiar la contraseña demo publicada (redactada acá; sigue en el historial de git) por contraseñas nuevas.
 
-### D-2026-11-27-07 · Cuentas demo en la pantalla de acceso
+### D-2026-11-27-11 · Cuentas demo en la pantalla de acceso (ID corregido; antes D-2026-11-27-07, repetido)
 
 - **Fecha:** 2026-11-27 (America/Costa_Rica)
 - **Persona:** Manu (encargo: agregar la opción de cuentas demo sin quitar los accesos actuales; no entrar como invitado).
@@ -1617,7 +1654,7 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Cambios fuera del repo:** se permitió el host `onza-demo.onza.workers.dev` en la red del entorno de Claude Code «Onza» para poder probar.
 - **Pendientes / siguiente paso:** correr el recorrido completo contra el dominio nuevo con las cuentas demo; decidir si se apaga Vercel y si se conecta el repo a Cloudflare (Workers Builds) para desplegar en cada push; un Supabase nuevo requiere una organización a la que la sesión tenga acceso.
 
-### D-2026-11-27-06 · Quitar lo de demo y diagnosticar el registro
+### D-2026-11-27-12 · Quitar lo de demo y diagnosticar el registro (ID corregido; antes D-2026-11-27-06, repetido)
 
 - **Fecha:** 2026-11-27 (America/Costa_Rica)
 - **Persona:** Manu (encargo: arreglar que no llega el correo al crear cuenta y quitar todo lo que diga demo o pruebas, de cara al lanzamiento).
