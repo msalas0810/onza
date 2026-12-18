@@ -19,3 +19,6 @@ supabase/.temp/
 .open-next/
 .wrangler/
 .dev.vars*
+
+# Entregas privadas (detalles sensibles, nunca al repo público)
+entrega-privada/
