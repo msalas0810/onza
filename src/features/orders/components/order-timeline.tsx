@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import type { Order } from "../types";
 import { formatClock } from "@/lib/clock";
+import { LevelGlass, type GlassTone } from "@/components/ui/level-glass";
 
 const steps = [
   {
@@ -24,6 +25,14 @@ const steps = [
   { status: "delivered", title: "Entregado", hint: "", at: "delivered_at" },
 ] as const;
 
+// Avance del pedido para el vaso de la piel Vaso (el nivel significa avance, nunca stock ni tamaño).
+const progress: Record<string, { level: number; tone: GlassTone }> = {
+  queued: { level: 20, tone: "clear" },
+  preparing: { level: 50, tone: "calm" },
+  ready: { level: 78, tone: "ok" },
+  delivered: { level: 100, tone: "ok" },
+};
+
 const time = (value: string | null | undefined) =>
   value ? formatClock(value) : "";
 
@@ -31,7 +40,8 @@ const time = (value: string | null | undefined) =>
 export function OrderTimeline({ order }: { order: Order }) {
   const index = steps.findIndex((s) => s.status === order.status);
   const current = order.status === "pending_authorization" ? -1 : index;
-  return (
+  const glass = progress[order.status];
+  const list = (
     <ol className="tl" aria-label="Seguimiento del pedido">
       {steps.map((step, i) => {
         const location = order.fulfillment === "location" && step.status === "ready";
@@ -74,5 +84,13 @@ export function OrderTimeline({ order }: { order: Order }) {
         );
       })}
     </ol>
+  );
+  if (!glass) return list;
+  const label = steps[index]?.title ?? "Seguimiento del pedido";
+  return (
+    <div className="tl-wrap">
+      <LevelGlass level={glass.level} tone={glass.tone} label={`Avance del pedido: ${label}`} />
+      {list}
+    </div>
   );
 }

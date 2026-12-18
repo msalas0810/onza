@@ -130,6 +130,11 @@ export function AdminPanel({
   const [saved, setSaved] = useState("");
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
+  // Cerrar el local deja a los clientes sin menú: se confirma diciendo qué afecta. Pausar es inmediato (picos de trabajo).
+  const [closing, setClosing] = useState(false);
+  // «Agotar un producto» desde «Ahora», sin ir al menú.
+  const [agotar, setAgotar] = useState(false);
+  const [stockQuery, setStockQuery] = useState("");
   const [support, setSupport] = useState<{
     spec: Support;
     reason: string;
@@ -143,7 +148,10 @@ export function AdminPanel({
   const [maxPreparing, setMaxPreparing] = useState(
     String(venue.auto_accept_max_preparing ?? 5),
   );
-  const { orders, refresh } = useLiveOrders({ venueId: venue.id });
+  const { orders, refresh, loading: ordersLoading, error: ordersError } = useLiveOrders({ venueId: venue.id });
+  // Cargando, error y cero son distintos: sin datos todavía no se muestra «Sin pedidos» ni ceros.
+  const feed: "loading" | "error" | "ready" =
+    ordersError && !orders.length ? "error" : ordersLoading && !orders.length ? "loading" : "ready";
   const router = useRouter();
   const revision = orders
     .map((order) => `${order.id}:${order.version}`)
@@ -277,7 +285,8 @@ export function AdminPanel({
     }))
     .filter((g) => g.list.length);
   const soldOut = catalog.filter((p) => !p.archived && !shownAvailable(p));
-  const available = catalog.filter((p) => !p.archived && shownAvailable(p)).length;
+  const stockable = catalog.filter((p) => !p.archived && shownAvailable(p));
+  const available = stockable.length;
   const tabHref = (id: AdminTab) => `/admin/${venue.id}?tab=${id}`;
   // «Antes de abrir»: lo que un gerente revisa antes de recibir pedidos, con el atajo a la sección que lo resuelve.
   const openChecklist: ChecklistItem[] = [
@@ -345,6 +354,8 @@ export function AdminPanel({
               <NowPanel
                 venue={venue}
                 orders={orders}
+                feed={feed}
+                onRetry={() => void refresh()}
                 soldOut={soldOut.length}
                 capacity={venue.capacity}
                 checklist={openChecklist}
@@ -364,19 +375,60 @@ export function AdminPanel({
                   value={state}
                   options={availabilityOptions}
                   onChange={(next) =>
-                    void run(
-                      {
-                        action: "venue_update",
-                        venueId: venue.id,
-                        openState: next === "closed" ? "closed" : "open",
-                        paused: next === "paused",
-                      },
-                      "Guardado",
-                    )
+                    next === "closed" && state !== "closed"
+                      ? setClosing(true)
+                      : void run(
+                          {
+                            action: "venue_update",
+                            venueId: venue.id,
+                            openState: next === "closed" ? "closed" : "open",
+                            paused: next === "paused",
+                          },
+                          next === "paused"
+                            ? "Pedidos pausados. La cola actual sigue."
+                            : next === "open"
+                              ? "El local recibe pedidos."
+                              : "Guardado",
+                        )
                   }
                 />
                 <p className="muted">{availabilityCopy[state]}</p>
               </section>
+              <Sheet
+                open={closing}
+                onOpenChange={setClosing}
+                title={`¿Cerrar ${venue.name}?`}
+                description={`Los clientes dejan de ver el menú y no pueden pedir.${
+                  // Sin la carga confirmada no se afirma «no hay pedidos»: se dice lo que pasa con los que haya.
+                  feed !== "ready"
+                    ? " Los pedidos activos siguen en la barra hasta entregarse."
+                    : activeCount
+                      ? ` ${activeCount === 1 ? "El pedido activo sigue" : `Los ${activeCount} pedidos activos siguen`} en la barra hasta entregarse.`
+                      : " No hay pedidos activos."
+                } Si solo necesitás un respiro, usá «Pausado».`}
+                actions={
+                  <>
+                    <Button variant="secondary" onClick={() => setClosing(false)}>
+                      Volver
+                    </Button>
+                    <Button
+                      variant="danger"
+                      loading={busy}
+                      onClick={async () => {
+                        if (
+                          await run(
+                            { action: "venue_update", venueId: venue.id, openState: "closed", paused: false },
+                            "Local cerrado. Los pedidos activos siguen en la barra.",
+                          )
+                        )
+                          setClosing(false);
+                      }}
+                    >
+                      Cerrar el local
+                    </Button>
+                  </>
+                }
+              />
               <section className="block-card" id="agotados" aria-labelledby="agotados-title">
                 <h2 id="agotados-title">Agotados ahora</h2>
                 {soldOut.length ? (
@@ -413,6 +465,57 @@ export function AdminPanel({
                 ) : (
                   <p className="muted">Todo disponible.</p>
                 )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-expanded={agotar}
+                  aria-controls="agotar-lista"
+                  onClick={() => setAgotar((open) => !open)}
+                >
+                  {agotar ? "Listo" : "Marcar un producto agotado"}
+                </Button>
+                {agotar && (
+                  <div id="agotar-lista" className="stack tight">
+                    {stockable.length > 8 && (
+                      <TextField
+                        label="Buscar producto"
+                        type="search"
+                        value={stockQuery}
+                        onChange={(e) => setStockQuery(e.target.value)}
+                      />
+                    )}
+                    <div className="rows">
+                      {stockable
+                        .filter((p) =>
+                          p.name
+                            .toLocaleLowerCase("es")
+                            .includes(stockQuery.trim().toLocaleLowerCase("es")),
+                        )
+                        .map((p) => (
+                          <div className="r" key={p.id}>
+                            <span className="grow">{p.name}</span>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              loading={p.id in pending}
+                              onClick={() =>
+                                void productCommand(
+                                  p,
+                                  { action: "product_availability", available: false },
+                                  `${p.name} quedó agotado: los clientes no lo pueden pedir.`,
+                                )
+                              }
+                            >
+                              Agotar
+                            </Button>
+                          </div>
+                        ))}
+                      {!stockable.length && (
+                        <p className="muted t-label">No quedan productos disponibles.</p>
+                      )}
+                    </div>
+                  </div>
+                )}
               </section>
               </div>
             </div>
@@ -445,14 +548,33 @@ export function AdminPanel({
               {statusFilter && (
                 <p className="filter-chip" role="status">
                   <span>
-                    Solo <b>{orderStatusFilterLabels[statusFilter]}</b> · {shownOrders.length}
+                    Solo <b>{orderStatusFilterLabels[statusFilter]}</b>
+                    {feed === "ready" && ` · ${shownOrders.length}`}
                   </span>
                   <Button type="button" variant="quiet" size="sm" onClick={() => setStatusFilter(null)}>
                     Ver todos
                   </Button>
                 </p>
               )}
-              {!shownOrders.length && (
+              {feed === "loading" && (
+                <p className="muted" role="status">
+                  Cargando pedidos…
+                </p>
+              )}
+              {feed === "error" && (
+                <Notice
+                  tone="danger"
+                  title="No pudimos cargar los pedidos"
+                  action={
+                    <Button size="sm" variant="secondary" onClick={() => void refresh()}>
+                      Reintentar
+                    </Button>
+                  }
+                >
+                  {ordersError}
+                </Notice>
+              )}
+              {feed === "ready" && !shownOrders.length && (
                 <EmptyState
                   icon={Receipt}
                   title={

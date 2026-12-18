@@ -209,16 +209,9 @@ test("Supabase real: cliente → barra → retiro concurrente → administrador"
     await incident
       .getByRole("button", { name: "Retomar entrega", exact: true })
       .click();
-    await expect(
-      owner.getByText("Pago registrado.", { exact: true }),
-    ).toBeVisible();
+    await expect(owner.getByText(/^Pago registrado\./)).toBeVisible();
     // Al retomar, el formulario de código no se muestra: no queda ninguna credencial a la vista.
     await expect(owner.getByLabel("Código privado")).toHaveCount(0);
-    await owner
-      .getByRole("checkbox", {
-        name: "Entregué físicamente el pedido completo.",
-      })
-      .check();
     await owner
       .getByRole("button", { name: "Confirmar entrega", exact: true })
       .click();

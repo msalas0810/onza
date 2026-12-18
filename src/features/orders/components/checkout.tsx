@@ -558,6 +558,12 @@ export function Checkout({
             )}
           </section>
         )}
+        <div className="row between lines-head">
+          <h2 className="eyebrow section-label">Tu ronda</h2>
+          <Link className="link-button" href="/cart">
+            Editar
+          </Link>
+        </div>
         <div className="lines">
           {cart.items.map((i) => (
             <div

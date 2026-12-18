@@ -68,7 +68,7 @@ for (const width of [320, 360, 390]) {
   await menu.waitForTimeout(700);
   const first = menu.getByRole("button", { name: "Agregar", exact: true }).first();
   await first.click();
-  await menu.getByRole("link", { name: /Ver carrito/ }).waitFor({ timeout: 10_000 });
+  await menu.getByRole("link", { name: /Revisar y pedir/ }).waitFor({ timeout: 10_000 });
   await menu.waitForTimeout(500);
   const split = await brokenWords(menu);
   check(`carta con un trago agregado a ${width}px sin palabras partidas`, split.length === 0, split.slice(0, 6).join(", "));

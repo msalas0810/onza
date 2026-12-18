@@ -34,6 +34,18 @@ def outputs():
     css += ':root[data-theme="dark"] {\n' + rules('dark') + '\n  color-scheme: dark;\n}\n'
     css += ':root[data-theme="light"] { color-scheme: light; }\n'
     css += '@media (prefers-reduced-motion: reduce) {\n :root { --onza-motion-press: 0ms; --onza-motion-state: 0ms; --onza-motion-sheet: 0ms; --onza-motion-confirm: 0ms; --onza-motion-celebrate: 0ms; --onza-motion-pop: 0ms; --onza-motion-print: 0ms; }\n}\n'
+    # Pieles (data-skin): sobrescriben colores, radios y movimiento sobre la base; conviven con Comanda.
+    for name, skin in tokens.get('skin', {}).items():
+        def skin_rules(theme):
+            return '\n'.join(f'  --onza-{k}: {v};' for k, v in skin['color'][theme].items())
+        extra = ''.join(f'  --onza-radius-{k}: {v}px;\n' for k, v in skin.get('radius', {}).items())
+        extra += ''.join(f'  --onza-motion-{k}: {v}ms;\n' for k, v in skin.get('motion', {}).items())
+        sel = f':root[data-skin="{name}"]'
+        css += f'/* Piel {name}: {skin.get("note", "")} */\n'
+        css += sel + ' {\n' + skin_rules('light') + '\n' + extra + '}\n'
+        css += '@media (prefers-color-scheme: dark) {\n  ' + sel + ':not([data-theme="light"]):not([data-theme="dark"]) {\n' + skin_rules('dark') + '\n  }\n}\n'
+        css += sel + '[data-theme="dark"] {\n' + skin_rules('dark') + '\n}\n'
+        css += '@media (prefers-reduced-motion: reduce) {\n  ' + sel + ' { --onza-motion-pour: 0ms; }\n}\n'
     def luminance(value):
         rgb = [int(value[i:i+2], 16) / 255 for i in [1, 3, 5]]
         linear = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in rgb]
@@ -48,6 +60,18 @@ def outputs():
             if ratio < minimum:
                 raise ValueError(f'Insufficient contrast: {theme}/{fg}/{bg}: {ratio:.2f}')
             rows.append((theme, fg, bg, ratio, minimum))
+    for name, skin in tokens.get('skin', {}).items():
+        for theme in ['light', 'dark']:
+            colors = {**tokens['color'][theme], **skin['color'][theme]}
+            pairs = [(fg, bg, 4.5) for fg in ['text', 'text-muted', 'brand-text', 'success-text', 'warning-text', 'danger-text', 'age-late'] for bg in ['bg', 'surface', 'surface-raised']]
+            pairs += [('on-brand', 'brand', 4.5)]
+            pairs += [(fg, bg, 3) for fg in ['line-strong', 'control-border', 'liquid', 'warm-fill'] for bg in ['bg', 'surface', 'surface-raised']]
+            for fg, bg, minimum in pairs:
+                low, high = sorted([luminance(colors[fg]), luminance(colors[bg])])
+                ratio = (high + .05) / (low + .05)
+                if ratio < minimum:
+                    raise ValueError(f'Insufficient contrast: skin {name}/{theme}/{fg}/{bg}: {ratio:.2f}')
+                rows.append((f'{name}·{theme}', fg, bg, ratio, minimum))
     audit = '# Contraste de tokens\n\nAuditoría sRGB matemática; no sustituye revisión de la interfaz real.\n\n| Tema | Texto/control | Fondo | Ratio | Mínimo |\n| --- | --- | --- | --- | --- |\n'
     audit += ''.join(f'| {t} | {f} | {b} | {v:.2f}:1 | {m}:1 |\n' for t, f, b, v, m in rows)
     return {'design/tokens.css': css, 'design/contrast-audit.md': audit}

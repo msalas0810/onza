@@ -10,6 +10,7 @@ import { buttonClass } from "@/components/ui/primitives";
 export function EnjoyMoment({
   venueName,
   menuHref,
+  repeatHref = null,
   where,
 }: {
   venueName: string;
@@ -17,6 +18,8 @@ export function EnjoyMoment({
   where?: string;
   /** Menú del mismo local, o null si ya no está disponible (se ofrece Explorar). */
   menuHref: string | null;
+  /** «Pedir lo mismo»: la misma ronda con la carta de hoy, o null si el local no recibe pedidos. */
+  repeatHref?: string | null;
 }) {
   return (
     <section className="enjoy" role="status" aria-labelledby="enjoy-title">
@@ -61,7 +64,15 @@ export function EnjoyMoment({
       <p className="muted">
         Tu pedido en {venueName} está entregado{where ? ` en ${where}` : ""}.
       </p>
-      <Link className={buttonClass({ size: "lg", block: true })} href={menuHref ?? "/"}>
+      {repeatHref && (
+        <Link className={buttonClass({ variant: "brand", size: "lg", block: true })} href={repeatHref}>
+          Pedir lo mismo
+        </Link>
+      )}
+      <Link
+        className={buttonClass({ variant: repeatHref ? "secondary" : "primary", size: "lg", block: true })}
+        href={menuHref ?? "/"}
+      >
         {menuHref ? "Volver al menú" : "Explorar locales"}
       </Link>
     </section>

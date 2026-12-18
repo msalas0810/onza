@@ -3,8 +3,8 @@ import { newId } from "@/lib/new-id";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowDown,
   History,
-  MapPin,
   PackageX,
   ScanLine,
   Settings2,
@@ -16,6 +16,7 @@ import {
   isSessionError,
 } from "@/features/orders/client-api";
 import type { Order } from "@/features/orders/types";
+import { orderSchema } from "@/features/orders/schemas";
 import { minutesSince, PREP_WARNING_MIN } from "@/features/admin/attention";
 import { useNow } from "@/lib/use-now";
 import {
@@ -33,23 +34,64 @@ import {
   PickupPanel,
   startCamera,
 } from "@/features/pickup/components/pickup-panel";
-import { ProductImage } from "@/features/catalog/components/product-image";
-import { productImageSrc } from "@/features/catalog/product-image-src";
 import { LogoutButton } from "@/features/account/components/account-actions";
 import { useOnline } from "@/lib/use-online";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { formatClock } from "@/lib/clock";
 import { countdownText } from "@/features/orders/countdown";
 import type React from "react";
 import type { Venue } from "@/features/catalog/server/queries";
-import { placePhrase, spotText } from "@/features/delivery/types";
-import { OrderMapButton } from "@/features/delivery/components/order-map-button";
+import { spotText } from "@/features/delivery/types";
 import { availabilityCommand, SoldOutSheet, useVenueStock } from "./sold-out";
+import { OrderCard, type CardAction } from "./order-card";
 
+/** Escritorio y tablet horizontal: tres columnas, una por paso. */
 const lanes = [
   ["queued", "Nuevos"],
   ["preparing", "Preparando"],
   ["ready", "Listos"],
 ] as const;
+/**
+ * Teléfono y tablet vertical: «Por hacer» junta nuevos y en preparación en orden de llegada. Al aceptar, la comanda no se
+ * mueve de lugar y su siguiente paso («Marcar listo») aparece en el mismo sitio; «Listos» queda para entregar.
+ */
+const phoneLanes = [
+  ["todo", "Por hacer", ["queued", "preparing"]],
+  ["ready", "Listos", ["ready"]],
+] as const;
+type Lane = (typeof lanes)[number][0] | (typeof phoneLanes)[number][0];
+const byArrival = (a: Order, b: Order) =>
+  a.created_at.localeCompare(b.created_at);
+/** Lo que ya confirmó el servidor para una comanda, sin esperar a que llegue la consulta completa. */
+const confirmedFields = (order: Order, next: Order): Order => ({
+  ...order,
+  status: next.status,
+  version: next.version,
+  preparing_at: next.preparing_at,
+  ready_at: next.ready_at,
+  delivered_at: next.delivered_at,
+  payment_state: next.payment_state,
+  cancel_reason: next.cancel_reason,
+});
+/** Qué pasó con una comanda que otra pantalla (o el cliente) cambió primero. */
+function alreadyHandled(code: string, current: Order | null) {
+  if (!current)
+    return `#${code} cambió en otro dispositivo. Mostramos su estado actual.`;
+  switch (current.status) {
+    case "preparing":
+      return `#${code} ya estaba aceptado en otra pantalla. Sigue en preparación.`;
+    case "ready":
+      return `#${code} ya estaba marcado listo en otra pantalla.`;
+    case "delivered":
+      return `#${code} ya se entregó.`;
+    case "canceled":
+      return `#${code} se canceló${current.cancel_reason ? `: ${current.cancel_reason}` : ""}.`;
+    case "expired":
+      return `#${code} venció antes de aceptarse. La reserva quedó liberada.`;
+    default:
+      return `#${code} cambió en otro dispositivo. Mostramos su estado actual.`;
+  }
+}
 const FINAL = ["delivered", "canceled", "expired", "uncollected"];
 const rejectReasons = [
   "Sin stock",
@@ -58,7 +100,6 @@ const rejectReasons = [
   "Otro motivo",
 ] as const;
 
-const countdown = countdownText;
 const clockTime = formatClock;
 
 export function StaffQueue({
@@ -76,7 +117,7 @@ export function StaffQueue({
   reasonReachesCustomer?: boolean;
 }) {
   const {
-    orders,
+    orders: liveOrders,
     loading,
     error,
     connection,
@@ -86,6 +127,13 @@ export function StaffQueue({
     clockOffset,
   } = useLiveOrders({ venueId: venue.id });
   const online = useOnline();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  // Respuestas ya confirmadas por el servidor que la consulta en vivo todavía no trajo (solo si son más nuevas).
+  const [confirmed, setConfirmed] = useState<Record<string, Order>>({});
+  const orders = liveOrders.map((o) => {
+    const next = confirmed[o.id];
+    return next && next.version > o.version ? next : o;
+  });
   const stock = useVenueStock(venue.id);
   const [soldOutSheet, setSoldOutSheet] = useState(false);
   // Al rechazar por «Sin stock»: productos del pedido que además quedan agotados.
@@ -94,14 +142,23 @@ export function StaffQueue({
   // Con pedidos nuevos el reloj avanza cada segundo para la cuenta regresiva; si no, cada 30 s.
   const deviceNow = useNow(hasNew ? 1000 : 30000);
   const now = deviceNow + clockOffset;
-  const [tab, setTab] = useState<string>("queued");
+  const [tab, setTab] = useState<Lane>("todo");
+  // La pestaña elegida en un ancho no existe en el otro: se traduce a la equivalente.
+  const lane: Lane = wide
+    ? tab === "todo"
+      ? "queued"
+      : tab
+    : tab === "queued" || tab === "preparing"
+      ? "todo"
+      : tab;
   // Zona que atiende esta persona: «all», «bar» (retiros en barra) o el nombre de una zona de entrega.
   const [zone, setZone] = useState<string>("all");
   const [cardErrors, setCardErrors] = useState<
     Record<string, { message: string; version: number }>
   >({});
   const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState<string | null>(null);
+  // Una acción en curso por comanda: las demás siguen operables mientras esta espera respuesta.
+  const [pending, setPending] = useState<Record<string, CardAction>>({});
   const [paused, setPaused] = useState(venue.paused);
   const [autoAccept, setAutoAccept] = useState(venue.auto_accept ?? false);
   const [pickup, setPickup] = useState(false);
@@ -119,7 +176,7 @@ export function StaffQueue({
   const audio = useRef<AudioContext | null>(null);
   const seen = useRef<Set<string> | null>(null);
   const keys = useRef(new Map<string, string>());
-  const lock = useRef(false);
+  const locks = useRef(new Set<string>());
 
   // Pedido nuevo: se resalta dos segundos y, con el sonido activado (tras un gesto), suena un tono corto.
   useEffect(() => {
@@ -206,26 +263,29 @@ export function StaffQueue({
     }
   };
   const isAdmin = role === "admin" || role === "onza";
-  const act = async (
-    order: Order,
-    action: "accept" | "ready" | "cancel",
-    why?: string,
-  ) => {
-    if (lock.current) return;
-    lock.current = true;
-    setBusy(order.id);
+  const act = async (order: Order, action: CardAction, why?: string) => {
+    if (locks.current.has(order.id)) return;
+    locks.current.add(order.id);
+    setPending((current) => ({ ...current, [order.id]: action }));
     setNotice("");
     const key = `${order.id}:${action}:${order.version}`;
     if (!keys.current.has(key)) keys.current.set(key, newId());
     try {
-      await sendCommand({
-        action,
-        orderId: order.id,
-        expectedVersion: order.version,
-        idempotencyKey: keys.current.get(key),
-        reason: why,
-      });
+      const reply = orderSchema.safeParse(
+        await sendCommand({
+          action,
+          orderId: order.id,
+          expectedVersion: order.version,
+          idempotencyKey: keys.current.get(key),
+          reason: why,
+        }),
+      );
       keys.current.delete(key);
+      if (reply.success)
+        setConfirmed((current) => ({
+          ...current,
+          [order.id]: confirmedFields(order, reply.data),
+        }));
       setCardErrors((current) => {
         const { [order.id]: _removed, ...rest } = current;
         void _removed;
@@ -237,11 +297,27 @@ export function StaffQueue({
         setNotice(
           `#${order.public_code} venció: pasaron los cinco minutos para aceptarlo. La reserva quedó liberada.`,
         );
-      else if (e instanceof CommandError && e.code === "VERSION_CONFLICT")
-        setNotice(
-          `#${order.public_code} cambió en otro dispositivo o el cliente lo canceló. Mostramos su estado actual.`,
-        );
-      else
+      else if (
+        e instanceof CommandError &&
+        ["VERSION_CONFLICT", "INVALID_TRANSITION"].includes(e.code)
+      ) {
+        // «Ya procesado»: se consulta el estado real y se dice qué pasó, sin repetir la acción.
+        let current: Order | null = null;
+        try {
+          current = orderSchema.parse(
+            await sendCommand({ action: "get", orderId: order.id }),
+          );
+          const fresh = current;
+          setConfirmed((all) => ({
+            ...all,
+            [order.id]: confirmedFields(order, fresh),
+          }));
+        } catch {
+          current = null;
+        }
+        keys.current.delete(key);
+        setNotice(alreadyHandled(order.public_code, current));
+      } else
         setCardErrors((current) => ({
           ...current,
           [order.id]: {
@@ -254,8 +330,12 @@ export function StaffQueue({
         }));
     } finally {
       refresh();
-      setBusy(null);
-      lock.current = false;
+      locks.current.delete(order.id);
+      setPending((current) => {
+        const { [order.id]: _done, ...rest } = current;
+        void _done;
+        return rest;
+      });
     }
   };
   const submitReject = async () => {
@@ -359,6 +439,16 @@ export function StaffQueue({
       o.status !== "canceled",
   );
   const closed = orders.filter((o) => FINAL.includes(o.status)).slice(0, 20);
+  const shownLanes = wide
+    ? lanes.map(([state, label]) => [state, label, [state]] as const)
+    : phoneLanes;
+  // Pedidos por aceptar en lo que atiende esta persona; el primero es el que vence antes.
+  const awaiting = orders
+    .filter(
+      (o) => o.status === "queued" && inZone(o) && Date.parse(o.deadline) > now,
+    )
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const urgent = awaiting[0];
   const closedVenue = venue.open_state === "closed";
   return (
     <>
@@ -413,7 +503,7 @@ export function StaffQueue({
               }}
             >
               <PackageX size={18} aria-hidden="true" />
-              <span>Agotados</span>
+              <span className="label">Agotados</span>
               {stock.soldOut.size > 0 && (
                 <span
                   className="count-pill"
@@ -431,7 +521,7 @@ export function StaffQueue({
             onClick={() => setSettings(true)}
           >
             <Settings2 size={18} aria-hidden="true" />
-            <span>Ajustes</span>
+            <span className="label">Ajustes</span>
           </Button>
         </div>
         <Button
@@ -479,35 +569,60 @@ export function StaffQueue({
           ))}
         </div>
       )}
+      {/* El paso siguiente de la más vieja por aceptar, a un toque aunque la lista larga la deje fuera de vista. */}
+      {!wide && lane === "todo" && urgent && (
+        <button
+          type="button"
+          className="queue-jump"
+          onClick={() => {
+            const card = document.getElementById(`order-${urgent.id}`);
+            card?.scrollIntoView({ block: "center" });
+            card?.focus({ preventScroll: true });
+          }}
+        >
+          <span className="dot" aria-hidden="true" />
+          <span className="grow">
+            {awaiting.length === 1
+              ? "1 pedido por aceptar"
+              : `${awaiting.length} pedidos por aceptar`}
+          </span>
+          <span className="num">
+            {countdownText(Math.max(0, Date.parse(urgent.deadline) - now))}
+          </span>
+          <ArrowDown size={18} aria-hidden="true" />
+        </button>
+      )}
       <div
         className="board-tabs"
         role="tablist"
         aria-label="Cola de pedidos"
         style={
           {
-            "--seg-count": lanes.length,
+            "--seg-count": shownLanes.length,
             "--seg-index": Math.max(
               0,
-              lanes.findIndex(([state]) => state === tab),
+              shownLanes.findIndex(([state]) => state === lane),
             ),
           } as React.CSSProperties
         }
       >
         <span className="seg-thumb" aria-hidden="true" />
-        {lanes.map(([state, label]) => {
-          const inLane = orders.filter((o) => o.status === state && inZone(o));
+        {shownLanes.map(([state, label, statuses]) => {
+          const inLane = orders.filter(
+            (o) =>
+              (statuses as readonly string[]).includes(o.status) && inZone(o),
+          );
           // En teléfono y tablet solo se ve una columna: la pestaña avisa que en otra hay pedidos atrasados.
-          const delayed =
-            state === "preparing"
-              ? inLane.filter(
-                  (o) => minutesSince(o.created_at, now) >= PREP_WARNING_MIN,
-                ).length
-              : 0;
+          const delayed = inLane.filter(
+            (o) =>
+              o.status === "preparing" &&
+              minutesSince(o.created_at, now) >= PREP_WARNING_MIN,
+          ).length;
           return (
             <button
               key={state}
               role="tab"
-              aria-selected={tab === state}
+              aria-selected={lane === state}
               onClick={() => setTab(state)}
             >
               {label}
@@ -530,16 +645,19 @@ export function StaffQueue({
           <div className="sk" style={{ height: 160 }} />
         </div>
       )}
-      <div className="board">
-        {lanes.map(([state, label]) => {
+      <div className="board" data-layout={wide ? "columns" : "combined"}>
+        {shownLanes.map(([state, label, statuses]) => {
           const list = orders
-            .filter((o) => o.status === state && inZone(o))
-            .sort((a, b) => a.created_at.localeCompare(b.created_at));
+            .filter(
+              (o) =>
+                (statuses as readonly string[]).includes(o.status) && inZone(o),
+            )
+            .sort(byArrival);
           return (
             <section
               key={state}
               className="col"
-              hidden={tab !== state}
+              hidden={lane !== state}
               aria-label={label}
             >
               <div className="col-head">
@@ -547,214 +665,39 @@ export function StaffQueue({
                 <span className="count-pill">{list.length}</span>
               </div>
               <div className="col col-scroll">
-                {list.map((o) => {
-                  const minutes = minutesSince(
-                    state === "ready"
-                      ? (o.ready_at ?? o.created_at)
-                      : o.created_at,
-                    now,
-                  );
-                  const late = state !== "ready" && minutes >= PREP_WARNING_MIN;
-                  const failure = cardErrors[o.id];
-                  const left =
-                    state === "queued" ? Date.parse(o.deadline) - now : 0;
-                  const lapsed = state === "queued" && left <= 0;
-                  const disabled = !online || busy === o.id || lapsed;
-                  // Edad de la comanda: se lee de lejos por la banda y el número, no por una etiqueta chica.
-                  const age =
-                    state === "queued"
-                      ? lapsed
-                        ? "late"
-                        : left <= 60000
-                          ? "warm"
-                          : "new"
-                      : state === "ready"
-                        ? minutes >= 10
-                          ? "warm"
-                          : "calm"
-                        : late
-                          ? "late"
-                          : minutes >= Math.ceil(PREP_WARNING_MIN / 2)
-                            ? "warm"
-                            : "calm";
-                  return (
-                    <article
-                      key={o.id}
-                      className={`ocard ${fresh.has(o.id) ? "new" : ""}`}
-                      data-age={age}
-                      aria-label={`Pedido ${o.public_code}`}
-                    >
-                      <div className="row between">
-                        <span className="num">#{o.public_code}</span>
-                        {state === "queued" ? (
-                          <span
-                            className={`wait countdown ${lapsed ? "late" : left <= 60000 ? "soon" : ""}`}
-                            aria-label={
-                              lapsed
-                                ? "Plazo para aceptar vencido"
-                                : `Quedan ${countdown(left)} para aceptar`
-                            }
-                          >
-                            <b className="mins" aria-hidden="true">
-                              {lapsed ? "00:00" : countdown(left)}
-                            </b>
-                            <span className="unit" aria-hidden="true">
-                              {lapsed ? "venció" : "para aceptar"}
-                            </span>
-                          </span>
-                        ) : (
-                          <span
-                            className={`wait ${late ? "late" : ""}`}
-                            aria-label={
-                              state === "ready"
-                                ? `Listo hace ${minutes} minutos`
-                                : `Espera ${minutes} minutos`
-                            }
-                          >
-                            <b className="mins" aria-hidden="true">
-                              {minutes}
-                            </b>
-                            <span className="unit" aria-hidden="true">
-                              {state === "ready" ? "min listo" : "min"}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-                      {o.fulfillment === "location" && (
-                        <div className="where">
-                          <p
-                            className={`where-line ${o.spot_changed_at && Date.parse(o.spot_changed_at) > now - 10 * 60000 ? "moved" : ""}`}
-                          >
-                            <MapPin size={16} aria-hidden="true" />
-                            <span>Llevar {placePhrase(o, "a")}</span>
-                          </p>
-                          <OrderMapButton order={o} />
-                          {o.spot_changed_at && (
-                            <span className="muted t-label">
-                              El cliente cambió su lugar a las{" "}
-                              {clockTime(o.spot_changed_at)}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      {state === "queued" && (
-                        <p className="entered t-label muted">
-                          Entró a las{" "}
-                          <time dateTime={o.queued_at ?? o.created_at}>
-                            {clockTime(o.queued_at ?? o.created_at)}
-                          </time>
-                          {lapsed && " · ya no se puede aceptar"}
-                        </p>
-                      )}
-                      {o.scheduled_for && (
-                        <p className="entered t-label">
-                          <strong>Programado para las </strong>
-                          <time dateTime={o.scheduled_for}>
-                            {clockTime(o.scheduled_for)}
-                          </time>
-                          {Date.parse(o.scheduled_for) > now &&
-                            " · retiro anticipado"}
-                        </p>
-                      )}
-                      <ul className="items">
-                        {o.items.map((i) => (
-                          <li key={i.id}>
-                            <span className="mini">
-                              <ProductImage
-                                name={i.name_snapshot}
-                                src={productImageSrc({
-                                  image_url: i.image_url ?? null,
-                                  photo_path: i.photo_path ?? null,
-                                })}
-                              />
-                            </span>
-                            <span className="q">{i.quantity}×</span>{" "}
-                            {i.name_snapshot}
-                            {state !== "ready" &&
-                              stock.soldOut.has(i.product_id) && (
-                                <StatusBadge tone="warning">
-                                  Agotado
-                                </StatusBadge>
-                              )}
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="by">
-                        {(() => {
-                          const units = o.items.reduce(
-                            (n, i) => n + i.quantity,
-                            0,
-                          );
-                          return `${units} ${units === 1 ? "producto" : "productos"}`;
-                        })()}
-                      </div>
-                      {failure && failure.version === o.version && (
-                        <p className="inline-error" role="alert">
-                          {failure.message}
-                        </p>
-                      )}
-                      {state === "queued" && (
-                        <div className="acts">
-                          <Button
-                            variant="secondary"
-                            size="lg"
-                            disabled={disabled}
-                            onClick={() => {
-                              setReasonError("");
-                              setRanOut(new Set());
-                              setRejecting(o);
-                            }}
-                          >
-                            Rechazar
-                          </Button>
-                          <Button
-                            size="lg"
-                            variant="primary"
-                            loading={busy === o.id}
-                            disabled={!online || lapsed}
-                            onClick={() => void act(o, "accept")}
-                          >
-                            Aceptar
-                          </Button>
-                        </div>
-                      )}
-                      {state === "preparing" && (
-                        <div className="acts one">
-                          <Button
-                            size="lg"
-                            loading={busy === o.id}
-                            disabled={!online}
-                            onClick={() => void act(o, "ready")}
-                          >
-                            Marcar listo
-                          </Button>
-                        </div>
-                      )}
-                      {state === "ready" && (
-                        <div className="acts one">
-                          <Button
-                            variant="secondary"
-                            size="lg"
-                            disabled={!online}
-                            onClick={() => openPickup()}
-                          >
-                            <ScanLine size={20} aria-hidden="true" />
-                            {o.fulfillment === "location"
-                              ? `Entregar ${placePhrase({ spot_label: o.spot_label }, "en")}`
-                              : "Validar retiro"}
-                          </Button>
-                        </div>
-                      )}
-                    </article>
-                  );
-                })}
+                {list.map((o) => (
+                  <OrderCard
+                    key={o.id}
+                    order={o}
+                    now={now}
+                    showStage={!wide && state === "todo"}
+                    fresh={fresh.has(o.id)}
+                    soldOut={stock.soldOut}
+                    pending={pending[o.id]}
+                    online={online}
+                    failure={
+                      cardErrors[o.id]?.version === o.version
+                        ? cardErrors[o.id].message
+                        : undefined
+                    }
+                    onAct={(order, action) => void act(order, action)}
+                    onReject={(order) => {
+                      setReasonError("");
+                      setRanOut(new Set());
+                      setRejecting(order);
+                    }}
+                    onDeliver={() => openPickup()}
+                  />
+                ))}
                 {!list.length && !loading && (
                   <p className="muted t-label" style={{ padding: "16px 0" }}>
                     {state === "queued"
                       ? "Sin pedidos nuevos."
                       : state === "preparing"
                         ? "Nada en preparación."
-                        : "Nada esperando retiro."}
+                        : state === "todo"
+                          ? "Nada por preparar. Los pedidos nuevos aparecen acá."
+                          : "Nada esperando retiro."}
                   </p>
                 )}
               </div>
