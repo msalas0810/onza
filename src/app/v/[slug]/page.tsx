@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ChevronLeft, MapPinCheck } from "lucide-react";
 import { getVenue, getPublishedMenu } from "@/features/catalog/server/queries";
 import { ProductMenu } from "@/features/catalog/components/product-menu";
+import { RepeatOrder } from "@/features/catalog/components/repeat-order";
+import { ActiveOrderStrip } from "@/features/orders/components/active-order-strip";
 import { VenueHero } from "@/features/catalog/components/venue-hero";
 import { ConfigurationState } from "@/components/ui/configuration-state";
 import { Notice, buttonClass, ButtonLink } from "@/components/ui/primitives";
@@ -17,10 +19,10 @@ export default async function MenuPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ spot?: string }>;
+  searchParams: Promise<{ spot?: string; repetir?: string }>;
 }) {
   const { slug } = await params;
-  const { spot } = await searchParams;
+  const { spot, repetir } = await searchParams;
   let venue, menu, spots, map;
   try {
     venue = await getVenue(slug);
@@ -56,6 +58,7 @@ export default async function MenuPage({
         )}
       </div>
       <VenueHero venue={venue} />
+      <ActiveOrderStrip venueId={venue.id} />
       {social && <PresenceStrip venueId={venue.id} />}
       {closed ? (
         <Notice
@@ -87,6 +90,14 @@ export default async function MenuPage({
             map={map}
             presetSpotId={spots.find((s) => s.id === spot)?.id}
           />
+          {repetir && !venue.paused && (
+            <RepeatOrder
+              key={repetir}
+              orderId={repetir}
+              venue={venue}
+              products={menu.products}
+            />
+          )}
           <ProductMenu venue={venue} {...menu} />
         </>
       )}

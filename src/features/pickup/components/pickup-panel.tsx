@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
+  CheckCheck,
   Keyboard,
   MapPin,
   ScanLine,
@@ -11,7 +12,8 @@ import {
 import { Button, Price, Notice } from "@/components/ui/primitives";
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { productImageSrc } from "@/features/catalog/product-image-src";
-import { sendCommand } from "@/features/orders/client-api";
+import { CommandError, sendCommand } from "@/features/orders/client-api";
+import { formatClock } from "@/lib/clock";
 import { type Order } from "@/features/orders/types";
 import { orderSchema } from "@/features/orders/schemas";
 import { formatPickupCode, isPickupCode, normalizePickupCode } from "../code";
@@ -31,7 +33,8 @@ export function startCamera(): Promise<MediaStream> | null {
 
 /**
  * Retiro en la barra. Contra el servidor no cambia nada: resolver (asigna el retiro a esta sesión) → cobro en el local →
- * entrega física. El escaneo solo identifica el pedido; cada confirmación es una acción separada.
+ * entrega física. El escaneo solo identifica el pedido. La confirmación es un solo toque («Cobré ₡… y entregué») que envía
+ * las dos órdenes existentes en secuencia: si el cobro no queda confirmado, la entrega no se envía.
  * - Escáner primero; «Ingresar código» siempre visible. Si falla el permiso, la cámara o no hay detector, pasa al código
  *   manual sin perder el contexto.
  * - Un retiro interrumpido se retoma (resumeOrderId) sin volver a cobrar: la captura es idempotente en el servidor.
@@ -60,8 +63,9 @@ export function PickupPanel({
   const [code, setCode] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
+  // «Ya usado» (el pedido ya se entregó) no es lo mismo que un código inválido: se ve distinto.
+  const [used, setUsed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [physical, setPhysical] = useState(false);
   const [delivered, setDelivered] = useState(false);
   const lock = useRef(false);
   const video = useRef<HTMLVideoElement | null>(null);
@@ -130,7 +134,6 @@ export function PickupPanel({
       .then((data) => {
         if (closed) return;
         setError("");
-        setPhysical(false);
         setOrder(orderSchema.parse(data));
       })
       .catch(() => {
@@ -146,16 +149,17 @@ export function PickupPanel({
     lock.current = true;
     setBusy(true);
     setError("");
+    setUsed(false);
     try {
       const next = orderSchema.parse(
         await sendCommand({ action: "resolve", venueId, ...input }),
       );
       setOrder(next);
-      setPhysical(false);
       setDelivered(false);
       setCode("");
       setMode("order");
     } catch (e) {
+      setUsed(e instanceof CommandError && e.code === "ALREADY_DELIVERED");
       setError(e instanceof Error ? e.message : "No pudimos validar el retiro.");
       if (mode === "scan" && "token" in input) setMode("manual");
     } finally {
@@ -163,29 +167,58 @@ export function PickupPanel({
       lock.current = false;
     }
   }
-  async function act(action: "capture" | "reconcile" | "complete") {
+  async function reconcile() {
     if (!order?.claim_id || lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
     try {
-      const next = orderSchema.parse(
-        await sendCommand({
-          action,
-          orderId: order.id,
-          claimId: order.claim_id,
-          physicalHandoff: physical,
-        }),
+      setOrder(
+        orderSchema.parse(
+          await sendCommand({ action: "reconcile", orderId: order.id, claimId: order.claim_id }),
+        ),
       );
-      setOrder(next);
-      if (action === "complete" && next.status === "delivered")
-        setDelivered(true);
       onChanged();
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "La operación no pudo confirmarse.",
-      );
+      setError(e instanceof Error ? e.message : "La operación no pudo confirmarse.");
     } finally {
+      setBusy(false);
+      lock.current = false;
+    }
+  }
+  /**
+   * Un toque: cobro en el local (si falta) y entrega física, con las órdenes de siempre. Cada paso espera la respuesta del
+   * servidor; un cobro sin confirmar detiene la entrega y deja «Consultar resultado del cobro». La captura es idempotente,
+   * así que reintentar después de un corte no cobra dos veces.
+   */
+  async function handoff() {
+    if (!order?.claim_id || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    const claim = { orderId: order.id, claimId: order.claim_id, physicalHandoff: true };
+    try {
+      let current = order;
+      if (current.payment_state === "authorized") {
+        current = orderSchema.parse(await sendCommand({ action: "capture", ...claim }));
+        setOrder(current);
+      }
+      if (current.payment_state !== "captured") {
+        setError(
+          current.capture_state === "declined"
+            ? "El cobro fue rechazado. No entregues."
+            : "El cobro no quedó confirmado. No entregues: consultá el resultado.",
+        );
+        return;
+      }
+      const next = orderSchema.parse(await sendCommand({ action: "complete", ...claim }));
+      setOrder(next);
+      if (next.status === "delivered") setDelivered(true);
+    } catch (e) {
+      setUsed(e instanceof CommandError && e.code === "ALREADY_DELIVERED");
+      setError(e instanceof Error ? e.message : "La operación no pudo confirmarse.");
+    } finally {
+      onChanged();
       setBusy(false);
       lock.current = false;
     }
@@ -193,8 +226,8 @@ export function PickupPanel({
   const restart = (scan: boolean) => {
     setOrder(null);
     setError("");
+    setUsed(false);
     setDelivered(false);
-    setPhysical(false);
     setScanNote("");
     if (scan && canUseCamera()) {
       setStream(startCamera());
@@ -283,9 +316,12 @@ export function PickupPanel({
           </span>
         </label>
         {error && (
-          <div className="result bad" role="alert">
-            <AlertCircle size={24} aria-hidden="true" />
-            <strong>{error}</strong>
+          <div className={`result ${used ? "used" : "bad"}`} role="alert">
+            {used ? <CheckCheck size={24} aria-hidden="true" /> : <AlertCircle size={24} aria-hidden="true" />}
+            <div className="stack tight">
+              <strong>{used ? "Ya entregado" : "Código no válido"}</strong>
+              <span>{error}</span>
+            </div>
           </div>
         )}
         <Button type="submit" size="lg" block loading={busy} disabled={!isPickupCode(code)}>
@@ -298,20 +334,22 @@ export function PickupPanel({
       </form>
     );
 
-  // Pedido identificado: resumen → cobro en el local → entrega física.
+  // Pedido identificado: qué es y adónde va → un toque para cobrar en el local y entregar.
   const captured = order?.payment_state === "captured";
   const inProgress = busy || captured || order?.payment_state === "unknown";
+  const failure = error && (
+    <div className={`result ${used ? "used" : "bad"}`} role="alert">
+      {used ? <CheckCheck size={24} aria-hidden="true" /> : <AlertCircle size={24} aria-hidden="true" />}
+      <div className="stack tight">
+        <strong>{used ? "Ya entregado" : "No se puede entregar"}</strong>
+        <span>{error}</span>
+      </div>
+    </div>
+  );
   return (
     <section className="stack" aria-live="polite">
       {!order ? (
-        error ? (
-          <div className="result bad" role="alert">
-            <AlertCircle size={24} aria-hidden="true" />
-            <strong>{error}</strong>
-          </div>
-        ) : (
-          <p role="status">Consultando el retiro…</p>
-        )
+        (failure ?? <p role="status">Consultando el retiro…</p>)
       ) : (
         <>
           <div className="pickup-summary">
@@ -342,86 +380,59 @@ export function PickupPanel({
             </ul>
           </div>
           {order.status === "delivered" ? (
-            <div className="result bad" role="alert">
-              <AlertCircle size={24} aria-hidden="true" />
-              <strong>
-                Este código ya se usó: #{order.public_code} se entregó. No cobres ni entregues otra vez.
-              </strong>
+            <div className="result used" role="alert">
+              <CheckCheck size={24} aria-hidden="true" />
+              <div className="stack tight">
+                <strong>Ya entregado</strong>
+                <span>
+                  #{order.public_code} se entregó
+                  {order.delivered_at ? ` a las ${formatClock(order.delivered_at)}` : ""}
+                  {order.delivered_by_name ? ` (${order.delivered_by_name})` : ""}. No cobres ni entregues otra vez.
+                </span>
+              </div>
             </div>
           ) : order.claimed_elsewhere ? (
             <Notice tone="warning">
               Otra persona está atendiendo este retiro. Solo esa sesión puede entregar.
             </Notice>
-          ) : (
-            <ol className="pickup-steps">
-              <li data-done={captured || undefined}>
-                <span className="step-n" aria-hidden="true">
-                  {captured ? <Check size={16} /> : 1}
-                </span>
-                <div className="grow stack tight">
-                  <strong>Cobro en el local</strong>
-                  {!captured && <span className="muted t-label">Onza no cobra. Recibí el pago antes de marcarlo.</span>}
-                  {order.capture_state === "declined" && (
-                    <Notice tone="danger">
-                      Captura rechazada. No entregues. Pedile al supervisor la cancelación y la anulación de la reserva.
-                    </Notice>
-                  )}
-                  {order.payment_state === "authorized" && order.capture_state !== "declined" && (
-                    <Button size="lg" block loading={busy} onClick={() => void act("capture")}>
-                      Marcar como cobrado · <Price amount={order.total_minor} />
-                    </Button>
-                  )}
-                  {order.payment_state === "unknown" && (
-                    <>
-                      <Notice tone="danger">
-                        No entregues: el cobro no está confirmado. El retiro sigue asignado a esta sesión.
-                      </Notice>
-                      <Button variant="secondary" size="lg" block loading={busy} onClick={() => void act("reconcile")}>
-                        Consultar resultado del cobro
-                      </Button>
-                    </>
-                  )}
-                  {captured && <span className="muted t-label">Pago registrado.</span>}
-                </div>
-              </li>
-              <li data-disabled={!captured || undefined}>
-                <span className="step-n" aria-hidden="true">2</span>
-                <div className="grow stack tight">
-                  <strong>Entrega física</strong>
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      checked={physical}
-                      disabled={!captured}
-                      onChange={(e) => setPhysical(e.target.checked)}
-                    />
-                    <span>
-                      {order.fulfillment === "location"
-                        ? `Entregué el pedido completo en ${spotText(order)}.`
-                        : "Entregué físicamente el pedido completo."}
-                    </span>
-                  </label>
-                  <Button
-                    size="lg"
-                    block
-                    variant="success"
-                    loading={busy && captured}
-                    disabled={!captured || !physical}
-                    onClick={() => void act("complete")}
-                  >
-                    <Check size={20} aria-hidden="true" />
-                    Confirmar entrega
-                  </Button>
-                </div>
-              </li>
-            </ol>
-          )}
-          {error && (
-            <div className="result bad" role="alert">
-              <AlertCircle size={24} aria-hidden="true" />
-              <strong>{error}</strong>
+          ) : order.capture_state === "declined" ? (
+            <Notice tone="danger">
+              Captura rechazada. No entregues. Pedile al supervisor la cancelación y la anulación de la reserva.
+            </Notice>
+          ) : order.payment_state === "unknown" ? (
+            <>
+              <Notice tone="danger">
+                No entregues: el cobro no está confirmado. El retiro sigue asignado a esta sesión.
+              </Notice>
+              <Button variant="secondary" size="lg" block loading={busy} onClick={() => void reconcile()}>
+                Consultar resultado del cobro
+              </Button>
+            </>
+          ) : order.payment_state === "authorized" || captured ? (
+            <div className="handoff stack tight">
+              <p className="muted t-label">
+                {captured
+                  ? "Pago registrado. Falta confirmar la entrega."
+                  : "Onza no cobra: cobrá en el local y entregá el pedido completo."}
+                {order.fulfillment === "location" && ` Va a ${spotText(order)}.`}
+              </p>
+              <Button size="lg" block variant="success" loading={busy} onClick={() => void handoff()}>
+                <Check size={20} aria-hidden="true" />
+                {captured ? (
+                  "Confirmar entrega"
+                ) : (
+                  <>
+                    Cobré <Price amount={order.total_minor} /> y entregué
+                  </>
+                )}
+              </Button>
             </div>
+          ) : (
+            <Notice tone="warning">
+              Este pedido no está listo para entregar. Revisá su estado en la cola.
+            </Notice>
           )}
+          {failure}
         </>
       )}
       {inProgress && order?.status !== "delivered" ? (

@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "name": "QR de mesa sin sesión: el acceso conserva el destino y dice a qué local entra",
+      "ok": true
+    },
+    {
+      "name": "cercanía confiable: Explorar sugiere el local más cercano a un toque",
+      "ok": true
+    },
+    {
+      "name": "varios locales a pocos pasos: se pide elegir, no se adivina",
+      "ok": true
+    },
+    {
+      "name": "sin permiso de ubicación: lista manual completa, sin sugerencia",
+      "ok": true
+    },
+    {
+      "name": "dueño: «Cerrado» pide confirmación y dice qué afecta; «Volver» no cambia nada",
+      "ok": true
+    },
+    {
+      "name": "dueño: agotar un producto desde «Ahora» en dos toques",
+      "ok": true
+    },
+    {
+      "name": "barra con dos locales: el selector no muestra «Modo administrativo» a un empleado",
+      "ok": true
+    }
+  ],
+  "simulated": [
+    "Coordenadas de Picnic y Mil948 puestas por SQL de prueba en el simulador; ubicación del teléfono inyectada por Playwright."
+  ]
+}

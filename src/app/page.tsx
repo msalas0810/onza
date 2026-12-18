@@ -4,6 +4,7 @@ import { VenueList } from "@/features/catalog/components/venue-list";
 import { Activity } from "lucide-react";
 import { ConfigurationState } from "@/components/ui/configuration-state";
 import { socialEnabled } from "@/lib/social-flag";
+import { ActiveOrderStrip } from "@/features/orders/components/active-order-strip";
 
 export const dynamic = "force-dynamic";
 export default async function Home() {
@@ -30,6 +31,7 @@ export default async function Home() {
           </ButtonLink>
         )}
       </div>
+      <ActiveOrderStrip />
       <VenueList venues={venues} />
     </div>
   );

@@ -18,9 +18,9 @@ test("carrito real: cantidades, quitar, vaciar/refrescar, conservar/reemplazar l
   await product.getByRole("button", { name: "Agregar una unidad" }).click();
   await expect(page.getByRole("link", { name: /2 productos/ })).toBeVisible();
   await page.goto("/v/sala-norte/p/30000000-0000-4000-8000-000000000001");
-  await expect(page.getByRole("link", { name: /Ver carrito/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Revisar y pedir/ })).toBeVisible();
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /Ver carrito/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Revisar y pedir/ })).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: /Carrito de Sala Norte/ }),
   ).toBeVisible();
@@ -30,7 +30,7 @@ test("carrito real: cantidades, quitar, vaciar/refrescar, conservar/reemplazar l
   );
   expect(await cards.last().evaluate((e) => e.tagName)).not.toBe("A");
   await page.goto("/v/patio-central");
-  await expect(page.getByRole("link", { name: /Ver carrito/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Revisar y pedir/ })).toHaveCount(0);
   const patio = page.locator("article").filter({
     has: page.getByRole("heading", { name: "Paloma", exact: true }),
   });

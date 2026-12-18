@@ -48,7 +48,7 @@ Este diario lo leen y escriben **personas y agentes de IA** (Claude Code, Codex 
 | Amigos y Juego | **Funcionales con el diseño nuevo** (D-2026-12-02-01): `/amigos` (inicio, Mis drinks, salidas), `/juego`, `/avatar`, `/tienda`, `/ranking`, `/bares`, `/historias` sobre datos reales de `onza-dev`. La maqueta `/preview/social` se retiró (404). Regalos apagados hasta integrar el pago con el pedido. Avatar listo para PNG |
 | Pagos reales | Deshabilitados. `BacPaymentProvider` falla explícitamente |
 | Portales de prueba (dev) | Históricos: sin entorno ni camino de publicación en el repo (`docs/portales.md`) |
-| Siguiente tarea exacta | **Hoy (D-2026-12-17-03):** sobre `443f621` alojado, la noche completa pasa 37/37 y los bordes 23/23, y hay 38 capturas nuevas por dispositivo. En otro rato, Cloudflare llegó a cortar ~6,5 % de las solicitudes (PEN-061). **Pendiente programado:** el 2026-12-18 después de las 06:00, devolver el pedido 14A894 de Picnic (noche del 17) y comprobar que caiga en el cierre del 17. Una devolución tardía se cuenta en la noche del pedido, no en la de la devolución (comprobado en el código y en la API del cierre; documentado en `docs/demo-tres-minutos.md`). **Antes de mostrar la demo en vivo:** Workers Paid (PEN-061), o repetir los bordes en un rato tranquilo. Acciones de Manu: **PEN-061**, PEN-002 (iPhone y Mac físicos), PEN-062 (alta de un bar con su propia sesión de operador: Google + TOTP), PEN-015 (SMTP), PEN-046 (Google real), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-026 (Workers viejos); decidir si el corte de las 06:00 puede variar por local y si los dos «White Lotus» son intencionales. Abiertas de otras sesiones: #56 (POS, 066–071; ojo: `pos_checks` y `private.pos_refunds` ya existen en `onza-dev`), #55 y #54. Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
+| Siguiente tarea exacta | **PR #68, rama `claude/focused-gates-53b01u` (D-2026-12-16-01), para revisión:** barra de un paso en el teléfono, entrega en un toque, «Pedir lo mismo», pedido activo a un toque, cercanía y estados del dueño sin ceros falsos; sin cambios de backend; contratos faltantes en esa entrada. Antes de esto: **Hoy (D-2026-12-17-03):** sobre `443f621` alojado, la noche completa pasa 37/37 y los bordes 23/23, y hay 38 capturas nuevas por dispositivo. En otro rato, Cloudflare llegó a cortar ~6,5 % de las solicitudes (PEN-061). **Pendiente programado:** el 2026-12-18 después de las 06:00, devolver el pedido 14A894 de Picnic (noche del 17) y comprobar que caiga en el cierre del 17. Una devolución tardía se cuenta en la noche del pedido, no en la de la devolución (comprobado en el código y en la API del cierre; documentado en `docs/demo-tres-minutos.md`). **Antes de mostrar la demo en vivo:** Workers Paid (PEN-061), o repetir los bordes en un rato tranquilo. Acciones de Manu: **PEN-061**, PEN-002 (iPhone y Mac físicos), PEN-062 (alta de un bar con su propia sesión de operador: Google + TOTP), PEN-015 (SMTP), PEN-046 (Google real), PEN-059 (deploy desde GitHub), PEN-060 (ramas), PEN-026 (Workers viejos); decidir si el corte de las 06:00 puede variar por local y si los dos «White Lotus» son intencionales. Abiertas de otras sesiones: #56 (POS, 066–071; ojo: `pos_checks` y `private.pos_refunds` ya existen en `onza-dev`), #55 y #54. Después, **R1 «Noche confiable»** del panel del dueño si Manu la confirma (`docs/negocio/panel-del-dueno.md`) |
 
 ### Pendientes abiertos
 
@@ -227,6 +227,84 @@ IDs: `D-<fecha>-<NN>`, con `NN` consecutivo dentro del día (01, 02, …).
 - **Verificado:** en `onza-dev`, los tres locales tienen `demo_listed=true` y `publication_status=published`. `main` `c8e7a48` es el commit publicado (`GET /api/health`, `mock_only`); `dev` `df62d93` lo contiene.
 - **No verificado:** nada nuevo en navegador. La última prueba alojada fue la de D-2026-12-11-06 (noche 37/37, bordes 23/23).
 - **Pendientes / siguiente paso:** dependen de Manu o de acceso externo: iPhone y Mac físicos (PEN-002); el alta de un bar en el Mega Admin con su propia cuenta de operador (Google + TOTP; PEN-062); SMTP (PEN-015); Google real (PEN-046); decidir si el corte de las 06:00 puede variar por local; confirmar los dos «White Lotus».
+
+### D-2026-12-16-01 · Noche llena con menos toques: barra de un paso, entrega en un toque y el dueño sin ceros falsos
+
+- **Fecha y hora:** 2026-12-16 20:40 (America/Costa_Rica)
+- **Persona:** msalas0810, dueño del repo (auditoría y optimización del frontend; alcance estricto: sin SQL, migraciones, RLS, funciones ni endpoints)
+- **IA:** Claude Code (modelo registrado en la sesión, no en el repo)
+- **Rama y commits:** `claude/focused-gates-53b01u` (desde `main` `c8e7a48`) · `11dec0e` y el commit de este diario. Sin PR.
+- **Qué cambió (solo frontend, contra las APIs existentes):**
+  - **Barra en el teléfono:** dos pestañas, «Por hacer» (nuevos + en preparación) y «Listos». Así «Aceptar» deja «Marcar listo» en la misma tarjeta, sin cambiar de pestaña. La tablet y el escritorio siguen con tres columnas. Un aviso fijo «N pedidos por aceptar» con la cuenta del que vence primero lleva a esa tarjeta. Cabecera compacta: Agotados y Ajustes como íconos de 44 px con nombre accesible.
+  - **Comandas:** bloqueo por comanda en vez de uno global, así un pedido lento no frena a los demás. «Aceptando…» y «Marcando listo…» mientras espera, sin reenvío. El estado se pinta con la respuesta del servidor (nunca antes) y no con un refetch posterior. Ante `VERSION_CONFLICT`/`INVALID_TRANSITION` se consulta el pedido (`get`) y se dice «#X ya estaba aceptado/listo/entregado en otra pantalla». Tarjeta extraída a `order-card.tsx`.
+  - **Retiro:** un solo botón «Cobré ₡X y entregué» encadena `capture` → `complete`. Si el cobro no queda confirmado, para y dice que no se entregue. «Ya entregado» (con hora y quién) se distingue de «Código no válido».
+  - **Cliente:**
+    - el pie de la carta va directo a confirmar («Revisar y pedir»), con «Editar» para el carrito;
+    - en el pedido listo, ticket (QR y código) antes que el mapa;
+    - «Pedir lo mismo» en el pedido entregado y en «¡Disfrutá!» (`?repetir=`: arma el carrito con lo disponible hoy);
+    - pedido en curso a un toque desde Explorar y desde la carta del local;
+    - `/acceso` nombra el local y la mesa del QR;
+    - Explorar sugiere el local más cercano solo si la ubicación es confiable (≤ 1 km de precisión, abierto, ≤ 5 km). Con varios a ≤ 300 m pide elegir y no adivina. La ubicación queda en memoria, nunca se guarda ni se envía.
+  - **Dueño:**
+    - «Cerrado» pide confirmación y dice qué afecta (cuántos pedidos activos siguen; no afirma «no hay» mientras carga);
+    - «Marcar un producto agotado» desde «Ahora»;
+    - «Ahora» y «Pedidos» distinguen cargando («—»), error (con «Reintentar») y cero;
+    - cada aviso de «Ahora» abre su lista filtrada («Ver nuevos», «Ver listos», «Ver en preparación»); la barra queda con una sola entrada, «Abrir barra».
+  - **Panel de empresa y Mega Admin:**
+    - el resumen dice período, alcance, moneda y corte de las 06:00;
+    - barras por día con días en cero y fecha;
+    - estados agrupados en curso / cerrados; los en curso abren su lista cuando hay un local elegido.
+  - **Corrección:** `/equipo/locales` mostraba «Modo administrativo · Volver al Mega Admin» a cualquier empleado con varias barras. `personFor` sin local cae en el rol `onza`; ahora el aviso depende de `has_platform_access`.
+- **Archivos clave:**
+  - barra: `src/features/staff/components/{queue,order-card}.tsx`;
+  - retiro: `src/features/pickup/components/pickup-panel.tsx`;
+  - cliente: `src/features/orders/components/{active-order-strip,order-detail,enjoy,checkout,cart-dock}.tsx`, `src/features/catalog/components/{repeat-order,venue-list}.tsx`, `src/app/{page,acceso/page,v/[slug]/page}.tsx`;
+  - dueño: `src/features/admin/components/{admin-panel,now-panel}.tsx`, `src/app/panel/page.tsx`, `src/features/platform/components/{day-bars,overview-view}.tsx`;
+  - selector de barras: `src/app/equipo/locales/page.tsx`;
+  - estilos y utilidades: `src/styles/comanda.css`, `src/lib/use-media-query.ts`;
+  - pruebas: `scripts/design/{rush,extras}.mjs`, `tests/platform/day-bars.test.ts`;
+  - evidencia: `docs/diseno/noche-llena/`.
+- **Toques (antes → después):**
+  - pedir un trago desde la carta: 4 → 3;
+  - volver a pedir lo mismo: 5 → 2;
+  - retomar un pedido activo: 2 → 1;
+  - nuevo → listo en el teléfono: 3 → 2;
+  - confirmar entrega: 4 → 2 con QR, 3 con código tipeado;
+  - entrar al local desde un QR: 0 → 0 (el destino ya se conservaba; ahora el acceso lo nombra);
+  - barra con dos locales: 1 → 1.
+- **Verificado (simulador local `npm run demo:local -- --prod --scenarios`, Chromium):**
+  - `tsc --noEmit` sin errores; `eslint .` con 0 errores (2 advertencias previas en `cloudflare/` y `scripts/deploy/`).
+  - `vitest run`: 126 archivos / 784 pruebas, más `tests/platform/day-bars.test.ts` (3).
+  - `scripts/design/flow.mjs`: 9/9.
+  - `scripts/design/a11y.mjs`: todo en orden (foco ≥ 2 px, 44 px, sin desborde ni palabras partidas a 320/390).
+  - `scripts/design/rush.mjs`: 13/13, con dos contextos de barra (Jorge, teléfono 390; Ana, iPad horizontal) y un cliente aparte. Cubre:
+    - 16 comandas;
+    - un pedido que llega durante el scroll (la tarjeta visible no se mueve más de 2 px);
+    - aceptación simultánea: respuestas `A:accept:200`, `B:accept:409:VERSION_CONFLICT`, `B:get:200` y aviso «ya estaba aceptado»;
+    - red lenta: 1 solo POST con doble toque, y «Listo» solo tras la respuesta;
+    - sin red y de vuelta;
+    - entrega, `ALREADY_DELIVERED` e `INVALID_PICKUP` con pantallas distintas;
+    - repetir pedido, pedido activo desde Explorar y «Ahora» → lista con la misma cifra.
+  - `scripts/design/extras.mjs`: 7/7 (destino del QR en el acceso, cercanía con una, varias y sin permiso, cierre confirmado con la cifra real, agotar, selector sin aviso de Mega Admin).
+  - `capture.mjs` antes y después: 86 escenas, 0 fallas y 0 palabras partidas en cada ronda (m390, iPad, escritorio, oscuro). Galería en `docs/diseno/noche-llena/`, sin la escena del Mega Admin porque muestra el correo del operador.
+- **No verificado:**
+  - iPhone físico (PEN-002): cámara, hápticos y geolocalización real.
+  - Supabase alojado y Realtime real: la red lenta y el corte se simularon en el navegador, y las coordenadas de los locales con SQL de prueba en el simulador (no hay coordenadas en los datos demo, PEN-012).
+  - Una corrida de `rush.mjs`, sobre una cola que superaba la capacidad del local por corridas anteriores, no encontró el aviso «ya procesado». Con la cola limpia pasó 3 de 3. El script ahora guarda las respuestas del servidor para diagnosticarlo si se repite.
+  - El margen bajo el período del panel de empresa (12 px) se agregó después de las capturas.
+- **Hallazgos que dependen del backend (contratos que faltan):**
+  1. Productos sin modificadores ni opciones: todo se agrega en un toque; no hay pantalla de opciones que hacer.
+  2. Locales sin coordenadas en los datos demo y sin forma de cargarlas en el panel.
+  3. No hay un comando atómico «cobrar y entregar»: el cliente encadena `capture` y `complete`; si el segundo falla queda cobrado sin entregar (aparece como incidencia en «Ahora»).
+  4. `VERSION_CONFLICT` no dice el estado actual: el cliente hace un `get` extra para explicar «ya procesado».
+  5. `org_summary` con `days=1` filtra `business_date > hoy-1` por fecha de calendario: entre 00:00 y 06:00 «Hoy» no incluye la noche en curso.
+  6. `personFor` sin local devuelve rol `onza` para cualquiera; se corrigió en la página, no en el helper.
+  7. La pestaña Pedidos del dueño solo filtra en curso (nuevos, preparación, listos, incidencias); los cerrados del resumen de empresa no tienen lista a la que abrir.
+- **Decisiones:**
+  - En el teléfono, dos pestañas y no tres: la acción siguiente queda en la misma tarjeta. Tres columnas en ≥ 1024 px, donde caben.
+  - «Cobré y entregué» en un toque, porque el cobro es en el local: confirmarlo dos veces no protegía nada, y el fallo del cobro sigue deteniendo la entrega.
+  - Sin cambios de backend, por alcance.
+- **Pendientes / siguiente paso:** revisar y fusionar el PR #68. Probar en iPhone físico la barra de un paso y la sugerencia por cercanía (PEN-002). Decidir los contratos 1–5.
 
 ### D-2026-12-11-06 · Datos demo restaurados desde el respaldo: noche completa y bordes en verde en el sitio alojado
 
